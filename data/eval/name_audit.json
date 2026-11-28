@@ -1575,8 +1575,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 568,
-   "exact": 500,
+   "total": 569,
+   "exact": 501,
    "rule": 24,
    "ambiguous": 2,
    "orphan": 44,
@@ -1795,8 +1795,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 324,
-   "exact": 324,
+   "total": 325,
+   "exact": 325,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1818,7 +1818,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 11
+   "minutes": 10
   }
  },
  "Eredivisie 2026_2027": {
@@ -3334,10 +3334,10 @@
   },
   "espn_lineups_cups": {
    "total": 325,
-   "exact": 318,
+   "exact": 319,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 7,
+   "orphan": 6,
    "orphans": [
     {
      "squad": "Thun",
@@ -3347,11 +3347,6 @@
     {
      "squad": "Thun",
      "name": "Christopher Ibayi",
-     "starts": 0
-    },
-    {
-     "squad": "Lausanne",
-     "name": "Eduardo Iezzi Penteado",
      "starts": 0
     },
     {
