@@ -19,6 +19,14 @@
    "tm_slug": "wolverhampton-wanderers",
    "tm_name": "Wolves"
   },
+  "West Bromwich Albion": {
+   "fotmob_id": 8659,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8659.png",
+   "color": "#002F68",
+   "tm_vid": 984,
+   "tm_slug": "west-bromwich-albion",
+   "tm_name": "West Bromwich Albion"
+  },
   "Stoke City": {
    "fotmob_id": 10194,
    "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10194.png",
@@ -34,14 +42,6 @@
    "tm_vid": 337,
    "tm_slug": "birmingham-city",
    "tm_name": "Birmingham City"
-  },
-  "West Bromwich Albion": {
-   "fotmob_id": 8659,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8659.png",
-   "color": "#002F68",
-   "tm_vid": 984,
-   "tm_slug": "west-bromwich-albion",
-   "tm_name": "West Bromwich Albion"
   },
   "Southampton": {
    "fotmob_id": 8466,
@@ -59,38 +59,6 @@
    "tm_slug": "queens-park-rangers",
    "tm_name": "Queens Park Rangers"
   },
-  "Swansea City": {
-   "fotmob_id": 10003,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10003.png",
-   "color": "#000000",
-   "tm_vid": 2288,
-   "tm_slug": "swansea-city",
-   "tm_name": "Swansea City"
-  },
-  "Norwich City": {
-   "fotmob_id": 9850,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/9850.png",
-   "color": "#038C40",
-   "tm_vid": 1123,
-   "tm_slug": "norwich-city",
-   "tm_name": "Norwich City"
-  },
-  "Sheffield United": {
-   "fotmob_id": 8657,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8657.png",
-   "color": "#E30613",
-   "tm_vid": 350,
-   "tm_slug": "sheffield-united",
-   "tm_name": "Sheffield United"
-  },
-  "Portsmouth": {
-   "fotmob_id": 8462,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8462.png",
-   "color": "#0056A1",
-   "tm_vid": 1020,
-   "tm_slug": "fc-portsmouth",
-   "tm_name": "Portsmouth"
-  },
   "Blackburn Rovers": {
    "fotmob_id": 8655,
    "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8655.png",
@@ -107,6 +75,38 @@
    "tm_slug": "west-ham-united",
    "tm_name": "West Ham United"
   },
+  "Sheffield United": {
+   "fotmob_id": 8657,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8657.png",
+   "color": "#E30613",
+   "tm_vid": 350,
+   "tm_slug": "sheffield-united",
+   "tm_name": "Sheffield United"
+  },
+  "Swansea City": {
+   "fotmob_id": 10003,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10003.png",
+   "color": "#000000",
+   "tm_vid": 2288,
+   "tm_slug": "swansea-city",
+   "tm_name": "Swansea City"
+  },
+  "Norwich City": {
+   "fotmob_id": 9850,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/9850.png",
+   "color": "#038C40",
+   "tm_vid": 1123,
+   "tm_slug": "norwich-city",
+   "tm_name": "Norwich City"
+  },
+  "Portsmouth": {
+   "fotmob_id": 8462,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8462.png",
+   "color": "#0056A1",
+   "tm_vid": 1020,
+   "tm_slug": "fc-portsmouth",
+   "tm_name": "Portsmouth"
+  },
   "Wrexham": {
    "fotmob_id": 9841,
    "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/9841.png",
@@ -114,6 +114,14 @@
    "tm_vid": 1112,
    "tm_slug": "afc-wrexham",
    "tm_name": "Wrexham"
+  },
+  "Bolton Wanderers": {
+   "fotmob_id": 8559,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8559.png",
+   "color": "#313453",
+   "tm_vid": 355,
+   "tm_slug": "bolton-wanderers",
+   "tm_name": "Bolton Wanderers"
   },
   "Charlton Athletic": {
    "fotmob_id": 8451,
@@ -147,13 +155,13 @@
    "tm_slug": "fc-millwall",
    "tm_name": "Millwall"
   },
-  "Bolton Wanderers": {
-   "fotmob_id": 8559,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8559.png",
-   "color": "#313453",
-   "tm_vid": 355,
-   "tm_slug": "bolton-wanderers",
-   "tm_name": "Bolton Wanderers"
+  "Watford": {
+   "fotmob_id": 9817,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/9817.png",
+   "color": "#d99f00",
+   "tm_vid": 1010,
+   "tm_slug": "fc-watford",
+   "tm_name": "Watford"
   },
   "Lincoln City": {
    "fotmob_id": 8430,
@@ -163,13 +171,13 @@
    "tm_slug": "lincoln-city",
    "tm_name": "Lincoln City"
   },
-  "Watford": {
-   "fotmob_id": 9817,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/9817.png",
-   "color": "#d99f00",
-   "tm_vid": 1010,
-   "tm_slug": "fc-watford",
-   "tm_name": "Watford"
+  "Burnley": {
+   "fotmob_id": 8191,
+   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8191.png",
+   "color": "#5E1444",
+   "tm_vid": 1132,
+   "tm_slug": "fc-burnley",
+   "tm_name": "Burnley"
   },
   "Preston North End": {
    "fotmob_id": 8411,
@@ -178,14 +186,6 @@
    "tm_vid": 466,
    "tm_slug": "preston-north-end",
    "tm_name": "Preston North End"
-  },
-  "Burnley": {
-   "fotmob_id": 8191,
-   "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8191.png",
-   "color": "#5E1444",
-   "tm_vid": 1132,
-   "tm_slug": "fc-burnley",
-   "tm_name": "Burnley"
   },
   "Derby County": {
    "fotmob_id": 10170,

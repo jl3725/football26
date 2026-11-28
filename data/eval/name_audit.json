@@ -9,8 +9,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 548,
-   "exact": 502,
+   "total": 549,
+   "exact": 503,
    "rule": 13,
    "ambiguous": 0,
    "orphan": 33,
@@ -646,8 +646,8 @@
    ]
   },
   "match_events": {
-   "total": 406,
-   "exact": 406,
+   "total": 409,
+   "exact": 409,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -682,11 +682,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 487,
+   "total": 490,
    "exact": 445,
    "rule": 19,
    "ambiguous": 0,
-   "orphan": 23,
+   "orphan": 26,
    "orphans": [
     {
      "squad": "Stuttgart",
@@ -802,6 +802,16 @@
      "squad": "Hoffenheim",
      "name": "Oskar Hencke",
      "starts": 0
+    },
+    {
+     "squad": "Hamburger SV",
+     "name": "Jannes Von Diczelski",
+     "starts": 0
+    },
+    {
+     "squad": "Bayern Munich",
+     "name": "Maycon Cardozo",
+     "starts": 0
     }
    ]
   },
@@ -915,8 +925,8 @@
    ]
   },
   "espn_subs": {
-   "total": 385,
-   "exact": 383,
+   "total": 386,
+   "exact": 384,
    "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
@@ -931,8 +941,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 324,
-   "exact": 324,
+   "total": 327,
+   "exact": 327,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -948,8 +958,8 @@
    "minutes": 7
   },
   "s365_ratings": {
-   "total": 406,
-   "exact": 403,
+   "total": 409,
+   "exact": 406,
    "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
@@ -1263,8 +1273,8 @@
    ]
   },
   "match_events": {
-   "total": 370,
-   "exact": 370,
+   "total": 373,
+   "exact": 373,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1565,11 +1575,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 566,
+   "total": 568,
    "exact": 500,
    "rule": 24,
    "ambiguous": 2,
-   "orphan": 42,
+   "orphan": 44,
    "orphans": [
     {
      "squad": "Nacional",
@@ -1785,8 +1795,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 320,
-   "exact": 320,
+   "total": 324,
+   "exact": 324,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1821,11 +1831,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 559,
+   "total": 560,
    "exact": 505,
    "rule": 15,
    "ambiguous": 0,
-   "orphan": 39,
+   "orphan": 40,
    "orphans": [
     {
      "squad": "Feyenoord",
@@ -1999,8 +2009,8 @@
    ]
   },
   "espn_subs": {
-   "total": 431,
-   "exact": 420,
+   "total": 432,
+   "exact": 421,
    "rule": 11,
    "ambiguous": 0,
    "orphan": 0,
@@ -2015,8 +2025,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 331,
-   "exact": 331,
+   "total": 332,
+   "exact": 332,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2051,12 +2061,22 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 532,
+   "total": 533,
    "exact": 452,
-   "rule": 45,
+   "rule": 46,
    "ambiguous": 1,
    "orphan": 35,
    "orphans": [
+    {
+     "squad": "La Louvière",
+     "name": "Mustapha Ubandoma",
+     "starts": 13
+    },
+    {
+     "squad": "Westerlo",
+     "name": "Issai Sakamoto",
+     "starts": 12
+    },
     {
      "squad": "Charleroi",
      "name": "Kevin Guiton",
@@ -2073,18 +2093,8 @@
      "starts": 12
     },
     {
-     "squad": "La Louvière",
-     "name": "Mustapha Ubandoma",
-     "starts": 12
-    },
-    {
      "squad": "Standard Liège",
      "name": "Dennis Dargahi",
-     "starts": 11
-    },
-    {
-     "squad": "Westerlo",
-     "name": "Issai Sakamoto",
      "starts": 11
     },
     {
@@ -2249,8 +2259,8 @@
    ]
   },
   "espn_subs": {
-   "total": 323,
-   "exact": 323,
+   "total": 324,
+   "exact": 324,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2265,8 +2275,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 298,
-   "exact": 298,
+   "total": 300,
+   "exact": 300,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2282,9 +2292,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 436,
+   "total": 434,
    "exact": 383,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2301,11 +2311,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 720,
-   "exact": 659,
+   "total": 725,
+   "exact": 663,
    "rule": 6,
    "ambiguous": 0,
-   "orphan": 55,
+   "orphan": 56,
    "orphans": [
     {
      "squad": "Derby County",
@@ -2569,8 +2579,8 @@
    ]
   },
   "espn_subs": {
-   "total": 555,
-   "exact": 555,
+   "total": 561,
+   "exact": 561,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2594,8 +2604,8 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 592,
-   "exact": 555,
+   "total": 596,
+   "exact": 559,
    "rule": 15,
    "ambiguous": 0,
    "orphan": 0,
@@ -2613,11 +2623,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 619,
-   "exact": 592,
+   "total": 623,
+   "exact": 594,
    "rule": 5,
    "ambiguous": 0,
-   "orphan": 22,
+   "orphan": 24,
    "orphans": [
     {
      "squad": "Erzurumspor FK",
@@ -2728,6 +2738,16 @@
      "squad": "Başakşehir",
      "name": "Ömer Doğan",
      "starts": 0
+    },
+    {
+     "squad": "Gençlerbirliği",
+     "name": "Batın Sarsmaz",
+     "starts": 0
+    },
+    {
+     "squad": "Gençlerbirliği",
+     "name": "Ramazan Önder",
+     "starts": 0
     }
    ]
   },
@@ -2801,8 +2821,8 @@
    ]
   },
   "espn_subs": {
-   "total": 448,
-   "exact": 448,
+   "total": 452,
+   "exact": 452,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2845,11 +2865,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 374,
+   "total": 375,
    "exact": 364,
    "rule": 1,
    "ambiguous": 0,
-   "orphan": 9,
+   "orphan": 10,
    "orphans": [
     {
      "squad": "Sturm Graz",
@@ -2895,6 +2915,11 @@
      "squad": "Sturm Graz",
      "name": "Kelechi Nnamdi",
      "starts": 0
+    },
+    {
+     "squad": "Wolfsberger AC",
+     "name": "Niklas Ramsbacher",
+     "starts": 0
     }
    ]
   },
@@ -2923,8 +2948,8 @@
    ]
   },
   "espn_subs": {
-   "total": 278,
-   "exact": 278,
+   "total": 279,
+   "exact": 279,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2948,8 +2973,8 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 277,
-   "exact": 269,
+   "total": 278,
+   "exact": 270,
    "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
@@ -3535,8 +3560,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 366,
-   "exact": 366,
+   "total": 370,
+   "exact": 370,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -3551,8 +3576,8 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 172,
-   "exact": 172,
+   "total": 180,
+   "exact": 180,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -3568,13 +3593,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {
