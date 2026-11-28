@@ -252,8 +252,9 @@ Lens,Ruben Aguilar,561046,midfielders,"RWB,RM,CB",Right-Back,MF,33,1993-04-26,2.
 Lens,Andrija Bulatović,1634789,midfielders,"CM,CDM",Central Midfield,MF,19,2006-12-27,5.0,MNE,False,,2026-11-28
 Lens,Florian Sotoca,612699,midfielders,CAM,Attacking Midfield,MF,36,1990-10-25,7.0,FRA,False,,2026-11-28
 Lens,Yacine Titraoui,1288907,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-07-26,8.0,ALG,False,,2026-11-28
-Lens,Florian Thauvin,254308,midfielders,"CAM,RW,ST",Attacking Midfield,MF,33,1993-01-26,10.0,FRA,False,,2026-11-28
+Lens,Florian Thauvin,254308,midfielders,"CAM,RW",Attacking Midfield,MF,33,1993-01-26,10.0,FRA,False,,2026-11-28
 Lens,Matthieu Udol,660326,midfielders,"LWB,LM,CB",Left-Back,MF,30,1996-03-20,14.0,FRA,False,,2026-11-28
+Lens,Abdallah Sima,1189856,midfielders,"CAM,ST",Attacking Midfield,MF,25,2001-06-17,19.0,SEN,False,,2026-11-28
 Lens,Amadou Haidara,688830,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-01-31,21.0,MLI,False,,2026-11-28
 Lens,Michał Skóras,954190,midfielders,"RWB,LW,LWB,RW,LM",Right-Back,MF,26,2000-02-15,22.0,POL,False,,2026-11-28
 Lens,Saud Abdulhamid,1002617,midfielders,"RWB,RB,RM",Right-Back,MF,27,1999-07-18,23.0,KSA,False,,2026-11-28
@@ -261,7 +262,6 @@ Lens,Michaël Cuisance,861445,midfielders,"CDM,CAM",Defensive Midfield,MF,27,199
 Lens,Mezian Mesloub,1980586,midfielders,CAM,Attacking Midfield,MF,17,2009-11-08,38.0,POR,False,,2026-11-28
 Lens,Thorgan Hazard,264190,attackers,"ST,CAM",Centre-Forward,FW,33,1993-03-29,9.0,BEL,False,,2026-11-28
 Lens,Odsonne Édouard,637746,attackers,ST,Centre-Forward,FW,28,1998-01-16,11.0,FRA,True,Early January 2027,2026-11-28
-Lens,Abdallah Sima,1189856,attackers,"CAM,ST,LW",Attacking Midfield,FW,25,2001-06-17,19.0,SEN,False,,2026-11-28
 Lens,Junior Kadile,1334534,attackers,"LW,LM,CAM",Left Winger,FW,23,2002-12-16,28.0,COD,False,,2026-11-28
 Lens,Franjo Ivanović,1406419,attackers,"ST,CAM",Centre-Forward,FW,23,2003-10-01,29.0,CRO,False,,2026-11-28
 Lens,Moussa Diarra,2445977,attackers,,Centre-Forward,FW,19,2007-02-07,37.0,CIV,False,,2026-11-28
@@ -393,7 +393,6 @@ Angers,Lilian Rao-Lisoa,1431818,defenders,"RWB,RM,RW,RB",Right-Back,DF,26,2000-0
 Angers,Louis Mouton,1329255,midfielders,"CAM,CM",Attacking Midfield,MF,24,2002-06-03,6.0,FRA,False,,2026-11-28
 Angers,Branco van den Boomen,505059,midfielders,"CDM,CM",Defensive Midfield,MF,31,1995-07-21,8.0,NED,False,,2026-11-28
 Angers,Yassin Belkhdim,1347791,midfielders,"RW,CDM,CM,CAM",Right Winger,MF,24,2002-02-14,14.0,MAR,False,,2026-11-28
-Angers,Anthony Bermont,1573544,midfielders,"CAM,RW",Attacking Midfield,MF,21,2005-02-10,26.0,FRA,False,,2026-11-28
 Angers,Bané Diatta,1958964,midfielders,CAM,Attacking Midfield,MF,18,2008-06-27,36.0,FRA,True,Early December 2026,2026-11-28
 Angers,Jules Bouffandeau,2173845,midfielders,,Central Midfield,MF,17,2009-07-25,37.0,FRA,False,,2026-11-28
 Angers,Haris Belkebla,561869,midfielders,"CDM,CM",Defensive Midfield,MF,32,1994-01-28,93.0,ALG,False,,2026-11-28
@@ -403,6 +402,8 @@ Angers,Amine Sbaï,1242587,attackers,"LW,ST,CAM,LM",Left Winger,FW,26,2000-11-05
 Angers,Harouna Djibirin,1832893,attackers,RW,Right Winger,FW,20,2006-11-05,11.0,CMR,False,,2026-11-28
 Angers,Jim Allevinah,1011026,attackers,"RW,LW",Right Winger,FW,31,1995-02-27,18.0,GAB,False,,2026-11-28
 Angers,Amine El Ouazzani,1123505,attackers,ST,Centre-Forward,FW,25,2001-07-15,19.0,MAR,False,,2026-11-28
+Angers,Anthony Bermont,1573544,attackers,LW,Left Winger,FW,21,2005-02-10,26.0,FRA,False,,2026-11-28
+Angers,Mamadou Diallo,2487859,attackers,,Centre-Forward,FW,16,2010-04-05,35.0,FRA,False,,2026-11-28
 Le Havre,Arnaud Bodart,841705,keepers,GK,Goalkeeper,GK,28,1998-03-11,16.0,BEL,False,,2026-11-28
 Le Havre,Alex Teixeira,1735851,keepers,,Goalkeeper,GK,19,2007-02-25,40.0,FRA,False,,2026-11-28
 Le Havre,Lionel Mpasi-Nzau,912286,keepers,GK,Goalkeeper,GK,32,1994-08-01,77.0,COD,True,Early December 2026,2026-11-28
