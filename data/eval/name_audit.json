@@ -1309,11 +1309,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 503,
+   "total": 504,
    "exact": 453,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 36,
+   "orphan": 37,
    "orphans": [
     {
      "squad": "Troyes",
@@ -1539,8 +1539,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 313,
-   "exact": 313,
+   "total": 314,
+   "exact": 314,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2610,7 +2610,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 2
+   "minutes": 4
   }
  },
  "SuperLig 2026_2027": {
@@ -2866,10 +2866,10 @@
   },
   "espn_lineups": {
    "total": 375,
-   "exact": 364,
+   "exact": 365,
    "rule": 1,
    "ambiguous": 0,
-   "orphan": 10,
+   "orphan": 9,
    "orphans": [
     {
      "squad": "Sturm Graz",
@@ -2914,11 +2914,6 @@
     {
      "squad": "Sturm Graz",
      "name": "Kelechi Nnamdi",
-     "starts": 0
-    },
-    {
-     "squad": "Wolfsberger AC",
-     "name": "Niklas Ramsbacher",
      "starts": 0
     }
    ]
