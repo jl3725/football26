@@ -12,8 +12,8 @@ Arsenal,Ezri Konsa,710159,defenders,CB,Centre-Back,DF,29,1997-10-23,15.0,ENG,Fal
 Arsenal,Riccardo Calafiori,1105912,defenders,"LB,CB",Left-Back,DF,24,2002-05-19,33.0,ITA,False,,2026-11-28
 Arsenal,Martin Ødegaard,534670,midfielders,"CM,CAM",Central Midfield,MF,27,1998-12-17,8.0,NOR,False,,2026-11-28
 Arsenal,Eberechi Eze,818975,midfielders,"CAM,LW,CM,CDM",Attacking Midfield,MF,28,1998-06-29,10.0,ENG,False,,2026-11-28
-Arsenal,Mikel Merino,574645,midfielders,"CM,ST,CDM,CAM",Central Midfield,MF,30,1996-06-22,23.0,ESP,False,,2026-11-28
-Arsenal,Martín Zubimendi,1031325,midfielders,"CDM,CM,RB",Defensive Midfield,MF,27,1999-02-02,36.0,ESP,True,Early December 2026,2026-11-28
+Arsenal,Mikel Merino,574645,midfielders,"CM,CAM,ST,CDM",Central Midfield,MF,30,1996-06-22,23.0,ESP,False,,2026-11-28
+Arsenal,Martín Zubimendi,1031325,midfielders,"CM,CDM,RB",Central Midfield,MF,27,1999-02-02,36.0,ESP,True,Early December 2026,2026-11-28
 Arsenal,Bruno Guimarães,850354,midfielders,"CM,CDM,CAM",Central Midfield,MF,29,1997-11-16,39.0,BRA,False,,2026-11-28
 Arsenal,Declan Rice,654096,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-01-14,41.0,ENG,False,,2026-11-28
 Arsenal,Myles Lewis-Skelly,1406436,midfielders,"CDM,LB,CM",Defensive Midfield,MF,20,2006-09-26,49.0,ENG,False,,2026-11-28
@@ -34,7 +34,7 @@ Brighton,Ferdi Kadıoğlu,774448,defenders,"LB,RB,RWB,RW",Left-Back,DF,27,1999-1
 Brighton,Mats Wieffer,970243,defenders,RB,Right-Back,DF,27,1999-11-16,27.0,NED,False,,2026-11-28
 Brighton,Michael Svoboda,951921,defenders,CB,Centre-Back,DF,28,1998-10-15,30.0,AUT,False,,2026-11-28
 Brighton,Luka Vušković,1413996,defenders,CB,Centre-Back,DF,19,2007-02-24,44.0,CRO,False,,2026-11-28
-Brighton,Jack Hinshelwood,1251334,midfielders,"CAM,CDM,CM,RB",Attacking Midfield,MF,21,2005-04-11,8.0,ENG,False,,2026-11-28
+Brighton,Jack Hinshelwood,1251334,midfielders,"CAM,CDM,CM",Attacking Midfield,MF,21,2005-04-11,8.0,ENG,False,,2026-11-28
 Brighton,Pascal Groß,167008,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,35,1991-06-15,13.0,GER,False,,2026-11-28
 Brighton,Chema Andrés,1586552,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-04-25,14.0,ESP,False,,2026-11-28
 Brighton,Yasin Ayari,1168311,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,23,2003-10-06,26.0,SWE,False,,2026-11-28
@@ -61,7 +61,7 @@ Manchester City,Rayan Aït-Nouri,933845,defenders,"LB,LW",Left-Back,DF,25,2001-0
 Manchester City,Vitor Reis,1580952,defenders,CB,Centre-Back,DF,20,2006-01-12,22.0,BRA,False,,2026-11-28
 Manchester City,Joško Gvardiol,1070712,defenders,"LB,CB",Left-Back,DF,24,2002-01-23,24.0,CRO,False,,2026-11-28
 Manchester City,Matheus Nunes,955529,defenders,RB,Right-Back,DF,28,1998-08-27,27.0,POR,False,,2026-11-28
-Manchester City,Nico O'Reilly,1300526,defenders,"LB,CDM,LW,CAM",Left-Back,DF,21,2005-03-21,33.0,ENG,False,,2026-11-28
+Manchester City,Nico O'Reilly,1300526,defenders,"LB,LW,CDM",Left-Back,DF,21,2005-03-21,33.0,ENG,False,,2026-11-28
 Manchester City,Abdukodir Khusanov,1362998,defenders,"CB,RB",Centre-Back,DF,22,2004-02-29,45.0,UZB,False,,2026-11-28
 Manchester City,Rico Lewis,1288450,defenders,RB,Right-Back,DF,22,2004-11-21,82.0,ENG,False,,2026-11-28
 Manchester City,Josh Wilson-Esbrand,1187225,defenders,LB,Left-Back,DF,23,2002-12-26,97.0,ENG,False,,2026-11-28
@@ -70,12 +70,12 @@ Manchester City,Mateo Kovačić,239219,midfielders,"CDM,CAM",Defensive Midfield,
 Manchester City,Rayan Cherki,1104053,midfielders,"CAM,RW,LW,CM",Attacking Midfield,MF,23,2003-08-17,10.0,FRA,False,,2026-11-28
 Manchester City,Enzo Fernández,1137705,midfielders,"CAM,CDM,CM,LW",Attacking Midfield,MF,25,2001-01-17,17.0,ARG,False,,2026-11-28
 Manchester City,Ayyoub Bouaddi,1561552,midfielders,"CDM,CM,RB",Defensive Midfield,MF,19,2007-10-02,32.0,MAR,False,,2026-11-28
-Manchester City,Phil Foden,815006,midfielders,"CAM,RW,LW,ST",Attacking Midfield,MF,26,2000-05-28,47.0,ENG,False,,2026-11-28
 Manchester City,Iliman Ndiaye,965764,attackers,"RW,LW,CAM",Right Winger,FW,26,2000-03-06,7.0,SEN,False,,2026-11-28
 Manchester City,Erling Haaland,737066,attackers,ST,Centre-Forward,FW,26,2000-07-21,9.0,NOR,False,,2026-11-28
 Manchester City,Jérémy Doku,942368,attackers,"LW,CAM",Left Winger,FW,24,2002-05-27,11.0,BEL,False,,2026-11-28
 Manchester City,Allan,1721789,attackers,"RW,RM,RWB,LW",Right Winger,FW,22,2004-04-19,37.0,BRA,False,,2026-11-28
 Manchester City,Antoine Semenyo,933576,attackers,"RW,LW,ST,RM",Right Winger,FW,26,2000-01-07,42.0,GHA,True,Early December 2026,2026-11-28
+Manchester City,Phil Foden,815006,attackers,"CAM,RW,LW,ST",Attacking Midfield,FW,26,2000-05-28,47.0,ENG,False,,2026-11-28
 Manchester City,Ryan McAidoo,1680328,attackers,RW,Right Winger,FW,18,2008-06-24,56.0,ENG,False,,2026-11-28
 Liverpool,Alisson Becker,319784,keepers,GK,Goalkeeper,GK,34,1992-10-02,1.0,BRA,False,,2026-11-28
 Liverpool,Giorgi Mamardashvili,948800,keepers,GK,Goalkeeper,GK,26,2000-09-29,25.0,GEO,False,,2026-11-28
@@ -170,7 +170,7 @@ Bournemouth,António Silva,1292092,defenders,CB,Centre-Back,DF,23,2003-10-30,14.
 Bournemouth,Adam Smith,160447,defenders,RB,Right-Back,DF,35,1991-04-29,15.0,ENG,False,,2026-11-28
 Bournemouth,Bafodé Diakité,979752,defenders,CB,Centre-Back,DF,25,2001-01-06,18.0,FRA,False,,2026-11-28
 Bournemouth,Juanlu Sánchez,1158512,defenders,"RWB,RB,RM,CM",Right-Back,DF,23,2003-08-15,24.0,ESP,True,Late November 2026,2026-11-28
-Bournemouth,Max Aarons,956621,defenders,"RB,RM,LB",Right-Back,DF,26,2000-01-04,28.0,JAM,False,,2026-11-28
+Bournemouth,Max Aarons,956621,defenders,"RB,RM",Right-Back,DF,26,2000-01-04,28.0,JAM,False,,2026-11-28
 Bournemouth,Veljko Milosavljević,1666977,defenders,CB,Centre-Back,DF,19,2007-06-28,44.0,SRB,False,,2026-11-28
 Bournemouth,Lewis Cook,562724,midfielders,"CDM,CM",Defensive Midfield,MF,29,1997-02-03,4.0,ENG,False,,2026-11-28
 Bournemouth,Alex Scott,1233655,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-08-21,8.0,ENG,False,,2026-11-28
@@ -204,13 +204,13 @@ Chelsea,Marco Palestra,1473806,midfielders,"RM,RB",Right Midfield,MF,21,2005-03-
 Chelsea,Valentín Barco,1272440,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-07-23,4.0,ARG,False,,2026-11-28
 Chelsea,Cole Palmer,1096353,midfielders,"CAM,RW",Attacking Midfield,MF,24,2002-05-06,10.0,ENG,False,,2026-11-28
 Chelsea,Jordan Henderson,156008,midfielders,"CDM,CM",Defensive Midfield,MF,36,1990-06-17,14.0,ENG,False,,2026-11-28
-Chelsea,Morgan Rogers,883080,midfielders,"CAM,LW,RW,ST",Attacking Midfield,MF,24,2002-07-26,17.0,ENG,False,,2026-11-28
 Chelsea,Reece James,807729,midfielders,"CDM,RB",Defensive Midfield,MF,26,1999-12-08,24.0,ENG,True,Mid January 2027,2026-11-28
 Chelsea,Moisés Caicedo,1137668,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-11-02,25.0,ECU,False,,2026-11-28
 Chelsea,Roméo Lavia,1190867,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-01-06,45.0,BEL,False,,2026-11-28
 Chelsea,Pedro Neto,843040,attackers,"RW,LW,RWB,CAM,RM,ST",Right Winger,FW,26,2000-03-09,7.0,POR,False,,2026-11-28
 Chelsea,João Pedro,1021382,attackers,"ST,CAM",Centre-Forward,FW,25,2001-09-26,9.0,BRA,True,Late November 2026,2026-11-28
 Chelsea,Jamie Gittens,1113692,attackers,"LW,RW,LM",Left Winger,FW,22,2004-08-08,11.0,ENG,True,Doubtful,2026-11-28
+Chelsea,Morgan Rogers,883080,attackers,"CAM,LW,RW,ST",Attacking Midfield,FW,24,2002-07-26,17.0,ENG,False,,2026-11-28
 Chelsea,Danny Welbeck,113836,attackers,ST,Centre-Forward,FW,36,1990-11-26,18.0,ENG,False,,2026-11-28
 Chelsea,Emanuel Emegha,1183148,attackers,ST,Centre-Forward,FW,23,2003-02-03,22.0,NED,False,,2026-11-28
 Chelsea,Geovany Quenda,1530314,attackers,"LW,RM",Left Winger,FW,19,2007-04-30,23.0,POR,False,,2026-11-28
@@ -324,7 +324,7 @@ Hull City,Oli McBurnie,509151,attackers,ST,Centre-Forward,FW,30,1996-06-04,9.0,S
 Hull City,Mohamed Belloumi,1231090,attackers,"RW,RM,CAM",Right Winger,FW,24,2002-06-01,10.0,ALG,False,,2026-11-28
 Hull City,Abdülkadir Ömür,704138,attackers,"RW,CAM",Right Winger,FW,27,1999-06-25,33.0,TUR,False,,2026-11-28
 Hull City,Robinio Vaz,1705134,attackers,ST,Centre-Forward,FW,19,2007-02-17,47.0,FRA,False,,2026-11-28
-Hull City,Mohamed-Ali Cho,1180718,attackers,"ST,RW,LW,CAM",Centre-Forward,FW,22,2004-01-19,50.0,FRA,False,,2026-11-28
+Hull City,Mohamed-Ali Cho,1180718,attackers,"RW,ST,CAM,RM",Right Winger,FW,22,2004-01-19,50.0,FRA,False,,2026-11-28
 Newcastle United,Nick Pope,280484,keepers,GK,Goalkeeper,GK,34,1992-04-19,1.0,ENG,False,,2026-11-28
 Newcastle United,Lukás Hornícek,1186978,keepers,GK,Goalkeeper,GK,24,2002-07-13,21.0,CZE,False,,2026-11-28
 Newcastle United,Ewen Jaouen,1438570,keepers,GK,Goalkeeper,GK,20,2005-12-29,24.0,FRA,True,Early December 2026,2026-11-28
@@ -355,7 +355,7 @@ Nottingham Forest,John Victor,749834,keepers,GK,Goalkeeper,GK,30,1996-02-13,12.0
 Nottingham Forest,Matz Sels,181069,keepers,GK,Goalkeeper,GK,34,1992-02-26,26.0,BEL,False,,2026-11-28
 Nottingham Forest,Ousmane Diomande,1425182,defenders,CB,Centre-Back,DF,22,2003-12-04,2.0,CIV,False,,2026-11-28
 Nottingham Forest,Neco Williams,1078788,defenders,"LB,LWB,RB,LM",Left-Back,DF,25,2001-04-13,3.0,WAL,False,,2026-11-28
-Nottingham Forest,Murillo,1458711,defenders,"CB,LB",Centre-Back,DF,24,2002-07-04,5.0,BRA,False,,2026-11-28
+Nottingham Forest,Murillo,1458711,defenders,CB,Centre-Back,DF,24,2002-07-04,5.0,BRA,False,,2026-11-28
 Nottingham Forest,Jair Cunha,1391209,defenders,"CB,RB",Centre-Back,DF,21,2005-03-07,23.0,BRA,False,,2026-11-28
 Nottingham Forest,Nikola Milenković,766611,defenders,CB,Centre-Back,DF,29,1997-10-12,31.0,SRB,False,,2026-11-28
 Nottingham Forest,Ola Aina,682548,defenders,"RB,RWB,LB,RM,CB",Right-Back,DF,30,1996-10-08,34.0,NGA,False,,2026-11-28
@@ -365,7 +365,7 @@ Nottingham Forest,Nicolás Domínguez,827315,midfielders,"CDM,CM,LW,CAM",Defensi
 Nottingham Forest,Morgan Gibbs-White,789502,midfielders,"CAM,LM,CM,ST,LW",Attacking Midfield,MF,26,2000-01-27,10.0,ENG,False,,2026-11-28
 Nottingham Forest,Xaver Schlager,620027,midfielders,"CDM,CM",Defensive Midfield,MF,29,1997-09-28,21.0,AUT,False,,2026-11-28
 Nottingham Forest,Ryan Yates,775614,midfielders,"CDM,CM",Defensive Midfield,MF,29,1997-11-21,22.0,ENG,False,,2026-11-28
-Nottingham Forest,James McAtee,1107648,midfielders,"CDM,CM,CAM,LW,RW",Defensive Midfield,MF,24,2002-10-18,24.0,ENG,False,,2026-11-28
+Nottingham Forest,James McAtee,1107648,midfielders,"CDM,CM,CAM,RW",Defensive Midfield,MF,24,2002-10-18,24.0,ENG,False,,2026-11-28
 Nottingham Forest,Luca Netz,1155130,midfielders,"LWB,LB,LM",Left-Back,MF,23,2003-05-15,25.0,GER,False,,2026-11-28
 Nottingham Forest,Daniel Muñoz,859282,midfielders,"RWB,RB,RM",Right-Back,MF,30,1996-05-26,27.0,COL,False,,2026-11-28
 Nottingham Forest,Callum Hudson-Odoi,846383,attackers,"LW,RW",Left Winger,FW,26,2000-11-07,7.0,ENG,False,,2026-11-28
@@ -445,14 +445,14 @@ Fulham,Harrison Reed,502420,midfielders,CDM,Defensive Midfield,MF,31,1995-01-27,
 Fulham,Tom Cairney,182962,midfielders,CDM,Defensive Midfield,MF,35,1991-01-20,10.0,SCO,False,,2026-11-28
 Fulham,Hugo Larsson,1339269,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-06-27,15.0,SWE,False,,2026-11-28
 Fulham,Sander Berge,540963,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-02-14,16.0,NOR,False,,2026-11-28
-Fulham,Alex Iwobi,604785,midfielders,"CDM,LW,CM,CAM",Defensive Midfield,MF,30,1996-05-03,17.0,NGA,False,,2026-11-28
+Fulham,Alex Iwobi,604785,midfielders,"CDM,LW,CAM,CM",Defensive Midfield,MF,30,1996-05-03,17.0,NGA,False,,2026-11-28
 Fulham,Shea Charles,1281452,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-11-05,19.0,NIR,False,,2026-11-28
 Fulham,Manuel Ángel,1508427,midfielders,RM,Right Midfield,MF,22,2004-03-15,20.0,ESP,False,,2026-11-28
 Fulham,Joshua King,1422593,midfielders,"CAM,CM",Attacking Midfield,MF,19,2007-01-03,24.0,ENG,False,,2026-11-28
 Fulham,Emile Smith Rowe,889534,midfielders,CAM,Attacking Midfield,MF,26,2000-07-28,32.0,ENG,True,Late November 2026,2026-11-28
 Fulham,Gonzalo García,1413847,attackers,ST,Centre-Forward,FW,22,2004-03-24,7.0,ESP,False,,2026-11-28
 Fulham,César Palacios,1403691,attackers,LW,Left Winger,FW,22,2004-11-11,8.0,ESP,False,,2026-11-28
-Fulham,Rodrigo Muniz,1128945,attackers,"ST,LW",Centre-Forward,FW,25,2001-05-04,9.0,BRA,False,,2026-11-28
+Fulham,Rodrigo Muniz,1128945,attackers,ST,Centre-Forward,FW,25,2001-05-04,9.0,BRA,False,,2026-11-28
 Fulham,Kevin,1318400,attackers,LW,Left Winger,FW,23,2003-01-04,11.0,BRA,False,,2026-11-28
 Fulham,Oscar Bobb,1113790,attackers,"RW,LW,RM",Right Winger,FW,23,2003-07-12,14.0,NOR,False,,2026-11-28
 Fulham,Jonah Kusi-Asare,1532672,attackers,ST,Centre-Forward,FW,19,2007-07-04,18.0,SWE,False,,2026-11-28
@@ -529,18 +529,18 @@ Crystal Palace,Ben Chilwell,672469,defenders,"LB,LWB,CB",Left-Back,DF,29,1996-12
 Crystal Palace,Tyrick Mitchell,1120224,midfielders,"LWB,LM,LB",Left-Back,MF,27,1999-09-01,3.0,ENG,False,,2026-11-28
 Crystal Palace,Jefferson Lerma,466672,midfielders,"CB,CM,CDM",Centre-Back,MF,32,1994-10-25,8.0,COL,False,,2026-11-28
 Crystal Palace,Edward Nketiah,860920,midfielders,"CAM,ST,LW",Attacking Midfield,MF,27,1999-05-30,9.0,ENG,False,,2026-11-28
-Crystal Palace,Yéremi Pino,1047676,midfielders,"CAM,LW,RW",Attacking Midfield,MF,24,2002-10-20,10.0,ESP,False,,2026-11-28
+Crystal Palace,Yéremi Pino,1047676,midfielders,"CAM,LW,RW,LM",Attacking Midfield,MF,24,2002-10-20,10.0,ESP,False,,2026-11-28
 Crystal Palace,Zavier Gozo,1455818,midfielders,"RWB,RM,RW,CAM",Right-Back,MF,19,2007-03-22,12.0,USA,False,,2026-11-28
-Crystal Palace,Daichi Kamada,621515,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,30,1996-08-05,18.0,JPN,False,,2026-11-28
+Crystal Palace,Daichi Kamada,621515,midfielders,"CDM,CM,CAM,RW",Defensive Midfield,MF,30,1996-08-05,18.0,JPN,False,,2026-11-28
 Crystal Palace,Will Hughes,295067,midfielders,"CDM,CM",Defensive Midfield,MF,31,1995-04-17,19.0,ENG,False,,2026-11-28
 Crystal Palace,Adam Wharton,1296650,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-02-06,20.0,ENG,False,,2026-11-28
 Crystal Palace,Quinten Timber,970563,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,25,2001-06-17,23.0,NED,False,,2026-11-28
 Crystal Palace,Darío Osorio,1329007,midfielders,"RWB,RM,CAM,RW,LW",Right-Back,MF,22,2004-01-24,24.0,CHI,False,,2026-11-28
-Crystal Palace,Anan Khalaili,1477878,midfielders,"RWB,RM,RW,RB",Right-Back,MF,22,2004-09-03,25.0,ISR,False,,2026-11-28
+Crystal Palace,Anan Khalaili,1477878,midfielders,"RWB,RM,RW",Right-Back,MF,22,2004-09-03,25.0,ISR,False,,2026-11-28
 Crystal Palace,Cheick Oumar Doucouré,951954,midfielders,CDM,Defensive Midfield,MF,26,2000-01-08,28.0,MLI,False,,2026-11-28
 Crystal Palace,Óscar Mingueza,952095,midfielders,"RM,LM,RWB,LWB,LB",Right Midfield,MF,27,1999-05-13,30.0,ESP,False,,2026-11-28
 Crystal Palace,Ismaïla Sarr,771294,attackers,"CAM,RW,LW,ST",Attacking Midfield,FW,28,1998-02-25,7.0,SEN,True,Late November 2026,2026-11-28
-Crystal Palace,Dwight McNeil,939542,attackers,"RW,CAM,LW",Right Winger,FW,27,1999-11-22,11.0,ENG,False,,2026-11-28
+Crystal Palace,Dwight McNeil,939542,attackers,"RW,LW,CAM",Right Winger,FW,27,1999-11-22,11.0,ENG,False,,2026-11-28
 Crystal Palace,Jean-Philippe Mateta,706297,attackers,ST,Centre-Forward,FW,29,1997-06-28,14.0,FRA,False,,2026-11-28
 Crystal Palace,Jørgen Strand Larsen,821100,attackers,ST,Centre-Forward,FW,26,2000-02-06,22.0,NOR,False,,2026-11-28
 Crystal Palace,Evann Guessand,1087966,attackers,"CAM,ST,RW,LW",Attacking Midfield,FW,25,2001-07-01,29.0,CIV,False,,2026-11-28
