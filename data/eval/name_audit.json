@@ -1575,11 +1575,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 569,
+   "total": 570,
    "exact": 501,
    "rule": 24,
    "ambiguous": 2,
-   "orphan": 44,
+   "orphan": 45,
    "orphans": [
     {
      "squad": "Nacional",
@@ -1609,6 +1609,11 @@
     {
      "squad": "Arouca",
      "name": "Ivan Martínez",
+     "starts": 1
+    },
+    {
+     "squad": "Vit. Guimarães",
+     "name": "Tomás Ferreira Rodrigues",
      "starts": 1
     },
     {
@@ -1700,11 +1705,6 @@
      "squad": "Alverca",
      "name": "André Paulo",
      "starts": 0
-    },
-    {
-     "squad": "Santa Clara",
-     "name": "Frederico Silva",
-     "starts": 0
     }
    ]
   },
@@ -1795,8 +1795,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 325,
-   "exact": 325,
+   "total": 328,
+   "exact": 328,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1814,7 +1814,7 @@
   "s365_ratings": {
    "total": 444,
    "exact": 437,
-   "rule": 4,
+   "rule": 5,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
