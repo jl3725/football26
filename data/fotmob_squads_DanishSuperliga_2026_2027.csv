@@ -11,7 +11,7 @@ FC Midtjylland,Martin Erlić,616170,defenders,CB,Centre-Back,DF,28,1998-01-24,6.
 FC Midtjylland,Beni Junior,1601931,defenders,LB,Left-Back,DF,21,2005-05-13,15.0,CIV,False,,2026-11-29
 FC Midtjylland,Mads Bech,659018,defenders,CB,Centre-Back,DF,27,1999-01-07,22.0,DEN,False,,2026-11-29
 FC Midtjylland,Abdou Aziz Ndiaye,1687775,defenders,CB,Centre-Back,DF,21,2005-11-18,34.0,SEN,False,,2026-11-29
-FC Midtjylland,Philip Billing,532743,midfielders,"CDM,CM,RWB",Defensive Midfield,MF,30,1996-06-11,8.0,DEN,True,Early December 2026,2026-11-29
+FC Midtjylland,Philip Billing,532743,midfielders,"CDM,CM,RWB",Defensive Midfield,MF,30,1996-06-11,8.0,DEN,False,,2026-11-29
 FC Midtjylland,Pedro Bravo,1272272,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-11-26,19.0,COL,False,,2026-11-29
 FC Midtjylland,Hyun-Seok Hong,925345,midfielders,"CAM,ST,CM,RW",Attacking Midfield,MF,27,1999-06-16,20.0,KOR,False,,2026-11-29
 FC Midtjylland,Denil Castillo,1477417,midfielders,"CM,CAM,CDM,RW",Central Midfield,MF,22,2004-03-24,21.0,ECU,True,Early December 2026,2026-11-29
@@ -40,7 +40,7 @@ FC København,Junnosuke Suzuki,1337765,defenders,"CB,RB,LB",Centre-Back,DF,23,20
 FC København,Birger Meling,566681,defenders,"LB,RB,LWB",Left-Back,DF,31,1994-12-17,24.0,NOR,False,,2026-11-29
 FC København,Magnus Mattsson,875306,midfielders,CM,Central Midfield,MF,27,1999-02-25,8.0,DEN,True,Day to day,2026-11-29
 FC København,Mohamed Elyounoussi,261936,midfielders,"CAM,RW,LW,ST,RM,CM",Attacking Midfield,MF,32,1994-08-04,10.0,NOR,False,,2026-11-29
-FC København,Rodrigo Huescas,1244640,midfielders,RWB,Right-Back,MF,23,2003-09-18,13.0,MEX,False,,2026-11-29
+FC København,Rodrigo Huescas,1244640,midfielders,"RWB,RW",Right-Back,MF,23,2003-09-18,13.0,MEX,False,,2026-11-29
 FC København,Mads Madsen,775246,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,28,1998-01-14,21.0,DEN,False,,2026-11-29
 FC København,Thomas Delaney,170218,midfielders,"CM,CDM",Central Midfield,MF,35,1991-09-03,27.0,DEN,False,,2026-11-29
 FC København,Hunor Németh,1593435,midfielders,"CM,CDM,CAM,RW",Central Midfield,MF,19,2007-03-16,28.0,HUN,False,,2026-11-29
@@ -55,14 +55,14 @@ FC København,Geovanni Vianney,1901848,attackers,ST,Centre-Forward,FW,19,2007-09
 Viborg,Lucas Lund Pedersen,952304,keepers,GK,Goalkeeper,GK,26,2000-03-19,1.0,DEN,False,,2026-11-29
 Viborg,Kasper Kiilerich,1333333,keepers,GK,Goalkeeper,GK,21,2005-11-22,20.0,DEN,False,,2026-11-29
 Viborg,Mohamed Riahi,2019796,defenders,,Centre-Back,DF,20,2005-12-21,2.0,TUN,True,Day to day,2026-11-29
-Viborg,Valgeir Lunddal,937078,defenders,RWB,Right-Back,DF,25,2001-09-24,3.0,ISL,False,,2026-11-29
+Viborg,Valgeir Lunddal,937078,defenders,RWB,Right-Back,DF,25,2001-09-24,3.0,ISL,True,Late December 2026,2026-11-29
 Viborg,Lukas Kirkegaard,1517340,defenders,CB,Centre-Back,DF,21,2005-08-31,4.0,DEN,False,,2026-11-29
 Viborg,Žan Zaletel,1050895,defenders,CB,Centre-Back,DF,27,1999-09-16,5.0,SVN,False,,2026-11-29
 Viborg,Oliver Bundgaard Kristensen,1034139,defenders,LB,Left-Back,DF,25,2001-06-15,23.0,DEN,False,,2026-11-29
 Viborg,Daniel Anyembe,754437,defenders,CB,Centre-Back,DF,28,1998-07-22,24.0,KEN,False,,2026-11-29
 Viborg,Hjalte Bidstrup,1593370,defenders,RB,Right-Back,DF,20,2006-02-15,26.0,DEN,False,,2026-11-29
 Viborg,Emil Monrad,1896633,defenders,,Centre-Back,DF,18,2008-04-05,38.0,DEN,False,,2026-11-29
-Viborg,Mads Søndergaard,1179673,midfielders,"CM,LM",Central Midfield,MF,23,2002-12-26,6.0,DEN,False,,2026-11-29
+Viborg,Mads Søndergaard,1179673,midfielders,CM,Central Midfield,MF,23,2002-12-26,6.0,DEN,False,,2026-11-29
 Viborg,Asker Beck,1353002,midfielders,CM,Central Midfield,MF,23,2003-07-07,8.0,DEN,False,,2026-11-29
 Viborg,Jeppe Grønning,165547,midfielders,"CM,CDM",Central Midfield,MF,35,1991-05-24,13.0,DEN,False,,2026-11-29
 Viborg,Ruben Kristensen Alte,1172556,midfielders,"LW,CAM,CM",Left Winger,MF,26,2000-02-28,18.0,NOR,False,,2026-11-29
@@ -71,7 +71,7 @@ Viborg,Frederik Damkjer,1562725,midfielders,RB,Right-Back,MF,19,2007-07-31,33.0,
 Viborg,Philip Keller,1861009,midfielders,RW,Right Winger,MF,18,2008-01-22,34.0,DEN,False,,2026-11-29
 Viborg,Yonis Njoh,1524650,attackers,LM,Left Midfield,FW,22,2004-01-17,7.0,FRA,True,Day to day,2026-11-29
 Viborg,Tim Freriks,934964,attackers,ST,Centre-Forward,FW,28,1998-10-02,9.0,NED,True,Day to day,2026-11-29
-Viborg,Sami Jalal Karchoud,1401331,attackers,"RW,LW,ST,RM",Right Winger,FW,22,2004-08-08,10.0,DEN,False,,2026-11-29
+Viborg,Sami Jalal Karchoud,1401331,attackers,"RW,LW",Right Winger,FW,22,2004-08-08,10.0,DEN,False,,2026-11-29
 Viborg,Charly Horneman,1382135,attackers,"LW,RW",Left Winger,FW,22,2004-03-21,11.0,DEN,False,,2026-11-29
 Viborg,Dorian Hanza,1312559,attackers,ST,Centre-Forward,FW,25,2001-05-12,19.0,EQG,False,,2026-11-29
 Viborg,Giulio,1905639,attackers,LW,Left Winger,FW,21,2005-05-10,25.0,BRA,False,,2026-11-29
@@ -120,7 +120,7 @@ Brøndby IF,Lukas Larsen,1681833,defenders,"LB,RB,LM",Left-Back,DF,20,2006-03-11
 Brøndby IF,Raphael Canut,1950851,defenders,CB,Centre-Back,DF,17,2009-03-31,37.0,DEN,False,,2026-11-29
 Brøndby IF,Daniel Wass,74169,midfielders,"CDM,CM",Defensive Midfield,MF,37,1989-05-31,10.0,DEN,False,,2026-11-29
 Brøndby IF,Casper Winther,1099641,midfielders,"CM,CDM",Central Midfield,MF,23,2003-02-11,15.0,DEN,False,,2026-11-29
-Brøndby IF,Max Ejdum,1389698,midfielders,"CDM,RM,CAM,LM",Defensive Midfield,MF,22,2004-10-15,18.0,DEN,False,,2026-11-29
+Brøndby IF,Max Ejdum,1389698,midfielders,"CDM,RM,LW,LM,RW",Defensive Midfield,MF,22,2004-10-15,18.0,DEN,False,,2026-11-29
 Brøndby IF,Sho Fukuda,1451137,midfielders,"RM,ST",Right Midfield,MF,25,2001-03-23,19.0,JPN,False,,2026-11-29
 Brøndby IF,Mads Frøkjær-Jensen,949266,midfielders,"CAM,RW,RM",Attacking Midfield,MF,27,1999-07-29,29.0,DEN,False,,2026-11-29
 Brøndby IF,Bartosz Slisz,742332,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-03-29,99.0,POL,False,,2026-11-29
@@ -131,6 +131,37 @@ Brøndby IF,Emmanuel Dennis,769673,attackers,ST,Centre-Forward,FW,29,1997-11-15,
 Brøndby IF,Marcus Younis,1432615,attackers,RW,Right Winger,FW,21,2005-07-03,21.0,AUS,False,,2026-11-29
 Brøndby IF,Jacob Ambæk,1717020,attackers,ST,Centre-Forward,FW,18,2008-03-28,38.0,DEN,False,,2026-11-29
 Brøndby IF,Oskar Fenger,1830727,attackers,ST,Centre-Forward,FW,18,2008-03-07,51.0,DEN,False,,2026-11-29
+AC Horsens,Matej Delač,142208,keepers,GK,Goalkeeper,GK,34,1992-08-20,1.0,CRO,False,,2026-11-29
+AC Horsens,Dennis Smarsch,884906,keepers,GK,Goalkeeper,GK,27,1999-01-14,23.0,GER,False,,2026-11-29
+AC Horsens,Anders Hoff,1164982,keepers,GK,Goalkeeper,GK,23,2003-09-04,31.0,DEN,False,,2026-11-29
+AC Horsens,Anestis Tricholidis,1946610,defenders,CB,Centre-Back,DF,16,2010-05-28,,NOR,False,,2026-11-29
+AC Horsens,Christian Vestergaard,1103794,defenders,CB,Centre-Back,DF,25,2001-03-26,3.0,DEN,True,Mid April 2027,2026-11-29
+AC Horsens,Jakob Bonde,288832,defenders,"CB,CM,ST,CAM",Centre-Back,DF,32,1993-12-29,6.0,DEN,False,,2026-11-29
+AC Horsens,Ivan Miličević,1179167,defenders,LB,Left-Back,DF,28,1998-07-16,7.0,BIH,False,,2026-11-29
+AC Horsens,Valassina Diomande,1910146,defenders,"CB,LB",Centre-Back,DF,19,2007-10-19,12.0,CIV,False,,2026-11-29
+AC Horsens,Ole Kolskogen,842807,defenders,CB,Centre-Back,DF,25,2001-01-20,24.0,NOR,True,Day to day,2026-11-29
+AC Horsens,Victor Pálsson,161937,defenders,"RB,CB",Right-Back,DF,35,1991-04-30,26.0,ISL,False,,2026-11-29
+AC Horsens,Alagie Saine,1433735,defenders,"CB,LB",Centre-Back,DF,23,2003-01-20,28.0,GAM,False,,2026-11-29
+AC Horsens,Seniko Doua,1434456,defenders,RB,Right-Back,DF,25,2001-11-01,30.0,CIV,False,,2026-11-29
+AC Horsens,Mikkel Kupijbida,1804003,defenders,CB,Centre-Back,DF,18,2008-02-07,35.0,DEN,False,,2026-11-29
+AC Horsens,Anton Mandrup,1643765,defenders,LB,Left-Back,DF,18,2008-02-14,39.0,DEN,False,,2026-11-29
+AC Horsens,Andreas Bruus,821101,midfielders,RM,Right Midfield,MF,27,1999-01-16,5.0,DEN,False,,2026-11-29
+AC Horsens,Julius Madsen,1193683,midfielders,"CAM,LWB",Attacking Midfield,MF,23,2003-08-01,14.0,DEN,False,,2026-11-29
+AC Horsens,Abdul Moro,1669408,midfielders,CDM,Defensive Midfield,MF,20,2006-05-05,16.0,GHA,False,,2026-11-29
+AC Horsens,Adam Herdonsson,1385819,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-04-07,17.0,SWE,False,,2026-11-29
+AC Horsens,Karlo Lusavec,1511009,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-10-30,20.0,CRO,False,,2026-11-29
+AC Horsens,Frederik Brandhof,529645,midfielders,CM,Central Midfield,MF,30,1996-07-05,29.0,DEN,False,,2026-11-29
+AC Horsens,Abdoulaye Gouba,1916547,midfielders,,Central Midfield,MF,19,2007-01-31,37.0,MLI,False,,2026-11-29
+AC Horsens,Omar Jarju,1609552,attackers,,Centre-Forward,FW,21,2005-08-18,,GAM,False,,2026-11-29
+AC Horsens,Kelvin Ehibhatiomhan,1188049,attackers,ST,Centre-Forward,FW,23,2003-04-23,11.0,ENG,False,,2026-11-29
+AC Horsens,Adrian Justinussen,652278,attackers,"ST,LW",Centre-Forward,FW,28,1998-07-21,15.0,FRO,False,,2026-11-29
+AC Horsens,Julius Körkkö,1489961,attackers,"ST,RW",Centre-Forward,FW,20,2006-07-03,18.0,FIN,False,,2026-11-29
+AC Horsens,Jimi Tauriainen,1188035,attackers,"LW,RW",Left Winger,FW,22,2004-03-09,19.0,FIN,False,,2026-11-29
+AC Horsens,John Batigi,1669515,attackers,"RW,ST,LW",Right Winger,FW,20,2006-06-24,22.0,GHA,False,,2026-11-29
+AC Horsens,Fallou Sene,1639458,attackers,ST,Centre-Forward,FW,22,2004-08-21,25.0,SEN,False,,2026-11-29
+AC Horsens,Yamirou Ouorou,1729323,attackers,"RW,LW,RM",Right Winger,FW,20,2006-06-12,27.0,BEN,False,,2026-11-29
+AC Horsens,Ismaila Ceesay,2189374,attackers,,Centre-Forward,FW,18,2008-06-11,40.0,GAM,False,,2026-11-29
+AC Horsens,Kingsley Bimpong,2263510,attackers,RW,Right Winger,FW,19,2007-08-25,41.0,GHA,False,,2026-11-29
 OB,Martin Hansen,47532,keepers,GK,Goalkeeper,GK,36,1990-06-15,1.0,DEN,False,,2026-11-29
 OB,Viljar Myhra,440324,keepers,GK,Goalkeeper,GK,30,1996-07-21,16.0,NOR,False,,2026-11-29
 OB,Marcus Eskildsen,1735770,keepers,,Goalkeeper,GK,18,2007-12-03,27.0,DEN,False,,2026-11-29
@@ -152,44 +183,13 @@ OB,Nikolaj Juul-Sandberg,1653810,midfielders,"CM,CDM,RM",Central Midfield,MF,20,
 OB,Vitus Friis,1813670,midfielders,,Central Midfield,MF,19,2007-03-31,21.0,DEN,False,,2026-11-29
 OB,Ismahila Ouédraogo,1261814,midfielders,"CM,CDM",Central Midfield,MF,27,1999-11-05,22.0,BFA,False,,2026-11-29
 OB,William Martin,1645915,midfielders,CM,Central Midfield,MF,19,2007-04-23,23.0,DEN,True,Day to day,2026-11-29
-OB,Topi Keskinen,1261804,attackers,"LW,LM,CAM,RW,ST",Left Winger,FW,23,2003-03-07,9.0,FIN,False,,2026-11-29
+OB,Topi Keskinen,1261804,attackers,"LW,LM,RW,CAM,ST",Left Winger,FW,23,2003-03-07,9.0,FIN,False,,2026-11-29
 OB,Jona Niemiec,1288333,attackers,ST,Centre-Forward,FW,25,2001-09-19,11.0,GER,True,Day to day,2026-11-29
 OB,Christian Gammelgaard,1305769,attackers,"RW,ST,CM,RM",Right Winger,FW,23,2003-03-10,14.0,DEN,False,,2026-11-29
 OB,Noah Ganaus,1338994,attackers,ST,Centre-Forward,FW,25,2001-01-19,17.0,GER,False,,2026-11-29
 OB,Alexander Ahl Holmström,965327,attackers,ST,Centre-Forward,FW,27,1999-04-04,18.0,SWE,False,,2026-11-29
 OB,Lasse Legolas,1881331,attackers,ST,Centre-Forward,FW,19,2007-02-08,26.0,DEN,False,,2026-11-29
 OB,Jay-Roy Grot,666957,attackers,ST,Centre-Forward,FW,28,1998-03-13,31.0,SUR,False,,2026-11-29
-AC Horsens,Matej Delač,142208,keepers,GK,Goalkeeper,GK,34,1992-08-20,1.0,CRO,False,,2026-11-29
-AC Horsens,Dennis Smarsch,884906,keepers,GK,Goalkeeper,GK,27,1999-01-14,23.0,GER,False,,2026-11-29
-AC Horsens,Anders Hoff,1164982,keepers,GK,Goalkeeper,GK,23,2003-09-04,31.0,DEN,False,,2026-11-29
-AC Horsens,Anestis Tricholidis,1946610,defenders,CB,Centre-Back,DF,16,2010-05-28,,NOR,False,,2026-11-29
-AC Horsens,Christian Vestergaard,1103794,defenders,CB,Centre-Back,DF,25,2001-03-26,3.0,DEN,True,Mid April 2027,2026-11-29
-AC Horsens,Ivan Miličević,1179167,defenders,LB,Left-Back,DF,28,1998-07-16,7.0,BIH,False,,2026-11-29
-AC Horsens,Valassina Diomande,1910146,defenders,"CB,LB",Centre-Back,DF,19,2007-10-19,12.0,CIV,False,,2026-11-29
-AC Horsens,Ole Kolskogen,842807,defenders,CB,Centre-Back,DF,25,2001-01-20,24.0,NOR,True,Day to day,2026-11-29
-AC Horsens,Victor Pálsson,161937,defenders,"RB,CB",Right-Back,DF,35,1991-04-30,26.0,ISL,False,,2026-11-29
-AC Horsens,Alagie Saine,1433735,defenders,"CB,LB",Centre-Back,DF,23,2003-01-20,28.0,GAM,False,,2026-11-29
-AC Horsens,Seniko Doua,1434456,defenders,RB,Right-Back,DF,25,2001-11-01,30.0,CIV,False,,2026-11-29
-AC Horsens,Mikkel Kupijbida,1804003,defenders,CB,Centre-Back,DF,18,2008-02-07,35.0,DEN,False,,2026-11-29
-AC Horsens,Anton Mandrup,1643765,defenders,LB,Left-Back,DF,18,2008-02-14,39.0,DEN,False,,2026-11-29
-AC Horsens,Andreas Bruus,821101,midfielders,RM,Right Midfield,MF,27,1999-01-16,5.0,DEN,False,,2026-11-29
-AC Horsens,Jakob Bonde,288832,midfielders,"CB,CM,ST,CAM",Centre-Back,MF,32,1993-12-29,6.0,DEN,False,,2026-11-29
-AC Horsens,Julius Madsen,1193683,midfielders,"CAM,LWB",Attacking Midfield,MF,23,2003-08-01,14.0,DEN,False,,2026-11-29
-AC Horsens,Abdul Moro,1669408,midfielders,CDM,Defensive Midfield,MF,20,2006-05-05,16.0,GHA,False,,2026-11-29
-AC Horsens,Adam Herdonsson,1385819,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-04-07,17.0,SWE,False,,2026-11-29
-AC Horsens,Karlo Lusavec,1511009,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-10-30,20.0,CRO,False,,2026-11-29
-AC Horsens,Frederik Brandhof,529645,midfielders,CM,Central Midfield,MF,30,1996-07-05,29.0,DEN,False,,2026-11-29
-AC Horsens,Abdoulaye Gouba,1916547,midfielders,,Central Midfield,MF,19,2007-01-31,37.0,MLI,False,,2026-11-29
-AC Horsens,Omar Jarju,1609552,attackers,,Centre-Forward,FW,21,2005-08-18,,GAM,False,,2026-11-29
-AC Horsens,Kelvin Ehibhatiomhan,1188049,attackers,ST,Centre-Forward,FW,23,2003-04-23,11.0,ENG,False,,2026-11-29
-AC Horsens,Adrian Justinussen,652278,attackers,"ST,LW",Centre-Forward,FW,28,1998-07-21,15.0,FRO,False,,2026-11-29
-AC Horsens,Julius Körkkö,1489961,attackers,"ST,RW",Centre-Forward,FW,20,2006-07-03,18.0,FIN,False,,2026-11-29
-AC Horsens,Jimi Tauriainen,1188035,attackers,"LW,RW",Left Winger,FW,22,2004-03-09,19.0,FIN,False,,2026-11-29
-AC Horsens,John Batigi,1669515,attackers,"RW,ST,LW",Right Winger,FW,20,2006-06-24,22.0,GHA,False,,2026-11-29
-AC Horsens,Fallou Sene,1639458,attackers,ST,Centre-Forward,FW,22,2004-08-21,25.0,SEN,False,,2026-11-29
-AC Horsens,Yamirou Ouorou,1729323,attackers,"RW,LW,RM",Right Winger,FW,20,2006-06-12,27.0,BEN,False,,2026-11-29
-AC Horsens,Ismaila Ceesay,2189374,attackers,,Centre-Forward,FW,18,2008-06-11,40.0,GAM,False,,2026-11-29
-AC Horsens,Kingsley Bimpong,2263510,attackers,RW,Right Winger,FW,19,2007-08-25,41.0,GHA,False,,2026-11-29
 AGF,Jesper Hansen,25329,keepers,GK,Goalkeeper,GK,41,1985-03-31,1.0,DEN,False,,2026-11-29
 AGF,Mads Hedenstad Christiansen,855890,keepers,GK,Goalkeeper,GK,26,2000-10-21,21.0,NOR,False,,2026-11-29
 AGF,Daníel Grétarsson,289237,defenders,"CB,LB",Centre-Back,DF,31,1995-10-02,3.0,ISL,False,,2026-11-29
@@ -200,17 +200,17 @@ AGF,Colin Rösler,962074,defenders,CB,Centre-Back,DF,26,2000-04-22,25.0,NOR,Fals
 AGF,Luka Callø,1637630,defenders,CB,Centre-Back,DF,20,2006-05-10,33.0,DEN,False,,2026-11-29
 AGF,Mouhammade Camara,2093305,defenders,CB,Centre-Back,DF,19,2007-03-28,44.0,MLI,False,,2026-11-29
 AGF,Magnus Knudsen,1025560,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-06-15,4.0,NOR,False,,2026-11-29
-AGF,Nicolai Poulsen,392809,midfielders,CM,Central Midfield,MF,33,1993-08-15,6.0,DEN,False,,2026-11-29
+AGF,Nicolai Poulsen,392809,midfielders,CM,Central Midfield,MF,33,1993-08-15,6.0,DEN,True,Late December 2026,2026-11-29
 AGF,Markus Solbakken,742410,midfielders,"CDM,CM",Defensive Midfield,MF,26,2000-07-25,7.0,NOR,False,,2026-11-29
 AGF,Sebastian Jørgensen,954929,midfielders,"RW,CAM",Right Winger,MF,26,2000-06-08,8.0,DEN,False,,2026-11-29
-AGF,Kristian Arnstad,1053293,midfielders,"LW,CDM,CM,CAM",Left Winger,MF,23,2003-09-07,10.0,NOR,False,,2026-11-29
+AGF,Kristian Arnstad,1053293,midfielders,"CDM,LW,CM,CAM",Defensive Midfield,MF,23,2003-09-07,10.0,NOR,False,,2026-11-29
 AGF,Gift Links,787031,midfielders,"LM,RM,LWB,RWB",Left Midfield,MF,28,1998-10-02,11.0,RSA,False,,2026-11-29
 AGF,Jens Jønsson,274334,midfielders,"CDM,CM",Defensive Midfield,MF,33,1993-01-10,16.0,DEN,False,,2026-11-29
 AGF,Kevin Yakob,941579,midfielders,"CM,CDM",Central Midfield,MF,26,2000-10-10,17.0,IRQ,True,Day to day,2026-11-29
 AGF,Callum McCowatt,848352,midfielders,"CAM,CM,RW,ST,CDM,LW",Attacking Midfield,MF,27,1999-04-30,18.0,NZL,False,,2026-11-29
 AGF,Oskar Haugstrup,1735790,midfielders,CM,Central Midfield,MF,19,2007-06-16,22.0,DEN,False,,2026-11-29
 AGF,Mikael Anderson,723695,midfielders,"CAM,LW,RW,RWB",Attacking Midfield,MF,28,1998-07-01,23.0,ISL,False,,2026-11-29
-AGF,Jacob Andersen,1258304,midfielders,"RWB,CB,LWB,RM",Right-Back,MF,22,2004-01-26,26.0,DEN,False,,2026-11-29
+AGF,Jacob Andersen,1258304,midfielders,"RWB,CB,LM",Right-Back,MF,22,2004-01-26,26.0,DEN,False,,2026-11-29
 AGF,Rasmus Carstensen,1026834,midfielders,"RM,RWB",Right Midfield,MF,26,2000-11-10,29.0,DEN,False,,2026-11-29
 AGF,Tobias Bech,981047,midfielders,"CAM,RW,ST",Attacking Midfield,MF,24,2002-02-19,31.0,DEN,False,,2026-11-29
 AGF,Frederik Emmery,1645317,midfielders,"LWB,LM",Left-Back,MF,19,2006-12-25,39.0,DEN,False,,2026-11-29
@@ -246,7 +246,7 @@ Randers FC,Paul Izzo,302176,keepers,GK,Goalkeeper,GK,31,1995-01-06,1.0,AUS,True,
 Randers FC,Mert Demirci,1791160,keepers,,Goalkeeper,GK,23,2003-10-23,22.0,NED,False,,2026-11-29
 Randers FC,Jannich Storch,215495,keepers,GK,Goalkeeper,GK,33,1993-05-12,32.0,DEN,False,,2026-11-29
 Randers FC,Lucas Lissens,1131988,defenders,"RB,CB",Right-Back,DF,25,2001-07-25,2.0,BEL,True,Early January 2027,2026-11-29
-Randers FC,Daniel Høegh,172768,defenders,CB,Centre-Back,DF,35,1991-01-06,3.0,DEN,False,,2026-11-29
+Randers FC,Daniel Høegh,172768,defenders,CB,Centre-Back,DF,35,1991-01-06,3.0,DEN,True,Late December 2026,2026-11-29
 Randers FC,Wessel Dammers,560853,defenders,CB,Centre-Back,DF,31,1995-03-01,4.0,NED,True,Day to day,2026-11-29
 Randers FC,Oliver Jones,1415942,defenders,CB,Centre-Back,DF,23,2003-02-06,5.0,AUS,False,,2026-11-29
 Randers FC,Martin André Sjølstad,937242,defenders,"LW,LB,LWB",Left Winger,DF,26,2000-07-09,15.0,NOR,False,,2026-11-29
@@ -257,16 +257,16 @@ Randers FC,Simon Stüker,1780090,defenders,"RB,LB",Right-Back,DF,19,2007-04-23,2
 Randers FC,Felix Sommer,1988823,defenders,CB,Centre-Back,DF,17,2009-05-25,31.0,DEN,False,,2026-11-29
 Randers FC,Nikolas Dyhr,942363,defenders,"LB,CB",Left-Back,DF,25,2001-06-18,44.0,DEN,False,,2026-11-29
 Randers FC,John Björkengren,838494,midfielders,"CM,CDM",Central Midfield,MF,27,1998-12-09,6.0,SWE,False,,2026-11-29
-Randers FC,Mike Themsen,1614318,midfielders,"CAM,LW,RW,LM",Attacking Midfield,MF,20,2006-03-01,7.0,DEN,False,,2026-11-29
+Randers FC,Mike Themsen,1614318,midfielders,"CAM,LW,RW,LM,RM",Attacking Midfield,MF,20,2006-03-01,7.0,DEN,False,,2026-11-29
 Randers FC,Laurits Raun Pedersen,1463682,midfielders,"CDM,CM",Defensive Midfield,MF,20,2006-01-25,8.0,DEN,False,,2026-11-29
-Randers FC,Elies Mahmoud,1184685,midfielders,"RW,RM,CAM",Right Winger,MF,25,2001-02-10,11.0,FRA,False,,2026-11-29
+Randers FC,Elies Mahmoud,1184685,midfielders,"RW,RM,CAM,ST",Right Winger,MF,25,2001-02-10,11.0,FRA,False,,2026-11-29
 Randers FC,Frederik Lauenborg,525592,midfielders,CDM,Defensive Midfield,MF,29,1997-05-18,14.0,DEN,True,Day to day,2026-11-29
 Randers FC,Mathias Greve,553554,midfielders,"LM,CAM,CDM,CM",Left Midfield,MF,31,1995-02-11,17.0,DEN,False,,2026-11-29
-Randers FC,Axel Henriksson,1239553,midfielders,"ST,CM",Centre-Forward,MF,24,2002-04-16,21.0,SWE,False,,2026-11-29
+Randers FC,Axel Henriksson,1239553,midfielders,"ST,CM",Centre-Forward,MF,24,2002-04-16,21.0,SWE,True,Late December 2026,2026-11-29
 Randers FC,Ousseynou Fall Seck,1792258,midfielders,RM,Right Midfield,MF,19,2007-06-22,25.0,SEN,False,,2026-11-29
 Randers FC,Hector Lux,1800982,midfielders,CM,Central Midfield,MF,17,2009-03-29,26.0,DEN,False,,2026-11-29
 Randers FC,Amady Camara,1515220,midfielders,RM,Right Midfield,MF,21,2005-05-28,36.0,MLI,False,,2026-11-29
-Randers FC,Warren Caddy,630488,attackers,ST,Centre-Forward,FW,29,1997-04-09,10.0,MAD,False,,2026-11-29
+Randers FC,Warren Caddy,630488,attackers,ST,Centre-Forward,FW,29,1997-04-09,10.0,MAD,True,Early December 2026,2026-11-29
 Randers FC,Mohamed Sankoh,1116945,attackers,ST,Centre-Forward,FW,23,2003-10-16,30.0,NED,False,,2026-11-29
 Randers FC,Cyril Edudzi,1756868,attackers,"LW,ST",Left Winger,FW,20,2006-01-15,33.0,GHA,False,,2026-11-29
 Randers FC,Kasper Junker,437889,attackers,ST,Centre-Forward,FW,32,1994-03-05,77.0,DEN,False,,2026-11-29
@@ -288,10 +288,10 @@ Lyngby,Simon Colyn,975446,midfielders,"LM,ST",Left Midfield,MF,24,2002-03-23,7.0
 Lyngby,Mathias Hebo,539586,midfielders,"CM,CDM",Central Midfield,MF,31,1995-08-02,8.0,DEN,False,,2026-11-29
 Lyngby,Lauge Sandgrav,1218237,midfielders,"CM,LM",Central Midfield,MF,22,2004-09-16,14.0,DEN,False,,2026-11-29
 Lyngby,Zidan Sertdemir,1282005,midfielders,"CM,CAM",Central Midfield,MF,21,2005-02-04,16.0,DEN,False,,2026-11-29
+Lyngby,William Steindorsson,1437455,midfielders,RB,Right-Back,MF,21,2005-04-21,17.0,DEN,False,,2026-11-29
 Lyngby,Jens Jakob Thomasen,543295,midfielders,CM,Central Midfield,MF,30,1996-06-25,18.0,DEN,False,,2026-11-29
 Lyngby,Gustav Fraulo,1436905,midfielders,"RM,LM",Right Midfield,MF,21,2005-04-23,19.0,DEN,False,,2026-11-29
 Lyngby,Ísak Thorvaldsson,1093043,attackers,ST,Centre-Forward,FW,25,2001-05-01,10.0,ISL,False,,2026-11-29
-Lyngby,William Steindorsson,1437455,attackers,ST,Centre-Forward,FW,21,2005-04-21,17.0,DEN,False,,2026-11-29
 Lyngby,Sanders Ngabo,1290433,attackers,LW,Left Winger,FW,22,2004-07-04,22.0,DEN,False,,2026-11-29
 Lyngby,Frederik Gytkjær,359361,attackers,ST,Centre-Forward,FW,33,1993-03-16,26.0,DEN,False,,2026-11-29
 Lyngby,Markus Anderson,1537807,attackers,"ST,LW",Centre-Forward,FW,22,2003-12-11,35.0,USA,False,,2026-11-29
@@ -302,7 +302,7 @@ Sønderjyske,Berkant Bayrak,1410697,keepers,GK,Goalkeeper,GK,21,2005-01-28,27.0,
 Sønderjyske,Alexander Munksgaard,659281,defenders,"RB,RWB,RM",Right-Back,DF,28,1997-12-13,3.0,DEN,False,,2026-11-29
 Sønderjyske,Rúnar Sigurgeirsson,937010,defenders,LM,Left Midfield,DF,26,1999-12-28,5.0,ISL,False,,2026-11-29
 Sønderjyske,Maxime Soulas,878832,defenders,CB,Centre-Back,DF,27,1999-05-19,12.0,FRA,False,,2026-11-29
-Sønderjyske,Pachanga Kristensen,1576706,defenders,"CB,LB",Centre-Back,DF,19,2006-12-07,19.0,DEN,False,,2026-11-29
+Sønderjyske,Pachanga Kristensen,1576706,defenders,"LB,CB",Left-Back,DF,19,2006-12-07,19.0,DEN,False,,2026-11-29
 Sønderjyske,Tobias Klysner,1034138,defenders,RB,Right-Back,DF,25,2001-07-03,20.0,DEN,False,,2026-11-29
 Sønderjyske,Stefan Velkov,491440,defenders,CB,Centre-Back,DF,29,1996-12-12,21.0,BUL,False,,2026-11-29
 Sønderjyske,Ebube Duru,1012607,defenders,"LB,LWB",Left-Back,DF,27,1999-07-31,23.0,NGA,True,Day to day,2026-11-29
@@ -314,7 +314,7 @@ Sønderjyske,Mohamed Cherif,1644469,midfielders,"CAM,LW",Attacking Midfield,MF,2
 Sønderjyske,Mathias Olesen,1089478,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-03-21,10.0,LUX,False,,2026-11-29
 Sønderjyske,Anders Hoeg,1816682,midfielders,"CDM,LW,CM",Defensive Midfield,MF,20,2006-03-27,17.0,DEN,False,,2026-11-29
 Sønderjyske,Andreas Oggesen,307537,midfielders,"CDM,RB",Defensive Midfield,MF,32,1994-03-18,22.0,DEN,False,,2026-11-29
-Sønderjyske,Anders Bergholt,1403060,midfielders,"LM,LWB",Left Midfield,MF,21,2005-09-12,28.0,DEN,False,,2026-11-29
+Sønderjyske,Anders Bergholt,1403060,midfielders,"LM,LW",Left Midfield,MF,21,2005-09-12,28.0,DEN,False,,2026-11-29
 Sønderjyske,Jacob Steen Christensen,949273,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-06-25,33.0,DEN,False,,2026-11-29
 Sønderjyske,Elias Hjort-Pedersen,1812229,midfielders,,Central Midfield,MF,19,2007-03-19,36.0,DEN,False,,2026-11-29
 Sønderjyske,Matthew Hoppe,1202104,attackers,ST,Centre-Forward,FW,25,2001-03-13,9.0,USA,False,,2026-11-29
@@ -324,5 +324,5 @@ Sønderjyske,Teodor Berg Haltvik,1047036,attackers,"ST,RW",Centre-Forward,FW,26,
 Sønderjyske,Lirim Qamili,864989,attackers,"RW,LW,ST",Right Winger,FW,28,1998-06-04,15.0,MKD,False,,2026-11-29
 Sønderjyske,Omran Khattar,1737694,attackers,LW,Left Winger,FW,17,2009-04-02,18.0,DEN,False,,2026-11-29
 Sønderjyske,Bubacarr Tambedou,1367264,attackers,"ST,LW",Centre-Forward,FW,24,2002-04-05,26.0,GAM,False,,2026-11-29
-Sønderjyske,Ismaïl Seydi,1622055,attackers,"RW,LW,CAM,ST",Right Winger,FW,25,2001-07-15,31.0,FRA,False,,2026-11-29
+Sønderjyske,Ismaïl Seydi,1622055,attackers,"RW,LW,CAM",Right Winger,FW,25,2001-07-15,31.0,FRA,False,,2026-11-29
 Sønderjyske,David Boison,1573232,attackers,RW,Right Winger,FW,19,2007-05-16,32.0,GHA,False,,2026-11-29

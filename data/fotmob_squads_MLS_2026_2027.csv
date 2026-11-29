@@ -47,7 +47,7 @@ Vancouver Whitecaps,Aleksa Cvetković,1665196,midfielders,"CM,CAM,CDM",Central M
 Vancouver Whitecaps,Ryan Gauld,318605,midfielders,"CAM,RW",Attacking Midfield,MF,30,1995-12-16,25.0,SCO,False,,2026-11-29
 Vancouver Whitecaps,Jeevan Badwal,1610145,midfielders,"RW,CDM,CAM",Right Winger,MF,20,2006-03-11,59.0,CAN,False,,2026-11-29
 Vancouver Whitecaps,Cheikh Sabaly,950967,attackers,"LW,RW",Left Winger,FW,27,1999-03-04,7.0,SEN,False,,2026-11-29
-Vancouver Whitecaps,Emmanuel Sabbi,848008,attackers,"RW,LW",Right Winger,FW,28,1997-12-24,11.0,USA,False,,2026-11-29
+Vancouver Whitecaps,Emmanuel Sabbi,848008,attackers,"RW,LW,ST",Right Winger,FW,28,1997-12-24,11.0,USA,False,,2026-11-29
 Vancouver Whitecaps,Bruno Caicedo,1691091,attackers,LW,Left Winger,FW,21,2005-01-15,14.0,ECU,False,,2026-11-29
 Vancouver Whitecaps,Kenji Cabrera,1257135,attackers,"LW,RW",Left Winger,FW,23,2003-01-27,17.0,PER,True,Late November 2026,2026-11-29
 Vancouver Whitecaps,Rayan Elloumi,1685596,attackers,ST,Centre-Forward,FW,19,2007-09-17,19.0,TUN,False,,2026-11-29
@@ -79,7 +79,7 @@ Inter Miami CF,Matías Galarza,1241957,midfielders,"CM,CAM,LM,LW",Central Midfie
 Inter Miami CF,Alexander Shaw,1780795,midfielders,"CDM,CM",Defensive Midfield,MF,18,2008-04-03,88.0,COL,False,,2026-11-29
 Inter Miami CF,Luis Suárez,40636,attackers,"ST,LW",Centre-Forward,FW,39,1987-01-24,9.0,URU,False,,2026-11-29
 Inter Miami CF,Lionel Messi,30981,attackers,"RW,ST,CAM",Right Winger,FW,39,1987-06-24,10.0,ARG,False,,2026-11-29
-Inter Miami CF,Riquelme Fillipi,1664487,attackers,"LW,RW",Left Winger,FW,20,2006-09-15,11.0,BRA,False,,2026-11-29
+Inter Miami CF,Riquelme Fillipi,1664487,attackers,"LW,RW,LM",Left Winger,FW,20,2006-09-15,11.0,BRA,False,,2026-11-29
 Inter Miami CF,Germán Berterame,743536,attackers,"ST,LW",Centre-Forward,FW,28,1998-11-13,19.0,MEX,False,,2026-11-29
 Inter Miami CF,Santiago Morales,1529403,attackers,LW,Left Winger,FW,19,2007-02-09,20.0,USA,False,,2026-11-29
 Inter Miami CF,Tadeo Allende,1330616,attackers,RW,Right Winger,FW,27,1999-02-20,21.0,ARG,True,Unknown,2026-11-29
@@ -91,7 +91,6 @@ New England Revolution,JD Gunn,1640887,keepers,GK,Goalkeeper,GK,26,2000-01-21,73
 New England Revolution,Mamadou Fofana,785536,defenders,CB,Centre-Back,DF,28,1998-01-21,2.0,MLI,False,,2026-11-29
 New England Revolution,Tanner Beason,1136294,defenders,CB,Centre-Back,DF,29,1997-03-23,4.0,USA,False,,2026-11-29
 New England Revolution,Tylon Smith,1680964,defenders,CB,Centre-Back,DF,21,2005-05-09,6.0,RSA,False,,2026-11-29
-New England Revolution,Matt Polster,621511,defenders,"RB,CDM,CM",Right-Back,DF,33,1993-06-08,8.0,USA,False,,2026-11-29
 New England Revolution,Ilay Feingold,1477873,defenders,RB,Right-Back,DF,22,2004-08-23,12.0,ISR,False,,2026-11-29
 New England Revolution,Cody Baker,1255486,defenders,RB,Right-Back,DF,22,2004-01-04,15.0,USA,False,,2026-11-29
 New England Revolution,Damario McIntosh,1520636,defenders,"RB,RM",Right-Back,DF,19,2007-08-17,19.0,JAM,False,,2026-11-29
@@ -99,6 +98,7 @@ New England Revolution,Ethan Kohler,1448104,defenders,"CB,CDM",Centre-Back,DF,21
 New England Revolution,Will Sands,1338765,defenders,"LB,RB",Left-Back,DF,26,2000-07-06,23.0,USA,False,,2026-11-29
 New England Revolution,Joshua Wynder,1252908,defenders,CB,Centre-Back,DF,21,2005-05-02,66.0,USA,False,,2026-11-29
 New England Revolution,Andrew Farrell,431646,defenders,CB,Centre-Back,DF,34,1992-04-02,88.0,USA,False,,2026-11-29
+New England Revolution,Matt Polster,621511,midfielders,"RB,CDM,CM",Right-Back,MF,33,1993-06-08,8.0,USA,False,,2026-11-29
 New England Revolution,Carles Gil,358289,midfielders,"CAM,CM",Attacking Midfield,MF,34,1992-11-22,10.0,ESP,False,,2026-11-29
 New England Revolution,Jackson Yueill,825712,midfielders,"CM,CDM",Central Midfield,MF,29,1997-03-19,14.0,USA,False,,2026-11-29
 New England Revolution,Brooklyn Raines,1303876,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-03-11,21.0,USA,False,,2026-11-29
@@ -142,7 +142,7 @@ FC Dallas,Joaquín Valiente,1391242,midfielders,"CAM,RW,RM,CM",Attacking Midfiel
 FC Dallas,Caleb Swann,1797282,midfielders,"CM,CAM,CDM",Central Midfield,MF,19,2007-02-04,27.0,USA,False,,2026-11-29
 FC Dallas,Sam Sarver,1729371,midfielders,RWB,Right-Back,MF,23,2003-03-03,28.0,USA,False,,2026-11-29
 FC Dallas,Clay Holstad,1478367,midfielders,CDM,Defensive Midfield,MF,26,2000-01-12,33.0,USA,False,,2026-11-29
-FC Dallas,Kaick Ferreira,1732589,midfielders,"CM,CDM,CAM",Central Midfield,MF,20,2005-11-29,55.0,BRA,False,,2026-11-29
+FC Dallas,Kaick Ferreira,1732589,midfielders,"CM,CDM,CAM",Central Midfield,MF,21,2005-11-29,55.0,BRA,False,,2026-11-29
 FC Dallas,Bernard Kamungo,1251200,midfielders,"LM,LWB,LB",Left Midfield,MF,24,2002-01-01,77.0,TAN,False,,2026-11-29
 FC Dallas,Daniel Job,1617099,attackers,"LW,CAM",Left Winger,FW,21,2005-08-26,7.0,NGA,False,,2026-11-29
 FC Dallas,Petar Musa,709796,attackers,ST,Centre-Forward,FW,28,1998-03-04,9.0,CRO,False,,2026-11-29
@@ -159,7 +159,7 @@ Chicago Fire FC,Omar González,168190,defenders,CB,Centre-Back,DF,38,1988-10-11,
 Chicago Fire FC,Leonardo Barroso,1525424,defenders,"RB,LB",Right-Back,DF,21,2005-06-12,2.0,POR,False,,2026-11-29
 Chicago Fire FC,Jack Elliott,830664,defenders,CB,Centre-Back,DF,31,1995-08-24,3.0,ENG,False,,2026-11-29
 Chicago Fire FC,Mbekezeli Mbokazi,1719066,defenders,CB,Centre-Back,DF,21,2005-09-19,4.0,RSA,False,,2026-11-29
-Chicago Fire FC,Sam Rogers,841928,defenders,CB,Centre-Back,DF,27,1999-05-17,5.0,USA,True,Late November 2026,2026-11-29
+Chicago Fire FC,Sam Rogers,841928,defenders,CB,Centre-Back,DF,27,1999-05-17,5.0,USA,False,,2026-11-29
 Chicago Fire FC,Andrew Gutman,1018587,defenders,LB,Left-Back,DF,30,1996-10-02,15.0,USA,False,,2026-11-29
 Chicago Fire FC,Andreas Hanche-Olsen,630286,defenders,CB,Centre-Back,DF,29,1997-01-17,21.0,NOR,False,,2026-11-29
 Chicago Fire FC,Jonathan Dean,1170975,defenders,"RB,LB",Right-Back,DF,29,1997-05-15,24.0,USA,False,,2026-11-29
@@ -252,14 +252,14 @@ San Jose Earthquakes,Angus Gunn,760746,keepers,GK,Goalkeeper,GK,30,1996-01-22,1.
 San Jose Earthquakes,Nate Crockford,1618609,keepers,GK,Goalkeeper,GK,24,2002-09-06,22.0,USA,False,,2026-11-29
 San Jose Earthquakes,Francesco Montali,1082120,keepers,GK,Goalkeeper,GK,26,2000-09-06,31.0,USA,False,,2026-11-29
 San Jose Earthquakes,Earl Edwards Jr.,621915,keepers,GK,Goalkeeper,GK,34,1992-01-24,36.0,USA,False,,2026-11-29
-San Jose Earthquakes,Jamar Ricketts,1610331,defenders,"LB,LWB,LW",Left-Back,DF,25,2001-10-24,2.0,USA,False,,2026-11-29
+San Jose Earthquakes,Jamar Ricketts,1610331,defenders,"LB,LWB,LW,LM",Left-Back,DF,25,2001-10-24,2.0,USA,False,,2026-11-29
 San Jose Earthquakes,David Romney,651093,defenders,"CB,LB",Centre-Back,DF,33,1993-06-12,4.0,USA,False,,2026-11-29
 San Jose Earthquakes,Daniel Munie,1439992,defenders,CB,Centre-Back,DF,26,2000-02-10,5.0,USA,False,,2026-11-29
 San Jose Earthquakes,Jack Jasinski,1171017,defenders,"RB,LB,RWB,CB",Right-Back,DF,22,2003-12-04,17.0,USA,False,,2026-11-29
 San Jose Earthquakes,Reid Roberts,1715118,defenders,CB,Centre-Back,DF,22,2003-12-09,18.0,USA,False,,2026-11-29
 San Jose Earthquakes,DeJuan Jones,1026143,defenders,LB,Left-Back,DF,29,1997-06-24,24.0,USA,True,Late December 2026,2026-11-29
 San Jose Earthquakes,Max Floriani,1715117,defenders,CB,Centre-Back,DF,23,2003-02-06,25.0,USA,False,,2026-11-29
-San Jose Earthquakes,Benji Kikanović,1172905,defenders,"RB,RWB",Right-Back,DF,26,2000-01-06,28.0,USA,False,,2026-11-29
+San Jose Earthquakes,Benji Kikanović,1172905,defenders,"RB,RWB,RM",Right-Back,DF,26,2000-01-06,28.0,USA,False,,2026-11-29
 San Jose Earthquakes,Vítor Costa,666937,defenders,"LB,LWB",Left-Back,DF,32,1994-07-01,87.0,BRA,False,,2026-11-29
 San Jose Earthquakes,Edwyn Mendoza,1610332,midfielders,CM,Central Midfield,MF,20,2006-05-03,,USA,False,,2026-11-29
 San Jose Earthquakes,Rohan Rajagopal,1781177,midfielders,"CM,CDM",Central Midfield,MF,19,2007-06-12,,USA,False,,2026-11-29
@@ -294,17 +294,17 @@ Houston Dynamo FC,Agustin Resch,1910398,defenders,CB,Centre-Back,DF,24,2002-02-2
 Houston Dynamo FC,Felipe Andrade,1501511,defenders,"RB,CB,LB",Right-Back,DF,24,2002-05-29,36.0,BRA,False,,2026-11-29
 Houston Dynamo FC,Artur,750922,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-03-11,6.0,BRA,False,,2026-11-29
 Houston Dynamo FC,Duane Holmes,480787,midfielders,"RM,RWB",Right Midfield,MF,32,1994-11-06,14.0,USA,False,,2026-11-29
-Houston Dynamo FC,Héctor Herrera,274623,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,36,1990-04-19,16.0,MEX,False,,2026-11-29
+Houston Dynamo FC,Héctor Herrera,274623,midfielders,"CM,CDM,CAM",Central Midfield,MF,36,1990-04-19,16.0,MEX,False,,2026-11-29
 Houston Dynamo FC,Diadié Samassékou,643646,midfielders,"CM,CDM,CAM",Central Midfield,MF,30,1996-01-11,18.0,MLI,False,,2026-11-29
 Houston Dynamo FC,Matthew Arana,1781979,midfielders,"CDM,CM,CAM,RW,LW",Defensive Midfield,MF,16,2010-08-28,22.0,MEX,False,,2026-11-29
+Houston Dynamo FC,Ibrahim Aliyu,1178505,midfielders,"RM,RW",Right Midfield,MF,24,2002-01-16,24.0,NGA,False,,2026-11-29
 Houston Dynamo FC,Agustín Bouzat,723682,midfielders,"CAM,CM,CDM,ST",Attacking Midfield,MF,32,1994-03-28,30.0,ARG,False,,2026-11-29
 Houston Dynamo FC,Nelson Quiñónes,1311908,attackers,LW,Left Winger,FW,24,2002-08-20,7.0,COL,False,,2026-11-29
 Houston Dynamo FC,Lyle Foster,881500,attackers,"ST,RW",Centre-Forward,FW,26,2000-09-03,9.0,RSA,False,,2026-11-29
 Houston Dynamo FC,Nick Markanich,1337963,attackers,"RW,ST",Right Winger,FW,26,1999-12-26,17.0,PHI,False,,2026-11-29
 Houston Dynamo FC,Mateusz Bogusz,954194,attackers,"RW,LM,CAM,LW,ST",Right Winger,FW,25,2001-08-22,19.0,POL,False,,2026-11-29
-Houston Dynamo FC,Guilherme Augusto,763151,attackers,"LW,ST,CAM",Left Winger,FW,31,1995-04-13,20.0,BRA,False,,2026-11-29
+Houston Dynamo FC,Guilherme Augusto,763151,attackers,"LW,ST,CAM,LM",Left Winger,FW,31,1995-04-13,20.0,BRA,False,,2026-11-29
 Houston Dynamo FC,Duncan McGuire,1439982,attackers,ST,Centre-Forward,FW,25,2001-02-05,23.0,USA,False,,2026-11-29
-Houston Dynamo FC,Ibrahim Aliyu,1178505,attackers,"RW,RM",Right Winger,FW,24,2002-01-16,24.0,NGA,False,,2026-11-29
 Philadelphia Union,Andre Blake,525631,keepers,GK,Goalkeeper,GK,36,1990-11-21,18.0,JAM,False,,2026-11-29
 Philadelphia Union,George Marks,1338676,keepers,GK,Goalkeeper,GK,27,1999-11-10,31.0,USA,False,,2026-11-29
 Philadelphia Union,Andrew Rick,1617260,keepers,GK,Goalkeeper,GK,20,2006-01-30,76.0,USA,False,,2026-11-29
@@ -343,13 +343,13 @@ Columbus Crew,Andrés Herrera,965091,defenders,"RB,RM",Right-Back,DF,28,1998-11-
 Columbus Crew,Eric Bailly,574200,defenders,CB,Centre-Back,DF,32,1994-04-12,3.0,CIV,False,,2026-11-29
 Columbus Crew,Rudy Camacho,294253,defenders,CB,Centre-Back,DF,35,1991-03-05,4.0,FRA,False,,2026-11-29
 Columbus Crew,Cesar Ruvalcaba,1727042,defenders,CB,Centre-Back,DF,25,2001-07-13,12.0,USA,False,,2026-11-29
-Columbus Crew,Malte Amundsen,623145,defenders,"LB,CB",Left-Back,DF,28,1998-02-11,18.0,DEN,False,,2026-11-29
+Columbus Crew,Malte Amundsen,623145,defenders,"CB,LB",Centre-Back,DF,28,1998-02-11,18.0,DEN,False,,2026-11-29
 Columbus Crew,Tristan Brown,1720648,defenders,"LWB,LM,LB",Left-Back,DF,19,2007-10-17,22.0,USA,False,,2026-11-29
 Columbus Crew,Sean Zawadzki,1338763,defenders,"CB,LB,CDM",Centre-Back,DF,26,2000-04-21,25.0,USA,False,,2026-11-29
 Columbus Crew,Steven Moreira,444000,defenders,"CB,RB",Centre-Back,DF,32,1994-08-13,31.0,CPV,False,,2026-11-29
 Columbus Crew,Dylan Chambost,770306,midfielders,"CM,CDM",Central Midfield,MF,29,1997-08-19,7.0,FRA,False,,2026-11-29
 Columbus Crew,Brooks Lennon,760725,midfielders,"RB,RM,LM",Right-Back,MF,29,1997-09-22,11.0,USA,False,,2026-11-29
-Columbus Crew,Amar Sejdić,1026112,midfielders,CM,Central Midfield,MF,29,1996-11-29,14.0,USA,False,,2026-11-29
+Columbus Crew,Amar Sejdić,1026112,midfielders,CM,Central Midfield,MF,30,1996-11-29,14.0,USA,False,,2026-11-29
 Columbus Crew,Taha Habroune,1482266,midfielders,"CM,ST,LM,CAM,RM,CDM,RW",Central Midfield,MF,20,2006-02-05,16.0,USA,False,,2026-11-29
 Columbus Crew,Sékou Bangoura,1355686,midfielders,"CM,CDM",Central Midfield,MF,24,2002-04-05,17.0,GUI,False,,2026-11-29
 Columbus Crew,André Gomes,361770,midfielders,"CM,CDM",Central Midfield,MF,33,1993-07-30,20.0,POR,False,,2026-11-29
@@ -400,7 +400,7 @@ Portland Timbers,Hunter Sulte,1082981,keepers,GK,Goalkeeper,GK,24,2002-04-25,26.
 Portland Timbers,James Pantemis,878311,keepers,GK,Goalkeeper,GK,29,1997-02-21,41.0,CAN,False,,2026-11-29
 Portland Timbers,Joel Waterman,1100258,defenders,CB,Centre-Back,DF,30,1996-01-24,2.0,CAN,False,,2026-11-29
 Portland Timbers,Kamal Miller,1027412,defenders,CB,Centre-Back,DF,29,1997-05-16,4.0,CAN,False,,2026-11-29
-Portland Timbers,Brandon Bye,926582,defenders,RB,Right-Back,DF,30,1995-11-29,5.0,USA,True,Unknown,2026-11-29
+Portland Timbers,Brandon Bye,926582,defenders,RB,Right-Back,DF,31,1995-11-29,5.0,USA,True,Unknown,2026-11-29
 Portland Timbers,Alex Bonetig,1364185,defenders,CB,Centre-Back,DF,24,2002-08-20,6.0,AUS,True,Late November 2026,2026-11-29
 Portland Timbers,Ronald Hernández,830156,defenders,"RB,CB",Right-Back,DF,29,1997-09-21,12.0,VEN,False,,2026-11-29
 Portland Timbers,Eric Miller,525618,defenders,RB,Right-Back,DF,33,1993-01-15,15.0,USA,False,,2026-11-29
@@ -702,7 +702,7 @@ New York City FC,Jonathan Shore,1513255,midfielders,"CM,CDM",Central Midfield,MF
 New York City FC,Keaton Parks,782782,midfielders,"CM,CDM",Central Midfield,MF,29,1997-08-06,55.0,USA,False,,2026-11-29
 New York City FC,Peter Molinari,1729724,midfielders,"CDM,CM",Defensive Midfield,MF,17,2009-01-28,71.0,USA,False,,2026-11-29
 New York City FC,Nicolás Fernández,976705,attackers,"ST,CAM,CM",Centre-Forward,FW,26,2000-01-11,7.0,ARG,False,,2026-11-29
-New York City FC,Bénie Traoré,1231770,attackers,"LW,RW,ST,LM",Left Winger,FW,23,2002-11-30,9.0,CIV,False,,2026-11-29
+New York City FC,Bénie Traoré,1231770,attackers,"LW,ST,RW,LM",Left Winger,FW,23,2002-11-30,9.0,CIV,False,,2026-11-29
 New York City FC,Talles Magno,1057583,attackers,"ST,LW",Centre-Forward,FW,24,2002-06-26,11.0,BRA,False,,2026-11-29
 New York City FC,Alonso Martínez,1024424,attackers,ST,Centre-Forward,FW,28,1998-10-15,16.0,CRC,True,A few weeks,2026-11-29
 New York City FC,Hannes Wolf,727165,attackers,LW,Left Winger,FW,27,1999-04-16,17.0,AUT,False,,2026-11-29

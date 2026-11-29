@@ -53,8 +53,8 @@ Young Boys,Benjamin Kabeya,1337010,midfielders,,Central Midfield,MF,25,2001-06-1
 Young Boys,Noe Tschanz,2155778,midfielders,,Central Midfield,MF,20,2006-07-21,52.0,SUI,False,,2026-11-29
 Young Boys,Alan Virginius,1173793,attackers,"LW,LM,RW,RM",Left Winger,FW,23,2003-01-03,7.0,FRA,False,,2026-11-29
 Young Boys,Kaly Sène,1178350,attackers,ST,Centre-Forward,FW,25,2001-05-28,9.0,SEN,False,,2026-11-29
-Young Boys,Bahereba Guirassy,1670132,attackers,LW,Left Winger,FW,20,2006-08-29,12.0,FRA,True,Unknown,2026-11-29
-Young Boys,Christian Fassnacht,618774,attackers,"RW,RM,CAM,LM",Right Winger,FW,33,1993-11-11,16.0,SUI,False,,2026-11-29
+Young Boys,Bahereba Guirassy,1670132,attackers,LW,Left Winger,FW,20,2006-08-29,12.0,FRA,True,Doubtful,2026-11-29
+Young Boys,Christian Fassnacht,618774,attackers,"RW,RM,LM",Right Winger,FW,33,1993-11-11,16.0,SUI,False,,2026-11-29
 Young Boys,Facinet Conte,1519223,attackers,LM,Left Midfield,FW,21,2005-03-24,31.0,GUI,False,,2026-11-29
 Young Boys,Edin Etoski,1965555,attackers,,Centre-Forward,FW,19,2007-04-02,34.0,SUI,False,,2026-11-29
 Young Boys,Loris Macumi,2155777,attackers,,Centre-Forward,FW,19,2007-01-04,58.0,SUI,False,,2026-11-29
@@ -95,7 +95,7 @@ Sion,Franck Surdez,1269992,attackers,LW,Left Winger,FW,24,2002-05-05,19.0,SUI,Fa
 Sion,Adrien Llukes,1761909,attackers,LW,Left Winger,FW,18,2008-07-21,22.0,SUI,False,,2026-11-29
 Sion,Théo Berdayes,1226911,attackers,"RW,CAM,LW",Right Winger,FW,24,2002-05-23,29.0,SUI,False,,2026-11-29
 Sion,Rilind Nivokazi,1228214,attackers,ST,Centre-Forward,FW,26,2000-01-26,33.0,KVX,False,,2026-11-29
-St. Gallen,Lawrence Ati-Zigi,615411,keepers,GK,Goalkeeper,GK,29,1996-11-29,1.0,GHA,False,,2026-11-29
+St. Gallen,Lawrence Ati-Zigi,615411,keepers,GK,Goalkeeper,GK,30,1996-11-29,1.0,GHA,False,,2026-11-29
 St. Gallen,Lukas Watkowiak,638084,keepers,GK,Goalkeeper,GK,30,1996-03-06,25.0,POL,False,,2026-11-29
 St. Gallen,Bela Dumrath,1379516,keepers,,Goalkeeper,GK,23,2003-11-18,35.0,GER,False,,2026-11-29
 St. Gallen,Yannick Bujard,1899246,keepers,,Goalkeeper,GK,23,2003-10-20,81.0,SUI,False,,2026-11-29
@@ -157,7 +157,7 @@ FC Zürich,Emmanuel Umeh,1413313,attackers,"LW,RM",Left Winger,FW,22,2004-08-31,
 FC Zürich,Nevio Di Giusto,1614814,attackers,RW,Right Winger,FW,21,2005-03-18,14.0,SUI,False,,2026-11-29
 FC Zürich,Kevin Spadanuda,1086018,attackers,"RW,CDM,CM",Right Winger,FW,29,1997-01-16,17.0,SUI,False,,2026-11-29
 FC Zürich,Philippe Kény,1045039,attackers,"ST,RW",Centre-Forward,FW,27,1999-05-18,19.0,SEN,False,,2026-11-29
-FC Zürich,Damienus Reverson,1282599,attackers,"ST,RW",Centre-Forward,FW,23,2003-10-18,29.0,NED,True,Late November 2026,2026-11-29
+FC Zürich,Damienus Reverson,1282599,attackers,"ST,RW",Centre-Forward,FW,23,2003-10-18,29.0,NED,False,,2026-11-29
 FC Zürich,Din Ramic,1807495,attackers,,Centre-Forward,FW,17,2008-12-28,49.0,BIH,False,,2026-11-29
 Servette,Edvinas Gertmonas,463783,keepers,GK,Goalkeeper,GK,30,1996-06-01,1.0,LTU,True,Out for season,2026-11-29
 Servette,Jérémy Frick,292765,keepers,GK,Goalkeeper,GK,33,1993-03-08,32.0,SUI,False,,2026-11-29
@@ -208,10 +208,11 @@ Luzern,Ruben Dantas Fernandes,1481522,defenders,"LB,RB",Left-Back,DF,23,2003-05-
 Luzern,Erblin Sadikaj,1861072,defenders,CB,Centre-Back,DF,18,2008-03-13,45.0,SUI,False,,2026-11-29
 Luzern,Bung Meng Freimann,1662707,defenders,CB,Centre-Back,DF,20,2005-12-09,46.0,SUI,False,,2026-11-29
 Luzern,Leonardo Bertone,320184,midfielders,"CM,CDM",Central Midfield,MF,32,1994-03-14,6.0,SUI,False,,2026-11-29
-Luzern,Lucas Ferreira,1789527,midfielders,"RW,CAM,CDM,RM",Right Winger,MF,20,2006-11-25,10.0,POR,False,,2026-11-29
+Luzern,Lucas Ferreira,1789527,midfielders,"RW,CAM,CDM,RM",Right Winger,MF,20,2006-11-25,10.0,POR,True,About a week,2026-11-29
 Luzern,Matteo Di Giusto,1085706,midfielders,"CAM,LM,LW,CDM",Attacking Midfield,MF,26,2000-08-18,11.0,SUI,False,,2026-11-29
 Luzern,Bongeli Beenga,1699032,midfielders,ST,Centre-Forward,MF,19,2007-03-21,18.0,COD,True,About a week,2026-11-29
 Luzern,Tyron Owusu,1168529,midfielders,"CDM,RM,CM,CB",Defensive Midfield,MF,23,2003-06-08,24.0,SUI,False,,2026-11-29
+Luzern,Aldin Smajic,2488799,midfielders,,Central Midfield,MF,17,2009-01-25,26.0,SUI,False,,2026-11-29
 Luzern,Levin Winkler,1592430,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-08-13,29.0,SUI,False,,2026-11-29
 Luzern,Demir Xhemalija,1482216,midfielders,,Central Midfield,MF,20,2006-06-07,34.0,SUI,False,,2026-11-29
 Luzern,Mio Zimmermann,1788653,midfielders,"CM,CDM",Central Midfield,MF,19,2007-08-08,80.0,SUI,True,Unknown,2026-11-29
@@ -263,7 +264,7 @@ Thun,Nicolas Bürgy,558707,defenders,CB,Centre-Back,DF,31,1995-08-07,5.0,SUI,Fal
 Thun,Ashvin Balaruban,1128668,defenders,LB,Left-Back,DF,25,2001-08-08,17.0,SUI,False,,2026-11-29
 Thun,Jan Bamert,696435,defenders,CB,Centre-Back,DF,28,1998-03-09,19.0,SUI,False,,2026-11-29
 Thun,Marco Bürki,320183,defenders,"CB,LB",Centre-Back,DF,33,1993-07-10,23.0,SUI,False,,2026-11-29
-Thun,Lucien Dähler,1436393,defenders,RB,Right-Back,DF,25,2001-03-22,37.0,SUI,False,,2026-11-29
+Thun,Lucien Dähler,1436393,defenders,RB,Right-Back,DF,25,2001-03-22,37.0,SUI,True,A few weeks,2026-11-29
 Thun,Fabio Fehr,1166048,defenders,RB,Right-Back,DF,26,2000-01-15,47.0,SUI,False,,2026-11-29
 Thun,Louis Passavant,1696434,defenders,CB,Centre-Back,DF,20,2006-03-06,54.0,SUI,False,,2026-11-29
 Thun,Fabio Saiz,1173382,midfielders,"CM,CAM,CDM,LW",Central Midfield,MF,25,2001-03-01,8.0,SUI,True,Out for season,2026-11-29
@@ -353,7 +354,7 @@ Lausanne,Tyler Fredricson,1403351,defenders,CB,Centre-Back,DF,21,2005-02-23,3.0,
 Lausanne,Étienne Youté Kinkoué,1337979,defenders,CB,Centre-Back,DF,24,2002-01-14,4.0,FRA,False,,2026-11-29
 Lausanne,Dircssi Ngonzo,1607519,defenders,CB,Centre-Back,DF,21,2005-07-31,5.0,SUI,False,,2026-11-29
 Lausanne,Theo Bergvall,1368642,defenders,RB,Right-Back,DF,22,2004-09-21,6.0,SWE,False,,2026-11-29
-Lausanne,Morgan Poaty,792754,defenders,"LB,LM,CB",Left-Back,DF,29,1997-07-15,18.0,CGO,False,,2026-11-29
+Lausanne,Morgan Poaty,792754,defenders,"LB,LM,CB",Left-Back,DF,29,1997-07-15,18.0,CGO,True,About 1-2 weeks,2026-11-29
 Lausanne,Hamza Abdallah,1576743,defenders,RB,Right-Back,DF,23,2003-06-13,20.0,FRA,False,,2026-11-29
 Lausanne,Thomas Cordier,1830662,defenders,LB,Left-Back,DF,20,2006-03-13,22.0,FRA,False,,2026-11-29
 Lausanne,Nicolas Cozza,865010,defenders,"CB,LB",Centre-Back,DF,27,1999-01-08,31.0,FRA,False,,2026-11-29
