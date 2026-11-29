@@ -44,7 +44,7 @@ Brighton,Stefanos Tzimas,1423616,attackers,ST,Centre-Forward,FW,20,2006-01-06,9.
 Brighton,Georginio Rutter,956925,attackers,"ST,CAM",Centre-Forward,FW,24,2002-04-20,10.0,FRA,False,,2026-11-29
 Brighton,Yankuba Minteh,1400227,attackers,"RW,LW",Right Winger,FW,22,2004-07-22,11.0,GAM,False,,2026-11-29
 Brighton,Promise David,1252132,attackers,ST,Centre-Forward,FW,25,2001-07-03,12.0,CAN,False,,2026-11-29
-Brighton,Ibrahim Osman,1215410,attackers,"LW,LM",Left Winger,FW,21,2004-11-29,15.0,GHA,False,,2026-11-29
+Brighton,Ibrahim Osman,1215410,attackers,"LW,LM",Left Winger,FW,22,2004-11-29,15.0,GHA,False,,2026-11-29
 Brighton,Charalampos Kostoulas,1561249,attackers,"ST,LW",Centre-Forward,FW,19,2007-05-30,19.0,GRE,False,,2026-11-29
 Brighton,Kaoru Mitoma,862608,attackers,LW,Left Winger,FW,29,1997-05-20,22.0,JPN,True,Early December 2026,2026-11-29
 Brighton,Diego Gómez,1354561,attackers,"RW,CM,CDM,CAM,LW,RM",Right Winger,FW,23,2003-03-27,25.0,PAR,False,,2026-11-29
@@ -122,7 +122,7 @@ Brentford,Jannik Schuster,1572340,defenders,CB,Centre-Back,DF,20,2006-05-16,44.0
 Brentford,Benjamin Fredrick,1478706,defenders,CB,Centre-Back,DF,21,2005-05-28,48.0,NGA,False,,2026-11-29
 Brentford,Yehor Yarmoliuk,1157236,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,22,2004-03-01,6.0,UKR,False,,2026-11-29
 Brentford,Mathias Jensen,650616,midfielders,"CAM,CM,CDM,RW",Attacking Midfield,MF,30,1996-01-01,8.0,DEN,False,,2026-11-29
-Brentford,Joshua Dasilva,759566,midfielders,RW,Right Winger,MF,28,1998-10-23,10.0,ENG,True,Late November 2026,2026-11-29
+Brentford,Joshua Dasilva,759566,midfielders,RW,Right Winger,MF,28,1998-10-23,10.0,ENG,False,,2026-11-29
 Brentford,Fábio Carvalho,963965,midfielders,CAM,Attacking Midfield,MF,24,2002-08-30,14.0,POR,False,,2026-11-29
 Brentford,Antoni Milambo,1276312,midfielders,CAM,Attacking Midfield,MF,21,2005-04-03,17.0,NED,True,Back in training,2026-11-29
 Brentford,Mamadou Sangaré,1185211,midfielders,"CDM,CM,RW",Defensive Midfield,MF,24,2002-06-26,18.0,MLI,False,,2026-11-29
@@ -267,7 +267,7 @@ Tottenham Hotspur,Mykhaylo Mudryk,976506,attackers,LW,Left Winger,FW,25,2001-01-
 Tottenham Hotspur,Wilson Odobert,1341387,attackers,"RW,LW,CAM",Right Winger,FW,22,2004-11-28,28.0,FRA,True,Mid January 2027,2026-11-29
 Aston Villa,Zion Suzuki,1053679,keepers,GK,Goalkeeper,GK,24,2002-08-21,1.0,JPN,False,,2026-11-29
 Aston Villa,Marco Bizot,195782,keepers,GK,Goalkeeper,GK,35,1991-03-10,40.0,NED,False,,2026-11-29
-Aston Villa,Matty Cash,729731,defenders,"RB,RM",Right-Back,DF,29,1997-08-07,2.0,POL,True,Doubtful,2026-11-29
+Aston Villa,Matty Cash,729731,defenders,"RB,RM",Right-Back,DF,29,1997-08-07,2.0,POL,False,,2026-11-29
 Aston Villa,Victor Nilsson Lindelöf,258269,defenders,"CB,CDM",Centre-Back,DF,32,1994-07-17,3.0,SWE,False,,2026-11-29
 Aston Villa,Taylor Harwood-Bellis,966021,defenders,"CB,RB",Centre-Back,DF,24,2002-01-30,4.0,ENG,False,,2026-11-29
 Aston Villa,Tyrone Mings,419664,defenders,CB,Centre-Back,DF,33,1993-03-13,5.0,ENG,False,,2026-11-29
@@ -379,7 +379,7 @@ Ipswich Town,David Button,111027,keepers,GK,Goalkeeper,GK,37,1989-02-27,27.0,ENG
 Ipswich Town,Christian Walton,512013,keepers,GK,Goalkeeper,GK,31,1995-11-09,28.0,ENG,False,,2026-11-29
 Ipswich Town,Kjell Scherpen,796398,keepers,GK,Goalkeeper,GK,26,2000-01-23,37.0,NED,False,,2026-11-29
 Ipswich Town,Darnell Furlong,609733,defenders,RB,Right-Back,DF,31,1995-10-31,2.0,ENG,False,,2026-11-29
-Ipswich Town,Leif Davis,980381,defenders,LB,Left-Back,DF,26,1999-12-31,3.0,ENG,True,Late December 2026,2026-11-29
+Ipswich Town,Leif Davis,980381,defenders,LB,Left-Back,DF,26,1999-12-31,3.0,ENG,False,,2026-11-29
 Ipswich Town,Cédric Kipré,760398,defenders,CB,Centre-Back,DF,29,1996-12-09,4.0,CIV,False,,2026-11-29
 Ipswich Town,Issa Diop,696443,defenders,CB,Centre-Back,DF,29,1997-01-09,6.0,MAR,False,,2026-11-29
 Ipswich Town,Jacob Greaves,1079103,defenders,"CB,LB",Centre-Back,DF,26,2000-09-12,24.0,ENG,False,,2026-11-29
@@ -499,7 +499,7 @@ Manchester Utd,Leny Yoro,1358581,defenders,"CB,RB",Centre-Back,DF,21,2005-11-13,
 Manchester Utd,Luke Shaw,362694,defenders,"LB,CB",Left-Back,DF,31,1995-07-12,23.0,ENG,False,,2026-11-29
 Manchester Utd,Ayden Heaven,1559639,defenders,CB,Centre-Back,DF,20,2006-09-22,26.0,ENG,False,,2026-11-29
 Manchester Utd,Mason Mount,750032,midfielders,"CDM,CAM",Defensive Midfield,MF,27,1999-01-10,7.0,ENG,False,,2026-11-29
-Manchester Utd,Bruno Fernandes,422685,midfielders,"CAM,CDM,LW",Attacking Midfield,MF,32,1994-09-08,8.0,POR,True,Doubtful,2026-11-29
+Manchester Utd,Bruno Fernandes,422685,midfielders,"CAM,CDM,LW",Attacking Midfield,MF,32,1994-09-08,8.0,POR,False,,2026-11-29
 Manchester Utd,Andrey Santos,1372921,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-05-03,17.0,BRA,False,,2026-11-29
 Manchester Utd,Youri Tielemans,465960,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,29,1997-05-07,18.0,BEL,False,,2026-11-29
 Manchester Utd,Carlos Baleba,1352713,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-01-03,20.0,CMR,True,Late November 2026,2026-11-29
@@ -512,7 +512,7 @@ Manchester Utd,Marcus Rashford,696365,attackers,LW,Left Winger,FW,29,1997-10-31,
 Manchester Utd,Matheus Cunha,863098,attackers,"LW,ST,CAM",Left Winger,FW,27,1999-05-27,10.0,BRA,False,,2026-11-29
 Manchester Utd,Joshua Zirkzee,950830,attackers,ST,Centre-Forward,FW,25,2001-05-22,11.0,NED,False,,2026-11-29
 Manchester Utd,Patrick Dorgu,1526560,attackers,"LW,LB,LWB,RW",Left Winger,FW,22,2004-10-26,13.0,DEN,False,,2026-11-29
-Manchester Utd,Amad Diallo,1070052,attackers,"RW,RWB",Right Winger,FW,24,2002-07-11,16.0,CIV,True,Doubtful,2026-11-29
+Manchester Utd,Amad Diallo,1070052,attackers,"RW,RWB",Right Winger,FW,24,2002-07-11,16.0,CIV,False,,2026-11-29
 Manchester Utd,Bryan Mbeumo,923312,attackers,"ST,RW,CAM,LW",Centre-Forward,FW,27,1999-08-07,19.0,CMR,False,,2026-11-29
 Manchester Utd,Benjamin Šeško,1073977,attackers,ST,Centre-Forward,FW,23,2003-05-31,30.0,SVN,True,Early January 2027,2026-11-29
 Manchester Utd,Shea Lacey,1436260,attackers,"RW,CAM",Right Winger,FW,19,2007-04-14,31.0,ENG,False,,2026-11-29
