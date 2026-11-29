@@ -340,16 +340,16 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 625,
+   "total": 626,
    "exact": 497,
    "rule": 29,
    "ambiguous": 1,
-   "orphan": 99,
+   "orphan": 100,
    "orphans": [
     {
      "squad": "Celta Vigo",
      "name": "Andrei Radu",
-     "starts": 13
+     "starts": 14
     },
     {
      "squad": "Alavés",
@@ -475,10 +475,10 @@
   },
   "espn_lineups_cups": {
    "total": 499,
-   "exact": 473,
+   "exact": 474,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 26,
+   "orphan": 25,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -518,11 +518,6 @@
     {
      "squad": "Villarreal",
      "name": "Mauro Roca Martínez",
-     "starts": 0
-    },
-    {
-     "squad": "Villarreal",
-     "name": "Sergio Barrera Martín",
      "starts": 0
     },
     {
@@ -604,12 +599,17 @@
      "squad": "Celta Vigo",
      "name": "Vladimir Silva",
      "starts": 0
+    },
+    {
+     "squad": "Celta Vigo",
+     "name": "Marcos González",
+     "starts": 0
     }
    ]
   },
   "espn_subs": {
-   "total": 456,
-   "exact": 449,
+   "total": 457,
+   "exact": 450,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 3,
@@ -1758,8 +1758,8 @@
    ]
   },
   "espn_subs": {
-   "total": 420,
-   "exact": 412,
+   "total": 421,
+   "exact": 413,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 3,
@@ -1790,8 +1790,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 328,
-   "exact": 328,
+   "total": 330,
+   "exact": 330,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2083,14 +2083,14 @@
      "starts": 13
     },
     {
-     "squad": "Westerlo",
-     "name": "Issai Sakamoto",
+     "squad": "Standard Liège",
+     "name": "Dennis Dargahi",
      "starts": 12
     },
     {
-     "squad": "Standard Liège",
-     "name": "Dennis Dargahi",
-     "starts": 11
+     "squad": "Westerlo",
+     "name": "Issai Sakamoto",
+     "starts": 12
     },
     {
      "squad": "Zulte Waregem",
@@ -2254,8 +2254,8 @@
    ]
   },
   "espn_subs": {
-   "total": 328,
-   "exact": 328,
+   "total": 329,
+   "exact": 329,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2270,8 +2270,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 305,
-   "exact": 305,
+   "total": 306,
+   "exact": 306,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
