@@ -30,12 +30,15 @@ $failed = ($code -ne 0)
 
 $Paths = @("data/fan_votes.csv", "data/ops/runs/local-fanvote.jsonl")
 $Paths = @($Paths | Where-Object { Test-Path $_ })   # 없는 경로가 섞이면 git add 가 통째로 실패한다
-git add -- $Paths
-git diff --cached --quiet -- $Paths
-if ($LASTEXITCODE -ne 0) {
-    git commit -m "chore(data): 팬 투표(Sofascore) 로컬 수집 [skip ci]" -- $Paths
-    $null = Push-Main "fanvote"
-}
+Enter-GitLock   # 다른 로컬 수집의 pull 과 겹치지 않게(scripts/git_sync.ps1)
+try {
+    git add -- $Paths
+    git diff --cached --quiet -- $Paths
+    if ($LASTEXITCODE -ne 0) {
+        git commit -m "chore(data): 팬 투표(Sofascore) 로컬 수집 [skip ci]" -- $Paths
+        $null = Push-Main "fanvote"
+    }
+} finally { Exit-GitLock }
 if ($failed) { Finish 1 }
 Set-RunDone "fanvote"
 Finish 0

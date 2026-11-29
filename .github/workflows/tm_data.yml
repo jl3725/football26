@@ -62,7 +62,12 @@ jobs:
             # 계약(스쿼드 페이지)이 먼저 — 라이트 리그는 여기서 TM 클럽 ↔ 우리 표기를 정해 적고(src/lite_league.py) 이적·부상·루머가 그 표기를 쓴다
             STEPS="contracts:src/sync_transfermarkt_contracts.py transfers:src/fetch_transfers.py injuries:src/fetch_transfermarkt_injuries.py rumors:src/fetch_transfer_rumors.py market_value:scripts/snapshot_market_values.py"
           fi
-          for LG in $(python scripts/league_keys.py); do   # 전 리그(라이트 리그 포함) — 목록은 src/leagues.py 한 곳
+          # 전 리그(라이트 리그 포함, 목록은 src/leagues.py 한 곳) — 이 단계들을 가장 오래 못 받은 리그부터. TM 이 실행 도중
+          # 405 로 막으면 그 뒤 리그는 건너뛰는데, 순서가 늘 같아 같은 리그(덴마크·스위스·MLS)만 계속 밀렸다(11/27~29)
+          NAMES=$(for S in $STEPS; do printf '%s ' "${S%%:*}"; done)
+          LGS=$(python scripts/league_keys.py --stalest-first $NAMES)
+          echo "리그 순서: $LGS"
+          for LG in $LGS; do
             for S in $STEPS; do
               NAME=${S%%:*}; SCRIPT=${S#*:}
               ARGS=""; [ "$NAME" = "contracts" ] && ARGS="--write"

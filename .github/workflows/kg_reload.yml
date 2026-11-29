@@ -19,7 +19,8 @@ permissions:
 jobs:
   reload:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 그래프·벡터 재적재만 ~38분 + 평가 ~6분 — 60분이면 평가가 조금만 길어져도(11/24 Gemini 429) 작업째 취소돼 원장·결과가 안 남았다
+    timeout-minutes: 100
     env:
       NEO4J_URI: ${{ secrets.NEO4J_URI }}
       NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
@@ -53,7 +54,9 @@ jobs:
           if [ -n "$QDRANT_URL" ]; then bash scripts/ci_try.sh "vectors_reload" python scripts/build_vectors.py; fi
 
       # Ask Scout 답 평가 — 새 그래프로 운영 /api/scout 에 30문항(scripts/eval_scout_answers.py, watchdog scout_answers)
+      # 서버 데우기 대기(최대 15분) + 문항 묻기 상한 25분(BUDGET_MIN, 넘으면 답한 것만 채점) — 단계 제한은 그 뒤 안전망
       - name: Ask Scout 답 평가
+        timeout-minutes: 45
         run: bash scripts/ci_try.sh "scout_answers" python scripts/eval_scout_answers.py
 
       - name: Commit run ledger

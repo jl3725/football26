@@ -43,6 +43,13 @@ def _ask_once(base: str, q: str, team: str, league: str) -> dict:
 
 
 RETRY_WAIT = 30.0
+BUDGET_MIN = 25.0     # 문항 묻기 시간 상한 — 넘으면 남은 문항은 건너뛰고 답한 것만 채점(작업 전체 제한에 걸려 결과를 통째로 잃지 않게)
+
+
+def quota_hit(note: str) -> bool:
+    """Gemini 무료 한도(429·RESOURCE_EXHAUSTED) — 곧바로 다시 물어도 같은 결과다. 11/24 평가는 이걸 문항마다 두 번 더 물어
+    문항당 ~2분이 걸렸고, 23번째 문항쯤 kg_reload 작업 제한(60분)에 걸려 취소 — 평가 결과가 통째로 안 남았다."""
+    return "429" in note or "RESOURCE_EXHAUSTED" in note
 
 
 def wait_ready(base: str, max_wait: float = 900.0, sleep=time.sleep) -> bool:
@@ -75,7 +82,8 @@ def ask(base: str, q: str, team: str, league: str, tries: int = 3, sleep=time.sl
         except (urllib.error.URLError, TimeoutError) as e:
             last = e
         else:
-            if res.get("engine") == "rules" and "Gemini" in str(res.get("note") or res.get("fallback") or "") and i < tries - 1:
+            note = str(res.get("note") or res.get("fallback") or "")
+            if res.get("engine") == "rules" and "Gemini" in note and not quota_hit(note) and i < tries - 1:
                 sleep(RETRY_WAIT / 2)                     # Gemini 503(과부하) — 잠깐 뒤 한 번 더
                 continue
             return res
@@ -143,6 +151,7 @@ def main(argv=None) -> int:
     ap.add_argument("--base", default=BASE)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--pause", type=float, default=3.0)
+    ap.add_argument("--budget-min", type=float, default=BUDGET_MIN)
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -151,8 +160,13 @@ def main(argv=None) -> int:
         rows = rows[:a.limit]
     if not wait_ready(a.base):
         print("[scout-eval] 서버가 15분 안에 데우기를 마치지 않음 — 그래도 진행")
-    results, down = [], 0
+    results, down, skipped = [], 0, 0
+    start = time.time()
     for i, r in enumerate(rows):
+        if i and time.time() - start > a.budget_min * 60:
+            skipped = len(rows) - i
+            print(f"[scout-eval] {a.budget_min:.0f}분 넘음 — 남은 {skipped}문항 건너뜀(답한 {i}문항만 채점)", flush=True)
+            break
         t0 = time.time()
         try:
             res = ask(a.base, r["q"], r.get("team", ""), r.get("league", ""))
@@ -167,7 +181,7 @@ def main(argv=None) -> int:
         print(f"{'OK ' if not fails else 'FAIL'} {r['q']}" + (f"  ← {'; '.join(fails)}" if fails else ""), flush=True)
         if i < len(rows) - 1:
             time.sleep(a.pause)
-    if down == len(rows):
+    if down == len(results):
         print("[scout-eval] 서버에 닿지 않음 — 원천 중단(기존 결과 유지)")
         return EX_SOURCE_DOWN
     n_ok = sum(x["ok"] for x in results)
@@ -178,9 +192,10 @@ def main(argv=None) -> int:
             k = f.split(" ")[0].split(":")[0]
             by[k] = by.get(k, 0) + 1
     OUT.write_text(json.dumps({"date": dt.date.today().isoformat(), "base": a.base, "n": len(results), "pass": n_ok,
-                               "score": score, "min": PASS_MIN, "fail_by_check": by, "results": results},
-                              ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[scout-eval] {n_ok}/{len(results)} 통과 · 점수 {score:.0%} · 실패 유형 {by}")
+                               "score": score, "min": PASS_MIN, "fail_by_check": by, "skipped": skipped,
+                               "results": results}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[scout-eval] {n_ok}/{len(results)} 통과 · 점수 {score:.0%} · 실패 유형 {by}"
+          + (f" · 시간 초과로 {skipped}문항 건너뜀" if skipped else ""))
     return 0
 
 

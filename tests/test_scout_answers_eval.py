@@ -28,3 +28,34 @@ def test_grade_flags_rule_fallback_and_ungrounded_numbers() -> None:
            "steps": [{"tool": "graph_query", "count": 2}], "grounding": {"ok": False, "unverified": ["88"]}}
     fails = ev.grade(res, "grounded")
     assert fails[0].startswith("grounded") and fails[-1].startswith("engine=rules")
+
+
+def test_ask_does_not_retry_gemini_quota_429(monkeypatch) -> None:
+    calls = []
+
+    def once(base, q, team, league):
+        calls.append(q)
+        return {"engine": "rules", "answer": "규칙 답", "note": "Gemini 실패(Gemini 오류: gemini 429 RESOURCE_EXHAUSTED)"}
+    monkeypatch.setattr(ev, "_ask_once", once)
+    res = ev.ask("http://x", "질문", "", "", sleep=lambda s: None)
+    assert res["engine"] == "rules" and len(calls) == 1          # 한도 초과는 다시 묻지 않음(11/24 문항당 ~2분)
+
+
+def test_ask_retries_other_gemini_errors_once_more(monkeypatch) -> None:
+    replies = [{"engine": "rules", "answer": "a", "note": "Gemini 실패(503)"}, {"engine": "gemini", "answer": "b"}]
+    monkeypatch.setattr(ev, "_ask_once", lambda *a: replies.pop(0))
+    assert ev.ask("http://x", "질문", "", "", sleep=lambda s: None)["engine"] == "gemini"
+
+
+def test_budget_stops_asking_and_grades_answered_only(monkeypatch, tmp_path) -> None:
+    q = tmp_path / "q.csv"
+    q.write_text("q,team,league,checks\n하나,,EPL,\n둘,,EPL,\n셋,,EPL,\n", encoding="utf-8")
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(ev, "QUESTIONS", q)
+    monkeypatch.setattr(ev, "OUT", out)
+    monkeypatch.setattr(ev, "wait_ready", lambda base, **k: True)
+    monkeypatch.setattr(ev, "ask", lambda *a, **k: {"engine": "gemini", "answer": "답"})
+    assert ev.main(["--budget-min", "0", "--pause", "0"]) == 0
+    import json
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert d["n"] == 1 and d["skipped"] == 2 and d["score"] == 1.0

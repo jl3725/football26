@@ -55,17 +55,20 @@ if ($LASTEXITCODE -ne 0) {
 
 $Paths = @("data/*_$Season.csv", "data/home_all.json", "data/ops/runs/local-season-weekly.jsonl")
 $Paths = @($Paths | Where-Object { Test-Path $_ })   # 없는 경로가 섞이면 git add 가 통째로 실패한다
-git add -- $Paths
-git diff --cached --quiet -- $Paths
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "[season-agent] 변경 없음 — 커밋 생략"
-} else {
-    $msg = "chore(data): 시즌 $Season 주간 빌드 — 선수 스탯·라인업·히트맵 [skip ci]"
-    if ($BuildCode -ne 0) { $msg += "`n`n일부 단계 실패 — logs/season-$Season-*.log 참고" }
-    git commit -m $msg -- $Paths
-    # 충돌이면 충돌 칸은 이번 수집 값으로(scripts/git_sync.ps1) — 예전엔 '충돌 중'으로 멈춰 주간 수집분이 안 올라갔다(10/28)
-    $pushed = Push-Main "season-agent"
-}
+Enter-GitLock   # 다른 로컬 수집의 pull 과 겹치지 않게(scripts/git_sync.ps1)
+try {
+    git add -- $Paths
+    git diff --cached --quiet -- $Paths
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "[season-agent] 변경 없음 — 커밋 생략"
+    } else {
+        $msg = "chore(data): 시즌 $Season 주간 빌드 — 선수 스탯·라인업·히트맵 [skip ci]"
+        if ($BuildCode -ne 0) { $msg += "`n`n일부 단계 실패 — logs/season-$Season-*.log 참고" }
+        git commit -m $msg -- $Paths
+        # 충돌이면 충돌 칸은 이번 수집 값으로(scripts/git_sync.ps1) — 예전엔 '충돌 중'으로 멈춰 주간 수집분이 안 올라갔다(10/28)
+        $pushed = Push-Main "season-agent"
+    }
+} finally { Exit-GitLock }
 Set-RunDone "season-weekly"
 Write-Host "[season-agent] done (build exit $BuildCode)"
 Finish $BuildCode

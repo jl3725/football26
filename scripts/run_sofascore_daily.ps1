@@ -72,16 +72,19 @@ $Paths = @("data/players_sofascore_stats_*$Season.csv", "data/players_full_*$Sea
            "data/player_heatmaps_*$Season.csv", "data/sofascore_season_ids.json", "data/statbunker_*$Season.csv",
            "data/ops/runs/local-sofascore-daily.jsonl")
 $Paths = @($Paths | Where-Object { Test-Path $_ })   # 없는 경로가 섞이면 git add 가 통째로 실패한다
-git add -- $Paths
-git diff --cached --quiet -- $Paths
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "[sofascore-daily] 변경 없음 — 커밋 생략"
-} else {
-    $msg = "chore(data): Sofascore 평점 일일 갱신 — 시즌 $Season [skip ci]"
-    if ($BuildCode -ne 0) { $msg += "`n`n일부 리그 실패 — logs/season-$Season-*.log 참고" }
-    git commit -m $msg -- $Paths
-    $pushed = Push-Main "sofascore-daily"
-}
+Enter-GitLock   # 다른 로컬 수집의 pull 과 겹치지 않게(scripts/git_sync.ps1)
+try {
+    git add -- $Paths
+    git diff --cached --quiet -- $Paths
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "[sofascore-daily] 변경 없음 — 커밋 생략"
+    } else {
+        $msg = "chore(data): Sofascore 평점 일일 갱신 — 시즌 $Season [skip ci]"
+        if ($BuildCode -ne 0) { $msg += "`n`n일부 리그 실패 — logs/season-$Season-*.log 참고" }
+        git commit -m $msg -- $Paths
+        $pushed = Push-Main "sofascore-daily"
+    }
+} finally { Exit-GitLock }
 Set-RunDone "sofascore-daily"   # 일부 리그 실패여도 끝까지 돈 날은 따라잡기 대상 아님(실패 리그는 build_season 이 이미 한 번 더 받음)
 Write-Host "[sofascore-daily] done (build exit $BuildCode)"
 Finish $BuildCode
