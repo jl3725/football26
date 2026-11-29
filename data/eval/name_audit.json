@@ -3280,10 +3280,10 @@
   },
   "espn_lineups": {
    "total": 363,
-   "exact": 349,
+   "exact": 350,
    "rule": 4,
    "ambiguous": 0,
-   "orphan": 10,
+   "orphan": 9,
    "orphans": [
     {
      "squad": "Lausanne",
@@ -3328,11 +3328,6 @@
     {
      "squad": "Grasshopper",
      "name": "Lionel Thuring",
-     "starts": 0
-    },
-    {
-     "squad": "Servette",
-     "name": "Matthew Wood",
      "starts": 0
     }
    ]
@@ -3555,8 +3550,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 373,
-   "exact": 373,
+   "total": 379,
+   "exact": 379,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -3571,8 +3566,8 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 194,
-   "exact": 194,
+   "total": 208,
+   "exact": 208,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -6020,7 +6015,7 @@
   }
  },
  "_meta": {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "season": "2026_2027"
  }
 }
