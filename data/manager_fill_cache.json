@@ -6,6 +6,12 @@
    "src": "fotmob",
    "val": "Apr 2026"
   },
+  "ADO Den Haag|levi schwiebbe": {
+   "at": "2026-11-29",
+   "date": "2026-11-13",
+   "src": "fotmob",
+   "val": "Nov 2026"
+  },
   "ADO Den Haag|levi schwiebbe (a i )": {
    "at": "2026-11-17",
    "date": "2026-11-13",
@@ -855,8 +861,10 @@
    "val": "Jun 2025"
   },
   "Lens|didier digard": {
-   "at": "2026-11-15",
-   "val": ""
+   "at": "2026-11-29",
+   "date": "2026-11-13",
+   "src": "fotmob",
+   "val": "Nov 2026"
   },
   "Lens|yannick cahuzac": {
    "at": "2026-10-23",
@@ -1554,6 +1562,10 @@
    "src": "fotmob",
    "val": "Jul 2026"
   },
+  "Utrecht|mark otten (a i )": {
+   "at": "2026-11-29",
+   "val": ""
+  },
   "Valencia|javier aguirre": {
    "at": "2026-10-23",
    "date": "2026-09-23",
@@ -1711,6 +1723,7 @@
  },
  "coach_check": {
   "ADO Den Haag|levi schwiebbe (a i )": "2026-11-24",
+  "ADO Den Haag|maurice steijn": "2026-11-29",
   "ADO Den Haag|robin peter": "2026-10-30",
   "AZ Alkmaar|lee roy echteld": "2026-11-27",
   "Académico de Viseu|bruno pinheiro": "2026-11-27",
@@ -1764,7 +1777,7 @@
   "Excelsior|ruben den uil": "2026-11-27",
   "Famalicão|carlos carvalhal": "2026-10-23",
   "Famalicão|ricardo (caretaker)": "2026-10-27",
-  "Famalicão|ricardo silva": "2026-11-22",
+  "Famalicão|ricardo silva": "2026-11-29",
   "Feyenoord|giovanni van bronckhorst": "2026-11-27",
   "Fiorentina|paolo vanoli": "2026-11-27",
   "Fortuna Sittard|danny buijs": "2026-11-27",
@@ -1800,7 +1813,7 @@
   "Le Mans|patrick videira": "2026-11-27",
   "Lecce|eusebio di francesco": "2026-11-27",
   "Leeds United|daniel farke": "2026-11-27",
-  "Lens|didier digard": "2026-11-22",
+  "Lens|didier digard": "2026-11-29",
   "Lens|vacant": "2026-11-11",
   "Lens|yannick cahuzac": "2026-11-06",
   "Levante|luis castro": "2026-11-27",
@@ -1876,6 +1889,7 @@
   "Union Berlin|mauro lustrinelli": "2026-11-27",
   "Union SG|david hubert": "2026-11-27",
   "Utrecht|anthony correia": "2026-11-27",
+  "Utrecht|mark otten (a i )": "2026-11-29",
   "Valencia|javier aguirre": "2026-11-27",
   "Venezia|davide nicola": "2026-11-27",
   "Villarreal|inigo perez": "2026-11-27",
@@ -1885,10 +1899,22 @@
   "Willem II|adrie koster (a i )": "2026-10-30",
   "Willem II|jurgen streppel": "2026-11-24",
   "Zulte Waregem|michael beale": "2026-11-27",
-  "Zwolle|alex pastoor": "2026-11-22",
+  "Zwolle|alex pastoor": "2026-11-29",
   "Zwolle|dennis van der ree (a i ) and maikel van der werff (a i )": "2026-11-06"
  },
  "override": {
+  "ADO Den Haag": {
+   "at": "2026-11-29",
+   "bio_at": "2026-11-29",
+   "bio_ko": "레비 슈비베는 네덜란드 출신의 은퇴한 축구 선수로, 현역 시절 미드필더로 활약했다.",
+   "bio_source": "en-wiki-translated",
+   "fotmob_id": 45497,
+   "from": "Maurice Steijn",
+   "name": "Levi Schwiebbe",
+   "nationality": "Netherlands",
+   "start": "2026-11-13",
+   "wiki_title": "Levi Schwiebbe"
+  },
   "Kortrijk": {
    "at": "2026-11-27",
    "bio_at": "2026-10-23",
@@ -2595,6 +2621,11 @@
    "focus": "",
    "style": ""
   },
+  "levi schwiebbe": {
+   "at": "2026-11-29",
+   "focus": "",
+   "style": ""
+  },
   "levi schwiebbe (a i )": {
    "at": "2026-11-03",
    "focus": "",
@@ -2682,6 +2713,11 @@
   },
   "mario kohnen": {
    "at": "2026-11-22",
+   "focus": "",
+   "style": ""
+  },
+  "mark otten (a i )": {
+   "at": "2026-11-29",
    "focus": "",
    "style": ""
   },
