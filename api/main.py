@@ -8081,6 +8081,10 @@ def team_season(team: str, league: str = ACTIVE_LEAGUE):
     profile = []
     um = ds.read_table("team_unit_metrics", league=league)
     sb = _team_row("statbunker_team_stats", team, league)
+    # '세트피스 득점 N골' 근거 — 득점 구성 카드와 같은 규칙: FotMob 골 상황이 경기를 더 담고 있으면 그쪽(StatBunker 세리에A 가
+    # 7경기에서 멈춰 13경기 팀에 7경기분 골 수가 보였다, 2026-11-30)
+    _fm_sp = _fotmob_goal_mix(team, league)
+    sb_sp = None if sb is not None and _fm_sp and _fm_sp["games"] > _num(sb.get("matches_statbunker")) else sb
     prev_season = f"{SEASON_START - 1}_{SEASON_START}"
     um_p = ds.read_table("team_unit_metrics", league=league, season=prev_season)
     row_p = um_p[um_p["squad"] == team].iloc[0] if um_p is not None and team in set(um_p["squad"]) else None
@@ -8117,10 +8121,10 @@ def team_season(team: str, league: str = ACTIVE_LEAGUE):
                 hint = f"경기당 득점 {int(stand['gf']) / g:.2f}" + (f"(기록 {raw_rank['gf']}위)" if raw_rank else "")
             elif hint_kind == "ga" and stand is not None and g:
                 hint = f"경기당 실점 {int(stand['ga']) / g:.2f}" + (f"(기록 {raw_rank['ga']}위)" if raw_rank else "")
-            elif hint_kind == "sp" and sb is not None and pd.notna(sb.get("non_penalty_set_piece_goals")):
-                hint = f"세트피스 득점 {int(_num(sb.get('non_penalty_set_piece_goals')))}골"
-            elif hint_kind == "sp" and sb is None and (_fm := _fotmob_goal_mix(team, league)):
-                hint = f"세트피스 득점 {_fm['set_piece']}골"
+            elif hint_kind == "sp" and sb_sp is not None and pd.notna(sb_sp.get("non_penalty_set_piece_goals")):
+                hint = f"세트피스 득점 {int(_num(sb_sp.get('non_penalty_set_piece_goals')))}골"
+            elif hint_kind == "sp" and sb_sp is None and _fm_sp:
+                hint = f"세트피스 득점 {_fm_sp['set_piece']}골"
             prev = prev_rank = None
             prev_hint = ""
             if row_p is not None and col in um_p.columns and pd.notna(row_p.get(col)) and _num(row_p.get(col)) > 0:

@@ -238,6 +238,9 @@ def main() -> int:
         s = standings.get(team, {})
         sb = statbunker.get(team, {})
         g = as_float(s.get("played"))
+        # StatBunker 누적은 StatBunker 가 센 경기 수로 나눈다 — 순위표 경기 수로 나누면 원천이 늦은 만큼 낮아진다
+        # (2026-11-30 세리에A StatBunker 7경기 · 순위표 13경기 → 세트피스·PK·퇴장 경기당 값이 절반쯤). 경기 수가 없으면 순위표
+        g_sb = as_float(sb.get("matches_statbunker")) or g
         raw[team] = {
             # 누적 기록은 경기당으로(시즌 초 경기 수가 1~2경기씩 다르다)
             "points": per_game(as_float(s.get("points")), g),
@@ -245,17 +248,17 @@ def main() -> int:
             "gf": per_game(as_float(s.get("gf")), g),
             "ga": per_game(as_float(s.get("ga")), g),
             # StatBunker(세트피스·페널티·카드) — 원천이 없으면 None 그대로(예전엔 0 으로 채워 가짜 순위)
-            "non_penalty_set_piece_goals": per_game(as_float(sb.get("non_penalty_set_piece_goals")), g),
-            "dead_ball_goals_including_pens": per_game(as_float(sb.get("dead_ball_goals_including_pens")), g),
-            "corner_goals": per_game(as_float(sb.get("corner_goals")), g),
+            "non_penalty_set_piece_goals": per_game(as_float(sb.get("non_penalty_set_piece_goals")), g_sb),
+            "dead_ball_goals_including_pens": per_game(as_float(sb.get("dead_ball_goals_including_pens")), g_sb),
+            "corner_goals": per_game(as_float(sb.get("corner_goals")), g_sb),
             "free_kick_family_goals": per_game(sum_or_none(
                 as_float(sb.get("free_kick_goals")), as_float(sb.get("direct_free_kick_goals")),
-                as_float(sb.get("throw_in_goals"))), g),
-            "penalties_for": per_game(as_float(sb.get("penalties_for")), g),
-            "penalties_against": per_game(as_float(sb.get("penalties_against")), g),
+                as_float(sb.get("throw_in_goals"))), g_sb),
+            "penalties_for": per_game(as_float(sb.get("penalties_for")), g_sb),
+            "penalties_against": per_game(as_float(sb.get("penalties_against")), g_sb),
             "yellow_cards_per_match": as_float(sb.get("yellow_cards_per_match")),
             "red_card_points": per_game(sum_or_none(
-                as_float(sb.get("red_cards")), as_float(sb.get("second_yellow_reds"))), g),
+                as_float(sb.get("red_cards")), as_float(sb.get("second_yellow_reds"))), g_sb),
             "attack_quality_raw": role_quality(rows, "attack", 6),
             "midfield_quality_raw": role_quality(rows, "midfield", 7),
             "defense_quality_raw": role_quality(rows, "defense", 7),
