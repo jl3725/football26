@@ -15,7 +15,7 @@
    "country": "England",
    "via": "seed",
    "added": "2026-10-21",
-   "fail": 88,
+   "fail": 89,
    "ok": "2026-11-23",
    "items": 64,
    "match_rate": 0.34
@@ -118,7 +118,7 @@
    "fail": 0,
    "ok": "2026-11-30",
    "items": 30,
-   "match_rate": 0.47
+   "match_rate": 0.43
   },
   "https://football-italia.net/feed/": {
    "outlet": "Football Italia",
@@ -219,7 +219,7 @@
    "fail": 0,
    "ok": "2026-11-30",
    "items": 50,
-   "match_rate": 0.56
+   "match_rate": 0.54
   },
   "https://ad.nl/voetbal/rss.xml": {
    "outlet": "AD",
@@ -249,7 +249,7 @@
    "fail": 0,
    "ok": "2026-11-30",
    "items": 50,
-   "match_rate": 0.3
+   "match_rate": 0.32
   },
   "https://www.walfoot.be/rss": {
    "outlet": "Walfoot",
@@ -276,7 +276,7 @@
    "country": "England",
    "via": "discover",
    "added": "2026-10-21",
-   "match_rate": 0.06,
+   "match_rate": 0.08,
    "fail": 0,
    "ok": "2026-11-30",
    "items": 50
@@ -356,7 +356,7 @@
    "country": "Netherlands",
    "via": "discover",
    "added": "2026-11-18",
-   "match_rate": 0.25,
+   "match_rate": 0.33,
    "fail": 0,
    "ok": "2026-11-30",
    "items": 12
@@ -410,19 +410,19 @@
   "football365.com": {
    "outlet": "Football365",
    "country": "England",
-   "n": 1274,
+   "n": 1277,
    "last": "2026-11-30"
   },
   "metro.co.uk": {
    "outlet": "Metro.co.uk",
    "country": "England",
-   "n": 765,
+   "n": 767,
    "last": "2026-11-30"
   },
   "thefalse9.com": {
    "outlet": "The False 9",
    "country": "England",
-   "n": 1175,
+   "n": 1176,
    "last": "2026-11-30"
   },
   "business-standard.com": {
@@ -434,7 +434,7 @@
   "nytimes.com": {
    "outlet": "The New York Times",
    "country": "England",
-   "n": 3945,
+   "n": 3961,
    "last": "2026-11-30"
   },
   "football.london": {
@@ -446,19 +446,19 @@
   "footballtransfers.com": {
    "outlet": "FootballTransfers.com",
    "country": "England",
-   "n": 5331,
+   "n": 5354,
    "last": "2026-11-30"
   },
   "footballinsider247.com": {
    "outlet": "Football Insider",
    "country": "England",
-   "n": 4803,
+   "n": 4813,
    "last": "2026-11-30"
   },
   "mirror.co.uk": {
    "outlet": "The Mirror",
    "country": "England",
-   "n": 531,
+   "n": 534,
    "last": "2026-11-30"
   },
   "express.co.uk": {
@@ -470,31 +470,31 @@
   "sportsmole.co.uk": {
    "outlet": "Sports Mole",
    "country": "England",
-   "n": 11852,
+   "n": 11884,
    "last": "2026-11-30"
   },
   "footballtransfertavern.com": {
    "outlet": "The Transfer Tavern",
    "country": "England",
-   "n": 289,
+   "n": 292,
    "last": "2026-11-30"
   },
   "livescore.com": {
    "outlet": "LiveScore",
    "country": "England",
-   "n": 12985,
+   "n": 13033,
    "last": "2026-11-30"
   },
   "skysports.com": {
    "outlet": "Sky Sports",
    "country": "England",
-   "n": 5679,
+   "n": 5706,
    "last": "2026-11-30"
   },
   "tod.tv": {
    "outlet": "TOD",
    "country": "England",
-   "n": 5572,
+   "n": 5583,
    "last": "2026-11-30"
   },
   "esteemedkompany.com": {
@@ -506,55 +506,55 @@
   "aol.com": {
    "outlet": "AOL.com",
    "country": "England",
-   "n": 443,
+   "n": 445,
    "last": "2026-11-30"
   },
   "ua.news": {
    "outlet": "UA.NEWS",
    "country": "England",
-   "n": 195,
+   "n": 196,
    "last": "2026-11-30"
   },
   "thesun.co.uk": {
    "outlet": "The Sun",
    "country": "England",
-   "n": 646,
+   "n": 653,
    "last": "2026-11-30"
   },
   "sportwitness.co.uk": {
    "outlet": "Sport Witness",
    "country": "England",
-   "n": 4696,
+   "n": 4706,
    "last": "2026-11-30"
   },
   "fourfourtwo.com": {
    "outlet": "FourFourTwo",
    "country": "England",
-   "n": 523,
-   "last": "2026-11-29"
+   "n": 524,
+   "last": "2026-11-30"
   },
   "soccernews.com": {
    "outlet": "Soccer News",
    "country": "England",
-   "n": 831,
+   "n": 838,
    "last": "2026-11-30"
   },
   "thehardtackle.com": {
    "outlet": "TheHardTackle.com",
    "country": "England",
-   "n": 2328,
+   "n": 2335,
    "last": "2026-11-30"
   },
   "birminghammail.co.uk": {
    "outlet": "Birmingham Live",
    "country": "England",
-   "n": 1988,
+   "n": 1996,
    "last": "2026-11-30"
   },
   "bbc.co.uk": {
    "outlet": "BBC",
    "country": "England",
-   "n": 6519,
+   "n": 6544,
    "last": "2026-11-30"
   },
   "blog.ke.sportpesa.com": {
@@ -566,31 +566,31 @@
   "goal.com": {
    "outlet": "Goal.com",
    "country": "England",
-   "n": 13064,
+   "n": 13088,
    "last": "2026-11-30"
   },
   "squawka.com": {
    "outlet": "Squawka",
    "country": "England",
-   "n": 981,
+   "n": 983,
    "last": "2026-11-30"
   },
   "vitalfootball.co.uk": {
    "outlet": "Vital Football",
    "country": "England",
-   "n": 1017,
+   "n": 1019,
    "last": "2026-11-30"
   },
   "news.bbc.co.uk": {
    "outlet": "BBC",
    "country": "England",
-   "n": 92,
-   "last": "2026-11-29"
+   "n": 93,
+   "last": "2026-11-30"
   },
   "football-italia.net": {
    "outlet": "Football Italia",
    "country": "England",
-   "n": 1658,
+   "n": 1661,
    "last": "2026-11-30"
   },
   "uco.es": {
@@ -620,13 +620,13 @@
   "koorabreak.com": {
    "outlet": "كورة بريك",
    "country": "England",
-   "n": 119,
+   "n": 120,
    "last": "2026-11-30"
   },
   "bbc.com": {
    "outlet": "BBC",
    "country": "England",
-   "n": 4971,
+   "n": 4978,
    "last": "2026-11-30"
   },
   "hulldailymail.co.uk": {
@@ -638,19 +638,19 @@
   "tribuna.com": {
    "outlet": "Tribuna.com",
    "country": "England",
-   "n": 8926,
+   "n": 8954,
    "last": "2026-11-30"
   },
   "standard.co.uk": {
    "outlet": "London Evening Standard",
    "country": "England",
-   "n": 1865,
+   "n": 1870,
    "last": "2026-11-30"
   },
   "liverpoolecho.co.uk": {
    "outlet": "Liverpool Echo",
    "country": "England",
-   "n": 683,
+   "n": 684,
    "last": "2026-11-30"
   },
   "brightonandhoveindependent.co.uk": {
@@ -668,13 +668,13 @@
   "m.dongqiudi.com": {
    "outlet": "懂球帝",
    "country": "England",
-   "n": 4311,
+   "n": 4429,
    "last": "2026-11-30"
   },
   "footballleagueworld.co.uk": {
    "outlet": "Football League World",
    "country": "England",
-   "n": 11257,
+   "n": 11285,
    "last": "2026-11-30"
   },
   "clitheroeadvertiser.co.uk": {
@@ -686,31 +686,31 @@
   "burnleyexpress.net": {
    "outlet": "Burnley Express",
    "country": "England",
-   "n": 652,
+   "n": 659,
    "last": "2026-11-30"
   },
   "sports.yahoo.com": {
    "outlet": "Yahoo Sports",
    "country": "England",
-   "n": 17748,
+   "n": 17816,
    "last": "2026-11-30"
   },
   "cafc.co.uk": {
    "outlet": "Charlton Athletic Football Club",
    "country": "England",
-   "n": 1211,
+   "n": 1215,
    "last": "2026-11-30"
   },
   "uk.sports.yahoo.com": {
    "outlet": "Yahoo",
    "country": "England",
-   "n": 13322,
+   "n": 13343,
    "last": "2026-11-30"
   },
   "lancashiretelegraph.co.uk": {
    "outlet": "Lancashire Telegraph",
    "country": "England",
-   "n": 1154,
+   "n": 1161,
    "last": "2026-11-30"
   },
   "burnleyfootballclub.com": {
@@ -722,7 +722,7 @@
   "bavarianfootballworks.com": {
    "outlet": "Bavarian Football Works",
    "country": "England",
-   "n": 2859,
+   "n": 2872,
    "last": "2026-11-30"
   },
   "media.unisba.ac.id": {
@@ -740,31 +740,31 @@
   "onefootball.com": {
    "outlet": "OneFootball",
    "country": "England",
-   "n": 7943,
+   "n": 8008,
    "last": "2026-11-30"
   },
   "fotmob.com": {
    "outlet": "FotMob",
    "country": "England",
-   "n": 2144,
+   "n": 2148,
    "last": "2026-11-30"
   },
   "espn.com": {
    "outlet": "ESPN",
    "country": "England",
-   "n": 1580,
+   "n": 1595,
    "last": "2026-11-30"
   },
   "sundayguardianlive.com": {
    "outlet": "The Sunday Guardian",
    "country": "England",
-   "n": 429,
+   "n": 431,
    "last": "2026-11-30"
   },
   "news.bet365.com": {
    "outlet": "news.bet365.com",
    "country": "England",
-   "n": 1428,
+   "n": 1432,
    "last": "2026-11-30"
   },
   "3addedminutes.com": {
@@ -782,13 +782,13 @@
   "theguardian.com": {
    "outlet": "The Guardian",
    "country": "England",
-   "n": 1076,
+   "n": 1079,
    "last": "2026-11-30"
   },
   "goodisonnews.com": {
    "outlet": "Goodison News",
    "country": "England",
-   "n": 2170,
+   "n": 2177,
    "last": "2026-11-30"
   },
   "readeverton.com": {
@@ -800,37 +800,37 @@
   "flashscore.com": {
    "outlet": "Flashscore.com",
    "country": "England",
-   "n": 5300,
+   "n": 5310,
    "last": "2026-11-30"
   },
   "thestatszone.com": {
    "outlet": "The Stats Zone",
    "country": "England",
-   "n": 754,
+   "n": 756,
    "last": "2026-11-30"
   },
   "dave.sport": {
    "outlet": "Dave.Sport",
    "country": "England",
-   "n": 3234,
+   "n": 3249,
    "last": "2026-11-30"
   },
   "flashscore.co.uk": {
    "outlet": "Flashscore UK",
    "country": "England",
-   "n": 942,
+   "n": 945,
    "last": "2026-11-30"
   },
   "footballfancast.com": {
    "outlet": "Football FanCast",
    "country": "England",
-   "n": 2069,
+   "n": 2077,
    "last": "2026-11-30"
   },
   "yorkshirepost.co.uk": {
    "outlet": "Yorkshire Post",
    "country": "England",
-   "n": 1372,
+   "n": 1376,
    "last": "2026-11-30"
   },
   "yorkshireeveningpost.co.uk": {
@@ -842,13 +842,13 @@
   "givemesport.com": {
    "outlet": "GiveMeSport",
    "country": "England",
-   "n": 400,
+   "n": 401,
    "last": "2026-11-30"
   },
   "leeds-live.co.uk": {
    "outlet": "Leeds Live",
    "country": "England",
-   "n": 296,
+   "n": 297,
    "last": "2026-11-30"
   },
   "leedsallover.com": {
@@ -860,31 +860,31 @@
   "insidefutbol.com": {
    "outlet": "Inside Futbol",
    "country": "England",
-   "n": 1730,
+   "n": 1735,
    "last": "2026-11-30"
   },
   "footballtoday.com": {
    "outlet": "footballtoday.com",
    "country": "England",
-   "n": 794,
-   "last": "2026-11-29"
+   "n": 796,
+   "last": "2026-11-30"
   },
   "sports.ndtv.com": {
    "outlet": "NDTV Sports",
    "country": "England",
-   "n": 148,
-   "last": "2026-11-29"
+   "n": 151,
+   "last": "2026-11-30"
   },
   "talksport.com": {
    "outlet": "talkSPORT",
    "country": "England",
-   "n": 745,
+   "n": 747,
    "last": "2026-11-30"
   },
   "sharjah24.ae": {
    "outlet": "Sharjah24",
    "country": "England",
-   "n": 38,
+   "n": 39,
    "last": "2026-11-30"
   },
   "news.bloombergtax.com": {
@@ -896,13 +896,13 @@
   "en.albat.com": {
    "outlet": "Al Bat",
    "country": "England",
-   "n": 124,
+   "n": 125,
    "last": "2026-11-30"
   },
   "pasionfutbol.com": {
    "outlet": "Pasión Fútbol",
    "country": "England",
-   "n": 1797,
+   "n": 1803,
    "last": "2026-11-30"
   },
   "fichajes.net": {
@@ -926,7 +926,7 @@
   "en.yenisafak.com": {
    "outlet": "Yeni Şafak English",
    "country": "England",
-   "n": 806,
+   "n": 807,
    "last": "2026-11-30"
   },
   "tvcnews.tv": {
@@ -944,7 +944,7 @@
   "dazn.com": {
    "outlet": "DAZN",
    "country": "England",
-   "n": 3052,
+   "n": 3060,
    "last": "2026-11-30"
   },
   "newcastleworld.com": {
@@ -956,19 +956,19 @@
   "getfootballnewsitaly.com": {
    "outlet": "Get Italian Football News",
    "country": "England",
-   "n": 495,
+   "n": 497,
    "last": "2026-11-30"
   },
   "centredevils.co.uk": {
    "outlet": "centredevils",
    "country": "England",
-   "n": 727,
+   "n": 730,
    "last": "2026-11-30"
   },
   "ca.sports.yahoo.com": {
    "outlet": "Yahoo",
    "country": "England",
-   "n": 700,
+   "n": 715,
    "last": "2026-11-30"
   },
   "themag.co.uk": {
@@ -998,31 +998,31 @@
   "shieldsgazette.com": {
    "outlet": "Shields Gazette",
    "country": "England",
-   "n": 443,
+   "n": 445,
    "last": "2026-11-30"
   },
   "nottinghamforest.news": {
    "outlet": "Nottingham Forest News",
    "country": "England",
-   "n": 1012,
+   "n": 1016,
    "last": "2026-11-30"
   },
   "en.as.com": {
    "outlet": "Diario AS",
    "country": "England",
-   "n": 736,
+   "n": 739,
    "last": "2026-11-30"
   },
   "nottinghampost.com": {
    "outlet": "Nottingham Post",
    "country": "England",
-   "n": 801,
+   "n": 802,
    "last": "2026-11-30"
   },
   "footballgroundguide.com": {
    "outlet": "Football Ground Guide",
    "country": "England",
-   "n": 544,
+   "n": 546,
    "last": "2026-11-30"
   },
   "glasgowworld.com": {
@@ -1040,31 +1040,31 @@
   "tottenhamhotspurnews.com": {
    "outlet": "www.tottenhamhotspurnews.com",
    "country": "England",
-   "n": 409,
+   "n": 410,
    "last": "2026-11-30"
   },
   "chelseafc.com": {
    "outlet": "Chelsea Football Club",
    "country": "England",
-   "n": 248,
+   "n": 249,
    "last": "2026-11-30"
   },
   "nbcsports.com": {
    "outlet": "NBC Sports",
    "country": "England",
-   "n": 156,
+   "n": 157,
    "last": "2026-11-30"
   },
   "teamtalk.com": {
    "outlet": "TEAMtalk",
    "country": "England",
-   "n": 1396,
+   "n": 1398,
    "last": "2026-11-30"
   },
   "tothelaneandback.com": {
    "outlet": "To The Lane And Back",
    "country": "England",
-   "n": 1328,
+   "n": 1337,
    "last": "2026-11-30"
   },
   "thickaccent.com": {
@@ -1076,19 +1076,19 @@
   "westhamzone.com": {
    "outlet": "West Ham Zone",
    "country": "England",
-   "n": 1571,
+   "n": 1581,
    "last": "2026-11-30"
   },
   "hammers.news": {
    "outlet": "Hammers News",
    "country": "England",
-   "n": 1309,
+   "n": 1316,
    "last": "2026-11-30"
   },
   "the72.co.uk": {
    "outlet": "The72",
    "country": "England",
-   "n": 8475,
+   "n": 8495,
    "last": "2026-11-30"
   },
   "the4thofficial.net": {
@@ -1112,13 +1112,13 @@
   "espn.co.uk": {
    "outlet": "ESPN",
    "country": "England",
-   "n": 2610,
+   "n": 2625,
    "last": "2026-11-30"
   },
   "footballpredictions.net": {
    "outlet": "FootballPredictions.NET",
    "country": "England",
-   "n": 91,
+   "n": 92,
    "last": "2026-11-30"
   },
   "freemalaysiatoday.com": {
@@ -1130,37 +1130,37 @@
   "expressandstar.com": {
    "outlet": "Express and Star",
    "country": "England",
-   "n": 1927,
+   "n": 1931,
    "last": "2026-11-30"
   },
   "lastwordonsports.com": {
    "outlet": "Last Word On Sports",
    "country": "England",
-   "n": 130,
+   "n": 131,
    "last": "2026-11-30"
   },
   "bleacherreport.com": {
    "outlet": "Bleacher Report",
    "country": "England",
-   "n": 1211,
+   "n": 1217,
    "last": "2026-11-30"
   },
   "portsmouth.co.uk": {
    "outlet": "Portsmouth News",
    "country": "England",
-   "n": 1481,
+   "n": 1488,
    "last": "2026-11-30"
   },
   "noticiasdealava.eus": {
    "outlet": "Diario de Noticias de Álava",
    "country": "Spain",
-   "n": 476,
+   "n": 478,
    "last": "2026-11-30"
   },
   "elpais.com": {
    "outlet": "EL PAÍS",
    "country": "Spain",
-   "n": 521,
+   "n": 522,
    "last": "2026-11-30"
   },
   "elcorreo.com": {
@@ -1178,13 +1178,13 @@
   "muydefutbol.com": {
    "outlet": "Muy de Fútbol",
    "country": "Spain",
-   "n": 63,
+   "n": 65,
    "last": "2026-11-30"
   },
   "mundodeportivo.com": {
    "outlet": "Mundo Deportivo",
    "country": "Spain",
-   "n": 4081,
+   "n": 4095,
    "last": "2026-11-30"
   },
   "xeva.com.mx": {
@@ -1196,8 +1196,8 @@
   "lavanguardia.com": {
    "outlet": "La Vanguardia",
    "country": "Spain",
-   "n": 318,
-   "last": "2026-11-29"
+   "n": 319,
+   "last": "2026-11-30"
   },
   "televisa.com": {
    "outlet": "Televisa",
@@ -1214,13 +1214,13 @@
   "football-addict.com": {
    "outlet": "Football Addict",
    "country": "Spain",
-   "n": 398,
+   "n": 400,
    "last": "2026-11-30"
   },
   "tudn.com": {
    "outlet": "TUDN",
    "country": "Spain",
-   "n": 183,
+   "n": 184,
    "last": "2026-11-30"
   },
   "ommcomnews.com": {
@@ -1238,7 +1238,7 @@
   "eldesmarque.com": {
    "outlet": "El Desmarque",
    "country": "Spain",
-   "n": 1392,
+   "n": 1397,
    "last": "2026-11-30"
   },
   "fomoera.com": {
@@ -1268,25 +1268,25 @@
   "marca.com": {
    "outlet": "MARCA",
    "country": "Spain",
-   "n": 1688,
+   "n": 1697,
    "last": "2026-11-30"
   },
   "football-espana.net": {
    "outlet": "Football Espana",
    "country": "Spain",
-   "n": 201,
+   "n": 202,
    "last": "2026-11-30"
   },
   "en.africatopsports.com": {
    "outlet": "Africa Top Sports",
    "country": "Spain",
-   "n": 395,
+   "n": 396,
    "last": "2026-11-30"
   },
   "si.com": {
    "outlet": "Sports Illustrated",
    "country": "Spain",
-   "n": 626,
+   "n": 629,
    "last": "2026-11-30"
   },
   "atlantico.net": {
@@ -1310,31 +1310,31 @@
   "as.com": {
    "outlet": "Diario AS",
    "country": "Spain",
-   "n": 1969,
+   "n": 1976,
    "last": "2026-11-30"
   },
   "okdiario.com": {
    "outlet": "OkDiario",
    "country": "Spain",
-   "n": 387,
+   "n": 388,
    "last": "2026-11-30"
   },
   "transfermarkt.com": {
    "outlet": "Transfermarkt",
    "country": "Spain",
-   "n": 2852,
+   "n": 2855,
    "last": "2026-11-30"
   },
   "getfootballnewsspain.com": {
    "outlet": "Get Spanish Football News",
    "country": "Spain",
-   "n": 1474,
+   "n": 1479,
    "last": "2026-11-30"
   },
   "caughtoffside.com": {
    "outlet": "CaughtOffside",
    "country": "Spain",
-   "n": 595,
+   "n": 598,
    "last": "2026-11-30"
   },
   "lavozdegalicia.es": {
@@ -1376,13 +1376,13 @@
   "plazadeportiva.valenciaplaza.com": {
    "outlet": "Plaza Deportiva",
    "country": "Spain",
-   "n": 318,
+   "n": 319,
    "last": "2026-11-30"
   },
   "beinsports.com": {
    "outlet": "beIN SPORTS",
    "country": "Spain",
-   "n": 2878,
+   "n": 2893,
    "last": "2026-11-30"
   },
   "informacion.es": {
@@ -1424,25 +1424,25 @@
   "foot-africa.com": {
    "outlet": "Foot-Africa.com",
    "country": "Spain",
-   "n": 753,
+   "n": 759,
    "last": "2026-11-30"
   },
   "sportscapemagazine.com": {
    "outlet": "Sportscape Magazine",
    "country": "Spain",
-   "n": 123,
+   "n": 124,
    "last": "2026-11-30"
   },
   "footballwhispers.com": {
    "outlet": "Football Whispers",
    "country": "Spain",
-   "n": 614,
+   "n": 616,
    "last": "2026-11-30"
   },
   "ghanasoccernet.com": {
    "outlet": "GhanaSoccernet",
    "country": "Spain",
-   "n": 1743,
+   "n": 1754,
    "last": "2026-11-30"
   },
   "ole.com.ar": {
@@ -1454,8 +1454,8 @@
   "cope.es": {
    "outlet": "COPE",
    "country": "Spain",
-   "n": 297,
-   "last": "2026-11-29"
+   "n": 298,
+   "last": "2026-11-30"
   },
   "gironafc.cat": {
    "outlet": "Girona FC",
@@ -1466,13 +1466,13 @@
   "vavel.com": {
    "outlet": "VAVEL.com",
    "country": "Spain",
-   "n": 1743,
+   "n": 1749,
    "last": "2026-11-30"
   },
   "levanteud.com": {
    "outlet": "Levante UD | Web Oficial",
    "country": "Spain",
-   "n": 1114,
+   "n": 1119,
    "last": "2026-11-30"
   },
   "lasfutbolistas.com": {
@@ -1526,13 +1526,13 @@
   "naiz.eus": {
    "outlet": "naiz:",
    "country": "Spain",
-   "n": 94,
+   "n": 95,
    "last": "2026-11-30"
   },
   "cadenaser.com": {
    "outlet": "Cadena SER",
    "country": "Spain",
-   "n": 1490,
+   "n": 1500,
    "last": "2026-11-30"
   },
   "diariodenavarra.es": {
@@ -1544,8 +1544,8 @@
   "lne.es": {
    "outlet": "La Nueva España",
    "country": "Spain",
-   "n": 37,
-   "last": "2026-11-28"
+   "n": 38,
+   "last": "2026-11-30"
   },
   "elcomercio.es": {
    "outlet": "El Comercio",
@@ -1580,7 +1580,7 @@
   "operativmm.az": {
    "outlet": "Operativ Məlumat Mərkəzi",
    "country": "Spain",
-   "n": 1414,
+   "n": 1423,
    "last": "2026-11-30"
   },
   "rayovallecano.es": {
@@ -1610,7 +1610,7 @@
   "sport.es": {
    "outlet": "SPORT",
    "country": "Spain",
-   "n": 322,
+   "n": 327,
    "last": "2026-11-30"
   },
   "transfermarkt.es": {
@@ -1622,19 +1622,19 @@
   "dailysports.net": {
    "outlet": "Dailysports",
    "country": "Spain",
-   "n": 2166,
+   "n": 2170,
    "last": "2026-11-30"
   },
   "muchodeporte.com": {
    "outlet": "Muchodeporte",
    "country": "Spain",
-   "n": 234,
+   "n": 236,
    "last": "2026-11-30"
   },
   "news.ssbcrack.com": {
    "outlet": "SSBCrack",
    "country": "Spain",
-   "n": 462,
+   "n": 463,
    "last": "2026-11-30"
   },
   "irishmirror.ie": {
@@ -1646,7 +1646,7 @@
   "barcablaugranes.com": {
    "outlet": "Barca Blaugranes",
    "country": "Spain",
-   "n": 113,
+   "n": 115,
    "last": "2026-11-30"
   },
   "realmadrid.com": {
@@ -1658,13 +1658,13 @@
   "elnacional.cat": {
    "outlet": "El Nacional.cat",
    "country": "Spain",
-   "n": 123,
+   "n": 124,
    "last": "2026-11-30"
   },
   "fichajes.com": {
    "outlet": "Fichajes.com",
    "country": "Spain",
-   "n": 332,
+   "n": 334,
    "last": "2026-11-30"
   },
   "channelstv.com": {
@@ -1676,7 +1676,7 @@
   "gazetaexpress.com": {
    "outlet": "Gazeta Express",
    "country": "Spain",
-   "n": 396,
+   "n": 397,
    "last": "2026-11-30"
   },
   "diariovasco.com": {
@@ -1688,13 +1688,13 @@
   "athleticclubinfo.com": {
    "outlet": "Athletic Club Info",
    "country": "Spain",
-   "n": 373,
-   "last": "2026-11-29"
+   "n": 374,
+   "last": "2026-11-30"
   },
   "elsevillista.es": {
    "outlet": "www.elsevillista.es",
    "country": "Spain",
-   "n": 87,
+   "n": 88,
    "last": "2026-11-30"
   },
   "ficherio.com": {
@@ -1730,7 +1730,7 @@
   "soyfutbol.com": {
    "outlet": "Soy Futbol",
    "country": "Spain",
-   "n": 827,
+   "n": 830,
    "last": "2026-11-30"
   },
   "eldigitaldealbacete.com": {
@@ -1748,7 +1748,7 @@
   "cominghomenewcastle.sbnation.com": {
    "outlet": "SB Nation",
    "country": "Spain",
-   "n": 239,
+   "n": 240,
    "last": "2026-11-30"
   },
   "hch.tv": {
@@ -1760,13 +1760,13 @@
   "thesun.ie": {
    "outlet": "The Irish Sun",
    "country": "Spain",
-   "n": 394,
+   "n": 395,
    "last": "2026-11-30"
   },
   "abc.com.py": {
    "outlet": "ABC Color",
    "country": "Spain",
-   "n": 98,
+   "n": 99,
    "last": "2026-11-30"
   },
   "elperiodico.digital": {
@@ -1784,7 +1784,7 @@
   "tntsports.co.uk": {
    "outlet": "TNT Sports",
    "country": "Spain",
-   "n": 1799,
+   "n": 1805,
    "last": "2026-11-30"
   },
   "linterista.it": {
@@ -1796,7 +1796,7 @@
   "calciomercato.com": {
    "outlet": "Calciomercato",
    "country": "Italy",
-   "n": 149,
+   "n": 150,
    "last": "2026-11-30"
   },
   "libero.it": {
@@ -1820,25 +1820,25 @@
   "eurosport.it": {
    "outlet": "Eurosport.it",
    "country": "Italy",
-   "n": 1468,
+   "n": 1480,
    "last": "2026-11-30"
   },
   "diretta.it": {
    "outlet": "Diretta",
    "country": "Italy",
-   "n": 746,
+   "n": 747,
    "last": "2026-11-30"
   },
   "golssip.it": {
    "outlet": "Golssip",
    "country": "Italy",
-   "n": 262,
+   "n": 263,
    "last": "2026-11-30"
   },
   "ysscores.com": {
    "outlet": "YSscores",
    "country": "Italy",
-   "n": 3246,
+   "n": 3263,
    "last": "2026-11-30"
   },
   "milanosportiva.com": {
@@ -1856,19 +1856,19 @@
   "gazzetta.it": {
    "outlet": "La Gazzetta dello Sport",
    "country": "Italy",
-   "n": 4095,
+   "n": 4103,
    "last": "2026-11-30"
   },
   "zazoom.it": {
    "outlet": "Zazoom Social News",
    "country": "Italy",
-   "n": 401,
+   "n": 402,
    "last": "2026-11-30"
   },
   "sportmediaset.mediaset.it": {
    "outlet": "Sportmediaset",
    "country": "Italy",
-   "n": 1091,
+   "n": 1100,
    "last": "2026-11-30"
   },
   "calciostyle.it": {
@@ -1904,13 +1904,13 @@
   "ilmessaggero.it": {
    "outlet": "Il Messaggero",
    "country": "Italy",
-   "n": 224,
+   "n": 227,
    "last": "2026-11-30"
   },
   "napolicalcionews.it": {
    "outlet": "NapoliCalcioNews.it",
    "country": "Italy",
-   "n": 1914,
+   "n": 1927,
    "last": "2026-11-30"
   },
   "tuttonapolicalcio.it": {
@@ -1940,13 +1940,13 @@
   "dailyrecord.co.uk": {
    "outlet": "Daily Record",
    "country": "Italy",
-   "n": 583,
+   "n": 586,
    "last": "2026-11-30"
   },
   "suaragarut.id": {
    "outlet": "SuaraGarut.ID",
    "country": "Italy",
-   "n": 795,
+   "n": 806,
    "last": "2026-11-30"
   },
   "since1900.it": {
@@ -1958,7 +1958,7 @@
   "frenchfootballweekly.com": {
    "outlet": "French Football Weekly",
    "country": "Italy",
-   "n": 244,
+   "n": 245,
    "last": "2026-11-30"
   },
   "gulfnews.com": {
@@ -1970,7 +1970,7 @@
   "calcionapoli1926.it": {
    "outlet": "Calcio Napoli 1926",
    "country": "Italy",
-   "n": 2126,
+   "n": 2128,
    "last": "2026-11-30"
   },
   "tuttoasroma.it": {
@@ -2000,7 +2000,7 @@
   "football-talk.co.uk": {
    "outlet": "Football-Talk",
    "country": "Italy",
-   "n": 1693,
+   "n": 1694,
    "last": "2026-11-30"
   },
   "strettynews.com": {
@@ -2012,19 +2012,19 @@
   "tuttocampo.it": {
    "outlet": "Tuttocampo",
    "country": "Italy",
-   "n": 2240,
+   "n": 2246,
    "last": "2026-11-30"
   },
   "rainews.it": {
    "outlet": "RaiNews",
    "country": "Italy",
-   "n": 514,
+   "n": 521,
    "last": "2026-11-30"
   },
   "ansa.it": {
    "outlet": "ANSA",
    "country": "Italy",
-   "n": 2101,
+   "n": 2109,
    "last": "2026-11-30"
   },
   "lapresse.it": {
@@ -2042,13 +2042,13 @@
   "calcioatalanta.it": {
    "outlet": "Atalanta news, calciomercato, classifica e risultati | CalcioAtalanta",
    "country": "Italy",
-   "n": 573,
+   "n": 575,
    "last": "2026-11-30"
   },
   "calcionapoli24.it": {
    "outlet": "CalcioNapoli24",
    "country": "Italy",
-   "n": 218,
+   "n": 220,
    "last": "2026-11-30"
   },
   "atalantaoggi.it": {
@@ -2060,13 +2060,13 @@
   "nst.com.my": {
    "outlet": "NST Online",
    "country": "Italy",
-   "n": 359,
+   "n": 363,
    "last": "2026-11-30"
   },
   "corrieredellosport.it": {
    "outlet": "Corriere dello Sport",
    "country": "Italy",
-   "n": 542,
+   "n": 545,
    "last": "2026-11-30"
   },
   "fiorentinanews.com": {
@@ -2114,7 +2114,7 @@
   "sportparma.com": {
    "outlet": "SportParma",
    "country": "Italy",
-   "n": 741,
+   "n": 744,
    "last": "2026-11-30"
   },
   "calcioa5anteprima.com": {
@@ -2132,19 +2132,19 @@
   "cbssports.com": {
    "outlet": "CBS Sports",
    "country": "Italy",
-   "n": 420,
+   "n": 425,
    "last": "2026-11-30"
   },
   "tuttoudinese.it": {
    "outlet": "Tutto Udinese",
    "country": "Italy",
-   "n": 530,
+   "n": 532,
    "last": "2026-11-30"
   },
   "milanistichannel.com": {
    "outlet": "Milanisti Channel",
    "country": "Italy",
-   "n": 79,
+   "n": 80,
    "last": "2026-11-30"
   },
   "diariofvg.it": {
@@ -2156,7 +2156,7 @@
   "calciolecce.it": {
    "outlet": "Calcio Lecce",
    "country": "Italy",
-   "n": 1446,
+   "n": 1450,
    "last": "2026-11-30"
   },
   "gonfialarete.com": {
@@ -2174,7 +2174,7 @@
   "calciomagazine.net": {
    "outlet": "Calciomagazine",
    "country": "Italy",
-   "n": 129,
+   "n": 131,
    "last": "2026-11-30"
   },
   "fantacalcio.it": {
@@ -2216,7 +2216,7 @@
   "247sports.com": {
    "outlet": "247Sports",
    "country": "Italy",
-   "n": 277,
+   "n": 279,
    "last": "2026-11-30"
   },
   "pressgiochi.it": {
@@ -2264,7 +2264,7 @@
   "corriere.it": {
    "outlet": "Corriere della Sera",
    "country": "Italy",
-   "n": 285,
+   "n": 287,
    "last": "2026-11-30"
   },
   "cremonasera.it": {
@@ -2318,7 +2318,7 @@
   "lalaziosiamonoi.it": {
    "outlet": "La Lazio Siamo Noi",
    "country": "Italy",
-   "n": 146,
+   "n": 147,
    "last": "2026-11-30"
   },
   "toronews.net": {
@@ -2336,7 +2336,7 @@
   "gazzettadiparma.it": {
    "outlet": "Gazzetta di Parma",
    "country": "Italy",
-   "n": 181,
+   "n": 182,
    "last": "2026-11-30"
   },
   "independent.com.mt": {
@@ -2366,7 +2366,7 @@
   "daveockop.com": {
    "outlet": "DaveOCKOP",
    "country": "Italy",
-   "n": 367,
+   "n": 368,
    "last": "2026-11-30"
   },
   "rudygaletti.substack.com": {
@@ -2384,13 +2384,13 @@
   "sport.quotidiano.net": {
    "outlet": "Quotidiano Sportivo",
    "country": "Italy",
-   "n": 1474,
+   "n": 1476,
    "last": "2026-11-30"
   },
   "tuttomercatoweb.com": {
    "outlet": "TUTTOmercatoWEB",
    "country": "Italy",
-   "n": 349,
+   "n": 350,
    "last": "2026-11-30"
   },
   "edinburghnews.scotsman.com": {
@@ -2402,19 +2402,19 @@
   "sportbild.bild.de": {
    "outlet": "Sport Bild",
    "country": "Germany",
-   "n": 547,
+   "n": 550,
    "last": "2026-11-30"
   },
   "fcbayern.com": {
    "outlet": "FC Bayern",
    "country": "Germany",
-   "n": 305,
+   "n": 307,
    "last": "2026-11-30"
   },
   "spox.com": {
    "outlet": "SPOX.com",
    "country": "Germany",
-   "n": 780,
+   "n": 781,
    "last": "2026-11-30"
   },
   "swp.de": {
@@ -2426,7 +2426,7 @@
   "kicker.de": {
    "outlet": "Kicker",
    "country": "Germany",
-   "n": 1286,
+   "n": 1291,
    "last": "2026-11-30"
   },
   "de.nachrichten.yahoo.com": {
@@ -2438,25 +2438,25 @@
   "nowarsenal.com": {
    "outlet": "now.arsenal",
    "country": "Germany",
-   "n": 429,
+   "n": 431,
    "last": "2026-11-30"
   },
   "fussballnationalmannschaft.net": {
    "outlet": "www.fussballnationalmannschaft.net",
    "country": "Germany",
-   "n": 1855,
+   "n": 1856,
    "last": "2026-11-30"
   },
   "n-tv.de": {
    "outlet": "n-tv.de",
    "country": "Germany",
-   "n": 708,
+   "n": 710,
    "last": "2026-11-30"
   },
   "faz.net": {
    "outlet": "FAZ",
    "country": "Germany",
-   "n": 413,
+   "n": 419,
    "last": "2026-11-30"
   },
   "stern.de": {
@@ -2468,14 +2468,14 @@
   "bulinews.com": {
    "outlet": "Bulinews",
    "country": "Germany",
-   "n": 2888,
+   "n": 2898,
    "last": "2026-11-30"
   },
   "arsenal.com": {
    "outlet": "Arsenal.com",
    "country": "Germany",
-   "n": 269,
-   "last": "2026-11-29"
+   "n": 270,
+   "last": "2026-11-30"
   },
   "absolutfussball.com": {
    "outlet": "Absolut Fussball",
@@ -2486,7 +2486,7 @@
   "zdfheute.de": {
    "outlet": "ZDFheute",
    "country": "Germany",
-   "n": 64,
+   "n": 65,
    "last": "2026-11-30"
   },
   "web.de": {
@@ -2504,7 +2504,7 @@
   "bild.de": {
    "outlet": "BILD",
    "country": "Germany",
-   "n": 1818,
+   "n": 1820,
    "last": "2026-11-30"
   },
   "lvz.de": {
@@ -2516,7 +2516,7 @@
   "fussballtransfers.com": {
    "outlet": "FussballTransfers.com",
    "country": "Germany",
-   "n": 773,
+   "n": 775,
    "last": "2026-11-30"
   },
   "wettfreunde.net": {
@@ -2534,49 +2534,49 @@
   "t.co": {
    "outlet": "Howl.link",
    "country": "Germany",
-   "n": 576,
+   "n": 579,
    "last": "2026-11-30"
   },
   "roundtable.io": {
    "outlet": "roundtable.io",
    "country": "Germany",
-   "n": 3431,
+   "n": 3442,
    "last": "2026-11-30"
   },
   "swr.de": {
    "outlet": "SWR",
    "country": "Germany",
-   "n": 949,
+   "n": 952,
    "last": "2026-11-30"
   },
   "ran.joyn.de": {
    "outlet": "Joyn",
    "country": "Germany",
-   "n": 129,
+   "n": 130,
    "last": "2026-11-30"
   },
   "wochenblatt-reporter.de": {
    "outlet": "Wochenblatt Reporter",
    "country": "Germany",
-   "n": 3576,
+   "n": 3580,
    "last": "2026-11-30"
   },
   "footballinnigeria.com.ng": {
    "outlet": "Football In Nigeria",
    "country": "Germany",
-   "n": 718,
+   "n": 721,
    "last": "2026-11-30"
   },
   "sportschau.de": {
    "outlet": "sportschau.de",
    "country": "Germany",
-   "n": 2202,
+   "n": 2218,
    "last": "2026-11-30"
   },
   "sport.sky.de": {
    "outlet": "Sky.de",
    "country": "Germany",
-   "n": 2592,
+   "n": 2612,
    "last": "2026-11-30"
   },
   "focus.de": {
@@ -2588,14 +2588,14 @@
   "hessenschau.de": {
    "outlet": "hessenschau.de",
    "country": "Germany",
-   "n": 567,
+   "n": 569,
    "last": "2026-11-30"
   },
   "eurosport.de": {
    "outlet": "Eurosport",
    "country": "Germany",
-   "n": 1739,
-   "last": "2026-11-29"
+   "n": 1740,
+   "last": "2026-11-30"
   },
   "tag24.de": {
    "outlet": "TAG24",
@@ -2624,13 +2624,13 @@
   "motleedsnews.com": {
    "outlet": "MOT Leeds News",
    "country": "Germany",
-   "n": 1163,
+   "n": 1164,
    "last": "2026-11-30"
   },
   "bluewin.ch": {
    "outlet": "blue News",
    "country": "Germany",
-   "n": 1997,
+   "n": 2011,
    "last": "2026-11-30"
   },
   "welt.de": {
@@ -2654,7 +2654,7 @@
   "sport.de": {
    "outlet": "sport.de",
    "country": "Germany",
-   "n": 4371,
+   "n": 4388,
    "last": "2026-11-30"
   },
   "plus.rtl.de": {
@@ -2678,7 +2678,7 @@
   "blick.ch": {
    "outlet": "Blick",
    "country": "Germany",
-   "n": 4126,
+   "n": 4145,
    "last": "2026-11-30"
   },
   "ligainsider.de": {
@@ -2690,7 +2690,7 @@
   "90min.de": {
    "outlet": "90min.de",
    "country": "Germany",
-   "n": 352,
+   "n": 353,
    "last": "2026-11-30"
   },
   "fehmarn24.de": {
@@ -2708,7 +2708,7 @@
   "espn.ph": {
    "outlet": "ESPN Philippines",
    "country": "Germany",
-   "n": 554,
+   "n": 555,
    "last": "2026-11-30"
   },
   "radio-in.de": {
@@ -2720,13 +2720,13 @@
   "365scores.com": {
    "outlet": "365Scores",
    "country": "Germany",
-   "n": 287,
+   "n": 288,
    "last": "2026-11-30"
   },
   "sport1.de": {
    "outlet": "SPORT1",
    "country": "Germany",
-   "n": 461,
+   "n": 463,
    "last": "2026-11-30"
   },
   "waz-online.de": {
@@ -2738,7 +2738,7 @@
   "allgemeine-zeitung.de": {
    "outlet": "Allgemeine Zeitung",
    "country": "Germany",
-   "n": 800,
+   "n": 805,
    "last": "2026-11-30"
   },
   "rheinpfalz.de": {
@@ -2762,7 +2762,7 @@
   "fussballeuropa.com": {
    "outlet": "Fussball Europa",
    "country": "Germany",
-   "n": 367,
+   "n": 368,
    "last": "2026-11-30"
   },
   "m.sport.bild.de": {
@@ -2774,7 +2774,7 @@
   "rp-online.de": {
    "outlet": "RP Online",
    "country": "Germany",
-   "n": 315,
+   "n": 316,
    "last": "2026-11-30"
   },
   "tipico.de": {
@@ -2792,7 +2792,7 @@
   "express.de": {
    "outlet": "Express",
    "country": "Germany",
-   "n": 168,
+   "n": 169,
    "last": "2026-11-30"
   },
   "mopo.de": {
@@ -2810,8 +2810,8 @@
   "transfermarkt.de": {
    "outlet": "Transfermarkt",
    "country": "Germany",
-   "n": 1149,
-   "last": "2026-11-29"
+   "n": 1150,
+   "last": "2026-11-30"
   },
   "stpauli24.mopo.de": {
    "outlet": "StPauli24",
@@ -2834,7 +2834,7 @@
   "karlobag.eu": {
    "outlet": "KarloBag.eu",
    "country": "Germany",
-   "n": 523,
+   "n": 525,
    "last": "2026-11-30"
   },
   "zweiteliga.org": {
@@ -2876,13 +2876,13 @@
   "lequipe.fr": {
    "outlet": "L'Équipe",
    "country": "France",
-   "n": 4496,
+   "n": 4531,
    "last": "2026-11-30"
   },
   "ouest-france.fr": {
    "outlet": "Ouest-France",
    "country": "France",
-   "n": 4048,
+   "n": 4062,
    "last": "2026-11-30"
   },
   "lemonde.fr": {
@@ -2894,7 +2894,7 @@
   "rmcsport.bfmtv.com": {
    "outlet": "RMC Sport",
    "country": "France",
-   "n": 1984,
+   "n": 1995,
    "last": "2026-11-30"
   },
   "kdhnews.com": {
@@ -2912,13 +2912,13 @@
   "lentedesportiva.com": {
    "outlet": "Lente Desportiva",
    "country": "France",
-   "n": 1360,
+   "n": 1361,
    "last": "2026-11-30"
   },
   "sport.fr": {
    "outlet": "Sport.fr",
    "country": "France",
-   "n": 3069,
+   "n": 3077,
    "last": "2026-11-30"
   },
   "foot-sur7.fr": {
@@ -2936,25 +2936,25 @@
   "butfootballclub.fr": {
    "outlet": "But! Football Club",
    "country": "France",
-   "n": 2111,
+   "n": 2120,
    "last": "2026-11-30"
   },
   "canalplus.com": {
    "outlet": "Canal+",
    "country": "France",
-   "n": 4061,
+   "n": 4069,
    "last": "2026-11-30"
   },
   "afrik-foot.com": {
    "outlet": "Afrik-Foot",
    "country": "France",
-   "n": 1562,
+   "n": 1569,
    "last": "2026-11-30"
   },
   "tribalfootball.com": {
    "outlet": "TribalFootball",
    "country": "France",
-   "n": 3700,
+   "n": 3724,
    "last": "2026-11-30"
   },
   "live-mercato.com": {
@@ -2966,7 +2966,7 @@
   "livefoot.fr": {
    "outlet": "LiveFoot",
    "country": "France",
-   "n": 420,
+   "n": 422,
    "last": "2026-11-30"
   },
   "sportbusiness.club": {
@@ -2978,13 +2978,13 @@
   "jds.fr": {
    "outlet": "jds.fr",
    "country": "France",
-   "n": 934,
+   "n": 938,
    "last": "2026-11-30"
   },
   "sports.fr": {
    "outlet": "Sports.fr",
    "country": "France",
-   "n": 409,
+   "n": 410,
    "last": "2026-11-30"
   },
   "ledauphine.com": {
@@ -3002,14 +3002,14 @@
   "africafootunited.com": {
    "outlet": "AfricaFootUnited",
    "country": "France",
-   "n": 740,
+   "n": 744,
    "last": "2026-11-30"
   },
   "scorenigeria.com.ng": {
    "outlet": "Score Nigeria",
    "country": "France",
-   "n": 148,
-   "last": "2026-11-29"
+   "n": 149,
+   "last": "2026-11-30"
   },
   "gdnonline.com": {
    "outlet": "Gulf Daily News (Bahrain)",
@@ -3020,7 +3020,7 @@
   "nicematin.com": {
    "outlet": "Nice-Matin",
    "country": "France",
-   "n": 709,
+   "n": 711,
    "last": "2026-11-30"
   },
   "ici.fr": {
@@ -3044,7 +3044,7 @@
   "morning-foot.com": {
    "outlet": "Morning Foot",
    "country": "France",
-   "n": 559,
+   "n": 561,
    "last": "2026-11-30"
   },
   "mediasportif.fr": {
@@ -3056,7 +3056,7 @@
   "dhnet.be": {
    "outlet": "DHnet",
    "country": "France",
-   "n": 3161,
+   "n": 3171,
    "last": "2026-11-30"
   },
   "charentelibre.fr": {
@@ -3068,37 +3068,37 @@
   "rtbf.be": {
    "outlet": "RTBF",
    "country": "France",
-   "n": 1329,
+   "n": 1344,
    "last": "2026-11-30"
   },
   "news.maxifoot.fr": {
    "outlet": "Maxifoot",
    "country": "France",
-   "n": 1425,
+   "n": 1431,
    "last": "2026-11-30"
   },
   "hommedumatch.fr": {
    "outlet": "Homme Du Match",
    "country": "France",
-   "n": 190,
+   "n": 193,
    "last": "2026-11-30"
   },
   "footmercato.net": {
    "outlet": "Foot Mercato",
    "country": "France",
-   "n": 852,
+   "n": 855,
    "last": "2026-11-30"
   },
   "sports.orange.fr": {
    "outlet": "Sports - Orange",
    "country": "France",
-   "n": 1033,
+   "n": 1037,
    "last": "2026-11-30"
   },
   "topmercato.com": {
    "outlet": "TOP Mercato",
    "country": "France",
-   "n": 99,
+   "n": 100,
    "last": "2026-11-30"
   },
   "africafoot.com": {
@@ -3116,13 +3116,13 @@
   "dna.fr": {
    "outlet": "dna.fr",
    "country": "France",
-   "n": 298,
+   "n": 299,
    "last": "2026-11-30"
   },
   "alsasports.fr": {
    "outlet": "Alsa'Sports",
    "country": "France",
-   "n": 721,
+   "n": 722,
    "last": "2026-11-30"
   },
   "peuple-vert.fr": {
@@ -3164,7 +3164,7 @@
   "actu.orange.fr": {
    "outlet": "Orange Actualités",
    "country": "France",
-   "n": 94,
+   "n": 95,
    "last": "2026-11-30"
   },
   "letelegramme.fr": {
@@ -3182,7 +3182,7 @@
   "eurosport.fr": {
    "outlet": "Eurosport",
    "country": "France",
-   "n": 1450,
+   "n": 1454,
    "last": "2026-11-30"
   },
   "lyonne.fr": {
@@ -3212,20 +3212,20 @@
   "leparisien.fr": {
    "outlet": "Le Parisien",
    "country": "France",
-   "n": 275,
+   "n": 276,
    "last": "2026-11-30"
   },
   "laprovence.com": {
    "outlet": "La Provence",
    "country": "France",
-   "n": 92,
+   "n": 93,
    "last": "2026-11-30"
   },
   "midilibre.fr": {
    "outlet": "Midi Libre",
    "country": "France",
-   "n": 45,
-   "last": "2026-11-29"
+   "n": 46,
+   "last": "2026-11-30"
   },
   "coeurmarseillais.fr": {
    "outlet": "Coeur Marseillais",
@@ -3272,7 +3272,7 @@
   "diadejogo.pt": {
    "outlet": "diadejogo.pt",
    "country": "Portugal",
-   "n": 2735,
+   "n": 2738,
    "last": "2026-11-30"
   },
   "jn.pt": {
@@ -3302,7 +3302,7 @@
   "maisfutebol.iol.pt": {
    "outlet": "Maisfutebol",
    "country": "Portugal",
-   "n": 238,
+   "n": 240,
    "last": "2026-11-30"
   },
   "sempremilan.com": {
@@ -3320,31 +3320,31 @@
   "cmjornal.pt": {
    "outlet": "Correio da Manhã",
    "country": "Portugal",
-   "n": 568,
+   "n": 570,
    "last": "2026-11-30"
   },
   "superportistas.pt": {
    "outlet": "Sou Portista",
    "country": "Portugal",
-   "n": 528,
+   "n": 529,
    "last": "2026-11-30"
   },
   "sapo.pt": {
    "outlet": "SAPO",
    "country": "Portugal",
-   "n": 1509,
+   "n": 1515,
    "last": "2026-11-30"
   },
   "ojogo.pt": {
    "outlet": "O Jogo",
    "country": "Portugal",
-   "n": 2000,
+   "n": 2006,
    "last": "2026-11-30"
   },
   "e24.pt": {
    "outlet": "e24.pt",
    "country": "Portugal",
-   "n": 247,
+   "n": 249,
    "last": "2026-11-30"
   },
   "swissramble.substack.com": {
@@ -3356,25 +3356,25 @@
   "bolanarede.pt": {
    "outlet": "Bola na Rede",
    "country": "Portugal",
-   "n": 1012,
+   "n": 1017,
    "last": "2026-11-30"
   },
   "glorioso1904.pt": {
    "outlet": "Glorioso 1904",
    "country": "Portugal",
-   "n": 1269,
+   "n": 1273,
    "last": "2026-11-30"
   },
   "slbenfica.pt": {
    "outlet": "Site Oficial do Sport Lisboa e Benfica",
    "country": "Portugal",
-   "n": 567,
+   "n": 570,
    "last": "2026-11-30"
   },
   "abola.pt": {
    "outlet": "A Bola",
    "country": "Portugal",
-   "n": 3988,
+   "n": 3994,
    "last": "2026-11-30"
   },
   "observador.pt": {
@@ -3386,25 +3386,25 @@
   "rr.pt": {
    "outlet": "Renascença",
    "country": "Portugal",
-   "n": 182,
+   "n": 183,
    "last": "2026-11-30"
   },
   "record.pt": {
    "outlet": "Record",
    "country": "Portugal",
-   "n": 5513,
+   "n": 5522,
    "last": "2026-11-30"
   },
   "golo.fm": {
    "outlet": "Golo FM",
    "country": "Portugal",
-   "n": 264,
-   "last": "2026-11-29"
+   "n": 265,
+   "last": "2026-11-30"
   },
   "dominiodebola.com": {
    "outlet": "dominiodebola",
    "country": "Portugal",
-   "n": 306,
+   "n": 307,
    "last": "2026-11-30"
   },
   "tribuna.expresso.pt": {
@@ -3416,7 +3416,7 @@
   "flashscore.pt": {
    "outlet": "Flashscore.pt",
    "country": "Portugal",
-   "n": 606,
+   "n": 608,
    "last": "2026-11-30"
   },
   "famaradio.tv": {
@@ -3434,7 +3434,7 @@
   "diariodominho.pt": {
    "outlet": "Diário do Minho",
    "country": "Portugal",
-   "n": 261,
+   "n": 262,
    "last": "2026-11-30"
   },
   "maisguimaraes.pt": {
@@ -3464,19 +3464,19 @@
   "24noticias.sapo.pt": {
    "outlet": "24 Notícias",
    "country": "Portugal",
-   "n": 47,
+   "n": 48,
    "last": "2026-11-30"
   },
   "zerozero.pt": {
    "outlet": "zerozero.pt",
    "country": "Portugal",
-   "n": 1341,
+   "n": 1348,
    "last": "2026-11-30"
   },
   "noticiasaominuto.com": {
    "outlet": "Notícias ao Minuto",
    "country": "Portugal",
-   "n": 535,
+   "n": 536,
    "last": "2026-11-30"
   },
   "estorilpraia.pt": {
@@ -3506,7 +3506,7 @@
   "rioavefc.pt": {
    "outlet": "Rio Ave Fc",
    "country": "Portugal",
-   "n": 162,
+   "n": 163,
    "last": "2026-11-30"
   },
   "portal.coren-sp.gov.br": {
@@ -3530,7 +3530,7 @@
   "campos24horas.com.br": {
    "outlet": "Campos 24 Horas",
    "country": "Portugal",
-   "n": 17,
+   "n": 18,
    "last": "2026-11-30"
   },
   "hoodline.com": {
@@ -3548,7 +3548,7 @@
   "ge.globo.com": {
    "outlet": "ge",
    "country": "Portugal",
-   "n": 272,
+   "n": 273,
    "last": "2026-11-30"
   },
   "caririesporte.com.br": {
@@ -3590,7 +3590,7 @@
   "lusa.pt": {
    "outlet": "LUSA",
    "country": "Portugal",
-   "n": 843,
+   "n": 849,
    "last": "2026-11-30"
   },
   "afatv.pt": {
@@ -3626,25 +3626,25 @@
   "rtp.pt": {
    "outlet": "RTP",
    "country": "Portugal",
-   "n": 879,
+   "n": 893,
    "last": "2026-11-30"
   },
   "espn.com.sg": {
    "outlet": "ESPN Singapore",
    "country": "Portugal",
-   "n": 921,
+   "n": 932,
    "last": "2026-11-30"
   },
   "spacemoney.com.br": {
    "outlet": "SpaceMoney",
    "country": "Portugal",
-   "n": 133,
+   "n": 135,
    "last": "2026-11-30"
   },
   "diariodistrito.sapo.pt": {
    "outlet": "Diário do Distrito",
    "country": "Portugal",
-   "n": 61,
+   "n": 62,
    "last": "2026-11-30"
   },
   "soesporte.com.br": {
@@ -3662,25 +3662,25 @@
   "telegraaf.nl": {
    "outlet": "De Telegraaf",
    "country": "Netherlands",
-   "n": 2698,
+   "n": 2710,
    "last": "2026-11-30"
   },
   "ad.nl": {
    "outlet": "AD.nl",
    "country": "Netherlands",
-   "n": 2577,
+   "n": 2590,
    "last": "2026-11-30"
   },
   "nu.nl": {
    "outlet": "NU",
    "country": "Netherlands",
-   "n": 1213,
+   "n": 1220,
    "last": "2026-11-30"
   },
   "voetbalprimeur.be": {
    "outlet": "VoetbalPrimeur.be",
    "country": "Netherlands",
-   "n": 5142,
+   "n": 5170,
    "last": "2026-11-30"
   },
   "ajaxshowtime.com": {
@@ -3710,7 +3710,7 @@
   "allnigeriasoccer.com": {
    "outlet": "AllNigeriaSoccer",
    "country": "Netherlands",
-   "n": 532,
+   "n": 534,
    "last": "2026-11-30"
   },
   "fr12.nl": {
@@ -3722,13 +3722,13 @@
   "nos.nl": {
    "outlet": "NOS",
    "country": "Netherlands",
-   "n": 676,
+   "n": 685,
    "last": "2026-11-30"
   },
   "sportnieuws.nl": {
    "outlet": "Sportnieuws.nl",
    "country": "Netherlands",
-   "n": 1066,
+   "n": 1069,
    "last": "2026-11-30"
   },
   "sportytrader.com": {
@@ -3740,19 +3740,19 @@
   "espn.nl": {
    "outlet": "ESPN.nl",
    "country": "Netherlands",
-   "n": 1413,
+   "n": 1427,
    "last": "2026-11-30"
   },
   "gelderlander.nl": {
    "outlet": "De Gelderlander",
    "country": "Netherlands",
-   "n": 715,
+   "n": 719,
    "last": "2026-11-30"
   },
   "limburger.nl": {
    "outlet": "De Limburger",
    "country": "Netherlands",
-   "n": 222,
+   "n": 223,
    "last": "2026-11-30"
   },
   "voetbalflitsen.com": {
@@ -3764,7 +3764,7 @@
   "drimble.nl": {
    "outlet": "Drimble",
    "country": "Netherlands",
-   "n": 5015,
+   "n": 5040,
    "last": "2026-11-30"
   },
   "rtvutrecht.nl": {
@@ -3788,13 +3788,13 @@
   "haaglandenvoetbal.nl": {
    "outlet": "Haaglanden Voetbal",
    "country": "Netherlands",
-   "n": 453,
+   "n": 454,
    "last": "2026-11-30"
   },
   "twenteinsite.nl": {
    "outlet": "Twente Insite",
    "country": "Netherlands",
-   "n": 468,
+   "n": 469,
    "last": "2026-11-30"
   },
   "tubantia.nl": {
@@ -3818,7 +3818,7 @@
   "feanonline.nl": {
    "outlet": "FeanOnline",
    "country": "Netherlands",
-   "n": 535,
+   "n": 536,
    "last": "2026-11-30"
   },
   "fcgroningen.headliner.nl": {
@@ -3854,13 +3854,13 @@
   "psvinside.nl": {
    "outlet": "PSV Inside",
    "country": "Netherlands",
-   "n": 87,
+   "n": 88,
    "last": "2026-11-30"
   },
   "youtu.be": {
    "outlet": "YouTube",
    "country": "Netherlands",
-   "n": 75,
+   "n": 77,
    "last": "2026-11-30"
   },
   "sparta-rotterdam.nl": {
@@ -3896,7 +3896,7 @@
   "thescore.com": {
    "outlet": "theScore",
    "country": "Netherlands",
-   "n": 677,
+   "n": 688,
    "last": "2026-11-30"
   },
   "l1nieuws.nl": {
@@ -3908,7 +3908,7 @@
   "destentor.nl": {
    "outlet": "de Stentor",
    "country": "Netherlands",
-   "n": 603,
+   "n": 604,
    "last": "2026-11-30"
   },
   "kantine11.be": {
@@ -3944,7 +3944,7 @@
   "zeelandnet.nl": {
    "outlet": "ZeelandNet, startpagina van Zeeland",
    "country": "Netherlands",
-   "n": 967,
+   "n": 971,
    "last": "2026-11-30"
   },
   "voetbal4u.com": {
@@ -3962,31 +3962,31 @@
   "nieuwsblad.be": {
    "outlet": "Nieuwsblad",
    "country": "Belgium",
-   "n": 3220,
+   "n": 3236,
    "last": "2026-11-30"
   },
   "voetbalnieuws.be": {
    "outlet": "VoetbalNieuws.be",
    "country": "Belgium",
-   "n": 2292,
+   "n": 2298,
    "last": "2026-11-30"
   },
   "voetbalfocus.be": {
    "outlet": "VoetbalFocus",
    "country": "Belgium",
-   "n": 4506,
+   "n": 4515,
    "last": "2026-11-30"
   },
   "voetbalkrant.com": {
    "outlet": "Voetbalkrant.com",
    "country": "Belgium",
-   "n": 1709,
+   "n": 1712,
    "last": "2026-11-30"
   },
   "hln.be": {
    "outlet": "HLN",
    "country": "Belgium",
-   "n": 4083,
+   "n": 4106,
    "last": "2026-11-30"
   },
   "starsporttv.be": {
@@ -4004,13 +4004,13 @@
   "arsenalnews.co.uk": {
    "outlet": "ArsenalNews.co.uk",
    "country": "Belgium",
-   "n": 179,
+   "n": 180,
    "last": "2026-11-30"
   },
   "flashscore.fr": {
    "outlet": "Flashscore.fr",
    "country": "Belgium",
-   "n": 692,
+   "n": 693,
    "last": "2026-11-30"
   },
   "arsenalstation.com": {
@@ -4022,7 +4022,7 @@
   "voetbalbelgie.be": {
    "outlet": "VoetbalBelgie",
    "country": "Belgium",
-   "n": 1202,
+   "n": 1207,
    "last": "2026-11-30"
   },
   "voetbal24.be": {
@@ -4034,43 +4034,43 @@
   "circusdaily.com": {
    "outlet": "Circus Daily",
    "country": "Belgium",
-   "n": 1337,
+   "n": 1339,
    "last": "2026-11-30"
   },
   "hbvl.be": {
    "outlet": "HBVL",
    "country": "Belgium",
-   "n": 1417,
+   "n": 1422,
    "last": "2026-11-30"
   },
   "walfoot.be": {
    "outlet": "Walfoot.be",
    "country": "Belgium",
-   "n": 1862,
+   "n": 1871,
    "last": "2026-11-30"
   },
   "sudinfo.be": {
    "outlet": "Sudinfo",
    "country": "Belgium",
-   "n": 2713,
+   "n": 2721,
    "last": "2026-11-30"
   },
   "rtl.be": {
    "outlet": "RTL Info",
    "country": "Belgium",
-   "n": 175,
+   "n": 177,
    "last": "2026-11-30"
   },
   "fr.besoccer.com": {
    "outlet": "BeSoccer Livescore",
    "country": "Belgium",
-   "n": 1589,
+   "n": 1596,
    "last": "2026-11-30"
   },
   "footnews.be": {
    "outlet": "FootNews.BE",
    "country": "Belgium",
-   "n": 1151,
+   "n": 1155,
    "last": "2026-11-30"
   },
   "twtd.co.uk": {
@@ -4094,7 +4094,7 @@
   "pzc.nl": {
    "outlet": "pzc.nl",
    "country": "Belgium",
-   "n": 478,
+   "n": 480,
    "last": "2026-11-30"
   },
   "cityam.com": {
@@ -4106,7 +4106,7 @@
   "sporza.be": {
    "outlet": "Sporza",
    "country": "Belgium",
-   "n": 932,
+   "n": 937,
    "last": "2026-11-30"
   },
   "standard.be": {
@@ -4124,13 +4124,13 @@
   "cerclebrugge.be": {
    "outlet": "Cercle Brugge",
    "country": "Belgium",
-   "n": 283,
+   "n": 284,
    "last": "2026-11-30"
   },
   "robtv.be": {
    "outlet": "ROBtv",
    "country": "Belgium",
-   "n": 272,
+   "n": 273,
    "last": "2026-11-30"
   },
   "67hailhail.com": {
@@ -4208,7 +4208,7 @@
   "sussexexpress.co.uk": {
    "outlet": "SussexWorld",
    "country": "England",
-   "n": 275,
+   "n": 276,
    "last": "2026-11-30"
   },
   "chichester.co.uk": {
@@ -4220,13 +4220,13 @@
   "maxpreps.com": {
    "outlet": "MaxPreps",
    "country": "England",
-   "n": 98,
+   "n": 99,
    "last": "2026-11-30"
   },
   "weareimps.com": {
    "outlet": "Lincoln City Football Club",
    "country": "England",
-   "n": 279,
+   "n": 281,
    "last": "2026-11-30"
   },
   "thestar.com.my": {
@@ -4418,7 +4418,7 @@
   "westhamworld.co.uk": {
    "outlet": "West Ham World",
    "country": "England",
-   "n": 206,
+   "n": 207,
    "last": "2026-11-30"
   },
   "finance.yahoo.com": {
@@ -4448,7 +4448,7 @@
   "superdeporte.es": {
    "outlet": "Superdeporte",
    "country": "Spain",
-   "n": 513,
+   "n": 514,
    "last": "2026-11-30"
   },
   "vilapress.cat": {
@@ -4460,7 +4460,7 @@
   "sportaragon.com": {
    "outlet": "Sport Aragón",
    "country": "Spain",
-   "n": 420,
+   "n": 421,
    "last": "2026-11-30"
   },
   "jornadaperfecta.com": {
@@ -4496,7 +4496,7 @@
   "abc.es": {
    "outlet": "ABC",
    "country": "Spain",
-   "n": 310,
+   "n": 312,
    "last": "2026-11-30"
   },
   "besoccer.es": {
@@ -4562,7 +4562,7 @@
   "africa.espn.com": {
    "outlet": "ESPN",
    "country": "Spain",
-   "n": 1371,
+   "n": 1385,
    "last": "2026-11-30"
   },
   "acb.com": {
@@ -4622,14 +4622,14 @@
   "elcorreoweb.es": {
    "outlet": "El Correo de Andalucía",
    "country": "Spain",
-   "n": 211,
+   "n": 214,
    "last": "2026-11-30"
   },
   "robinhood.com": {
    "outlet": "Robinhood",
    "country": "Spain",
-   "n": 1181,
-   "last": "2026-11-29"
+   "n": 1182,
+   "last": "2026-11-30"
   },
   "lavozdealmeria.com": {
    "outlet": "La Voz de Almería",
@@ -4652,7 +4652,7 @@
   "uruguayaldia.com.uy": {
    "outlet": "Uruguay Al Día",
    "country": "Spain",
-   "n": 107,
+   "n": 109,
    "last": "2026-11-30"
   },
   "realoviedo.es": {
@@ -4676,13 +4676,13 @@
   "alicanteplaza.es": {
    "outlet": "Alicante Plaza",
    "country": "Spain",
-   "n": 154,
+   "n": 155,
    "last": "2026-11-30"
   },
   "unionrayo.es": {
    "outlet": "Unión Rayo",
    "country": "Spain",
-   "n": 382,
+   "n": 383,
    "last": "2026-11-30"
   },
   "actualidadvalencia.com": {
@@ -4700,7 +4700,7 @@
   "newsbreak.com": {
    "outlet": "NewsBreak: Local News & Alerts",
    "country": "Spain",
-   "n": 218,
+   "n": 223,
    "last": "2026-11-30"
   },
   "puranoticia.pnt.cl": {
@@ -4712,7 +4712,7 @@
   "noticiascaracol.com": {
    "outlet": "Noticias Caracol",
    "country": "Spain",
-   "n": 40,
+   "n": 41,
    "last": "2026-11-30"
   },
   "betis.mobi": {
@@ -4736,19 +4736,19 @@
   "espndeportes.espn.com": {
    "outlet": "ESPN Deportes",
    "country": "Spain",
-   "n": 258,
+   "n": 259,
    "last": "2026-11-30"
   },
   "moroccoworldnews.com": {
    "outlet": "Morocco World News",
    "country": "Spain",
-   "n": 273,
+   "n": 274,
    "last": "2026-11-30"
   },
   "dorsal16.com": {
    "outlet": "dorsal16",
    "country": "Spain",
-   "n": 268,
+   "n": 269,
    "last": "2026-11-30"
   },
   "canariasenpleno.com": {
@@ -4820,13 +4820,13 @@
   "taorminanews24.com": {
    "outlet": "TaorminaNews24",
    "country": "Italy",
-   "n": 240,
+   "n": 241,
    "last": "2026-11-30"
   },
   "sport.sky.it": {
    "outlet": "Sky Sport",
    "country": "Italy",
-   "n": 1004,
+   "n": 1009,
    "last": "2026-11-30"
   },
   "today.it": {
@@ -4856,7 +4856,7 @@
   "romatoday.it": {
    "outlet": "RomaToday",
    "country": "Italy",
-   "n": 353,
+   "n": 355,
    "last": "2026-11-30"
   },
   "assopoker.com": {
@@ -4874,7 +4874,7 @@
   "tuttojuve.com": {
    "outlet": "Tutto Juve",
    "country": "Italy",
-   "n": 106,
+   "n": 107,
    "last": "2026-11-30"
   },
   "calciocomo.it": {
@@ -4892,7 +4892,7 @@
   "calcionews24.com": {
    "outlet": "Calcio News 24",
    "country": "Italy",
-   "n": 733,
+   "n": 735,
    "last": "2026-11-30"
   },
   "informat.ro": {
@@ -4904,25 +4904,25 @@
   "calciobologna.it": {
    "outlet": "www.calciobologna.it",
    "country": "Italy",
-   "n": 749,
+   "n": 751,
    "last": "2026-11-30"
   },
   "1000cuorirossoblu.it": {
    "outlet": "1000 Cuori Rossoblu",
    "country": "Italy",
-   "n": 115,
+   "n": 116,
    "last": "2026-11-30"
   },
   "acmonza.com": {
    "outlet": "Associazione Calcio Monza S.p.A. *",
    "country": "Italy",
-   "n": 555,
+   "n": 556,
    "last": "2026-11-30"
   },
   "monzatoday.it": {
    "outlet": "MonzaToday",
    "country": "Italy",
-   "n": 97,
+   "n": 98,
    "last": "2026-11-30"
   },
   "udinese.it": {
@@ -4952,8 +4952,8 @@
   "ilgiornale.it": {
    "outlet": "il Giornale",
    "country": "Italy",
-   "n": 60,
-   "last": "2026-11-29"
+   "n": 61,
+   "last": "2026-11-30"
   },
   "laprovinciadicomo.it": {
    "outlet": "La Provincia di Como",
@@ -4964,7 +4964,7 @@
   "comofootball.com": {
    "outlet": "Como 1907",
    "country": "Italy",
-   "n": 58,
+   "n": 59,
    "last": "2026-11-30"
   },
   "calciocremonese.it": {
@@ -5030,7 +5030,7 @@
   "laola1.at": {
    "outlet": "LAOLA1",
    "country": "Germany",
-   "n": 2939,
+   "n": 2945,
    "last": "2026-11-30"
   },
   "justarsenal.com": {
@@ -5042,7 +5042,7 @@
   "fussballdaten.de": {
    "outlet": "fussballdaten.de",
    "country": "Germany",
-   "n": 702,
+   "n": 705,
    "last": "2026-11-30"
   },
   "therealchamps.com": {
@@ -5054,20 +5054,20 @@
   "dailybeirut.com": {
    "outlet": "Daily Beirut",
    "country": "Germany",
-   "n": 122,
+   "n": 123,
    "last": "2026-11-30"
   },
   "getfootballnewsgermany.com": {
    "outlet": "Get German Football News",
    "country": "Germany",
-   "n": 512,
+   "n": 520,
    "last": "2026-11-30"
   },
   "fr.de": {
    "outlet": "Frankfurter Rundschau",
    "country": "Germany",
-   "n": 424,
-   "last": "2026-11-29"
+   "n": 425,
+   "last": "2026-11-30"
   },
   "wc.sportwetten24.com": {
    "outlet": "Sportwetten24.com",
@@ -5078,7 +5078,7 @@
   "waz.de": {
    "outlet": "WAZ | Westdeutsche Allgemeine Zeitung",
    "country": "Germany",
-   "n": 339,
+   "n": 341,
    "last": "2026-11-30"
   },
   "rnd.de": {
@@ -5144,7 +5144,7 @@
   "getfootballnewsfrance.com": {
    "outlet": "Get French Football News",
    "country": "France",
-   "n": 2787,
+   "n": 2799,
    "last": "2026-11-30"
   },
   "lyonfoot.com": {
@@ -5156,14 +5156,14 @@
   "7sur7.be": {
    "outlet": "7sur7.be",
    "country": "France",
-   "n": 545,
+   "n": 550,
    "last": "2026-11-30"
   },
   "maxifoot.fr": {
    "outlet": "Maxifoot",
    "country": "France",
-   "n": 654,
-   "last": "2026-11-29"
+   "n": 655,
+   "last": "2026-11-30"
   },
   "score.fr": {
    "outlet": "Score.fr",
@@ -5210,7 +5210,7 @@
   "paris-normandie.fr": {
    "outlet": "Paris Normandie",
    "country": "France",
-   "n": 365,
+   "n": 366,
    "last": "2026-11-30"
   },
   "footmarseille.com": {
@@ -5234,7 +5234,7 @@
   "cnnportugal.iol.pt": {
    "outlet": "CNN Portugal",
    "country": "Portugal",
-   "n": 203,
+   "n": 204,
    "last": "2026-11-30"
   },
   "scbraga.pt": {
@@ -5270,7 +5270,7 @@
   "leonino.pt": {
    "outlet": "Leonino",
    "country": "Portugal",
-   "n": 381,
+   "n": 382,
    "last": "2026-11-30"
   },
   "localnoticias.pt": {
@@ -5288,13 +5288,13 @@
   "zamin.uz": {
    "outlet": "Zamin.uz",
    "country": "Netherlands",
-   "n": 474,
+   "n": 485,
    "last": "2026-11-30"
   },
   "vi.nl": {
    "outlet": "Voetbal International",
    "country": "Netherlands",
-   "n": 747,
+   "n": 751,
    "last": "2026-11-30"
   },
   "rodi.nl": {
@@ -5342,13 +5342,13 @@
   "lesoir.be": {
    "outlet": "Le Soir",
    "country": "Belgium",
-   "n": 616,
+   "n": 619,
    "last": "2026-11-30"
   },
   "redactie24.be": {
    "outlet": "Redactie24",
    "country": "Belgium",
-   "n": 413,
+   "n": 416,
    "last": "2026-11-30"
   },
   "telesambre.be": {
@@ -5360,7 +5360,7 @@
   "lokaalnieuws.online": {
    "outlet": "Lokaalnieuws.online",
    "country": "Belgium",
-   "n": 287,
+   "n": 288,
    "last": "2026-11-30"
   },
   "ohleuven.com": {
@@ -5420,7 +5420,7 @@
   "reuters.com": {
    "outlet": "Reuters",
    "country": "England",
-   "n": 131,
+   "n": 132,
    "last": "2026-11-30"
   },
   "kff.kz": {
@@ -5432,8 +5432,8 @@
   "sportstar.thehindu.com": {
    "outlet": "Sportstar",
    "country": "England",
-   "n": 128,
-   "last": "2026-11-29"
+   "n": 129,
+   "last": "2026-11-30"
   },
   "channelnewsasia.com": {
    "outlet": "CNA",
@@ -5450,7 +5450,7 @@
   "coventrytelegraph.net": {
    "outlet": "Coventry Telegraph",
    "country": "England",
-   "n": 1115,
+   "n": 1116,
    "last": "2026-11-30"
   },
   "ladbrokes.com": {
@@ -5474,19 +5474,19 @@
   "forzafootball.com": {
    "outlet": "Forza Football",
    "country": "England",
-   "n": 896,
+   "n": 898,
    "last": "2026-11-30"
   },
   "twaslnews1.twaslnews.com": {
    "outlet": "شبكة تواصل الإخبارية",
    "country": "England",
-   "n": 306,
+   "n": 307,
    "last": "2026-11-30"
   },
   "liverpoolfc.com": {
    "outlet": "Liverpool FC",
    "country": "England",
-   "n": 864,
+   "n": 865,
    "last": "2026-11-30"
   },
   "themanc.com": {
@@ -5498,7 +5498,7 @@
   "eplindex.com": {
    "outlet": "EPL Index",
    "country": "England",
-   "n": 545,
+   "n": 547,
    "last": "2026-11-30"
   },
   "fxnewsgroup.com": {
@@ -5594,8 +5594,8 @@
   "unanimodeportes.com": {
    "outlet": "UNANIMO Deportes",
    "country": "Spain",
-   "n": 162,
-   "last": "2026-11-29"
+   "n": 163,
+   "last": "2026-11-30"
   },
   "laregion.es": {
    "outlet": "La Región",
@@ -5630,13 +5630,13 @@
   "besoccer.com": {
    "outlet": "BeSoccer Livescore",
    "country": "Spain",
-   "n": 2221,
+   "n": 2247,
    "last": "2026-11-30"
   },
   "businessupturn.com": {
    "outlet": "Business Upturn",
    "country": "Spain",
-   "n": 241,
+   "n": 244,
    "last": "2026-11-30"
   },
   "flashscore.cl": {
@@ -5654,7 +5654,7 @@
   "diariosur.es": {
    "outlet": "Diario Sur",
    "country": "Spain",
-   "n": 122,
+   "n": 123,
    "last": "2026-11-30"
   },
   "merchanendirecto.es": {
@@ -5696,7 +5696,7 @@
   "andaluciainformacion.es": {
    "outlet": "Andalucía Información",
    "country": "Spain",
-   "n": 128,
+   "n": 129,
    "last": "2026-11-30"
   },
   "diarioavanza.es": {
@@ -5720,7 +5720,7 @@
   "liverpool.com": {
    "outlet": "Liverpool.com",
    "country": "Spain",
-   "n": 317,
+   "n": 318,
    "last": "2026-11-30"
   },
   "barcauniversal.com": {
@@ -5744,7 +5744,7 @@
   "soccernet.ng": {
    "outlet": "Soccernet.ng",
    "country": "Italy",
-   "n": 391,
+   "n": 393,
    "last": "2026-11-30"
   },
   "milanotoday.it": {
@@ -5756,7 +5756,7 @@
   "repubblica.it": {
    "outlet": "la Repubblica",
    "country": "Italy",
-   "n": 345,
+   "n": 347,
    "last": "2026-11-30"
   },
   "ilfogliettone.it": {
@@ -5768,7 +5768,7 @@
   "eventi.news": {
    "outlet": "Eventi e News",
    "country": "Italy",
-   "n": 21,
+   "n": 22,
    "last": "2026-11-30"
   },
   "calcioa5live.com": {
@@ -5780,7 +5780,7 @@
   "tuttosport.com": {
    "outlet": "Tuttosport",
    "country": "Italy",
-   "n": 237,
+   "n": 238,
    "last": "2026-11-30"
   },
   "liguriasport.com": {
@@ -5804,7 +5804,7 @@
   "calciocasteddu.it": {
    "outlet": "Calcio Casteddu",
    "country": "Italy",
-   "n": 651,
+   "n": 656,
    "last": "2026-11-30"
   },
   "cultofcalcio.com": {
@@ -5828,7 +5828,7 @@
   "rsca.be": {
    "outlet": "Anderlecht",
    "country": "Italy",
-   "n": 286,
+   "n": 287,
    "last": "2026-11-30"
   },
   "tuttoavellino.it": {
@@ -5852,19 +5852,19 @@
   "tuttoc.com": {
    "outlet": "Tutto C",
    "country": "Italy",
-   "n": 6,
+   "n": 7,
    "last": "2026-11-30"
   },
   "ligablatt.de": {
    "outlet": "LIGABlatt",
    "country": "Germany",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "transfermarkt.ch": {
    "outlet": "Transfermarkt",
    "country": "Germany",
-   "n": 114,
+   "n": 115,
    "last": "2026-11-30"
   },
   "guardian.ng": {
@@ -5882,26 +5882,26 @@
   "goalballlive.com": {
    "outlet": "Goalball Live",
    "country": "Germany",
-   "n": 141,
+   "n": 143,
    "last": "2026-11-30"
   },
   "zeit.de": {
    "outlet": "DIE ZEIT",
    "country": "Germany",
-   "n": 409,
+   "n": 412,
    "last": "2026-11-30"
   },
   "sueddeutsche.de": {
    "outlet": "SZ.de",
    "country": "Germany",
-   "n": 428,
+   "n": 430,
    "last": "2026-11-30"
   },
   "spurs-web.com": {
    "outlet": "Spurs Web",
    "country": "Germany",
-   "n": 1184,
-   "last": "2026-11-29"
+   "n": 1185,
+   "last": "2026-11-30"
   },
   "berliner-zeitung.de": {
    "outlet": "Berliner Zeitung",
@@ -5924,7 +5924,7 @@
   "reviersport.de": {
    "outlet": "RevierSport online",
    "country": "Germany",
-   "n": 388,
+   "n": 393,
    "last": "2026-11-30"
   },
   "wiesbadener-kurier.de": {
@@ -5954,8 +5954,8 @@
   "lefigaro.fr": {
    "outlet": "Le Figaro",
    "country": "France",
-   "n": 365,
-   "last": "2026-11-29"
+   "n": 366,
+   "last": "2026-11-30"
   },
   "canal-supporters.com": {
    "outlet": "Canal Supporters PSG 24-7",
@@ -6020,7 +6020,7 @@
   "africasoccer.com": {
    "outlet": "AfricaSoccer.com",
    "country": "France",
-   "n": 838,
+   "n": 846,
    "last": "2026-11-30"
   },
   "nicepremium.fr": {
@@ -6032,13 +6032,13 @@
   "leprogres.fr": {
    "outlet": "Le Progrès",
    "country": "France",
-   "n": 150,
+   "n": 151,
    "last": "2026-11-30"
   },
   "lavoixdunord.fr": {
    "outlet": "La Voix du Nord",
    "country": "France",
-   "n": 94,
+   "n": 95,
    "last": "2026-11-30"
   },
   "inforadar.fr": {
@@ -6074,8 +6074,8 @@
   "transfermarkt.pt": {
    "outlet": "Transfermarkt",
    "country": "Portugal",
-   "n": 152,
-   "last": "2026-11-29"
+   "n": 153,
+   "last": "2026-11-30"
   },
   "nowcanal.pt": {
    "outlet": "Now Canal",
@@ -6104,7 +6104,7 @@
   "publico.pt": {
    "outlet": "Público",
    "country": "Portugal",
-   "n": 292,
+   "n": 293,
    "last": "2026-11-30"
   },
   "csmaritimo.pt": {
@@ -6182,7 +6182,7 @@
   "haagsetopsport.nl": {
    "outlet": "Haagse Topsport",
    "country": "Netherlands",
-   "n": 110,
+   "n": 112,
    "last": "2026-11-30"
   },
   "info-lux.com": {
@@ -6206,13 +6206,13 @@
   "morningstaronline.co.uk": {
    "outlet": "Morning Star | The People’s Daily",
    "country": "England",
-   "n": 13,
+   "n": 15,
    "last": "2026-11-30"
   },
   "nine.com.au": {
    "outlet": "Nine.com.au",
    "country": "England",
-   "n": 247,
+   "n": 254,
    "last": "2026-11-30"
   },
   "hayters.com": {
@@ -6278,7 +6278,7 @@
   "thetimes.com": {
    "outlet": "The Times",
    "country": "England",
-   "n": 192,
+   "n": 195,
    "last": "2026-11-30"
   },
   "sportskeeda.com": {
@@ -6344,7 +6344,7 @@
   "diariolasamericas.com": {
    "outlet": "Diario Las Américas",
    "country": "Spain",
-   "n": 21,
+   "n": 22,
    "last": "2026-11-30"
   },
   "glasgowtimes.co.uk": {
@@ -6368,7 +6368,7 @@
   "kirolakeitb.eus": {
    "outlet": "kirolakeitb.eus",
    "country": "Spain",
-   "n": 209,
+   "n": 210,
    "last": "2026-11-30"
   },
   "asesoriasfantasy.com": {
@@ -6404,19 +6404,19 @@
   "eurosport.es": {
    "outlet": "Eurosport",
    "country": "Spain",
-   "n": 297,
+   "n": 298,
    "last": "2026-11-30"
   },
   "theobjective.com": {
    "outlet": "The Objective",
    "country": "Spain",
-   "n": 44,
+   "n": 45,
    "last": "2026-11-30"
   },
   "diariodesevilla.es": {
    "outlet": "Diario de Sevilla",
    "country": "Spain",
-   "n": 250,
+   "n": 252,
    "last": "2026-11-30"
   },
   "latestly.com": {
@@ -6440,7 +6440,7 @@
   "tg24.sky.it": {
    "outlet": "Sky TG24",
    "country": "Italy",
-   "n": 49,
+   "n": 50,
    "last": "2026-11-30"
   },
   "it.blastingnews.com": {
@@ -6458,7 +6458,7 @@
   "ilmattino.it": {
    "outlet": "Il Mattino",
    "country": "Italy",
-   "n": 50,
+   "n": 52,
    "last": "2026-11-30"
   },
   "areanapoli.it": {
@@ -6518,19 +6518,19 @@
   "firenzeviola.it": {
    "outlet": "Firenze Viola",
    "country": "Italy",
-   "n": 61,
+   "n": 62,
    "last": "2026-11-30"
   },
   "skysportaustria.at": {
    "outlet": "Sky Sport Austria",
    "country": "Germany",
-   "n": 1246,
+   "n": 1253,
    "last": "2026-11-30"
   },
   "tagesspiegel.de": {
    "outlet": "Tagesspiegel",
    "country": "Germany",
-   "n": 245,
+   "n": 246,
    "last": "2026-11-30"
   },
   "transfermarkt.com.tr": {
@@ -6560,8 +6560,8 @@
   "lalsace.fr": {
    "outlet": "L'Alsace",
    "country": "France",
-   "n": 21,
-   "last": "2026-11-28"
+   "n": 23,
+   "last": "2026-11-30"
   },
   "coeursdefoot.fr": {
    "outlet": "Coeurs de foot",
@@ -6572,7 +6572,7 @@
   "footballclubdemarseille.fr": {
    "outlet": "Football Club de Marseille",
    "country": "France",
-   "n": 549,
+   "n": 553,
    "last": "2026-11-30"
   },
   "bfmtv.com": {
@@ -6608,7 +6608,7 @@
   "sporttv.pt": {
    "outlet": "Sport TV",
    "country": "Portugal",
-   "n": 223,
+   "n": 225,
    "last": "2026-11-30"
   },
   "portugalresident.com": {
@@ -6620,7 +6620,7 @@
   "terra.com.br": {
    "outlet": "Terra",
    "country": "Portugal",
-   "n": 59,
+   "n": 60,
    "last": "2026-11-30"
   },
   "dn.pt": {
@@ -6656,7 +6656,7 @@
   "apostaganhabr.com": {
    "outlet": "ApostaganhaBR",
    "country": "Portugal",
-   "n": 160,
+   "n": 161,
    "last": "2026-11-30"
   },
   "aquinoticias.com": {
@@ -6716,7 +6716,7 @@
   "elbotola.com": {
    "outlet": "Elbotola",
    "country": "Belgium",
-   "n": 243,
+   "n": 245,
    "last": "2026-11-30"
   },
   "bet-experts.nl": {
@@ -6734,7 +6734,7 @@
   "espn.com.au": {
    "outlet": "ESPN",
    "country": "England",
-   "n": 1725,
+   "n": 1738,
    "last": "2026-11-30"
   },
   "malaymail.com": {
@@ -6776,7 +6776,7 @@
   "foxsports.com": {
    "outlet": "FOX Sports",
    "country": "England",
-   "n": 1437,
+   "n": 1440,
    "last": "2026-11-30"
   },
   "koptalk.com": {
@@ -6878,7 +6878,7 @@
   "latimes.com": {
    "outlet": "Los Angeles Times",
    "country": "Spain",
-   "n": 53,
+   "n": 54,
    "last": "2026-11-30"
   },
   "studiofutbol.com.ec": {
@@ -6902,13 +6902,13 @@
   "oasport.it": {
    "outlet": "OA Sport",
    "country": "Italy",
-   "n": 76,
+   "n": 77,
    "last": "2026-11-30"
   },
   "gianlucadimarzio.com": {
    "outlet": "Gianluca Di Marzio",
    "country": "Italy",
-   "n": 848,
+   "n": 849,
    "last": "2026-11-30"
   },
   "dialessandria.it": {
@@ -6956,7 +6956,7 @@
   "volksfreund.de": {
    "outlet": "Volksfreund",
    "country": "Germany",
-   "n": 45,
+   "n": 46,
    "last": "2026-11-30"
   },
   "gn-online.de": {
@@ -6974,7 +6974,7 @@
   "corsicanadailysun.com": {
    "outlet": "Corsicana Daily Sun",
    "country": "France",
-   "n": 110,
+   "n": 111,
    "last": "2026-11-30"
   },
   "boursier.com": {
@@ -7010,7 +7010,7 @@
   "ligaportugal.pt": {
    "outlet": "Liga Portugal",
    "country": "Portugal",
-   "n": 1142,
+   "n": 1146,
    "last": "2026-11-30"
   },
   "playmakerstats.com": {
@@ -7022,14 +7022,14 @@
   "ed.nl": {
    "outlet": "Eindhovens Dagblad",
    "country": "Netherlands",
-   "n": 298,
+   "n": 299,
    "last": "2026-11-30"
   },
   "eurosport.nl": {
    "outlet": "Eurosport",
    "country": "Netherlands",
-   "n": 400,
-   "last": "2026-11-28"
+   "n": 402,
+   "last": "2026-11-30"
   },
   "fcutrecht.headliner.nl": {
    "outlet": "Headliner.nl",
@@ -7046,7 +7046,7 @@
   "lavenir.net": {
    "outlet": "L'Avenir",
    "country": "Belgium",
-   "n": 605,
+   "n": 609,
    "last": "2026-11-30"
   },
   "firstpost.com": {
@@ -7064,7 +7064,7 @@
   "telegraph.co.uk": {
    "outlet": "The Telegraph",
    "country": "England",
-   "n": 237,
+   "n": 240,
    "last": "2026-11-30"
   },
   "midhurstandpetworth.co.uk": {
@@ -7082,7 +7082,7 @@
   "sportsview.co.uk": {
    "outlet": "SportsView",
    "country": "England",
-   "n": 276,
+   "n": 277,
    "last": "2026-11-30"
   },
   "belfasttelegraph.co.uk": {
@@ -7100,7 +7100,7 @@
   "theargus.co.uk": {
    "outlet": "The Argus",
    "country": "England",
-   "n": 160,
+   "n": 162,
    "last": "2026-11-30"
   },
   "royalbluemersey.sbnation.com": {
@@ -7124,7 +7124,7 @@
   "kingsofanglia.com": {
    "outlet": "https://www.kingsofanglia.com/",
    "country": "England",
-   "n": 414,
+   "n": 415,
    "last": "2026-11-30"
   },
   "durhamwfc.co.uk": {
@@ -7154,7 +7154,7 @@
   "turkish-football.com": {
    "outlet": "turkish football",
    "country": "England",
-   "n": 1091,
+   "n": 1092,
    "last": "2026-11-30"
   },
   "housingdigital.co.uk": {
@@ -7172,7 +7172,7 @@
   "eadt.co.uk": {
    "outlet": "East Anglian Daily Times",
    "country": "England",
-   "n": 263,
+   "n": 264,
    "last": "2026-11-30"
   },
   "rokerreport.sbnation.com": {
@@ -7184,7 +7184,7 @@
   "walesonline.co.uk": {
    "outlet": "Wales Online",
    "country": "England",
-   "n": 2116,
+   "n": 2117,
    "last": "2026-11-30"
   },
   "ccfc.co.uk": {
@@ -7196,13 +7196,13 @@
   "herald.wales": {
    "outlet": "Herald.Wales",
    "country": "England",
-   "n": 772,
+   "n": 774,
    "last": "2026-11-30"
   },
   "fansnetwork.co.uk": {
    "outlet": "FansNetwork.co.uk",
    "country": "England",
-   "n": 445,
+   "n": 446,
    "last": "2026-11-30"
   },
   "lardermag.co.uk": {
@@ -7214,7 +7214,7 @@
   "gazettelive.co.uk": {
    "outlet": "Teesside Live",
    "country": "England",
-   "n": 1922,
+   "n": 1928,
    "last": "2026-11-30"
   },
   "cardiffcityfc.co.uk": {
@@ -7226,7 +7226,7 @@
   "birmingham-now.co.uk": {
    "outlet": "https://www.birmingham-now.co.uk/",
    "country": "England",
-   "n": 309,
+   "n": 310,
    "last": "2026-11-30"
   },
   "centralbid.co.uk": {
@@ -7238,19 +7238,19 @@
   "westbromnews.co.uk": {
    "outlet": "www.westbromnews.co.uk",
    "country": "England",
-   "n": 693,
+   "n": 700,
    "last": "2026-11-30"
   },
   "shropshirestar.com": {
    "outlet": "Shropshire Star",
    "country": "England",
-   "n": 87,
+   "n": 91,
    "last": "2026-11-30"
   },
   "stokesentinel.co.uk": {
    "outlet": "The Sentinel",
    "country": "England",
-   "n": 1540,
+   "n": 1541,
    "last": "2026-11-30"
   },
   "thecourier.co.uk": {
@@ -7268,13 +7268,13 @@
   "swanseacity.com": {
    "outlet": "Swansea City",
    "country": "England",
-   "n": 825,
+   "n": 829,
    "last": "2026-11-30"
   },
   "staceywest.net": {
    "outlet": "The Stacey West",
    "country": "England",
-   "n": 2717,
+   "n": 2724,
    "last": "2026-11-30"
   },
   "burnleycitizen.co.uk": {
@@ -7304,25 +7304,25 @@
   "sheffunitedway.co.uk": {
    "outlet": "Sheff United Way",
    "country": "England",
-   "n": 236,
+   "n": 238,
    "last": "2026-11-30"
   },
   "footballlowdown.com": {
    "outlet": "Football Lowdown",
    "country": "England",
-   "n": 964,
+   "n": 965,
    "last": "2026-11-30"
   },
   "thestar.co.uk": {
    "outlet": "The Star",
    "country": "England",
-   "n": 830,
+   "n": 831,
    "last": "2026-11-30"
   },
   "southwarknews.co.uk": {
    "outlet": "Southwark News",
    "country": "England",
-   "n": 1264,
+   "n": 1268,
    "last": "2026-11-30"
   },
   "expressfm.com": {
@@ -7352,7 +7352,7 @@
   "leaderlive.co.uk": {
    "outlet": "Wrexham and Flintshire News, Sport, Events | The Leader",
    "country": "England",
-   "n": 760,
+   "n": 764,
    "last": "2026-11-30"
   },
   "countytimes.co.uk": {
@@ -7376,7 +7376,7 @@
   "theboltonnews.co.uk": {
    "outlet": "The Bolton News",
    "country": "England",
-   "n": 920,
+   "n": 924,
    "last": "2026-11-30"
   },
   "bristolrovers.co.uk": {
@@ -7412,8 +7412,8 @@
   "thelinc.co.uk": {
    "outlet": "The Linc",
    "country": "England",
-   "n": 288,
-   "last": "2026-11-29"
+   "n": 289,
+   "last": "2026-11-30"
   },
   "magzter.com": {
    "outlet": "Magzter",
@@ -7436,7 +7436,7 @@
   "watfordobserver.co.uk": {
    "outlet": "Watford Observer",
    "country": "England",
-   "n": 618,
+   "n": 623,
    "last": "2026-11-30"
   },
   "eveningnews24.co.uk": {
@@ -7448,13 +7448,13 @@
   "canaries.co.uk": {
    "outlet": "Norwich City Football Club",
    "country": "England",
-   "n": 634,
+   "n": 635,
    "last": "2026-11-30"
   },
   "edp24.co.uk": {
    "outlet": "EDP24",
    "country": "England",
-   "n": 504,
+   "n": 506,
    "last": "2026-11-30"
   },
   "patch.com": {
@@ -7472,31 +7472,31 @@
   "norwichcity.myfootballwriter.com": {
    "outlet": "My Football Writer",
    "country": "England",
-   "n": 27,
+   "n": 28,
    "last": "2026-11-30"
   },
   "derbytelegraph.co.uk": {
    "outlet": "Derbyshire Live",
    "country": "England",
-   "n": 1233,
+   "n": 1238,
    "last": "2026-11-30"
   },
   "lep.co.uk": {
    "outlet": "Lancashire Evening Post",
    "country": "England",
-   "n": 915,
+   "n": 924,
    "last": "2026-11-30"
   },
   "wba.co.uk": {
    "outlet": "West Bromwich Albion",
    "country": "England",
-   "n": 300,
+   "n": 301,
    "last": "2026-11-30"
   },
   "pinkun.com": {
    "outlet": "The Pink Un",
    "country": "England",
-   "n": 595,
+   "n": 597,
    "last": "2026-11-30"
   },
   "roams.es": {
@@ -7526,7 +7526,7 @@
   "elperiodico.com": {
    "outlet": "El Periódico",
    "country": "Spain",
-   "n": 92,
+   "n": 93,
    "last": "2026-11-30"
   },
   "mundobetis.com": {
@@ -7556,13 +7556,13 @@
   "flashscore.es": {
    "outlet": "Flashscore.es",
    "country": "Spain",
-   "n": 1746,
+   "n": 1748,
    "last": "2026-11-30"
   },
   "elchecf.es": {
    "outlet": "Elche CF",
    "country": "Spain",
-   "n": 342,
+   "n": 344,
    "last": "2026-11-30"
   },
   "salamanca24horas.com": {
@@ -7574,8 +7574,8 @@
   "farodevigo.es": {
    "outlet": "Faro de Vigo",
    "country": "Spain",
-   "n": 75,
-   "last": "2026-11-29"
+   "n": 76,
+   "last": "2026-11-30"
   },
   "estoesatleti.es": {
    "outlet": "Esto es Atleti",
@@ -7658,7 +7658,7 @@
   "sportbible.com": {
    "outlet": "SPORTbible",
    "country": "Germany",
-   "n": 179,
+   "n": 181,
    "last": "2026-11-30"
   },
   "wormser-zeitung.de": {
@@ -7682,13 +7682,13 @@
   "saarbruecker-zeitung.de": {
    "outlet": "Saarbrücker Zeitung",
    "country": "Germany",
-   "n": 394,
+   "n": 395,
    "last": "2026-11-30"
   },
   "butenunbinnen.de": {
    "outlet": "buten un binnen",
    "country": "Germany",
-   "n": 183,
+   "n": 185,
    "last": "2026-11-30"
   },
   "presse-augsburg.de": {
@@ -7706,7 +7706,7 @@
   "baernerbaer.ch": {
    "outlet": "BärnerBär",
    "country": "Germany",
-   "n": 207,
+   "n": 208,
    "last": "2026-11-30"
   },
   "frankfurter.online": {
@@ -7748,13 +7748,13 @@
   "napolicalcio24.com": {
    "outlet": "napolicalcio24.com",
    "country": "Italy",
-   "n": 183,
+   "n": 184,
    "last": "2026-11-30"
   },
   "ilnapolionline.com": {
    "outlet": "Il Napoli Online",
    "country": "Italy",
-   "n": 262,
+   "n": 263,
    "last": "2026-11-30"
   },
   "interno.gov.it": {
@@ -7790,7 +7790,7 @@
   "frosinonenews.eu": {
    "outlet": "Frosinone News",
    "country": "Italy",
-   "n": 249,
+   "n": 252,
    "last": "2026-11-30"
   },
   "tuttocagliari.net": {
@@ -7808,8 +7808,8 @@
   "newsmondo.it": {
    "outlet": "News Mondo",
    "country": "Italy",
-   "n": 101,
-   "last": "2026-11-29"
+   "n": 104,
+   "last": "2026-11-30"
   },
   "backdoorpodcast.com": {
    "outlet": "Backdoorpodcast.com",
@@ -7868,7 +7868,7 @@
   "lensois.com": {
    "outlet": "Lensois.com",
    "country": "France",
-   "n": 102,
+   "n": 103,
    "last": "2026-11-30"
   },
   "mesinfos.fr": {
@@ -7910,7 +7910,7 @@
   "facebook.com": {
    "outlet": "Facebook",
    "country": "France",
-   "n": 464,
+   "n": 468,
    "last": "2026-11-30"
   },
   "olympique-et-lyonnais.com": {
@@ -7982,7 +7982,7 @@
   "rfi.fr": {
    "outlet": "RFI",
    "country": "Portugal",
-   "n": 71,
+   "n": 72,
    "last": "2026-11-30"
   },
   "pt.uefa.com": {
@@ -8018,7 +8018,7 @@
   "espn.com.br": {
    "outlet": "ESPN Brasil",
    "country": "Portugal",
-   "n": 76,
+   "n": 77,
    "last": "2026-11-30"
   },
   "flashscore.com.br": {
@@ -8036,7 +8036,7 @@
   "thepeoplesperson.com": {
    "outlet": "The Peoples Person",
    "country": "Netherlands",
-   "n": 689,
+   "n": 693,
    "last": "2026-11-30"
   },
   "fcgroningen.nl": {
@@ -8054,7 +8054,7 @@
   "deventervoetbal.nl": {
    "outlet": "Deventer Voetbal",
    "country": "Netherlands",
-   "n": 210,
+   "n": 211,
    "last": "2026-11-30"
   },
   "adodenhaag.nl": {
@@ -8066,7 +8066,7 @@
   "tilbo.com": {
    "outlet": "Tilbo",
    "country": "Netherlands",
-   "n": 95,
+   "n": 96,
    "last": "2026-11-30"
   },
   "voetbalbrabant.nl": {
@@ -8084,31 +8084,31 @@
   "voetbalflitsen.be": {
    "outlet": "www.voetbalflitsen.be",
    "country": "Belgium",
-   "n": 683,
+   "n": 685,
    "last": "2026-11-30"
   },
   "madeinfoot.ouest-france.fr": {
    "outlet": "MadeInFOOT",
    "country": "Belgium",
-   "n": 428,
+   "n": 429,
    "last": "2026-11-30"
   },
   "fr.uefa.com": {
    "outlet": "UEFA.com",
    "country": "Belgium",
-   "n": 193,
+   "n": 194,
    "last": "2026-11-30"
   },
   "goldenpalacenews.be": {
    "outlet": "Golden Palace News",
    "country": "Belgium",
-   "n": 745,
+   "n": 758,
    "last": "2026-11-30"
   },
   "rtv.be": {
    "outlet": "RTV",
    "country": "Belgium",
-   "n": 51,
+   "n": 52,
    "last": "2026-11-30"
   },
   "afyonanahaber.com.tr": {
@@ -8120,25 +8120,25 @@
   "sabah.com.tr": {
    "outlet": "Sabah",
    "country": "Türkiye",
-   "n": 1820,
+   "n": 1826,
    "last": "2026-11-30"
   },
   "fenerbahce.org": {
    "outlet": "Fenerbahce.org",
    "country": "Türkiye",
-   "n": 262,
+   "n": 263,
    "last": "2026-11-30"
   },
   "cnnturk.com": {
    "outlet": "CNN Türk",
    "country": "Türkiye",
-   "n": 707,
+   "n": 712,
    "last": "2026-11-30"
   },
   "yenisafak.com": {
    "outlet": "Yeni Şafak",
    "country": "Türkiye",
-   "n": 2447,
+   "n": 2451,
    "last": "2026-11-30"
   },
   "ntvspor.net": {
@@ -8150,7 +8150,7 @@
   "sondakika.com": {
    "outlet": "Son Dakika",
    "country": "Türkiye",
-   "n": 1842,
+   "n": 1851,
    "last": "2026-11-30"
   },
   "haberton.com": {
@@ -8198,7 +8198,7 @@
   "fanatik.com.tr": {
    "outlet": "Fanatik",
    "country": "Türkiye",
-   "n": 983,
+   "n": 985,
    "last": "2026-11-30"
   },
   "passo.com.tr": {
@@ -8210,7 +8210,7 @@
   "yesilafsin.com": {
    "outlet": "Yeşil Afşin Gazetesi",
    "country": "Türkiye",
-   "n": 7,
+   "n": 8,
    "last": "2026-11-30"
   },
   "takagazete.com.tr": {
@@ -8228,13 +8228,13 @@
   "mrfixitstips.co.uk": {
    "outlet": "MrFixitsTips",
    "country": "Türkiye",
-   "n": 269,
+   "n": 270,
    "last": "2026-11-30"
   },
   "duhuliye.com": {
    "outlet": "Duhuliye",
    "country": "Türkiye",
-   "n": 1146,
+   "n": 1147,
    "last": "2026-11-30"
   },
   "alanyapostasi.com.tr": {
@@ -8246,13 +8246,13 @@
   "en.haberler.com": {
    "outlet": "Haberler.com",
    "country": "Türkiye",
-   "n": 1552,
+   "n": 1556,
    "last": "2026-11-30"
   },
   "yaylahaber.com.tr": {
    "outlet": "Yayla Haber",
    "country": "Türkiye",
-   "n": 217,
+   "n": 218,
    "last": "2026-11-30"
   },
   "corumhakimiyet.net": {
@@ -8264,25 +8264,25 @@
   "hurriyet.com.tr": {
    "outlet": "Hürriyet",
    "country": "Türkiye",
-   "n": 1242,
+   "n": 1245,
    "last": "2026-11-30"
   },
   "fotomac.com.tr": {
    "outlet": "Fotomaç",
    "country": "Türkiye",
-   "n": 615,
+   "n": 620,
    "last": "2026-11-30"
   },
   "yorumla.net": {
    "outlet": "Yorumla",
    "country": "Türkiye",
-   "n": 625,
+   "n": 626,
    "last": "2026-11-30"
   },
   "yenialanya.com": {
    "outlet": "Yeni Alanya",
    "country": "Türkiye",
-   "n": 285,
+   "n": 286,
    "last": "2026-11-30"
   },
   "ozgunkocaeli.com.tr": {
@@ -8312,7 +8312,7 @@
   "mavikocaeli.com.tr": {
    "outlet": "Mavi Kocaeli",
    "country": "Türkiye",
-   "n": 88,
+   "n": 90,
    "last": "2026-11-30"
   },
   "bugunkocaeli.com.tr": {
@@ -8330,7 +8330,7 @@
   "gzt.com": {
    "outlet": "GZT",
    "country": "Türkiye",
-   "n": 1802,
+   "n": 1809,
    "last": "2026-11-30"
   },
   "kocaelidenge.com": {
@@ -8372,20 +8372,20 @@
   "saraymedya.com": {
    "outlet": "Saray Medya",
    "country": "Türkiye",
-   "n": 284,
+   "n": 288,
    "last": "2026-11-30"
   },
   "reformhaber.com": {
    "outlet": "Gaziantep Reform Haber",
    "country": "Türkiye",
-   "n": 100,
-   "last": "2026-11-29"
+   "n": 101,
+   "last": "2026-11-30"
   },
   "gazeteekspres.com": {
    "outlet": "Gaziantep Ekspres Gazetesi",
    "country": "Türkiye",
-   "n": 52,
-   "last": "2026-11-28"
+   "n": 53,
+   "last": "2026-11-30"
   },
   "gazetepusula.net": {
    "outlet": "Erzurum Pusula Gazetesi",
@@ -8408,7 +8408,7 @@
   "karadenizgazete.com.tr": {
    "outlet": "Karadeniz Gazetesi",
    "country": "Türkiye",
-   "n": 185,
+   "n": 187,
    "last": "2026-11-30"
   },
   "haber61.net": {
@@ -8420,7 +8420,7 @@
   "2mart.com.tr": {
    "outlet": "2 Mart Gazetesi",
    "country": "Türkiye",
-   "n": 121,
+   "n": 122,
    "last": "2026-11-30"
   },
   "caykurrizespor.org.tr": {
@@ -8450,7 +8450,7 @@
   "corumhaber.net": {
    "outlet": "Çorum Haber Gazetesi",
    "country": "Türkiye",
-   "n": 150,
+   "n": 151,
    "last": "2026-11-30"
   },
   "bizimyaka.com": {
@@ -8462,7 +8462,7 @@
   "haber1.com": {
    "outlet": "Haber 1",
    "country": "Türkiye",
-   "n": 45,
+   "n": 46,
    "last": "2026-11-30"
   },
   "telgraf.net": {
@@ -8480,14 +8480,14 @@
   "bolgegundemi.com": {
    "outlet": "Bölge Gündemi",
    "country": "Türkiye",
-   "n": 89,
+   "n": 90,
    "last": "2026-11-30"
   },
   "gaziantepolusum.com": {
    "outlet": "Gaziantep Oluşum Gazetesi",
    "country": "Türkiye",
-   "n": 199,
-   "last": "2026-11-29"
+   "n": 200,
+   "last": "2026-11-30"
   },
   "aspor.com.tr": {
    "outlet": "A Spor",
@@ -8504,13 +8504,13 @@
   "pusulahaber.com.tr": {
    "outlet": "Pusula Haber",
    "country": "Türkiye",
-   "n": 61,
+   "n": 62,
    "last": "2026-11-30"
   },
   "yenimeram.com.tr": {
    "outlet": "Yeni Meram",
    "country": "Türkiye",
-   "n": 87,
+   "n": 88,
    "last": "2026-11-30"
   },
   "zafergazetesi.org": {
@@ -8546,7 +8546,7 @@
   "haberdairesi.com": {
    "outlet": "Haber Dairesi",
    "country": "Türkiye",
-   "n": 81,
+   "n": 82,
    "last": "2026-11-30"
   },
   "gencgazete.net": {
@@ -8576,7 +8576,7 @@
   "kanal362.com.tr": {
    "outlet": "Kanal 362",
    "country": "Türkiye",
-   "n": 817,
+   "n": 822,
    "last": "2026-11-30"
   },
   "tff.org": {
@@ -8594,7 +8594,7 @@
   "haberler.com": {
    "outlet": "Haberler",
    "country": "Türkiye",
-   "n": 1045,
+   "n": 1049,
    "last": "2026-11-30"
   },
   "sechzger.de": {
@@ -8606,7 +8606,7 @@
   "kicker.at": {
    "outlet": "kicker",
    "country": "Austria",
-   "n": 1170,
+   "n": 1176,
    "last": "2026-11-30"
   },
   "noen.at": {
@@ -8618,26 +8618,26 @@
   "sn.at": {
    "outlet": "Salzburger Nachrichten",
    "country": "Austria",
-   "n": 593,
+   "n": 599,
    "last": "2026-11-30"
   },
   "heute.at": {
    "outlet": "Heute",
    "country": "Austria",
-   "n": 248,
+   "n": 249,
    "last": "2026-11-30"
   },
   "derstandard.at": {
    "outlet": "Der Standard",
    "country": "Austria",
-   "n": 501,
+   "n": 505,
    "last": "2026-11-30"
   },
   "kurier.at": {
    "outlet": "Kurier",
    "country": "Austria",
-   "n": 354,
-   "last": "2026-11-29"
+   "n": 355,
+   "last": "2026-11-30"
   },
   "diepresse.com": {
    "outlet": "DiePresse.com",
@@ -8648,25 +8648,25 @@
   "sport.orf.at": {
    "outlet": "sport.ORF.at",
    "country": "Austria",
-   "n": 681,
+   "n": 688,
    "last": "2026-11-30"
   },
   "meinbezirk.at": {
    "outlet": "MeinBezirk.at",
    "country": "Austria",
-   "n": 306,
+   "n": 307,
    "last": "2026-11-30"
   },
   "nachrichten.at": {
    "outlet": "Oberösterreichische Nachrichten",
    "country": "Austria",
-   "n": 747,
+   "n": 749,
    "last": "2026-11-30"
   },
   "wettbasis.com": {
    "outlet": "Wettbasis",
    "country": "Austria",
-   "n": 486,
+   "n": 491,
    "last": "2026-11-30"
   },
   "abseits.at": {
@@ -8690,13 +8690,13 @@
   "krone.at": {
    "outlet": "Kronen Zeitung",
    "country": "Austria",
-   "n": 1014,
+   "n": 1019,
    "last": "2026-11-30"
   },
   "salzburg24.at": {
    "outlet": "salzburg24",
    "country": "Austria",
-   "n": 86,
+   "n": 87,
    "last": "2026-11-30"
   },
   "austria-lustenau.at": {
@@ -8708,8 +8708,8 @@
   "fan.at": {
    "outlet": "fan.at",
    "country": "Austria",
-   "n": 144,
-   "last": "2026-11-29"
+   "n": 145,
+   "last": "2026-11-30"
   },
   "livetipsportal.com": {
    "outlet": "Livetipsportal.com",
@@ -8726,25 +8726,25 @@
   "ligaportal.at": {
    "outlet": "Ligaportal",
    "country": "Austria",
-   "n": 1540,
+   "n": 1544,
    "last": "2026-11-30"
   },
   "vol.at": {
    "outlet": "VOL.AT",
    "country": "Austria",
-   "n": 1069,
+   "n": 1073,
    "last": "2026-11-30"
   },
   "srf.ch": {
    "outlet": "SRF",
    "country": "Switzerland",
-   "n": 1190,
+   "n": 1204,
    "last": "2026-11-30"
   },
   "rts.ch": {
    "outlet": "rts.ch",
    "country": "Switzerland",
-   "n": 1363,
+   "n": 1375,
    "last": "2026-11-30"
   },
   "fussball-wm.pro": {
@@ -8756,19 +8756,19 @@
   "tagblatt.ch": {
    "outlet": "St. Galler Tagblatt",
    "country": "Switzerland",
-   "n": 365,
-   "last": "2026-11-29"
+   "n": 366,
+   "last": "2026-11-30"
   },
   "luzernerzeitung.ch": {
    "outlet": "Luzerner Zeitung",
    "country": "Switzerland",
-   "n": 665,
+   "n": 667,
    "last": "2026-11-30"
   },
   "lenouvelliste.ch": {
    "outlet": "Le Nouvelliste",
    "country": "Switzerland",
-   "n": 434,
+   "n": 436,
    "last": "2026-11-30"
   },
   "lausanne-sport.ch": {
@@ -8780,7 +8780,7 @@
   "rhonefm.ch": {
    "outlet": "Rhône FM",
    "country": "Switzerland",
-   "n": 445,
+   "n": 447,
    "last": "2026-11-30"
   },
   "coliseum-online.com": {
@@ -8804,7 +8804,7 @@
   "servettefc.ch": {
    "outlet": "Servette FC",
    "country": "Switzerland",
-   "n": 401,
+   "n": 402,
    "last": "2026-11-30"
   },
   "lfm.ch": {
@@ -8816,19 +8816,19 @@
   "enfantsduservette.ch": {
    "outlet": "Les Enfants du Servette",
    "country": "Switzerland",
-   "n": 91,
+   "n": 92,
    "last": "2026-11-30"
   },
   "tdg.ch": {
    "outlet": "Tribune de Genève",
    "country": "Switzerland",
-   "n": 174,
+   "n": 175,
    "last": "2026-11-30"
   },
   "20min.ch": {
    "outlet": "20 Minuten",
    "country": "Switzerland",
-   "n": 884,
+   "n": 886,
    "last": "2026-11-30"
   },
   "laliberte.ch": {
@@ -8840,7 +8840,7 @@
   "bzbasel.ch": {
    "outlet": "bz Basel",
    "country": "Switzerland",
-   "n": 57,
+   "n": 58,
    "last": "2026-11-30"
   },
   "bazonline.ch": {
@@ -8852,13 +8852,13 @@
   "kicker.ch": {
    "outlet": "https://www.kicker.ch/",
    "country": "Switzerland",
-   "n": 1421,
+   "n": 1425,
    "last": "2026-11-30"
   },
   "nau.ch": {
    "outlet": "Nau.ch",
    "country": "Switzerland",
-   "n": 2014,
+   "n": 2025,
    "last": "2026-11-30"
   },
   "vogue.fr": {
@@ -8900,7 +8900,7 @@
   "24heures.ch": {
    "outlet": "24 Heures",
    "country": "Switzerland",
-   "n": 387,
+   "n": 388,
    "last": "2026-11-30"
   },
   "tullahomanews.com": {
@@ -8918,7 +8918,7 @@
   "hooligan-soccer.com": {
    "outlet": "Hooligan Soccer",
    "country": "England",
-   "n": 542,
+   "n": 544,
    "last": "2026-11-30"
   },
   "worthingherald.co.uk": {
@@ -8936,8 +8936,8 @@
   "leedsunited.news": {
    "outlet": "www.leedsunited.news",
    "country": "England",
-   "n": 138,
-   "last": "2026-11-29"
+   "n": 140,
+   "last": "2026-11-30"
   },
   "everton.news": {
    "outlet": "Everton News",
@@ -9038,8 +9038,8 @@
   "bwfc.co.uk": {
    "outlet": "Bolton Wanderers FC",
    "country": "England",
-   "n": 104,
-   "last": "2026-11-29"
+   "n": 105,
+   "last": "2026-11-30"
   },
   "culturednortheast.co.uk": {
    "outlet": "Cultured. North East",
@@ -9068,8 +9068,8 @@
   "bcfc.co.uk": {
    "outlet": "Bristol City FC",
    "country": "England",
-   "n": 248,
-   "last": "2026-11-29"
+   "n": 249,
+   "last": "2026-11-30"
   },
   "chorleycitizen.co.uk": {
    "outlet": "Lancashire Telegraph",
@@ -9080,7 +9080,7 @@
   "dcfc.co.uk": {
    "outlet": "Derby County",
    "country": "England",
-   "n": 239,
+   "n": 244,
    "last": "2026-11-30"
   },
   "examinerlive.co.uk": {
@@ -9134,7 +9134,7 @@
   "theleaguepaper.com": {
    "outlet": "The League Paper",
    "country": "England",
-   "n": 348,
+   "n": 355,
    "last": "2026-11-30"
   },
   "wolves.co.uk": {
@@ -9146,7 +9146,7 @@
   "sustainableconstruction-now.com": {
    "outlet": "Trending Now Sustainable Construction",
    "country": "England",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "hellorayo.co.uk": {
@@ -9176,7 +9176,7 @@
   "rtve.es": {
    "outlet": "RTVE.es",
    "country": "Spain",
-   "n": 143,
+   "n": 146,
    "last": "2026-11-30"
   },
   "riazor.org": {
@@ -9206,7 +9206,7 @@
   "realbetisbalompie.es": {
    "outlet": "Real Betis Balompié",
    "country": "Spain",
-   "n": 112,
+   "n": 114,
    "last": "2026-11-30"
   },
   "es.themirror.com": {
@@ -9224,14 +9224,14 @@
   "sevillafc.es": {
    "outlet": "Sevilla FC",
    "country": "Spain",
-   "n": 174,
+   "n": 175,
    "last": "2026-11-30"
   },
   "rpp.pe": {
    "outlet": "RPP Noticias",
    "country": "Spain",
-   "n": 207,
-   "last": "2026-11-29"
+   "n": 209,
+   "last": "2026-11-30"
   },
   "101tv.es": {
    "outlet": "101TV",
@@ -9272,7 +9272,7 @@
   "news.de": {
    "outlet": "News.de",
    "country": "Germany",
-   "n": 935,
+   "n": 937,
    "last": "2026-11-30"
   },
   "presseportal.de": {
@@ -9302,8 +9302,8 @@
   "kreiszeitung.de": {
    "outlet": "Kreiszeitung",
    "country": "Germany",
-   "n": 67,
-   "last": "2026-11-29"
+   "n": 68,
+   "last": "2026-11-30"
   },
   "echo-online.de": {
    "outlet": "Echo Online",
@@ -9320,7 +9320,7 @@
   "starnewskorea.com": {
    "outlet": "스타뉴스",
    "country": "Germany",
-   "n": 137,
+   "n": 139,
    "last": "2026-11-30"
   },
   "t-online.de": {
@@ -9338,7 +9338,7 @@
   "morgenpost.de": {
    "outlet": "Berliner Morgenpost",
    "country": "Germany",
-   "n": 78,
+   "n": 79,
    "last": "2026-11-30"
   },
   "www1.wdr.de": {
@@ -9380,7 +9380,7 @@
   "sportitalia.it": {
    "outlet": "Sportitalia",
    "country": "Italy",
-   "n": 310,
+   "n": 312,
    "last": "2026-11-30"
   },
   "sanmarinortv.sm": {
@@ -9434,7 +9434,7 @@
   "watson.ch": {
    "outlet": "Watson",
    "country": "France",
-   "n": 856,
+   "n": 857,
    "last": "2026-11-30"
   },
   "pa-sport.fr": {
@@ -9488,7 +9488,7 @@
   "saba.ye": {
    "outlet": "وكالة سبأ",
    "country": "France",
-   "n": 48,
+   "n": 50,
    "last": "2026-11-30"
   },
   "maisbeiras.sapo.pt": {
@@ -9518,7 +9518,7 @@
   "diarioviseu.pt": {
    "outlet": "Diário de Viseu",
    "country": "Portugal",
-   "n": 286,
+   "n": 288,
    "last": "2026-11-30"
   },
   "apostaganha.com": {
@@ -9536,7 +9536,7 @@
   "pressnet.pt": {
    "outlet": "pressnet.pt",
    "country": "Portugal",
-   "n": 275,
+   "n": 276,
    "last": "2026-11-30"
   },
   "jornaldeguimaraes.pt": {
@@ -9548,8 +9548,8 @@
   "ominho.pt": {
    "outlet": "o minho",
    "country": "Portugal",
-   "n": 139,
-   "last": "2026-11-29"
+   "n": 140,
+   "last": "2026-11-30"
   },
   "desportivotransmontano.sapo.pt": {
    "outlet": "Desportivo Transmontano",
@@ -9566,19 +9566,19 @@
   "soccernews.nl": {
    "outlet": "Soccernews.nl",
    "country": "Netherlands",
-   "n": 166,
+   "n": 167,
    "last": "2026-11-30"
   },
   "voetbalzone.nl": {
    "outlet": "Voetbalzone",
    "country": "Netherlands",
-   "n": 236,
+   "n": 237,
    "last": "2026-11-30"
   },
   "hethaagsamateurvoetbal.nl": {
    "outlet": "Het Haags Amateurvoetbal -",
    "country": "Netherlands",
-   "n": 97,
+   "n": 100,
    "last": "2026-11-30"
   },
   "omroeptilburg.nl": {
@@ -9620,7 +9620,7 @@
   "sporx.com": {
    "outlet": "Sporx.com",
    "country": "Türkiye",
-   "n": 535,
+   "n": 540,
    "last": "2026-11-30"
   },
   "haberolsun.com": {
@@ -9674,8 +9674,8 @@
   "kocaeligundem.com": {
    "outlet": "Kocaeli Gündem",
    "country": "Türkiye",
-   "n": 98,
-   "last": "2026-11-29"
+   "n": 99,
+   "last": "2026-11-30"
   },
   "kocaelitv.com.tr": {
    "outlet": "Kocaeli TV",
@@ -9728,7 +9728,7 @@
   "haberturk.com": {
    "outlet": "Habertürk",
    "country": "Türkiye",
-   "n": 798,
+   "n": 799,
    "last": "2026-11-30"
   },
   "gazeterize.com": {
@@ -9746,19 +9746,19 @@
   "cayhaber.net": {
    "outlet": "Çay Haber",
    "country": "Türkiye",
-   "n": 64,
+   "n": 66,
    "last": "2026-11-30"
   },
   "aksam.com.tr": {
    "outlet": "AKŞAM",
    "country": "Türkiye",
-   "n": 469,
-   "last": "2026-11-29"
+   "n": 470,
+   "last": "2026-11-30"
   },
   "gazianteppostasi.com": {
    "outlet": "Gaziantep Postası",
    "country": "Türkiye",
-   "n": 169,
+   "n": 171,
    "last": "2026-11-30"
   },
   "konyaimza.com": {
@@ -9836,7 +9836,7 @@
   "sportstiger.com": {
    "outlet": "Sports Tiger",
    "country": "England",
-   "n": 89,
+   "n": 91,
    "last": "2026-11-30"
   },
   "fcbusiness.co.uk": {
@@ -9848,7 +9848,7 @@
   "telecomasia.net": {
    "outlet": "Telecom Asia Sport",
    "country": "England",
-   "n": 263,
+   "n": 264,
    "last": "2026-11-30"
   },
   "news.az": {
@@ -9872,8 +9872,8 @@
   "hotspurhq.com": {
    "outlet": "Hotspur HQ",
    "country": "England",
-   "n": 308,
-   "last": "2026-11-29"
+   "n": 310,
+   "last": "2026-11-30"
   },
   "borehamwoodfootballclub.co.uk": {
    "outlet": "Boreham Wood Football Club",
@@ -9932,7 +9932,7 @@
   "fxnetworks.com": {
    "outlet": "FX",
    "country": "England",
-   "n": 56,
+   "n": 57,
    "last": "2026-11-30"
   },
   "legacy.com": {
@@ -10046,7 +10046,7 @@
   "tixio.de": {
    "outlet": "tixio - Nachrichten",
    "country": "Germany",
-   "n": 120,
+   "n": 123,
    "last": "2026-11-30"
   },
   "recklinghaeuser-zeitung.de": {
@@ -10106,8 +10106,8 @@
   "yardbarker.com": {
    "outlet": "Yardbarker",
    "country": "Italy",
-   "n": 295,
-   "last": "2026-11-29"
+   "n": 296,
+   "last": "2026-11-30"
   },
   "parmadaily.it": {
    "outlet": "ParmaDaily.it",
@@ -10130,7 +10130,7 @@
   "unidivers.fr": {
    "outlet": "Unidivers",
    "country": "France",
-   "n": 203,
+   "n": 204,
    "last": "2026-11-30"
   },
   "asm-supporters.fr": {
@@ -10184,7 +10184,7 @@
   "placar.com.br": {
    "outlet": "Revista PLACAR",
    "country": "Portugal",
-   "n": 186,
+   "n": 187,
    "last": "2026-11-30"
   },
   "sobralonline.com.br": {
@@ -10256,7 +10256,7 @@
   "m.sabah.com.tr": {
    "outlet": "Sabah",
    "country": "Türkiye",
-   "n": 1017,
+   "n": 1021,
    "last": "2026-11-30"
   },
   "egedesonsoz.com": {
@@ -10268,7 +10268,7 @@
   "sporekrani.com": {
    "outlet": "Spor Ekranı",
    "country": "Türkiye",
-   "n": 394,
+   "n": 402,
    "last": "2026-11-30"
   },
   "futbolsayfasi.net": {
@@ -10304,7 +10304,7 @@
   "turkgun.com": {
    "outlet": "Türkgün",
    "country": "Türkiye",
-   "n": 501,
+   "n": 503,
    "last": "2026-11-30"
   },
   "pembepusula.org": {
@@ -10322,8 +10322,8 @@
   "gaziantep27.net": {
    "outlet": "Gaziantep27 Gazetesi",
    "country": "Türkiye",
-   "n": 105,
-   "last": "2026-11-29"
+   "n": 106,
+   "last": "2026-11-30"
   },
   "anadoludabugun.com.tr": {
    "outlet": "Anadolu'da Bugün",
@@ -10358,7 +10358,7 @@
   "tagesanzeiger.ch": {
    "outlet": "Tages-Anzeiger",
    "country": "Switzerland",
-   "n": 187,
+   "n": 188,
    "last": "2026-11-30"
   },
   "soccer.realgm.com": {
@@ -10370,7 +10370,7 @@
   "nacionale.com": {
    "outlet": "Nacionale",
    "country": "England",
-   "n": 101,
+   "n": 103,
    "last": "2026-11-30"
   },
   "thedailybriefing.io": {
@@ -10430,7 +10430,7 @@
   "rpctv.com": {
    "outlet": "RPCTV",
    "country": "Spain",
-   "n": 9,
+   "n": 10,
    "last": "2026-11-30"
   },
   "liderendeportes.com": {
@@ -10454,7 +10454,7 @@
   "cronicaglobal.elespanol.com": {
    "outlet": "Crónica Global",
    "country": "Spain",
-   "n": 32,
+   "n": 33,
    "last": "2026-11-30"
   },
   "eldigitalpanama.com": {
@@ -10520,7 +10520,7 @@
   "schwarzwaelder-bote.de": {
    "outlet": "Schwarzwälder Bote",
    "country": "Germany",
-   "n": 157,
+   "n": 160,
    "last": "2026-11-30"
   },
   "derstandard.de": {
@@ -10598,7 +10598,7 @@
   "psvfans.nl": {
    "outlet": "PSVFans",
    "country": "Netherlands",
-   "n": 81,
+   "n": 82,
    "last": "2026-11-30"
   },
   "volkskrant.nl": {
@@ -10622,8 +10622,8 @@
   "yerel-haberler.haberturk.com": {
    "outlet": "Habertürk",
    "country": "Türkiye",
-   "n": 274,
-   "last": "2026-11-29"
+   "n": 275,
+   "last": "2026-11-30"
   },
   "fotospor.com.tr": {
    "outlet": "Fotospor",
@@ -10754,7 +10754,7 @@
   "lincolnchronicle.org": {
    "outlet": "Lincoln Chronicle",
    "country": "England",
-   "n": 26,
+   "n": 28,
    "last": "2026-11-30"
   },
   "abridged.org": {
@@ -10802,7 +10802,7 @@
   "record.com.mx": {
    "outlet": "Récord",
    "country": "Spain",
-   "n": 79,
+   "n": 81,
    "last": "2026-11-30"
   },
   "ravelodeporte.es": {
@@ -10952,7 +10952,7 @@
   "lemans.maville.com": {
    "outlet": "maville.com",
    "country": "France",
-   "n": 146,
+   "n": 148,
    "last": "2026-11-30"
   },
   "rondoniadinamica.com": {
@@ -10982,7 +10982,7 @@
   "bndestem.nl": {
    "outlet": "BN DeStem",
    "country": "Netherlands",
-   "n": 137,
+   "n": 139,
    "last": "2026-11-30"
   },
   "vrt.be": {
@@ -11000,7 +11000,7 @@
   "turkiyegazetesi.com.tr": {
    "outlet": "Türkiye Gazetesi",
    "country": "Türkiye",
-   "n": 56,
+   "n": 58,
    "last": "2026-11-30"
   },
   "61saat.com": {
@@ -11012,7 +11012,7 @@
   "m.sporx.com": {
    "outlet": "Sporx.com",
    "country": "Türkiye",
-   "n": 51,
+   "n": 52,
    "last": "2026-11-30"
   },
   "politikars.com": {
@@ -11030,13 +11030,13 @@
   "aa.com.tr": {
    "outlet": "Anadolu Ajansı",
    "country": "Türkiye",
-   "n": 344,
-   "last": "2026-11-29"
+   "n": 345,
+   "last": "2026-11-30"
   },
   "transfermarkt.us": {
    "outlet": "www.transfermarkt.us",
    "country": "Türkiye",
-   "n": 531,
+   "n": 533,
    "last": "2026-11-30"
   },
   "cumhuriyet.com.tr": {
@@ -11066,13 +11066,13 @@
   "mid-day.com": {
    "outlet": "Mid-Day",
    "country": "Switzerland",
-   "n": 20,
+   "n": 21,
    "last": "2026-11-30"
   },
   "regiofussball.ch": {
    "outlet": "REGIOfussball.ch",
    "country": "Switzerland",
-   "n": 105,
+   "n": 106,
    "last": "2026-11-30"
   },
   "businesscloud.co.uk": {
@@ -11120,7 +11120,7 @@
   "vsports.pt": {
    "outlet": "VSPORTS Web Stories",
    "country": "England",
-   "n": 447,
+   "n": 461,
    "last": "2026-11-30"
   },
   "lbc.co.uk": {
@@ -11144,7 +11144,7 @@
   "frontrowsoccer.com": {
    "outlet": "Front Row Soccer",
    "country": "England",
-   "n": 75,
+   "n": 76,
    "last": "2026-11-30"
   },
   "live-darts.com": {
@@ -11258,7 +11258,7 @@
   "malagacf.com": {
    "outlet": "Málaga CF",
    "country": "Spain",
-   "n": 124,
+   "n": 127,
    "last": "2026-11-30"
   },
   "noticiasdegipuzkoa.eus": {
@@ -11342,8 +11342,8 @@
   "mdr.de": {
    "outlet": "MDR.de",
    "country": "Germany",
-   "n": 246,
-   "last": "2026-11-29"
+   "n": 247,
+   "last": "2026-11-30"
   },
   "joyn.de": {
    "outlet": "Joyn",
@@ -11360,7 +11360,7 @@
   "spiegel.de": {
    "outlet": "Spiegel",
    "country": "Germany",
-   "n": 29,
+   "n": 30,
    "last": "2026-11-30"
   },
   "romanews.eu": {
@@ -11546,7 +11546,7 @@
   "vidio.com": {
    "outlet": "Vidio",
    "country": "Netherlands",
-   "n": 134,
+   "n": 135,
    "last": "2026-11-30"
   },
   "fortunasittard.nl": {
@@ -11564,7 +11564,7 @@
   "noordhollandsdagblad.nl": {
    "outlet": "Noordhollands Dagblad",
    "country": "Netherlands",
-   "n": 335,
+   "n": 336,
    "last": "2026-11-30"
   },
   "willem-ii.nl": {
@@ -11576,7 +11576,7 @@
   "dzfoot.com": {
    "outlet": "DZfoot",
    "country": "Belgium",
-   "n": 63,
+   "n": 64,
    "last": "2026-11-30"
   },
   "truineer.be": {
@@ -11636,8 +11636,8 @@
   "mobil.hurriyet.com.tr": {
    "outlet": "Hürriyet",
    "country": "Türkiye",
-   "n": 162,
-   "last": "2026-11-29"
+   "n": 163,
+   "last": "2026-11-30"
   },
   "gaziantepfk.org": {
    "outlet": "gaziantepfk.org",
@@ -11654,7 +11654,7 @@
   "erzurumgazetesi.com.tr": {
    "outlet": "Erzurum Gazetesi",
    "country": "Türkiye",
-   "n": 95,
+   "n": 96,
    "last": "2026-11-30"
   },
   "izmirdesondakika.com.tr": {
@@ -11762,7 +11762,7 @@
   "espn.in": {
    "outlet": "ESPN India",
    "country": "England",
-   "n": 743,
+   "n": 753,
    "last": "2026-11-30"
   },
   "sporf.com": {
@@ -11786,7 +11786,7 @@
   "bizjournals.com": {
    "outlet": "The Business Journals",
    "country": "England",
-   "n": 227,
+   "n": 229,
    "last": "2026-11-30"
   },
   "thebusinessdesk.com": {
@@ -11798,7 +11798,7 @@
   "birminghamworld.uk": {
    "outlet": "BirminghamWorld",
    "country": "England",
-   "n": 260,
+   "n": 261,
    "last": "2026-11-30"
   },
   "jackarmy.net": {
@@ -11930,7 +11930,7 @@
   "es.yabiladi.com": {
    "outlet": "Yabiladi.com",
    "country": "Spain",
-   "n": 32,
+   "n": 33,
    "last": "2026-11-30"
   },
   "madridactual.es": {
@@ -11954,7 +11954,7 @@
   "oem.com.mx": {
    "outlet": "El Sol de México",
    "country": "Spain",
-   "n": 69,
+   "n": 70,
    "last": "2026-11-30"
   },
   "iberianpress.es": {
@@ -11978,7 +11978,7 @@
   "rblive.de": {
    "outlet": "RBLive",
    "country": "Germany",
-   "n": 232,
+   "n": 233,
    "last": "2026-11-30"
   },
   "derbund.ch": {
@@ -12020,7 +12020,7 @@
   "guerinsportivo.it": {
    "outlet": "Guerin Sportivo",
    "country": "Italy",
-   "n": 51,
+   "n": 52,
    "last": "2026-11-30"
   },
   "tuttofrosinone.com": {
@@ -12032,7 +12032,7 @@
   "panafricafootball.com": {
    "outlet": "Pan Africa Football",
    "country": "Italy",
-   "n": 434,
+   "n": 436,
    "last": "2026-11-30"
   },
   "ilcittadinomb.it": {
@@ -12074,7 +12074,7 @@
   "psg.fr": {
    "outlet": "Paris Saint-Germain",
    "country": "France",
-   "n": 97,
+   "n": 98,
    "last": "2026-11-30"
   },
   "madeinlens.com": {
@@ -12104,7 +12104,7 @@
   "laclepublique.fr": {
    "outlet": "laclepublique.fr",
    "country": "France",
-   "n": 13,
+   "n": 14,
    "last": "2026-11-30"
   },
   "cosmopolitan.fr": {
@@ -12152,7 +12152,7 @@
   "impala.pt": {
    "outlet": "Portal Impala",
    "country": "Portugal",
-   "n": 118,
+   "n": 119,
    "last": "2026-11-30"
   },
   "tupi.fm": {
@@ -12170,7 +12170,7 @@
   "nl.headtopics.com": {
    "outlet": "Head Topics",
    "country": "Netherlands",
-   "n": 4857,
+   "n": 4878,
    "last": "2026-11-30"
   },
   "elfvoetbal.nl": {
@@ -12218,7 +12218,7 @@
   "kickoff.com": {
    "outlet": "KickOff",
    "country": "Belgium",
-   "n": 162,
+   "n": 163,
    "last": "2026-11-30"
   },
   "sportinantwerpen.be": {
@@ -12248,8 +12248,8 @@
   "habererk.com": {
    "outlet": "Habererk.com",
    "country": "Türkiye",
-   "n": 91,
-   "last": "2026-11-29"
+   "n": 92,
+   "last": "2026-11-30"
   },
   "yozgatgazetesi.com": {
    "outlet": "Yozgat Gazetesi",
@@ -12290,7 +12290,7 @@
   "internethaber.com": {
    "outlet": "İnternet Haber",
    "country": "Türkiye",
-   "n": 48,
+   "n": 49,
    "last": "2026-11-30"
   },
   "gazetebirlik.com": {
@@ -12374,7 +12374,7 @@
   "on.orf.at": {
    "outlet": "ORF ON",
    "country": "Austria",
-   "n": 552,
+   "n": 557,
    "last": "2026-11-30"
   },
   "oe24.at": {
@@ -12446,7 +12446,7 @@
   "sportnewsafrica.com": {
    "outlet": "Sport News Africa",
    "country": "England",
-   "n": 200,
+   "n": 201,
    "last": "2026-11-30"
   },
   "hastingsobserver.co.uk": {
@@ -12476,7 +12476,7 @@
   "apwin.com": {
    "outlet": "APWin",
    "country": "England",
-   "n": 296,
+   "n": 297,
    "last": "2026-11-30"
   },
   "auwolves.com": {
@@ -12524,7 +12524,7 @@
   "arsenalcore.com": {
    "outlet": "ArsenalCore",
    "country": "Spain",
-   "n": 242,
+   "n": 243,
    "last": "2026-11-30"
   },
   "betisweb.com": {
@@ -12752,7 +12752,7 @@
   "standaard.be": {
    "outlet": "De Standaard",
    "country": "Belgium",
-   "n": 107,
+   "n": 109,
    "last": "2026-11-30"
   },
   "mandelnieuws.be": {
@@ -12764,8 +12764,8 @@
   "sozcu.com.tr": {
    "outlet": "Sözcü Gazetesi",
    "country": "Türkiye",
-   "n": 744,
-   "last": "2026-11-29"
+   "n": 745,
+   "last": "2026-11-30"
   },
   "t24.com.tr": {
    "outlet": "T24",
@@ -12842,7 +12842,7 @@
   "kleinezeitung.at": {
    "outlet": "Kleine Zeitung",
    "country": "Austria",
-   "n": 448,
+   "n": 451,
    "last": "2026-11-30"
   },
   "suedkurier.de": {
@@ -12920,8 +12920,8 @@
   "articulo14.es": {
    "outlet": "Artículo 14",
    "country": "Spain",
-   "n": 17,
-   "last": "2026-11-19"
+   "n": 18,
+   "last": "2026-11-30"
   },
   "hna.de": {
    "outlet": "HNA",
@@ -12992,7 +12992,7 @@
   "vaterland.li": {
    "outlet": "Vaterland online",
    "country": "Switzerland",
-   "n": 202,
+   "n": 205,
    "last": "2026-11-30"
   },
   "whoscored.com": {
@@ -13070,7 +13070,7 @@
   "claretandhugh.info": {
    "outlet": "Claret & Hugh",
    "country": "England",
-   "n": 550,
+   "n": 552,
    "last": "2026-11-30"
   },
   "heraldcourier.com": {
@@ -13106,8 +13106,8 @@
   "estadiodeportes.mx": {
    "outlet": "Estadio Deportes",
    "country": "Spain",
-   "n": 9,
-   "last": "2026-11-28"
+   "n": 10,
+   "last": "2026-11-30"
   },
   "signalscv.com": {
    "outlet": "Santa Clarita Valley Signal",
@@ -13124,7 +13124,7 @@
   "koha.net": {
    "outlet": "KOHA.net",
    "country": "Germany",
-   "n": 502,
+   "n": 504,
    "last": "2026-11-30"
   },
   "sportbuzzer.de": {
@@ -13268,7 +13268,7 @@
   "scfreiburg.com": {
    "outlet": "SC Freiburg",
    "country": "France",
-   "n": 10,
+   "n": 11,
    "last": "2026-11-30"
   },
   "kickfootball.fr": {
@@ -13322,13 +13322,13 @@
   "bragatv.pt": {
    "outlet": "Braga TV",
    "country": "Portugal",
-   "n": 299,
+   "n": 302,
    "last": "2026-11-30"
   },
   "voetbalinhaarlem.nl": {
    "outlet": "Voetbal in Haarlem",
    "country": "Netherlands",
-   "n": 174,
+   "n": 175,
    "last": "2026-11-30"
   },
   "grootsa.nl": {
@@ -13382,7 +13382,7 @@
   "milligazete.com.tr": {
    "outlet": "Milli Gazete",
    "country": "Türkiye",
-   "n": 31,
+   "n": 32,
    "last": "2026-11-30"
   },
   "kanal46.com": {
@@ -13406,13 +13406,13 @@
   "gazetevatan.com": {
    "outlet": "Gazete Vatan",
    "country": "Türkiye",
-   "n": 213,
+   "n": 215,
    "last": "2026-11-30"
   },
   "yeniasir.com.tr": {
    "outlet": "Yeni Asır",
    "country": "Türkiye",
-   "n": 21,
+   "n": 22,
    "last": "2026-11-30"
   },
   "dunya.com": {
@@ -13460,7 +13460,7 @@
   "heimatsport.de": {
    "outlet": "Heimatsport",
    "country": "Austria",
-   "n": 36,
+   "n": 37,
    "last": "2026-11-30"
   },
   "tt.com": {
@@ -13478,7 +13478,7 @@
   "radiolac.ch": {
    "outlet": "Radio Lac",
    "country": "Switzerland",
-   "n": 275,
+   "n": 277,
    "last": "2026-11-30"
   },
   "zugerzeitung.ch": {
@@ -13490,7 +13490,7 @@
   "brudiland.li": {
    "outlet": "Brudiland",
    "country": "Switzerland",
-   "n": 103,
+   "n": 105,
    "last": "2026-11-30"
   },
   "rediff.com": {
@@ -13682,7 +13682,7 @@
   "france3-regions.franceinfo.fr": {
    "outlet": "France 3 Régions",
    "country": "France",
-   "n": 117,
+   "n": 118,
    "last": "2026-11-30"
   },
   "sol.iol.pt": {
@@ -13712,7 +13712,7 @@
   "agenciabrasil.ebc.com.br": {
    "outlet": "Agência Brasil",
    "country": "Portugal",
-   "n": 55,
+   "n": 56,
    "last": "2026-11-30"
   },
   "1908.nl": {
@@ -13844,8 +13844,8 @@
   "hindustantimes.com": {
    "outlet": "Hindustan Times",
    "country": "England",
-   "n": 32,
-   "last": "2026-11-27"
+   "n": 33,
+   "last": "2026-11-30"
   },
   "english.aawsat.com": {
    "outlet": "ASHARQ AL-AWSAT English",
@@ -13862,7 +13862,7 @@
   "supersport.com": {
    "outlet": "SuperSport",
    "country": "England",
-   "n": 145,
+   "n": 147,
    "last": "2026-11-30"
   },
   "statsalt.com": {
@@ -14000,7 +14000,7 @@
   "firenzeviolasupersportlive.it": {
    "outlet": "FirenzeViolaSuperSport Live",
    "country": "Italy",
-   "n": 113,
+   "n": 115,
    "last": "2026-11-30"
   },
   "sprintesport.it": {
@@ -14030,7 +14030,7 @@
   "lifestyleblog.it": {
    "outlet": "Lifestyleblog.it",
    "country": "Italy",
-   "n": 264,
+   "n": 267,
    "last": "2026-11-30"
   },
   "castedduonline.it": {
@@ -14078,7 +14078,7 @@
   "noticiasdeaveiro.pt": {
    "outlet": "Notícias de Aveiro",
    "country": "Portugal",
-   "n": 75,
+   "n": 76,
    "last": "2026-11-30"
   },
   "tvpop.com.br": {
@@ -14114,7 +14114,7 @@
   "lalibre.be": {
    "outlet": "La Libre.be",
    "country": "Belgium",
-   "n": 97,
+   "n": 98,
    "last": "2026-11-30"
   },
   "birgun.net": {
@@ -14162,7 +14162,7 @@
   "nationalturk.com": {
    "outlet": "NationalTurk",
    "country": "Türkiye",
-   "n": 47,
+   "n": 48,
    "last": "2026-11-30"
   },
   "obwaldnerzeitung.ch": {
@@ -14174,7 +14174,7 @@
   "lematin.ch": {
    "outlet": "Le Matin",
    "country": "Switzerland",
-   "n": 218,
+   "n": 220,
    "last": "2026-11-30"
   },
   "rfj.ch": {
@@ -14474,7 +14474,7 @@
   "orf.at": {
    "outlet": "ORF",
    "country": "Austria",
-   "n": 21,
+   "n": 22,
    "last": "2026-11-30"
   },
   "oe-news.at": {
@@ -14516,7 +14516,7 @@
   "coinbase.com": {
    "outlet": "Coinbase",
    "country": "England",
-   "n": 150,
+   "n": 152,
    "last": "2026-11-30"
   },
   "thisisthecoast.co.uk": {
@@ -14546,7 +14546,7 @@
   "foxdeportes.com": {
    "outlet": "FOX Deportes",
    "country": "Spain",
-   "n": 74,
+   "n": 76,
    "last": "2026-11-30"
   },
   "diariouno.com.ar": {
@@ -14630,14 +14630,14 @@
   "lazionews24.com": {
    "outlet": "Lazio News 24",
    "country": "Italy",
-   "n": 22,
+   "n": 23,
    "last": "2026-11-30"
   },
   "napolipiu.com": {
    "outlet": "NapoliPiù",
    "country": "Italy",
-   "n": 131,
-   "last": "2026-11-29"
+   "n": 132,
+   "last": "2026-11-30"
   },
   "abruzzopopolare.com": {
    "outlet": "Abruzzo Popolare",
@@ -14726,8 +14726,8 @@
   "en.tempo.co": {
    "outlet": "Tempo.co English",
    "country": "England",
-   "n": 33,
-   "last": "2026-11-29"
+   "n": 34,
+   "last": "2026-11-30"
   },
   "betweentheposts.net": {
    "outlet": "Between The Posts",
@@ -14864,7 +14864,7 @@
   "ilgazzettino.it": {
    "outlet": "Il Gazzettino",
    "country": "Italy",
-   "n": 38,
+   "n": 39,
    "last": "2026-11-30"
   },
   "ilparmense.net": {
@@ -14930,7 +14930,7 @@
   "hetnieuwsvanwestvlaanderen.be": {
    "outlet": "Het nieuws van West-Vlaanderen",
    "country": "Belgium",
-   "n": 18,
+   "n": 19,
    "last": "2026-11-30"
   },
   "gazete3.com.tr": {
@@ -14954,8 +14954,8 @@
   "duzcetv.com": {
    "outlet": "Düzce TV",
    "country": "Türkiye",
-   "n": 18,
-   "last": "2026-11-29"
+   "n": 19,
+   "last": "2026-11-30"
   },
   "habercitv.com.tr": {
    "outlet": "Haberci TV",
@@ -15002,7 +15002,7 @@
   "blogpreston.co.uk": {
    "outlet": "Blog Preston",
    "country": "England",
-   "n": 71,
+   "n": 73,
    "last": "2026-11-30"
   },
   "israeleconomico.com": {
@@ -15074,7 +15074,7 @@
   "deutschlandfunk.de": {
    "outlet": "Deutschlandfunk",
    "country": "Germany",
-   "n": 106,
+   "n": 108,
    "last": "2026-11-30"
   },
   "koeln.t-online.de": {
@@ -15134,7 +15134,7 @@
   "calciomio.fr": {
    "outlet": "Calciomio",
    "country": "France",
-   "n": 30,
+   "n": 31,
    "last": "2026-11-30"
   },
   "linhaverdade.com.br": {
@@ -15236,13 +15236,13 @@
   "sokgazetesi.com.tr": {
    "outlet": "Şok Gazetesi",
    "country": "Türkiye",
-   "n": 26,
+   "n": 27,
    "last": "2026-11-30"
   },
   "aydinlik.com.tr": {
    "outlet": "Aydınlık",
    "country": "Türkiye",
-   "n": 30,
+   "n": 31,
    "last": "2026-11-30"
   },
   "bundesliga.at": {
@@ -15254,7 +15254,7 @@
   "nachrichten.jetzt": {
    "outlet": "https://nachrichten.jetzt/",
    "country": "Austria",
-   "n": 25,
+   "n": 27,
    "last": "2026-11-30"
   },
   "grazerak.at": {
@@ -15404,7 +15404,7 @@
   "tvl.be": {
    "outlet": "TV Limburg",
    "country": "Belgium",
-   "n": 88,
+   "n": 89,
    "last": "2026-11-30"
   },
   "matele.be": {
@@ -15434,7 +15434,7 @@
   "fakti.bg": {
    "outlet": "Fakti.bg",
    "country": "Türkiye",
-   "n": 234,
+   "n": 235,
    "last": "2026-11-30"
   },
   "kocaelihalkgazetesi.com": {
@@ -15458,7 +15458,7 @@
   "superlighaberler.com": {
    "outlet": "www.superlighaberler.com",
    "country": "Türkiye",
-   "n": 116,
+   "n": 117,
    "last": "2026-11-30"
   },
   "turkuvazradyolar.com": {
@@ -15488,7 +15488,7 @@
   "tsn.ca": {
    "outlet": "TSN",
    "country": "England",
-   "n": 200,
+   "n": 205,
    "last": "2026-11-30"
   },
   "brightonandhovenews.org": {
@@ -15566,19 +15566,19 @@
   "blick-aktuell.de": {
    "outlet": "Blick aktuell",
    "country": "Germany",
-   "n": 18,
+   "n": 19,
    "last": "2026-11-30"
   },
   "virgilio.it": {
    "outlet": "Virgilio",
    "country": "Italy",
-   "n": 481,
+   "n": 483,
    "last": "2026-11-30"
   },
   "presseagence.fr": {
    "outlet": "Presse Agence",
    "country": "France",
-   "n": 35,
+   "n": 36,
    "last": "2026-11-30"
   },
   "mondialsport.ci": {
@@ -15656,8 +15656,8 @@
   "ozarab.media": {
    "outlet": "Oz Arab Media",
    "country": "England",
-   "n": 64,
-   "last": "2026-11-29"
+   "n": 65,
+   "last": "2026-11-30"
   },
   "timesofindia.indiatimes.com": {
    "outlet": "The Times of India",
@@ -15674,7 +15674,7 @@
   "newcastletoons.com": {
    "outlet": "Newcastle Toons",
    "country": "England",
-   "n": 8,
+   "n": 9,
    "last": "2026-11-30"
   },
   "stretfordpaddock.co.uk": {
@@ -15836,14 +15836,14 @@
   "tele.at": {
    "outlet": "tele.at",
    "country": "Austria",
-   "n": 797,
+   "n": 799,
    "last": "2026-11-30"
   },
   "der-grilli.at": {
    "outlet": "sportreport.biz",
    "country": "Austria",
-   "n": 22,
-   "last": "2026-11-29"
+   "n": 23,
+   "last": "2026-11-30"
   },
   "thetelegraphandargus.co.uk": {
    "outlet": "Telegraph and Argus",
@@ -15950,7 +15950,7 @@
   "laopiniondemalaga.es": {
    "outlet": "La Opinión de Málaga",
    "country": "Spain",
-   "n": 55,
+   "n": 56,
    "last": "2026-11-30"
   },
   "ruhr24.de": {
@@ -16016,7 +16016,7 @@
   "football.fr": {
    "outlet": "Football.fr",
    "country": "France",
-   "n": 50,
+   "n": 51,
    "last": "2026-11-30"
   },
   "lestitisdupsg.fr": {
@@ -16028,7 +16028,7 @@
   "britannica.com": {
    "outlet": "Britannica",
    "country": "France",
-   "n": 22,
+   "n": 23,
    "last": "2026-11-30"
   },
   "paris.fr": {
@@ -16052,7 +16052,7 @@
   "footamateur.letelegramme.fr": {
    "outlet": "Foot Amateur Bretagne",
    "country": "France",
-   "n": 194,
+   "n": 195,
    "last": "2026-11-30"
   },
   "agence-api.ouest-france.fr": {
@@ -16124,7 +16124,7 @@
   "supver-psv.nl": {
    "outlet": "Supportersvereniging PSV",
    "country": "Netherlands",
-   "n": 39,
+   "n": 40,
    "last": "2026-11-30"
   },
   "bx1.be": {
@@ -16196,7 +16196,7 @@
   "weltfussball.at": {
    "outlet": "weltfussball.at",
    "country": "Austria",
-   "n": 406,
+   "n": 413,
    "last": "2026-11-30"
   },
   "exxpress.at": {
@@ -16262,7 +16262,7 @@
   "sporty.com": {
    "outlet": "SportyTV",
    "country": "England",
-   "n": 47,
+   "n": 49,
    "last": "2026-11-30"
   },
   "thecelticbhoys.com": {
@@ -16274,7 +16274,7 @@
   "jonesbororightnow.com": {
    "outlet": "Jonesboro Right Now",
    "country": "England",
-   "n": 29,
+   "n": 30,
    "last": "2026-11-30"
   },
   "desiblitz.com": {
@@ -16550,7 +16550,7 @@
   "correiodominho.pt": {
    "outlet": "Correio do Minho",
    "country": "Portugal",
-   "n": 99,
+   "n": 100,
    "last": "2026-11-30"
   },
   "radiogeice.com": {
@@ -16676,7 +16676,7 @@
   "gaziantepsoz.com": {
    "outlet": "Gaziantep Söz",
    "country": "Türkiye",
-   "n": 61,
+   "n": 63,
    "last": "2026-11-30"
   },
   "gazianteppusula.com": {
@@ -16904,8 +16904,8 @@
   "tvguide.co.uk": {
    "outlet": "TVGuide.co.uk",
    "country": "England",
-   "n": 67,
-   "last": "2026-11-29"
+   "n": 68,
+   "last": "2026-11-30"
   },
   "derbycounty.news": {
    "outlet": "Derby County News",
@@ -16952,7 +16952,7 @@
   "news.jkn.co.kr": {
    "outlet": "재경일보",
    "country": "Germany",
-   "n": 52,
+   "n": 53,
    "last": "2026-11-30"
   },
   "mz.de": {
@@ -16994,7 +16994,7 @@
   "nltimes.nl": {
    "outlet": "NL Times",
    "country": "Netherlands",
-   "n": 11,
+   "n": 12,
    "last": "2026-11-30"
   },
   "zuidlimburgvandaag.nl": {
@@ -17018,7 +17018,7 @@
   "canadiansoccerdaily.com": {
    "outlet": "Canadian Soccer Daily -",
    "country": "Denmark",
-   "n": 453,
+   "n": 458,
    "last": "2026-11-30"
   },
   "regiosport.ch": {
@@ -17072,7 +17072,7 @@
   "football.com": {
    "outlet": "Football.com",
    "country": "England",
-   "n": 911,
+   "n": 914,
    "last": "2026-11-30"
   },
   "novibet.gr": {
@@ -17186,7 +17186,7 @@
   "pasionporelrayo.com": {
    "outlet": "Pasión por el Rayo",
    "country": "Spain",
-   "n": 223,
+   "n": 228,
    "last": "2026-11-30"
   },
   "lavozdetomelloso.com": {
@@ -17438,7 +17438,7 @@
   "bcfc.com": {
    "outlet": "Birmingham City Football Club",
    "country": "England",
-   "n": 52,
+   "n": 53,
    "last": "2026-11-30"
   },
   "news.wrexham.gov.uk": {
@@ -17498,7 +17498,7 @@
   "mykhel.com": {
    "outlet": "myKhel",
    "country": "Spain",
-   "n": 214,
+   "n": 216,
    "last": "2026-11-30"
   },
   "ecosistemastartup.com": {
@@ -17552,8 +17552,8 @@
   "stuttgarter-nachrichten.de": {
    "outlet": "Stuttgarter Nachrichten",
    "country": "Germany",
-   "n": 94,
-   "last": "2026-11-29"
+   "n": 95,
+   "last": "2026-11-30"
   },
   "lacronacadiroma.it": {
    "outlet": "La Cronaca di Roma",
@@ -17642,7 +17642,7 @@
   "acores.rtp.pt": {
    "outlet": "RTP Açores",
    "country": "Portugal",
-   "n": 54,
+   "n": 55,
    "last": "2026-11-30"
   },
   "portaltvportuguesa.com.br": {
@@ -17672,7 +17672,7 @@
   "lc.nl": {
    "outlet": "Leeuwarder Courant",
    "country": "Netherlands",
-   "n": 138,
+   "n": 139,
    "last": "2026-11-30"
   },
   "noord-holland.headliner.nl": {
@@ -17750,7 +17750,7 @@
   "skrapid.at": {
    "outlet": "SK Rapid",
    "country": "Austria",
-   "n": 8,
+   "n": 9,
    "last": "2026-11-30"
   },
   "canal9.ch": {
@@ -17840,7 +17840,7 @@
   "abendzeitung-muenchen.de": {
    "outlet": "Abendzeitung München",
    "country": "Germany",
-   "n": 15,
+   "n": 16,
    "last": "2026-11-30"
   },
   "kn-online.de": {
@@ -17876,7 +17876,7 @@
   "vocegiallorossa.it": {
    "outlet": "Voce Giallorossa",
    "country": "Italy",
-   "n": 66,
+   "n": 67,
    "last": "2026-11-30"
   },
   "infocilento.it": {
@@ -17978,7 +17978,7 @@
   "tigrishaber.com": {
    "outlet": "Tigris Haber",
    "country": "Türkiye",
-   "n": 31,
+   "n": 32,
    "last": "2026-11-30"
   },
   "turksporajansi.com": {
@@ -18290,8 +18290,8 @@
   "theweek.in": {
    "outlet": "The Week",
    "country": "England",
-   "n": 74,
-   "last": "2026-11-23"
+   "n": 75,
+   "last": "2026-11-30"
   },
   "leisureleagues.net": {
    "outlet": "Leisure Leagues",
@@ -18332,13 +18332,13 @@
   "naijanews.com": {
    "outlet": "Naija News",
    "country": "Spain",
-   "n": 29,
+   "n": 30,
    "last": "2026-11-30"
   },
   "pulse.com.gh": {
    "outlet": "Pulse Ghana",
    "country": "Spain",
-   "n": 206,
+   "n": 207,
    "last": "2026-11-30"
   },
   "gasteizhoy.com": {
@@ -18572,7 +18572,7 @@
   "101greatgoals.com": {
    "outlet": "101 Great Goals",
    "country": "England",
-   "n": 134,
+   "n": 135,
    "last": "2026-11-30"
   },
   "hullisthis.news": {
@@ -18716,7 +18716,7 @@
   "moz.de": {
    "outlet": "MOZ.de",
    "country": "Germany",
-   "n": 58,
+   "n": 59,
    "last": "2026-11-30"
   },
   "lazionews.eu": {
@@ -18818,7 +18818,7 @@
   "marcoensefm.com": {
    "outlet": "MarcoenseFM",
    "country": "Portugal",
-   "n": 115,
+   "n": 116,
    "last": "2026-11-30"
   },
   "pt.fashionnetwork.com": {
@@ -18950,13 +18950,13 @@
   "insights.betfred.com": {
    "outlet": "Betfred Insights",
    "country": "England",
-   "n": 77,
+   "n": 78,
    "last": "2026-11-30"
   },
   "ratingbet.com": {
    "outlet": "RatingBet",
    "country": "England",
-   "n": 129,
+   "n": 130,
    "last": "2026-11-30"
   },
   "sacbee.com": {
@@ -19070,7 +19070,7 @@
   "lepetitlillois.com": {
    "outlet": "Le Petit Lillois",
    "country": "France",
-   "n": 58,
+   "n": 59,
    "last": "2026-11-30"
   },
   "radioitaperuna96fm.com.br": {
@@ -19160,7 +19160,7 @@
   "libero.pe": {
    "outlet": "Diario Líbero",
    "country": "Spain",
-   "n": 130,
+   "n": 131,
    "last": "2026-11-30"
   },
   "contragolpe.cl": {
@@ -19292,13 +19292,13 @@
   "readnewcastle.com": {
    "outlet": "Read Newcastle",
    "country": "England",
-   "n": 336,
+   "n": 338,
    "last": "2026-11-30"
   },
   "premierleague.com": {
    "outlet": "Premier League",
    "country": "England",
-   "n": 84,
+   "n": 85,
    "last": "2026-11-30"
   },
   "romapress.net": {
@@ -19490,7 +19490,7 @@
   "memleket.com.tr": {
    "outlet": "Memleket",
    "country": "Türkiye",
-   "n": 28,
+   "n": 29,
    "last": "2026-11-30"
   },
   "fcsion.ch": {
@@ -19604,7 +19604,7 @@
   "english.kyodonews.net": {
    "outlet": "Japan Wire by Kyodo News",
    "country": "Germany",
-   "n": 54,
+   "n": 56,
    "last": "2026-11-30"
   },
   "sr.de": {
@@ -19796,7 +19796,7 @@
   "sbisoccer.com": {
    "outlet": "SBI Soccer",
    "country": "England",
-   "n": 15,
+   "n": 17,
    "last": "2026-11-30"
   },
   "wbrc.com": {
@@ -19940,7 +19940,7 @@
   "alanyaturk.com": {
    "outlet": "Alanya Türk",
    "country": "Türkiye",
-   "n": 82,
+   "n": 83,
    "last": "2026-11-30"
   },
   "antalyahurses.com": {
@@ -19958,7 +19958,7 @@
   "weltfussball.com": {
    "outlet": "weltfussball.com",
    "country": "Switzerland",
-   "n": 594,
+   "n": 598,
    "last": "2026-11-30"
   },
   "theshillongtimes.com": {
@@ -19982,7 +19982,7 @@
   "theblazingmusket.com": {
    "outlet": "The Blazing Musket",
    "country": "England",
-   "n": 271,
+   "n": 272,
    "last": "2026-11-30"
   },
   "indiatvnews.com": {
@@ -20006,7 +20006,7 @@
   "elburgado.com": {
    "outlet": "El Burgado Digital",
    "country": "Spain",
-   "n": 3,
+   "n": 4,
    "last": "2026-11-30"
   },
   "getafecf.com": {
@@ -20258,8 +20258,8 @@
   "radiocomercial.pt": {
    "outlet": "Rádio Comercial",
    "country": "Portugal",
-   "n": 31,
-   "last": "2026-11-29"
+   "n": 32,
+   "last": "2026-11-30"
   },
   "qu4tre.be": {
    "outlet": "Qu4tre Liège Média",
@@ -20420,7 +20420,7 @@
   "diariodelweb.it": {
    "outlet": "DiariodelWeb.it",
    "country": "Italy",
-   "n": 57,
+   "n": 58,
    "last": "2026-11-30"
   },
   "dordognelibre.fr": {
@@ -20432,7 +20432,7 @@
   "corsenetinfos.corsica": {
    "outlet": "Corse Net Infos",
    "country": "France",
-   "n": 31,
+   "n": 32,
    "last": "2026-11-30"
   },
   "heraldnews.com": {
@@ -20570,7 +20570,7 @@
   "suedtirolnews.it": {
    "outlet": "Südtirol News",
    "country": "Germany",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "juventus.com": {
@@ -20612,7 +20612,7 @@
   "adeptosdebancada.com": {
    "outlet": "Adeptos de Bancada",
    "country": "Portugal",
-   "n": 18,
+   "n": 19,
    "last": "2026-11-30"
   },
   "distritonline.pt": {
@@ -21002,7 +21002,7 @@
   "tg24.info": {
    "outlet": "TG24.info",
    "country": "Italy",
-   "n": 51,
+   "n": 52,
    "last": "2026-11-30"
   },
   "dp24.it": {
@@ -21116,8 +21116,8 @@
   "worldinsport.com": {
    "outlet": "World in Sport",
    "country": "England",
-   "n": 51,
-   "last": "2026-11-29"
+   "n": 52,
+   "last": "2026-11-30"
   },
   "chelmsfordcitynews.co.uk": {
    "outlet": "Chelmsford Weekly News",
@@ -21248,7 +21248,7 @@
   "rheintaler.ch": {
    "outlet": "Der Rheintaler",
    "country": "Switzerland",
-   "n": 26,
+   "n": 27,
    "last": "2026-11-30"
   },
   "landesspiegel.li": {
@@ -21260,7 +21260,7 @@
   "sarganserlaender.ch": {
    "outlet": "Sarganserländer",
    "country": "Switzerland",
-   "n": 23,
+   "n": 24,
    "last": "2026-11-30"
   },
   "gmx.ch": {
@@ -21326,8 +21326,8 @@
   "ontapsportsnet.com": {
    "outlet": "On Tap Sports Net",
    "country": "Portugal",
-   "n": 418,
-   "last": "2026-11-29"
+   "n": 419,
+   "last": "2026-11-30"
   },
   "dezondag.be": {
    "outlet": "De Zondag",
@@ -21374,7 +21374,7 @@
   "kptv.com": {
    "outlet": "KPTV",
    "country": "England",
-   "n": 19,
+   "n": 21,
    "last": "2026-11-30"
   },
   "covertalavera.com": {
@@ -21548,8 +21548,8 @@
   "kayserihaber.com": {
    "outlet": "kayserihaber.com",
    "country": "Türkiye",
-   "n": 77,
-   "last": "2026-11-29"
+   "n": 78,
+   "last": "2026-11-30"
   },
   "aydinpost.com": {
    "outlet": "Aydın Haber, Son Dakika Aydın Haberleri | Aydinpost.com",
@@ -21716,7 +21716,7 @@
   "letemps.ch": {
    "outlet": "Le Temps",
    "country": "Switzerland",
-   "n": 81,
+   "n": 83,
    "last": "2026-11-30"
   },
   "fcthun.ch": {
@@ -21794,7 +21794,7 @@
   "egealternatif.com": {
    "outlet": "Ege Alternatif",
    "country": "Türkiye",
-   "n": 44,
+   "n": 49,
    "last": "2026-11-30"
   },
   "asaaseradio.com": {
@@ -21968,7 +21968,7 @@
   "sport-ivoire.ci": {
    "outlet": "Sport-ivoire.ci",
    "country": "France",
-   "n": 5,
+   "n": 6,
    "last": "2026-11-30"
   },
   "kewoulo.info": {
@@ -21998,7 +21998,7 @@
   "estrepublicain.fr": {
    "outlet": "L'Est Républicain",
    "country": "France",
-   "n": 32,
+   "n": 33,
    "last": "2026-11-30"
   },
   "senego.com": {
@@ -22064,7 +22064,7 @@
   "ngazete.com": {
    "outlet": "N Gazete",
    "country": "Türkiye",
-   "n": 11,
+   "n": 12,
    "last": "2026-11-30"
   },
   "haberhurriyeti.com": {
@@ -22094,7 +22094,7 @@
   "dosyahaber.com": {
    "outlet": "Dosya Haber",
    "country": "Türkiye",
-   "n": 1564,
+   "n": 1575,
    "last": "2026-11-30"
   },
   "afyonyerelhaber.com": {
@@ -22310,8 +22310,8 @@
   "extratimetalk.com": {
    "outlet": "Extratime Talk",
    "country": "France",
-   "n": 55,
-   "last": "2026-11-29"
+   "n": 56,
+   "last": "2026-11-30"
   },
   "nit.pt": {
    "outlet": "NiT New in Town",
@@ -22562,7 +22562,7 @@
   "buli-tipphilfe.de": {
    "outlet": "BuLi-Tipphilfe",
    "country": "Germany",
-   "n": 158,
+   "n": 160,
    "last": "2026-11-30"
   },
   "fnp.de": {
@@ -22694,7 +22694,7 @@
   "denhaagfm.nl": {
    "outlet": "Den Haag FM",
    "country": "Netherlands",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "essevee.be": {
@@ -22736,7 +22736,7 @@
   "sportsgrid.com": {
    "outlet": "SportsGrid",
    "country": "England",
-   "n": 7,
+   "n": 8,
    "last": "2026-11-30"
   },
   "friendsoffootballnz.com": {
@@ -22916,7 +22916,7 @@
   "sortiraparis.com": {
    "outlet": "Sortir à Paris",
    "country": "France",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "normandie-tourisme.fr": {
@@ -23108,14 +23108,14 @@
   "koreajoongangdaily.com": {
    "outlet": "Korea JoongAng Daily",
    "country": "Netherlands",
-   "n": 36,
+   "n": 37,
    "last": "2026-11-30"
   },
   "scorebat.com": {
    "outlet": "ScoreBat",
    "country": "Austria",
-   "n": 39,
-   "last": "2026-11-29"
+   "n": 40,
+   "last": "2026-11-30"
   },
   "fck.dk": {
    "outlet": "FCK.DK",
@@ -23216,7 +23216,7 @@
   "journalarta.com": {
    "outlet": "JournalArta",
    "country": "England",
-   "n": 328,
+   "n": 335,
    "last": "2026-11-30"
   },
   "huffingtonpost.es": {
@@ -23240,7 +23240,7 @@
   "newsbytesapp.com": {
    "outlet": "NewsBytes",
    "country": "Spain",
-   "n": 19,
+   "n": 20,
    "last": "2026-11-30"
   },
   "gipuzkoagaur.com": {
@@ -23360,7 +23360,7 @@
   "offsideplus.az": {
    "outlet": "Offsideplus",
    "country": "Belgium",
-   "n": 18,
+   "n": 19,
    "last": "2026-11-30"
   },
   "marassonhaber.com": {
@@ -23402,8 +23402,8 @@
   "thesportsbank.net": {
    "outlet": "The Sports Bank",
    "country": "England",
-   "n": 49,
-   "last": "2026-11-25"
+   "n": 50,
+   "last": "2026-11-30"
   },
   "kiprinform.com": {
    "outlet": "Cyprus Inform",
@@ -23552,7 +23552,7 @@
   "sfchronicle.com": {
    "outlet": "San Francisco Chronicle",
    "country": "Portugal",
-   "n": 73,
+   "n": 75,
    "last": "2026-11-30"
   },
   "diarioaveiro.pt": {
@@ -23864,7 +23864,7 @@
   "calciomercato.it": {
    "outlet": "Calciomercato.it",
    "country": "Italy",
-   "n": 15,
+   "n": 16,
    "last": "2026-11-30"
   },
   "espressione24.it": {
@@ -23900,7 +23900,7 @@
   "soccerladuma.co.za": {
    "outlet": "Soccer Laduma",
    "country": "Belgium",
-   "n": 200,
+   "n": 202,
    "last": "2026-11-30"
   },
   "action-agricole-picarde.com": {
@@ -23960,7 +23960,7 @@
   "pulse.ng": {
    "outlet": "Pulse Nigeria",
    "country": "England",
-   "n": 128,
+   "n": 130,
    "last": "2026-11-30"
   },
   "sportsbusinessjournal.com": {
@@ -24038,7 +24038,7 @@
   "fortuneita.com": {
    "outlet": "Fortune Italia",
    "country": "Italy",
-   "n": 32,
+   "n": 34,
    "last": "2026-11-30"
   },
   "portaldoagronegocio.com.br": {
@@ -24626,8 +24626,8 @@
   "12punto.com.tr": {
    "outlet": "12punto",
    "country": "Türkiye",
-   "n": 42,
-   "last": "2026-11-29"
+   "n": 43,
+   "last": "2026-11-30"
   },
   "habersbalikesir.com": {
    "outlet": "Haber S Balıkesir",
@@ -24854,7 +24854,7 @@
   "vermouth-deportivo.com.ar": {
    "outlet": "Vermouth Deportivo",
    "country": "Spain",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "daz-augsburg.de": {
@@ -24884,7 +24884,7 @@
   "eastleighvoice.co.ke": {
    "outlet": "The Eastleigh Voice",
    "country": "Netherlands",
-   "n": 70,
+   "n": 71,
    "last": "2026-11-30"
   },
   "oyungunlugu.com": {
@@ -25010,7 +25010,7 @@
   "bignewsnetwork.com": {
    "outlet": "Big News Network.com",
    "country": "Germany",
-   "n": 88,
+   "n": 91,
    "last": "2026-11-30"
   },
   "estense.com": {
@@ -25400,7 +25400,7 @@
   "vivirenelche.com": {
    "outlet": "< VIVIRENELCHE.COM @ NOTICIAS PRENSA DIGITAL > | Noticias de Prensa Elche y Comarca",
    "country": "Spain",
-   "n": 18,
+   "n": 19,
    "last": "2026-11-30"
   },
   "valencianoticias.com": {
@@ -25460,7 +25460,7 @@
   "lancs.live": {
    "outlet": "Lancs Live",
    "country": "England",
-   "n": 75,
+   "n": 76,
    "last": "2026-11-30"
   },
   "eurohoops.net": {
@@ -25562,13 +25562,13 @@
   "cincinnatisoccertalk.com": {
    "outlet": "Cincinnati Soccer Talk",
    "country": "United States",
-   "n": 237,
+   "n": 239,
    "last": "2026-11-30"
   },
   "fccincinnati.com": {
    "outlet": "FC Cincinnati",
    "country": "United States",
-   "n": 489,
+   "n": 490,
    "last": "2026-11-30"
   },
   "fox17.com": {
@@ -25592,7 +25592,7 @@
   "dailyhive.com": {
    "outlet": "Daily Hive",
    "country": "United States",
-   "n": 165,
+   "n": 166,
    "last": "2026-11-30"
   },
   "eventticketscenter.com": {
@@ -25604,7 +25604,7 @@
   "theprovince.com": {
    "outlet": "The Province",
    "country": "United States",
-   "n": 175,
+   "n": 178,
    "last": "2026-11-30"
   },
   "cbc.ca": {
@@ -25622,7 +25622,7 @@
   "mlssoccer.com": {
    "outlet": "MLSsoccer.com",
    "country": "United States",
-   "n": 4186,
+   "n": 4197,
    "last": "2026-11-30"
   },
   "reviewjournal.com": {
@@ -25634,7 +25634,7 @@
   "dispatch.com": {
    "outlet": "The Columbus Dispatch",
    "country": "United States",
-   "n": 223,
+   "n": 225,
    "last": "2026-11-30"
   },
   "cleveland.com": {
@@ -25670,7 +25670,7 @@
   "themaneland.com": {
    "outlet": "The Mane Land",
    "country": "United States",
-   "n": 368,
+   "n": 370,
    "last": "2026-11-30"
   },
   "timbers.com": {
@@ -25694,13 +25694,13 @@
   "bigdsoccer.com": {
    "outlet": "Big D Soccer",
    "country": "United States",
-   "n": 1242,
+   "n": 1255,
    "last": "2026-11-30"
   },
   "charlottefootballclub.com": {
    "outlet": "Charlotte FC",
    "country": "United States",
-   "n": 450,
+   "n": 452,
    "last": "2026-11-30"
   },
   "chicagofirefc.com": {
@@ -25712,7 +25712,7 @@
   "meninred97.com": {
    "outlet": "MenInRed97",
    "country": "United States",
-   "n": 115,
+   "n": 118,
    "last": "2026-11-30"
   },
   "abc6onyourside.com": {
@@ -25724,13 +25724,13 @@
   "chicago.suntimes.com": {
    "outlet": "Chicago Sun-Times",
    "country": "United States",
-   "n": 27,
+   "n": 28,
    "last": "2026-11-30"
   },
   "qcnews.com": {
    "outlet": "Queen City News",
    "country": "United States",
-   "n": 148,
+   "n": 150,
    "last": "2026-11-30"
   },
   "globelynews.com": {
@@ -25754,7 +25754,7 @@
   "stlamerican.com": {
    "outlet": "St. Louis American",
    "country": "United States",
-   "n": 38,
+   "n": 39,
    "last": "2026-11-30"
   },
   "tri-cityherald.com": {
@@ -25766,7 +25766,7 @@
   "houstonchronicle.com": {
    "outlet": "Houston Chronicle",
    "country": "United States",
-   "n": 209,
+   "n": 211,
    "last": "2026-11-30"
   },
   "sjearthquakes.com": {
@@ -25778,7 +25778,7 @@
   "houstondynamofc.com": {
    "outlet": "Houston Dynamo FC",
    "country": "United States",
-   "n": 342,
+   "n": 343,
    "last": "2026-11-30"
   },
   "mprnews.org": {
@@ -25790,8 +25790,8 @@
   "fubo.tv": {
    "outlet": "Fubo",
    "country": "United States",
-   "n": 921,
-   "last": "2026-11-29"
+   "n": 922,
+   "last": "2026-11-30"
   },
   "times-standard.com": {
    "outlet": "Times-Standard",
@@ -25820,7 +25820,7 @@
   "tfcrepublic.ca": {
    "outlet": "TFC Republic",
    "country": "United States",
-   "n": 294,
+   "n": 296,
    "last": "2026-11-30"
   },
   "torontofc.ca": {
@@ -25838,8 +25838,8 @@
   "sportsnet.ca": {
    "outlet": "Sportsnet.ca",
    "country": "United States",
-   "n": 230,
-   "last": "2026-11-29"
+   "n": 231,
+   "last": "2026-11-30"
   },
   "columbuscrew.com": {
    "outlet": "Columbus Crew",
@@ -25880,7 +25880,7 @@
   "orlandocitysc.com": {
    "outlet": "Orlando City",
    "country": "United States",
-   "n": 341,
+   "n": 342,
    "last": "2026-11-30"
   },
   "clickorlando.com": {
@@ -25892,7 +25892,7 @@
   "orlandosentinel.com": {
    "outlet": "Orlando Sentinel",
    "country": "United States",
-   "n": 228,
+   "n": 230,
    "last": "2026-11-30"
   },
   "sounderatheart.com": {
@@ -25916,7 +25916,7 @@
   "cincinnati.com": {
    "outlet": "Cincinnati Enquirer",
    "country": "United States",
-   "n": 202,
+   "n": 204,
    "last": "2026-11-30"
   },
   "rsl.com": {
@@ -25940,7 +25940,7 @@
   "lufkindailynews.com": {
    "outlet": "The Lufkin Daily News",
    "country": "United States",
-   "n": 172,
+   "n": 173,
    "last": "2026-11-30"
   },
   "thesportingtribune.com": {
@@ -25958,7 +25958,7 @@
   "denverpost.com": {
    "outlet": "The Denver Post",
    "country": "United States",
-   "n": 28,
+   "n": 30,
    "last": "2026-11-30"
   },
   "mahoningmatters.com": {
@@ -25982,7 +25982,7 @@
   "scarvesandspikes.com": {
    "outlet": "Scarves and Spikes",
    "country": "United States",
-   "n": 249,
+   "n": 250,
    "last": "2026-11-30"
   },
   "newyorkredbulls.com": {
@@ -26030,7 +26030,7 @@
   "wakingthered.com": {
    "outlet": "Waking The Red",
    "country": "United States",
-   "n": 711,
+   "n": 712,
    "last": "2026-11-30"
   },
   "idahostatejournal.com": {
@@ -26042,7 +26042,7 @@
   "inquirer.com": {
    "outlet": "Inquirer.com",
    "country": "United States",
-   "n": 70,
+   "n": 72,
    "last": "2026-11-30"
   },
   "eastvillagetimes.com": {
@@ -26066,7 +26066,7 @@
   "fieldlevelmedia.com": {
    "outlet": "Field Level Media",
    "country": "United States",
-   "n": 253,
+   "n": 256,
    "last": "2026-11-30"
   },
   "austinfc.com": {
@@ -26096,7 +26096,7 @@
   "voiceonline.com": {
    "outlet": "Indo-Canadian Voice",
    "country": "United States",
-   "n": 49,
+   "n": 50,
    "last": "2026-11-30"
   },
   "pentictonherald.ca": {
@@ -26114,7 +26114,7 @@
   "astonvilla.news": {
    "outlet": "www.astonvilla.news",
    "country": "England",
-   "n": 76,
+   "n": 77,
    "last": "2026-11-30"
   },
   "conveniencestore.co.uk": {
@@ -26300,19 +26300,19 @@
   "ctvnews.ca": {
    "outlet": "CTV News",
    "country": "United States",
-   "n": 88,
+   "n": 89,
    "last": "2026-11-30"
   },
   "bostonherald.com": {
    "outlet": "Boston Herald",
    "country": "United States",
-   "n": 70,
+   "n": 71,
    "last": "2026-11-30"
   },
   "fox2now.com": {
    "outlet": "FOX 2",
    "country": "United States",
-   "n": 444,
+   "n": 445,
    "last": "2026-11-30"
   },
   "sun-sentinel.com": {
@@ -26330,7 +26330,7 @@
   "minneapolimedia.town.news": {
    "outlet": "MinneapoliMedia",
    "country": "United States",
-   "n": 191,
+   "n": 193,
    "last": "2026-11-30"
   },
   "thenewstribune.com": {
@@ -26564,7 +26564,7 @@
   "deeparrival.com": {
    "outlet": "deeparrival.com",
    "country": "United States",
-   "n": 42,
+   "n": 43,
    "last": "2026-11-30"
   },
   "kentucky.com": {
@@ -26774,7 +26774,7 @@
   "demokratis.co.id": {
    "outlet": "Demokratis.co.id",
    "country": "Portugal",
-   "n": 1555,
+   "n": 1576,
    "last": "2026-11-30"
   },
   "nation.africa": {
@@ -26906,7 +26906,7 @@
   "onlinegooner.com": {
    "outlet": "Online Gooner",
    "country": "England",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "wearepalace.uk": {
@@ -26924,7 +26924,7 @@
   "molineux.news": {
    "outlet": "Molineux News",
    "country": "England",
-   "n": 107,
+   "n": 108,
    "last": "2026-11-30"
   },
   "umlconnector.com": {
@@ -26966,7 +26966,7 @@
   "laziotv.it": {
    "outlet": "Lazio TV",
    "country": "Italy",
-   "n": 14,
+   "n": 15,
    "last": "2026-11-30"
   },
   "agenziavista.it": {
@@ -27068,7 +27068,7 @@
   "mainstreetmediatn.com": {
    "outlet": "Main Street Media of Tennessee",
    "country": "United States",
-   "n": 58,
+   "n": 59,
    "last": "2026-11-30"
   },
   "uslchampionship.com": {
@@ -27116,7 +27116,7 @@
   "atlantanewsfirst.com": {
    "outlet": "Atlanta News First",
    "country": "United States",
-   "n": 230,
+   "n": 235,
    "last": "2026-11-30"
   },
   "montreal.citynews.ca": {
@@ -27344,13 +27344,13 @@
   "ghanasportsonline.com": {
    "outlet": "Ghana Sports Online",
    "country": "Austria",
-   "n": 219,
-   "last": "2026-11-29"
+   "n": 221,
+   "last": "2026-11-30"
   },
   "arabcanadanews.ca": {
    "outlet": "arabcanadanews.ca",
    "country": "United States",
-   "n": 38,
+   "n": 39,
    "last": "2026-11-30"
   },
   "safariindia.com": {
@@ -27368,7 +27368,7 @@
   "cbsnews.com": {
    "outlet": "CBS News",
    "country": "United States",
-   "n": 222,
+   "n": 223,
    "last": "2026-11-30"
   },
   "citybeat.com": {
@@ -27446,8 +27446,8 @@
   "xeudeportes.mx": {
    "outlet": "www.xeudeportes.mx",
    "country": "Spain",
-   "n": 15,
-   "last": "2026-11-27"
+   "n": 16,
+   "last": "2026-11-30"
   },
   "dortmund.t-online.de": {
    "outlet": "t-online – Dortmund",
@@ -27506,8 +27506,8 @@
   "egnews.it": {
    "outlet": "www.egnews.it",
    "country": "Italy",
-   "n": 80,
-   "last": "2026-11-28"
+   "n": 81,
+   "last": "2026-11-30"
   },
   "peperenews.fr": {
    "outlet": "Pépère News",
@@ -28298,7 +28298,7 @@
   "fc-arsenal.com": {
    "outlet": "FC-Arsenal.com.",
    "country": "England",
-   "n": 106,
+   "n": 107,
    "last": "2026-11-30"
   },
   "phtm.co.uk": {
@@ -28412,7 +28412,7 @@
   "tennessean.com": {
    "outlet": "The Tennessean",
    "country": "United States",
-   "n": 102,
+   "n": 103,
    "last": "2026-11-30"
   },
   "thecharlottepost.com": {
@@ -28436,7 +28436,7 @@
   "floridapolitics.com": {
    "outlet": "Florida Politics",
    "country": "United States",
-   "n": 31,
+   "n": 32,
    "last": "2026-11-30"
   },
   "onesoccer.ca": {
@@ -28508,7 +28508,7 @@
   "winnipegsun.com": {
    "outlet": "Winnipeg Sun",
    "country": "United States",
-   "n": 32,
+   "n": 33,
    "last": "2026-11-30"
   },
   "elfinanciero.com.mx": {
@@ -28568,7 +28568,7 @@
   "mk.co.kr": {
    "outlet": "매일경제",
    "country": "United States",
-   "n": 77,
+   "n": 79,
    "last": "2026-11-30"
   },
   "thespec.com": {
@@ -28604,8 +28604,8 @@
   "surreynowleader.com": {
    "outlet": "Surrey Now-Leader",
    "country": "United States",
-   "n": 7,
-   "last": "2026-11-14"
+   "n": 8,
+   "last": "2026-11-30"
   },
   "wcvb.com": {
    "outlet": "WCVB",
@@ -28616,7 +28616,7 @@
   "kmyu.tv": {
    "outlet": "KMYU",
    "country": "United States",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "mynewsla.com": {
@@ -29384,7 +29384,7 @@
   "fox29.com": {
    "outlet": "FOX 29 Philadelphia",
    "country": "United States",
-   "n": 41,
+   "n": 42,
    "last": "2026-11-30"
   },
   "ussoccer.com": {
@@ -29570,8 +29570,8 @@
   "dallassportsjournal.com": {
    "outlet": "Dallas Hoops Journal",
    "country": "United States",
-   "n": 75,
-   "last": "2026-11-29"
+   "n": 76,
+   "last": "2026-11-30"
   },
   "theprint.in": {
    "outlet": "ThePrint",
@@ -29894,7 +29894,7 @@
   "socceramerica.com": {
    "outlet": "Soccer America",
    "country": "United States",
-   "n": 111,
+   "n": 115,
    "last": "2026-11-30"
   },
   "nbcbayarea.com": {
@@ -30392,8 +30392,8 @@
   "adelaidenow.com.au": {
    "outlet": "Adelaide Now",
    "country": "United States",
-   "n": 11,
-   "last": "2026-11-22"
+   "n": 12,
+   "last": "2026-11-30"
   },
   "kxan.com": {
    "outlet": "KXAN Austin",
@@ -30692,7 +30692,7 @@
   "sfl.media": {
    "outlet": "SFL Media",
    "country": "Switzerland",
-   "n": 22,
+   "n": 23,
    "last": "2026-11-30"
   },
   "dailyherald.com": {
@@ -30710,7 +30710,7 @@
   "gistreel.com": {
    "outlet": "GistReel",
    "country": "Spain",
-   "n": 24,
+   "n": 25,
    "last": "2026-11-30"
   },
   "cveintiuno.com": {
@@ -30944,8 +30944,8 @@
   "elineanoticias.com": {
    "outlet": "elineanoticias.com",
    "country": "Spain",
-   "n": 10,
-   "last": "2026-11-17"
+   "n": 11,
+   "last": "2026-11-30"
   },
   "cadiznoticias.es": {
    "outlet": "Cadiznoticias",
@@ -31058,7 +31058,7 @@
   "konyaninsesi.com.tr": {
    "outlet": "Konya'nın Sesi",
    "country": "Türkiye",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "wsmv.com": {
@@ -31538,8 +31538,8 @@
   "kare11.com": {
    "outlet": "kare11.com",
    "country": "United States",
-   "n": 26,
-   "last": "2026-11-29"
+   "n": 27,
+   "last": "2026-11-30"
   },
   "vocal.media": {
    "outlet": "Vocal",
@@ -31664,7 +31664,7 @@
   "prostinternational.com": {
    "outlet": "Prost International [PINT]",
    "country": "United States",
-   "n": 129,
+   "n": 130,
    "last": "2026-11-30"
   },
   "markets.businessinsider.com": {
@@ -31688,7 +31688,7 @@
   "foro3d.com": {
    "outlet": "Foro3D",
    "country": "France",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "amp.tennessean.com": {
@@ -31832,7 +31832,7 @@
   "myjoyonline.com": {
    "outlet": "MyJoyOnline",
    "country": "England",
-   "n": 34,
+   "n": 35,
    "last": "2026-11-30"
   },
   "candgnews.com": {
@@ -32258,7 +32258,7 @@
   "bsinews.id": {
    "outlet": "bsinews.id",
    "country": "England",
-   "n": 308,
+   "n": 315,
    "last": "2026-11-30"
   },
   "flipr.com.ar": {
@@ -32324,7 +32324,7 @@
   "cwibc.co.id": {
    "outlet": "cwibc.co.id",
    "country": "England",
-   "n": 1600,
+   "n": 1619,
    "last": "2026-11-30"
   },
   "oncenoticias.hn": {
@@ -32360,7 +32360,7 @@
   "wgntv.com": {
    "outlet": "WGN-TV",
    "country": "United States",
-   "n": 16,
+   "n": 18,
    "last": "2026-11-30"
   },
   "juanfutbol.com": {
@@ -32438,7 +32438,7 @@
   "limapagi.id": {
    "outlet": "Limapagi",
    "country": "Spain",
-   "n": 525,
+   "n": 535,
    "last": "2026-11-30"
   },
   "gcdiario.com": {
@@ -32456,7 +32456,7 @@
   "dukagjini.com": {
    "outlet": "Dukagjini - Lajmet e fundit",
    "country": "Italy",
-   "n": 89,
+   "n": 90,
    "last": "2026-11-30"
   },
   "sistemampa.com.br": {
@@ -32780,7 +32780,7 @@
   "mlq.ai": {
    "outlet": "MLQ.ai",
    "country": "England",
-   "n": 9,
+   "n": 10,
    "last": "2026-11-30"
   },
   "gurufocus.com": {
@@ -32846,7 +32846,7 @@
   "backheeled.com": {
    "outlet": "Backheeled",
    "country": "United States",
-   "n": 86,
+   "n": 88,
    "last": "2026-11-30"
   },
   "myfox28columbus.com": {
@@ -32930,13 +32930,13 @@
   "gothamfc.com": {
    "outlet": "GothamFC.com",
    "country": "United States",
-   "n": 62,
+   "n": 63,
    "last": "2026-11-30"
   },
   "allfootballapp.com": {
    "outlet": "AllFootball",
    "country": "England",
-   "n": 1550,
+   "n": 1560,
    "last": "2026-11-30"
   },
   "eastbayri.com": {
@@ -33026,14 +33026,14 @@
   "tufutbolero.com": {
    "outlet": "Tu Futbolero",
    "country": "Spain",
-   "n": 1459,
+   "n": 1468,
    "last": "2026-11-30"
   },
   "betsuites.com": {
    "outlet": "Betsuites",
    "country": "Spain",
-   "n": 195,
-   "last": "2026-11-29"
+   "n": 196,
+   "last": "2026-11-30"
   },
   "tvn.cl": {
    "outlet": "TVN",
@@ -33062,7 +33062,7 @@
   "wisevoter.com": {
    "outlet": "Wisevoter",
    "country": "United States",
-   "n": 906,
+   "n": 915,
    "last": "2026-11-30"
   },
   "nationwideradiojm.com": {
@@ -33146,7 +33146,7 @@
   "peradaban.id": {
    "outlet": "Peradaban.id",
    "country": "United States",
-   "n": 209,
+   "n": 212,
    "last": "2026-11-30"
   },
   "egyptindependent.com": {
@@ -33254,8 +33254,8 @@
   "wsoctv.com": {
    "outlet": "WSOC TV",
    "country": "United States",
-   "n": 88,
-   "last": "2026-11-29"
+   "n": 89,
+   "last": "2026-11-30"
   },
   "sports.mynorthwest.com": {
    "outlet": "Seattle Sports",
@@ -33452,7 +33452,7 @@
   "ownedcore.com": {
    "outlet": "OwnedCore",
    "country": "Denmark",
-   "n": 65,
+   "n": 66,
    "last": "2026-11-30"
   },
   "soccerbible.com": {
@@ -33524,7 +33524,7 @@
   "kamu3.com": {
    "outlet": "www.kamu3.com",
    "country": "Türkiye",
-   "n": 44,
+   "n": 45,
    "last": "2026-11-30"
   },
   "fclugano.com": {
@@ -33536,13 +33536,13 @@
   "tdn.com": {
    "outlet": "Longview Daily News",
    "country": "United States",
-   "n": 62,
+   "n": 64,
    "last": "2026-11-30"
   },
   "kutv.com": {
    "outlet": "KUTV",
    "country": "United States",
-   "n": 40,
+   "n": 41,
    "last": "2026-11-30"
   },
   "en.cfmontreal.com": {
@@ -33620,7 +33620,7 @@
   "sltrib.com": {
    "outlet": "The Salt Lake Tribune",
    "country": "United States",
-   "n": 37,
+   "n": 38,
    "last": "2026-11-30"
   },
   "news.sportsinteraction.com": {
@@ -33890,8 +33890,8 @@
   "saint-lo.maville.com": {
    "outlet": "maville.com",
    "country": "France",
-   "n": 19,
-   "last": "2026-11-29"
+   "n": 21,
+   "last": "2026-11-30"
   },
   "radio-covilha.pt": {
    "outlet": "Rádio Clube da Covilhã",
@@ -34220,7 +34220,7 @@
   "corsematin.com": {
    "outlet": "Corse Matin",
    "country": "France",
-   "n": 21,
+   "n": 22,
    "last": "2026-11-30"
   },
   "semanariofelgueiras.pt": {
@@ -34310,7 +34310,7 @@
   "metrophiladelphia.com": {
    "outlet": "Metro Philadelphia",
    "country": "United States",
-   "n": 46,
+   "n": 47,
    "last": "2026-11-30"
   },
   "masslive.com": {
@@ -34334,8 +34334,8 @@
   "primertiempo.co": {
    "outlet": "PrimerTiempo.CO",
    "country": "Spain",
-   "n": 16,
-   "last": "2026-11-29"
+   "n": 17,
+   "last": "2026-11-30"
   },
   "elcomentariodigital.com": {
    "outlet": "www.elcomentariodigital.com",
@@ -34382,7 +34382,7 @@
   "thestandard.com.hk": {
    "outlet": "The Standard (HK)",
    "country": "England",
-   "n": 6,
+   "n": 9,
    "last": "2026-11-30"
   },
   "wedjfm.com": {
@@ -34406,7 +34406,7 @@
   "karakosehaber.com": {
    "outlet": "Karaköse Haber",
    "country": "Türkiye",
-   "n": 8,
+   "n": 9,
    "last": "2026-11-30"
   },
   "philstar.com": {
@@ -34436,8 +34436,8 @@
   "koreaherald.com": {
    "outlet": "The Korea Herald",
    "country": "England",
-   "n": 34,
-   "last": "2026-11-26"
+   "n": 35,
+   "last": "2026-11-30"
   },
   "diariomanauara.com.br": {
    "outlet": "Diário Manauara",
@@ -34472,8 +34472,8 @@
   "90maat.com": {
    "outlet": "90 Minutes At A Time",
    "country": "England",
-   "n": 272,
-   "last": "2026-11-29"
+   "n": 274,
+   "last": "2026-11-30"
   },
   "middleeasy.com": {
    "outlet": "MiddleEasy",
@@ -34484,8 +34484,8 @@
   "cholet.maville.com": {
    "outlet": "maville.com",
    "country": "France",
-   "n": 19,
-   "last": "2026-11-29"
+   "n": 20,
+   "last": "2026-11-30"
   },
   "latribune.fr": {
    "outlet": "La Tribune",
@@ -34802,8 +34802,8 @@
   "lsdi.it": {
    "outlet": "Lsdi - Libertà di Stampa",
    "country": "Italy",
-   "n": 10,
-   "last": "2026-11-29"
+   "n": 11,
+   "last": "2026-11-30"
   },
   "elargentinodiario.com.ar": {
    "outlet": "El Argentino Diario",
@@ -34964,8 +34964,8 @@
   "tag24.com": {
    "outlet": "TAG24 NEWS USA INC",
    "country": "United States",
-   "n": 16,
-   "last": "2026-11-29"
+   "n": 17,
+   "last": "2026-11-30"
   },
   "chatnewstoday.ca": {
    "outlet": "CHAT News Today",
@@ -35414,7 +35414,7 @@
   "emisorasunidas.com": {
    "outlet": "Emisoras Unidas",
    "country": "Spain",
-   "n": 5,
+   "n": 6,
    "last": "2026-11-30"
   },
   "duplos.cl": {
@@ -35528,7 +35528,7 @@
   "essentiallysports.com": {
    "outlet": "EssentiallySports",
    "country": "Portugal",
-   "n": 26,
+   "n": 27,
    "last": "2026-11-30"
   },
   "a-sports.tv": {
@@ -35588,7 +35588,7 @@
   "suaralandak.co.id": {
    "outlet": "www.suaralandak.co.id",
    "country": "United States",
-   "n": 153,
+   "n": 154,
    "last": "2026-11-30"
   },
   "fresnobee.com": {
@@ -37058,7 +37058,7 @@
   "strasinfo.fr": {
    "outlet": "StrasInfo.fr",
    "country": "France",
-   "n": 17,
+   "n": 18,
    "last": "2026-11-30"
   },
   "imortaisdofutebol.com": {
@@ -37310,8 +37310,8 @@
   "torontosun.com": {
    "outlet": "Toronto Sun",
    "country": "England",
-   "n": 2,
-   "last": "2026-11-26"
+   "n": 3,
+   "last": "2026-11-30"
   },
   "birminghamdispatch.co.uk": {
    "outlet": "https://www.birminghamdispatch.co.uk/",
@@ -37610,7 +37610,7 @@
   "futebolnews.com.br": {
    "outlet": "futebolnews.com.br",
    "country": "Portugal",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "poligrafo.iol.pt": {
@@ -37826,7 +37826,7 @@
   "evoindia.com": {
    "outlet": "evo India",
    "country": "France",
-   "n": 34,
+   "n": 35,
    "last": "2026-11-30"
   },
   "meiosepublicidade.pt": {
@@ -37934,7 +37934,7 @@
   "farpost.co.za": {
    "outlet": "FARPost ZA",
    "country": "Belgium",
-   "n": 33,
+   "n": 34,
    "last": "2026-11-30"
   },
   "kadirga.com.tr": {
@@ -38024,7 +38024,7 @@
   "tiresandparts.net": {
    "outlet": "tiresandparts.net",
    "country": "France",
-   "n": 27,
+   "n": 28,
    "last": "2026-11-30"
   },
   "figaronautisme.meteoconsult.fr": {
@@ -38114,7 +38114,7 @@
   "sanjosespotlight.com": {
    "outlet": "San José Spotlight",
    "country": "Portugal",
-   "n": 50,
+   "n": 52,
    "last": "2026-11-30"
   },
   "onoticiasdatrofa.pt": {
@@ -38138,8 +38138,8 @@
   "turkishminute.com": {
    "outlet": "Turkish Minute",
    "country": "Türkiye",
-   "n": 18,
-   "last": "2026-11-29"
+   "n": 19,
+   "last": "2026-11-30"
   },
   "muslimnews.com.ng": {
    "outlet": "Muslim News Nigeria",
@@ -38354,8 +38354,8 @@
   "theopenpress.in": {
    "outlet": "theopenpress.in",
    "country": "England",
-   "n": 12,
-   "last": "2026-11-29"
+   "n": 13,
+   "last": "2026-11-30"
   },
   "thehkhub.com": {
    "outlet": "The HK HUB",
@@ -38438,8 +38438,8 @@
   "kisadalga.net": {
    "outlet": "Kısa Dalga",
    "country": "Türkiye",
-   "n": 37,
-   "last": "2026-11-29"
+   "n": 38,
+   "last": "2026-11-30"
   },
   "agencia6.com": {
    "outlet": "Agencia 6 Noticias",
@@ -38474,7 +38474,7 @@
   "newsmobile.in": {
    "outlet": "News Mobile",
    "country": "United States",
-   "n": 23,
+   "n": 24,
    "last": "2026-11-30"
   },
   "futbolmundial.com": {
@@ -38576,7 +38576,7 @@
   "veto.be": {
    "outlet": "Veto.be",
    "country": "Belgium",
-   "n": 19,
+   "n": 20,
    "last": "2026-11-30"
   },
   "basakgazetesi.com": {
@@ -38600,7 +38600,7 @@
   "havanatimes.org": {
    "outlet": "Havana Times",
    "country": "United States",
-   "n": 19,
+   "n": 20,
    "last": "2026-11-30"
   },
   "metro.pr": {
@@ -38672,7 +38672,7 @@
   "collegefootballnetwork.com": {
    "outlet": "College Sports Network",
    "country": "France",
-   "n": 12,
+   "n": 13,
    "last": "2026-11-30"
   },
   "caycuma.org": {
@@ -38756,7 +38756,7 @@
   "eia.media": {
    "outlet": "eia.media",
    "country": "Italy",
-   "n": 20,
+   "n": 21,
    "last": "2026-11-30"
   },
   "today.rtl.lu": {
@@ -38780,7 +38780,7 @@
   "deseret.com": {
    "outlet": "Deseret News",
    "country": "United States",
-   "n": 13,
+   "n": 14,
    "last": "2026-11-30"
   },
   "en.yna.co.kr": {
@@ -38864,7 +38864,7 @@
   "eldiariodehuesca.com": {
    "outlet": "El Diario de Huesca",
    "country": "Spain",
-   "n": 10,
+   "n": 11,
    "last": "2026-11-30"
   },
   "nj.com": {
@@ -38924,7 +38924,7 @@
   "sixtownsdaily.co.uk": {
    "outlet": "www.sixtownsdaily.co.uk",
    "country": "England",
-   "n": 9,
+   "n": 10,
    "last": "2026-11-30"
   },
   "giessener-allgemeine.de": {
@@ -38936,25 +38936,25 @@
   "distribuzionemoderna.info": {
    "outlet": "Distribuzione Moderna",
    "country": "Italy",
-   "n": 7,
+   "n": 8,
    "last": "2026-11-30"
   },
   "portalg.com.br": {
    "outlet": "Portal G",
    "country": "Portugal",
-   "n": 7,
+   "n": 8,
    "last": "2026-11-30"
   },
   "kmmo.com": {
    "outlet": "KMMO",
    "country": "United States",
-   "n": 7,
+   "n": 8,
    "last": "2026-11-30"
   },
   "amp.milenio.com": {
    "outlet": "MILENIO",
    "country": "Spain",
-   "n": 6,
+   "n": 7,
    "last": "2026-11-30"
   },
   "blogautomobile.fr": {
@@ -38978,7 +38978,7 @@
   "khmertimeskh.com": {
    "outlet": "Khmer Times",
    "country": "England",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "israelnationalnews.com": {
@@ -38996,25 +38996,25 @@
   "laparadoja.com.mx": {
    "outlet": "laparadoja.com.mx",
    "country": "Spain",
-   "n": 5,
+   "n": 6,
    "last": "2026-11-30"
   },
   "tourismusbeitrag-so-nicht.de": {
    "outlet": "Tourismusbeitrag-so-nicht",
    "country": "Germany",
-   "n": 5,
+   "n": 6,
    "last": "2026-11-30"
   },
   "bulletindescommunes.net": {
    "outlet": "Bulletin des Communes",
    "country": "France",
-   "n": 1,
-   "last": "2026-11-29"
+   "n": 2,
+   "last": "2026-11-30"
   },
   "botasot.info": {
    "outlet": "Bota Sot",
    "country": "Türkiye",
-   "n": 2,
+   "n": 3,
    "last": "2026-11-30"
   },
   "indyturk.com": {
@@ -39026,7 +39026,7 @@
   "autoplus.fr": {
    "outlet": "Auto Plus",
    "country": "France",
-   "n": 4,
+   "n": 5,
    "last": "2026-11-30"
   },
   "abbynews.com": {
@@ -39044,20 +39044,20 @@
   "21noticias.com": {
    "outlet": "21Noticias",
    "country": "Spain",
-   "n": 2,
+   "n": 3,
    "last": "2026-11-30"
   },
   "eldiariodecoahuila.com.mx": {
    "outlet": "El Diario de Coahuila",
    "country": "Spain",
-   "n": 1,
-   "last": "2026-11-29"
+   "n": 2,
+   "last": "2026-11-30"
   },
   "starconnectmedia.com": {
    "outlet": "Starconnect Media",
    "country": "England",
-   "n": 1,
-   "last": "2026-11-29"
+   "n": 2,
+   "last": "2026-11-30"
   },
   "laprensani.com": {
    "outlet": "La Prensa - Noticias de Nicaragua y el mundo",
@@ -39074,36 +39074,54 @@
   "kaagent.be": {
    "outlet": "KAA Gent",
    "country": "Belgium",
-   "n": 2,
+   "n": 3,
    "last": "2026-11-30"
   },
   "vamoscruzazul.bolavip.com": {
    "outlet": "Vamos Azul",
    "country": "Spain",
-   "n": 1,
+   "n": 2,
    "last": "2026-11-30"
   },
   "footitalia.com": {
    "outlet": "FootItalia.com",
    "country": "Italy",
-   "n": 1,
+   "n": 2,
    "last": "2026-11-30"
   },
   "urfapusula.com": {
    "outlet": "urfapusula.com",
    "country": "Türkiye",
-   "n": 1,
+   "n": 2,
    "last": "2026-11-30"
   },
   "gazetevan.com": {
    "outlet": "Gazetevan",
    "country": "Türkiye",
-   "n": 1,
+   "n": 2,
    "last": "2026-11-30"
   },
   "gundem11.com": {
    "outlet": "Gündem11",
    "country": "Türkiye",
+   "n": 1,
+   "last": "2026-11-30"
+  },
+  "fussball-news.de": {
+   "outlet": "fussball-news.de",
+   "country": "England",
+   "n": 1,
+   "last": "2026-11-30"
+  },
+  "manunews.com": {
+   "outlet": "ManUNews.com",
+   "country": "Spain",
+   "n": 1,
+   "last": "2026-11-30"
+  },
+  "zdf.de": {
+   "outlet": "ZDF",
+   "country": "Germany",
    "n": 1,
    "last": "2026-11-30"
   }
