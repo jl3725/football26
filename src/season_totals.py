@@ -29,9 +29,9 @@ def league_code(league: str) -> str:
     return LEAGUE_CODE[league][0] if league in LEAGUE_CODE else getattr(LEAGUES.get(league), "espn", "")
 
 
-def league_totals(mr: pd.DataFrame | None, league: str) -> tuple[dict, dict]:
-    """({fotmob_id: 합계}, {'squad|player': 합계}) — 리그 경기만. 합계 = {minutes, goals, assists, apps, asof}."""
-    code = league_code(league)
+def league_totals(mr: pd.DataFrame | None, league: str, code: str | None = None) -> tuple[dict, dict]:
+    """({fotmob_id: 합계}, {'squad|player': 합계}) — 리그 경기만(code 를 주면 그 대회 코드). 합계 = {minutes, goals, assists, apps, asof}."""
+    code = code or league_code(league)
     if mr is None or mr.empty or not code:
         return {}, {}
     d = mr[mr["comp_code"].astype(str) == code].copy()
@@ -61,13 +61,25 @@ def league_totals(mr: pd.DataFrame | None, league: str) -> tuple[dict, dict]:
 MINUTE_SLACK = 15
 
 
+def _with_stage(t: dict, po: dict | None) -> dict:
+    """리그 합 + 같은 리그의 다른 단계(플레이오프) 합 — 시즌 표가 둘을 합쳐 셌는지 대조용."""
+    if not po:
+        return t
+    return {k: t[k] + po[k] for k in ("minutes", "goals", "assists")}
+
+
 def apply_live_totals(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str) -> pd.DataFrame:
-    """선수 표의 goals·assists·minutes 를 FotMob 리그 합으로(더 최신일 때만). `_stats_src`·`_stats_asof`·`_apps_live` 열."""
+    """선수 표의 goals·assists·minutes 를 FotMob 리그 합으로(더 최신일 때만). `_stats_src`·`_stats_asof`·`_apps_live` 열.
+    MLS 처럼 플레이오프가 같은 리그 id 인 리그는 시즌 표(FotMob 시즌 합)에 플레이오프가 섞여 있다 — 플레이오프는 리그 밖으로
+    따로 센다(src/lite_league._code, 2026-11-09). 시즌 표 값이 '리그 합 + 플레이오프 합'과 맞으면 리그 합으로 — 헤더 3240′ 이
+    SEASON LOG 리그 줄 3060′ 과 달랐다(Columbus Crew Schulte, 2026-11-29 watchdog screen)."""
     out = frame.copy()
     out["_stats_src"], out["_stats_asof"], out["_apps_live"] = "fbref", None, None
     by_id, by_name = league_totals(mr, league)
     if not by_id and not by_name:
         return out
+    code = league_code(league)
+    po_id, po_name = league_totals(mr, league, code=f"{code}.playoffs") if code else ({}, {})
     for i, r in out.iterrows():
         fid = _fid(r.get("fm_id"))
         t = by_id.get(fid) if fid else None
@@ -78,7 +90,12 @@ def apply_live_totals(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str)
         mins = pd.to_numeric(r.get("minutes"), errors="coerce")
         if mins == mins and t["minutes"] < mins:
             g, a = pd.to_numeric(r.get("goals"), errors="coerce"), pd.to_numeric(r.get("assists"), errors="coerce")
-            if mins - t["minutes"] > MINUTE_SLACK or (g == g and t["goals"] < g) or (a == a and t["assists"] < a):
+            po = (po_id.get(fid) if fid else None) or po_name.get(f"{r.get('squad')}|{r.get('player')}")
+            w = _with_stage(t, po)
+            if po and abs(mins - w["minutes"]) <= MINUTE_SLACK and not (g == g and w["goals"] < g) \
+                    and not (a == a and w["assists"] < a):
+                pass                                   # 시즌 표가 플레이오프까지 센 값 — 리그 합으로
+            elif mins - t["minutes"] > MINUTE_SLACK or (g == g and t["goals"] < g) or (a == a and t["assists"] < a):
                 continue                               # FotMob 쪽이 경기를 빠뜨림(분이 한참 적거나 골·도움이 덜함) — FBref 유지
         out.at[i, "goals"], out.at[i, "assists"], out.at[i, "minutes"] = t["goals"], t["assists"], t["minutes"]
         out.at[i, "_stats_src"], out.at[i, "_stats_asof"], out.at[i, "_apps_live"] = "fotmob", t["asof"], t["apps"]

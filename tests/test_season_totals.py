@@ -52,3 +52,32 @@ def test_same_games_counted_few_minutes_apart_follow_fotmob() -> None:
 def test_no_match_table_keeps_fbref() -> None:
     out = st.apply_live_totals(FRAME, None, "EPL")
     assert list(out["goals"]) == [1, 3, 0] and set(out["_stats_src"]) == {"fbref"}
+
+
+def _mls(rows):
+    return pd.DataFrame([{"squad": "Columbus Crew", "fotmob_id": 7, "player": "Patrick Schulte", "assists": 0, **r}
+                         for r in rows])
+
+
+def test_mls_header_excludes_playoffs_counted_in_season_table() -> None:
+    # 시즌 표(FotMob 시즌 합)는 플레이오프 2경기를 섞어 3240′ — 리그(usa.1) 34경기 3060′ + 플레이오프 180′(2026-11-29)
+    mr = _mls([{"date": f"2026-{3 + i // 5:02d}-{1 + i % 5 * 5:02d}", "comp_code": "usa.1", "minutes": 90, "goals": 0}
+               for i in range(34)]
+              + [{"date": "2026-11-21", "comp_code": "usa.1.playoffs", "minutes": 90, "goals": 1},
+                 {"date": "2026-11-28", "comp_code": "usa.1.playoffs", "minutes": 90, "goals": 0}])
+    frame = pd.DataFrame([{"player": "Patrick Schulte", "squad": "Columbus Crew", "fm_id": 7, "goals": 1, "assists": 0,
+                           "minutes": 3240}])
+    r = st.apply_live_totals(frame, mr, "MLS").iloc[0]
+    assert (r["minutes"], r["goals"], r["_stats_src"], r["_apps_live"]) == (3060, 0, "fotmob", 34)
+
+
+def test_playoff_rows_do_not_hide_missing_league_games() -> None:
+    # 시즌 표 3000′(플레이오프 없음)인데 FotMob 리그 합이 2700′ — 플레이오프 180′ 을 더해도 안 맞으면 FotMob 이 빠뜨린 것
+    mr = _mls([{"date": f"2026-0{3 + i // 10}-{1 + i % 10 * 2:02d}", "comp_code": "usa.1", "minutes": 90, "goals": 0}
+               for i in range(30)]
+              + [{"date": "2026-11-21", "comp_code": "usa.1.playoffs", "minutes": 90, "goals": 0},
+                 {"date": "2026-11-28", "comp_code": "usa.1.playoffs", "minutes": 90, "goals": 0}])
+    frame = pd.DataFrame([{"player": "Patrick Schulte", "squad": "Columbus Crew", "fm_id": 7, "goals": 0, "assists": 0,
+                           "minutes": 3150}])
+    r = st.apply_live_totals(frame, mr, "MLS").iloc[0]
+    assert (r["minutes"], r["_stats_src"]) == (3150, "fbref")
