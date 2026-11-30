@@ -333,8 +333,8 @@
  "LaLiga 2026_2027": {
   "wiki_squads": {
    "total": 590,
-   "exact": 507,
-   "rule": 5,
+   "exact": 508,
+   "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
@@ -342,9 +342,9 @@
   "espn_lineups": {
    "total": 629,
    "exact": 497,
-   "rule": 29,
+   "rule": 31,
    "ambiguous": 1,
-   "orphan": 103,
+   "orphan": 101,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -433,11 +433,6 @@
     },
     {
      "squad": "Racing Santander",
-     "name": "Andrés Vallecillo",
-     "starts": 0
-    },
-    {
-     "squad": "Racing Santander",
      "name": "Carlos Sánchez",
      "starts": 0
     },
@@ -469,6 +464,11 @@
     {
      "squad": "Espanyol",
      "name": "Llorenç Serred",
+     "starts": 0
+    },
+    {
+     "squad": "Levante",
+     "name": "Alberto Calatrava Ragull",
      "starts": 0
     }
    ]
@@ -604,8 +604,8 @@
   },
   "espn_subs": {
    "total": 458,
-   "exact": 450,
-   "rule": 5,
+   "exact": 451,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 3,
    "orphans": [
@@ -655,7 +655,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 7
+   "minutes": 8
   },
   "s365_ratings": {
    "total": 485,
@@ -664,7 +664,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 3
+   "minutes": 4
   }
  },
  "Bundesliga 2026_2027": {
@@ -1291,13 +1291,13 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 5
   }
  },
  "Ligue1 2026_2027": {
   "wiki_squads": {
    "total": 567,
-   "exact": 476,
+   "exact": 477,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -1305,10 +1305,10 @@
   },
   "espn_lineups": {
    "total": 508,
-   "exact": 456,
+   "exact": 457,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 38,
+   "orphan": 37,
    "orphans": [
     {
      "squad": "Nice",
@@ -1386,11 +1386,6 @@
      "starts": 0
     },
     {
-     "squad": "Angers",
-     "name": "Jules Bouffandeau",
-     "starts": 0
-    },
-    {
      "squad": "Toulouse",
      "name": "Aymen Ammaouch",
      "starts": 0
@@ -1433,6 +1428,11 @@
     {
      "squad": "Strasbourg",
      "name": "Yoann Becker",
+     "starts": 0
+    },
+    {
+     "squad": "Lille",
+     "name": "Matah Yondjio",
      "starts": 0
     }
    ]
@@ -1552,7 +1552,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 1
+   "minutes": 2
   }
  },
  "LigaPortugal 2026_2027": {
@@ -1567,9 +1567,9 @@
   "espn_lineups": {
    "total": 570,
    "exact": 501,
-   "rule": 24,
+   "rule": 25,
    "ambiguous": 2,
-   "orphan": 45,
+   "orphan": 44,
    "orphans": [
     {
      "squad": "Nacional",
@@ -1599,11 +1599,6 @@
     {
      "squad": "Arouca",
      "name": "Ivan Martínez",
-     "starts": 1
-    },
-    {
-     "squad": "Vit. Guimarães",
-     "name": "Tomás Ferreira Rodrigues",
      "starts": 1
     },
     {
@@ -1694,6 +1689,11 @@
     {
      "squad": "Alverca",
      "name": "André Paulo",
+     "starts": 0
+    },
+    {
+     "squad": "Santa Clara",
+     "name": "Frederico Silva",
      "starts": 0
     }
    ]
@@ -1799,22 +1799,22 @@
    "ambiguous": 3,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   },
   "s365_ratings": {
    "total": 444,
-   "exact": 437,
-   "rule": 5,
+   "exact": 438,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 10
   }
  },
  "Eredivisie 2026_2027": {
   "wiki_squads": {
    "total": 559,
-   "exact": 495,
+   "exact": 496,
    "rule": 6,
    "ambiguous": 0,
    "orphan": 0,
@@ -1822,10 +1822,10 @@
   },
   "espn_lineups": {
    "total": 565,
-   "exact": 506,
+   "exact": 507,
    "rule": 15,
    "ambiguous": 0,
-   "orphan": 44,
+   "orphan": 43,
    "orphans": [
     {
      "squad": "Feyenoord",
@@ -2288,7 +2288,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 2
+   "minutes": 3
   }
  },
  "Championship 2026_2027": {
@@ -6010,7 +6010,7 @@
   }
  },
  "_meta": {
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "season": "2026_2027"
  }
 }
