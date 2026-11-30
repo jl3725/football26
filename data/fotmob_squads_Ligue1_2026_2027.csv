@@ -96,9 +96,9 @@ Lille,Romain Perraud,815465,defenders,"LB,LWB",Left-Back,DF,29,1997-09-22,15.0,F
 Lille,Tiago Santos,1397857,defenders,RB,Right-Back,DF,24,2002-07-23,22.0,POR,True,Late June 2027,2026-11-30
 Lille,Tanguy Nianzou,1070617,defenders,CB,Centre-Back,DF,24,2002-06-07,23.0,FRA,True,About 1-2 weeks,2026-11-30
 Lille,Calvin Verdonk,622137,defenders,"LB,CM",Left-Back,DF,29,1997-04-26,24.0,IDN,False,,2026-11-30
-Lille,Isaac Cossier,1680590,defenders,CB,Centre-Back,DF,19,2006-11-30,26.0,FRA,False,,2026-11-30
+Lille,Isaac Cossier,1680590,defenders,CB,Centre-Back,DF,20,2006-11-30,26.0,FRA,False,,2026-11-30
 Lille,Nabil Bentaleb,500520,midfielders,"CDM,CM,CB",Defensive Midfield,MF,32,1994-11-24,6.0,ALG,False,,2026-11-30
-Lille,Hákon Arnar Haraldsson,1044470,midfielders,"CAM,ST,CDM,LW,CM",Attacking Midfield,MF,23,2003-04-10,10.0,ISL,False,,2026-11-30
+Lille,Hákon Arnar Haraldsson,1044470,midfielders,"CAM,ST,CM,CDM,LW",Attacking Midfield,MF,23,2003-04-10,10.0,ISL,False,,2026-11-30
 Lille,Maurits Kjærgaard,1070404,midfielders,"CM,CDM",Central Midfield,MF,23,2003-06-26,14.0,DEN,False,,2026-11-30
 Lille,Ngal Ayel Mukau,1428153,midfielders,"CM,RW,CAM,CDM",Central Midfield,MF,22,2004-11-03,17.0,COD,False,,2026-11-30
 Lille,Başar Önal,1347229,midfielders,"LWB,LW",Left-Back,MF,22,2004-07-06,19.0,TUR,False,,2026-11-30
@@ -124,7 +124,7 @@ Nice,Hamza Koutoune,1796096,defenders,CB,Centre-Back,DF,20,2006-09-17,84.0,MAR,F
 Nice,Hicham Boudaoui,1033099,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-09-23,6.0,ALG,False,,2026-11-30
 Nice,Gauthier Hein,763974,midfielders,"CAM,RW",Attacking Midfield,MF,30,1996-08-07,7.0,FRA,False,,2026-11-30
 Nice,Morgan Sanson,355901,midfielders,"CM,CDM,CAM,LM",Central Midfield,MF,32,1994-08-18,8.0,FRA,False,,2026-11-30
-Nice,Sofiane Diop,953812,midfielders,"CAM,LW,ST,LM,RW",Attacking Midfield,MF,26,2000-06-09,10.0,MAR,False,,2026-11-30
+Nice,Sofiane Diop,953812,midfielders,"CAM,LW,LM,ST",Attacking Midfield,MF,26,2000-06-09,10.0,MAR,False,,2026-11-30
 Nice,Laurent Abergel,413525,midfielders,CDM,Defensive Midfield,MF,33,1993-02-01,19.0,FRA,True,Late April 2027,2026-11-30
 Nice,Issiaga Camara,1644329,midfielders,LW,Left Winger,MF,21,2005-02-02,22.0,GUI,False,,2026-11-30
 Nice,Niels Nkounkou,1104441,midfielders,"LWB,LM",Left-Back,MF,26,2000-11-01,27.0,FRA,False,,2026-11-30
@@ -208,7 +208,6 @@ Lens,Florian Sotoca,612699,midfielders,CAM,Attacking Midfield,MF,36,1990-10-25,7
 Lens,Yacine Titraoui,1288907,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-07-26,8.0,ALG,False,,2026-11-30
 Lens,Florian Thauvin,254308,midfielders,"CAM,RW",Attacking Midfield,MF,33,1993-01-26,10.0,FRA,False,,2026-11-30
 Lens,Matthieu Udol,660326,midfielders,"LWB,LM,CB",Left-Back,MF,30,1996-03-20,14.0,FRA,False,,2026-11-30
-Lens,Abdallah Sima,1189856,midfielders,"CAM,ST",Attacking Midfield,MF,25,2001-06-17,19.0,SEN,False,,2026-11-30
 Lens,Amadou Haidara,688830,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-01-31,21.0,MLI,False,,2026-11-30
 Lens,Michał Skóras,954190,midfielders,"RWB,LW,LWB,RW,LM",Right-Back,MF,26,2000-02-15,22.0,POL,False,,2026-11-30
 Lens,Saud Abdulhamid,1002617,midfielders,"RWB,RB,RM",Right-Back,MF,27,1999-07-18,23.0,KSA,False,,2026-11-30
@@ -216,6 +215,7 @@ Lens,Michaël Cuisance,861445,midfielders,"CDM,CAM",Defensive Midfield,MF,27,199
 Lens,Mezian Mesloub,1980586,midfielders,CAM,Attacking Midfield,MF,17,2009-11-08,38.0,POR,False,,2026-11-30
 Lens,Thorgan Hazard,264190,attackers,"ST,CAM",Centre-Forward,FW,33,1993-03-29,9.0,BEL,False,,2026-11-30
 Lens,Odsonne Édouard,637746,attackers,ST,Centre-Forward,FW,28,1998-01-16,11.0,FRA,True,Early January 2027,2026-11-30
+Lens,Abdallah Sima,1189856,attackers,"ST,CAM,LW",Centre-Forward,FW,25,2001-06-17,19.0,SEN,False,,2026-11-30
 Lens,Junior Kadile,1334534,attackers,"LW,LM,CAM",Left Winger,FW,23,2002-12-16,28.0,COD,False,,2026-11-30
 Lens,Franjo Ivanović,1406419,attackers,"ST,CAM",Centre-Forward,FW,23,2003-10-01,29.0,CRO,False,,2026-11-30
 Lens,Moussa Diarra,2445977,attackers,,Centre-Forward,FW,19,2007-02-07,37.0,CIV,False,,2026-11-30
@@ -251,7 +251,7 @@ Rennes,Quentin Merlin,1233931,defenders,"LB,CM,RM",Left-Back,DF,24,2002-05-16,26
 Rennes,Abdelhamid Aït Boudlal,1581722,defenders,CB,Centre-Back,DF,20,2006-04-16,48.0,MAR,False,,2026-11-30
 Rennes,Przemysław Frankowski,402419,defenders,"RB,RM,RWB,LB",Right-Back,DF,31,1995-04-12,95.0,POL,False,,2026-11-30
 Rennes,Sebastian Szymański,765466,midfielders,"CM,CAM,RW,RM",Central Midfield,MF,27,1999-05-10,17.0,POL,False,,2026-11-30
-Rennes,Valentin Rongier,562719,midfielders,"CM,CDM",Central Midfield,MF,31,1994-12-07,21.0,FRA,True,Doubtful,2026-11-30
+Rennes,Valentin Rongier,562719,midfielders,"CM,CDM",Central Midfield,MF,31,1994-12-07,21.0,FRA,False,,2026-11-30
 Rennes,Adrien Thomasson,317062,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,32,1993-12-10,28.0,FRA,False,,2026-11-30
 Rennes,Mahdi Camara,770321,midfielders,"CM,CAM,CDM",Central Midfield,MF,28,1998-06-30,45.0,FRA,True,About 1-2 weeks,2026-11-30
 Rennes,Estéban Lepaul,1280225,attackers,ST,Centre-Forward,FW,26,2000-04-18,9.0,FRA,False,,2026-11-30
@@ -297,7 +297,7 @@ Le Mans,Yasser Larouci,1068902,defenders,"LB,LW",Left-Back,DF,25,2001-01-01,76.0
 Le Mans,Edwin Quarshie,956661,midfielders,"CM,CDM",Central Midfield,MF,31,1995-10-25,6.0,CTA,False,,2026-11-30
 Le Mans,Alexandre Lauray,1039807,midfielders,"CDM,CM",Defensive Midfield,MF,29,1997-03-18,8.0,FRA,False,,2026-11-30
 Le Mans,Jean Vercruysse,1244864,midfielders,"CAM,CM",Attacking Midfield,MF,26,2000-07-03,10.0,FRA,False,,2026-11-30
-Le Mans,Adil Bourabaa,1900516,midfielders,"CM,CAM",Central Midfield,MF,21,2004-11-30,11.0,ALG,True,Early January 2027,2026-11-30
+Le Mans,Adil Bourabaa,1900516,midfielders,"CM,CAM",Central Midfield,MF,22,2004-11-30,11.0,ALG,True,Early January 2027,2026-11-30
 Le Mans,Lucas Buadés,874319,midfielders,"RM,RWB,LM",Right Midfield,MF,28,1997-12-28,18.0,FRA,False,,2026-11-30
 Le Mans,Djibril Sidibé,242156,midfielders,"CB,RWB,LM,RM",Centre-Back,MF,34,1992-07-29,19.0,FRA,True,Late January 2027,2026-11-30
 Le Mans,Daouda Traoré,1388072,midfielders,"CAM,CDM",Attacking Midfield,MF,20,2006-07-22,23.0,FRA,False,,2026-11-30
@@ -347,15 +347,15 @@ Troyes,Anis Ouzenadji,1797614,defenders,"LB,CB",Left-Back,DF,20,2006-11-04,3.0,F
 Troyes,Michel Diaz,1401205,defenders,CB,Centre-Back,DF,23,2003-07-23,4.0,CIV,False,,2026-11-30
 Troyes,Paolo Gozzi,1039458,defenders,LB,Left-Back,DF,25,2001-04-25,5.0,ITA,True,Mid December 2026,2026-11-30
 Troyes,Adrien Monfray,465719,defenders,CB,Centre-Back,DF,35,1990-12-20,6.0,FRA,False,,2026-11-30
-Troyes,Ismaël Boura,1177359,defenders,"LB,RB",Left-Back,DF,26,2000-08-14,14.0,COM,False,,2026-11-30
+Troyes,Ismaël Boura,1177359,defenders,"LB,CB,RB",Left-Back,DF,26,2000-08-14,14.0,COM,False,,2026-11-30
 Troyes,Yvann Titi,1487935,defenders,RB,Right-Back,DF,20,2006-05-05,44.0,FRA,False,,2026-11-30
-Troyes,Mouhamed Diop,1321149,midfielders,"CDM,CM",Defensive Midfield,MF,26,2000-09-30,8.0,SEN,False,,2026-11-30
+Troyes,Mouhamed Diop,1321149,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,26,2000-09-30,8.0,SEN,False,,2026-11-30
 Troyes,Jérémy Le Douaron,917808,midfielders,"CAM,ST,LW",Attacking Midfield,MF,28,1998-04-21,9.0,FRA,False,,2026-11-30
 Troyes,Iron Gomis,1030945,midfielders,CM,Central Midfield,MF,27,1999-11-09,11.0,FRA,False,,2026-11-30
-Troyes,Antoine Mille,1342983,midfielders,"CAM,CM,CDM,RW",Attacking Midfield,MF,29,1997-08-14,17.0,FRA,False,,2026-11-30
+Troyes,Antoine Mille,1342983,midfielders,"CAM,CDM,CM,RW",Attacking Midfield,MF,29,1997-08-14,17.0,FRA,False,,2026-11-30
 Troyes,Hugo Picard,1411553,midfielders,"LM,LW",Left Midfield,MF,23,2003-05-09,22.0,FRA,False,,2026-11-30
 Troyes,Alexandre Phliponeau,992082,midfielders,"CDM,CM",Defensive Midfield,MF,26,2000-01-26,26.0,FRA,False,,2026-11-30
-Troyes,Dermane Karim,1276315,midfielders,"CAM,CM,LM,CDM",Attacking Midfield,MF,22,2003-12-26,29.0,TOG,False,,2026-11-30
+Troyes,Dermane Karim,1276315,midfielders,"CAM,CDM,CM,LM",Attacking Midfield,MF,22,2003-12-26,29.0,TOG,False,,2026-11-30
 Troyes,Kandet Diawara,1108031,attackers,"LW,RW",Left Winger,FW,26,2000-02-10,7.0,GUI,False,,2026-11-30
 Troyes,Merwan Ifnaou,1523321,attackers,"RW,RM",Right Winger,FW,28,1998-10-22,10.0,FRA,False,,2026-11-30
 Troyes,Renaud Ripart,348420,attackers,"ST,RW",Centre-Forward,FW,33,1993-03-14,20.0,FRA,False,,2026-11-30
@@ -391,8 +391,8 @@ Angers,Jordan Lefort,492116,defenders,CB,Centre-Back,DF,33,1993-08-09,21.0,MTN,F
 Angers,Emmanuel Biumla,1428420,defenders,CB,Centre-Back,DF,21,2005-05-08,24.0,FRA,False,,2026-11-30
 Angers,Lilian Rao-Lisoa,1431818,defenders,"RWB,RM,RW,RB",Right-Back,DF,26,2000-06-16,27.0,FRA,False,,2026-11-30
 Angers,Louis Mouton,1329255,midfielders,"CAM,CM",Attacking Midfield,MF,24,2002-06-03,6.0,FRA,False,,2026-11-30
-Angers,Branco van den Boomen,505059,midfielders,"CDM,CM",Defensive Midfield,MF,31,1995-07-21,8.0,NED,False,,2026-11-30
-Angers,Yassin Belkhdim,1347791,midfielders,"RW,CDM,CM,CAM",Right Winger,MF,24,2002-02-14,14.0,MAR,False,,2026-11-30
+Angers,Branco van den Boomen,505059,midfielders,"CM,CDM",Central Midfield,MF,31,1995-07-21,8.0,NED,False,,2026-11-30
+Angers,Yassin Belkhdim,1347791,midfielders,"RW,CDM,CM",Right Winger,MF,24,2002-02-14,14.0,MAR,False,,2026-11-30
 Angers,Bané Diatta,1958964,midfielders,CAM,Attacking Midfield,MF,18,2008-06-27,36.0,FRA,True,Early December 2026,2026-11-30
 Angers,Jules Bouffandeau,2173845,midfielders,,Central Midfield,MF,17,2009-07-25,37.0,FRA,False,,2026-11-30
 Angers,Haris Belkebla,561869,midfielders,"CDM,CM",Defensive Midfield,MF,32,1994-01-28,93.0,ALG,False,,2026-11-30
@@ -408,20 +408,20 @@ Le Havre,Arnaud Bodart,841705,keepers,GK,Goalkeeper,GK,28,1998-03-11,16.0,BEL,Fa
 Le Havre,Alex Teixeira,1735851,keepers,,Goalkeeper,GK,19,2007-02-25,40.0,FRA,False,,2026-11-30
 Le Havre,Lionel Mpasi-Nzau,912286,keepers,GK,Goalkeeper,GK,32,1994-08-01,77.0,COD,True,Early December 2026,2026-11-30
 Le Havre,Gauthier Gallon,348409,keepers,GK,Goalkeeper,GK,33,1993-04-23,93.0,FRA,False,,2026-11-30
-Le Havre,Ahmed Touba,792653,defenders,"CB,LB",Centre-Back,DF,28,1998-03-13,5.0,ALG,False,,2026-11-30
+Le Havre,Ahmed Touba,792653,defenders,CB,Centre-Back,DF,28,1998-03-13,5.0,ALG,False,,2026-11-30
+Le Havre,Elias Jelert,1305787,defenders,"RB,RWB",Right-Back,DF,23,2003-06-12,12.0,DEN,False,,2026-11-30
 Le Havre,Ayumu Seko,857120,defenders,"CB,CDM,CM",Centre-Back,DF,26,2000-06-07,15.0,JPN,False,,2026-11-30
 Le Havre,Vincent Sasso,210443,defenders,CB,Centre-Back,DF,35,1991-02-16,23.0,FRA,False,,2026-11-30
 Le Havre,Enzo Koffi,1816726,defenders,LB,Left-Back,DF,20,2006-03-04,27.0,FRA,False,,2026-11-30
 Le Havre,Stephan Zagadou,1729826,defenders,CB,Centre-Back,DF,18,2008-10-24,29.0,FRA,True,Early January 2027,2026-11-30
 Le Havre,Bocar Wade,2470057,defenders,,Centre-Back,DF,18,2008-05-22,35.0,FRA,False,,2026-11-30
 Le Havre,Lamine N'Diaye,1787357,defenders,LB,Left-Back,DF,21,2005-07-16,97.0,SEN,False,,2026-11-30
-Le Havre,Junior Mwanga,1362622,midfielders,"CM,CB,CDM",Central Midfield,MF,23,2003-05-11,6.0,FRA,False,,2026-11-30
+Le Havre,Junior Mwanga,1362622,midfielders,"CM,CB,RB,CDM",Central Midfield,MF,23,2003-05-11,6.0,FRA,False,,2026-11-30
 Le Havre,Amir Richardson,1255860,midfielders,"CM,CDM",Central Midfield,MF,24,2002-01-24,7.0,MAR,False,,2026-11-30
 Le Havre,Felix Mambimbi,942354,midfielders,CAM,Attacking Midfield,MF,25,2001-01-18,10.0,SUI,True,Late November 2026,2026-11-30
-Le Havre,Elias Jelert,1305787,midfielders,"RB,RWB,LM",Right-Back,MF,23,2003-06-12,12.0,DEN,False,,2026-11-30
 Le Havre,Rassoul Ndiaye,1073905,midfielders,"CAM,CDM,CM,RW",Attacking Midfield,MF,24,2001-12-11,14.0,SEN,False,,2026-11-30
-Le Havre,Kaito Mizuta,1072117,midfielders,"CAM,CM,LW,LM",Attacking Midfield,MF,26,2000-04-08,17.0,JPN,False,,2026-11-30
-Le Havre,Djibril Ouziad,2156004,midfielders,"RWB,RM,RB",Right-Back,MF,17,2009-04-27,20.0,FRA,False,,2026-11-30
+Le Havre,Kaito Mizuta,1072117,midfielders,"CAM,CM,LW,LM,CDM",Attacking Midfield,MF,26,2000-04-08,17.0,JPN,False,,2026-11-30
+Le Havre,Djibril Ouziad,2156004,midfielders,"RWB,RB",Right-Back,MF,17,2009-04-27,20.0,FRA,False,,2026-11-30
 Le Havre,Mathéo Bodmer,1256209,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-05-06,21.0,FRA,False,,2026-11-30
 Le Havre,Simon Ebonog,1469758,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,22,2004-08-16,26.0,FRA,False,,2026-11-30
 Le Havre,Sota Nakamura,1714197,midfielders,"CAM,RW",Attacking Midfield,MF,24,2002-10-15,30.0,JPN,False,,2026-11-30
@@ -431,6 +431,6 @@ Le Havre,Daren Mosengo,1667649,midfielders,CDM,Defensive Midfield,MF,20,2006-08-
 Le Havre,Josh Maja,791805,attackers,ST,Centre-Forward,FW,27,1998-12-27,9.0,NGA,False,,2026-11-30
 Le Havre,Joan Tincrès,1487962,attackers,ST,Centre-Forward,FW,20,2006-06-17,19.0,FRA,False,,2026-11-30
 Le Havre,Mbwana Samatta,437329,attackers,"ST,LW,CAM",Centre-Forward,FW,33,1992-12-23,25.0,TAN,False,,2026-11-30
-Le Havre,Hakim Dongopandji,2221625,attackers,,Centre-Forward,FW,19,2007-02-21,33.0,FRA,False,,2026-11-30
-Le Havre,Rayan Fofana,1586559,attackers,"ST,CAM,RW",Centre-Forward,FW,20,2006-02-12,38.0,CIV,False,,2026-11-30
+Le Havre,Hakim Dongopandji,2221625,attackers,CAM,Attacking Midfield,FW,19,2007-02-21,33.0,FRA,False,,2026-11-30
+Le Havre,Rayan Fofana,1586559,attackers,"ST,CAM",Centre-Forward,FW,20,2006-02-12,38.0,CIV,False,,2026-11-30
 Le Havre,Ismaïl Bouneb,1487952,attackers,ST,Centre-Forward,FW,20,2006-06-07,44.0,FRA,False,,2026-11-30

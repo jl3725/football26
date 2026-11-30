@@ -1,7 +1,7 @@
 {
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "model": "v3.18",
- "players": 6989,
+ "players": 7004,
  "golden": [],
  "scout": [
   {
@@ -43,14 +43,6 @@
    "lo": 84,
    "hi": 87,
    "off": 1
-  },
-  {
-   "player": "Micky van de Ven",
-   "league": "EPL",
-   "ovr": 81,
-   "lo": 82,
-   "hi": 87,
-   "off": -1
   },
   {
    "player": "Yan Diomandé",
@@ -97,18 +89,18 @@
  ],
  "audit": {
   "rise": {
-   "n": 9,
+   "n": 8,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
-    "Luis Milla(Como, 32) 78 ← 72",
     "Nobel Mendy(Hull City, 22) 74 ← 68",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Abraham Marcus(Estrela, 26) 66 ← 60",
     "Aske Adelgaard(Twente, 23) 65 ← 56",
     "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54",
     "Barbero(Arouca, 28) 63 ← 57",
-    "Ianis Stoica(Estrela, 23) 63 ← 57"
+    "Ianis Stoica(Estrela, 23) 63 ← 57",
+    "Jerry Afriyie(Genk, 19) 59 ← 53"
    ]
   },
   "fall": {

@@ -8,12 +8,12 @@ Lazio,Diogo Leite,824635,defenders,CB,Centre-Back,DF,27,1999-01-23,2.0,POR,False
 Lazio,Luca Pellegrini,807148,defenders,LB,Left-Back,DF,27,1999-03-07,3.0,ITA,False,,2026-11-30
 Lazio,Danilho Doekhi,724196,defenders,CB,Centre-Back,DF,28,1998-06-30,5.0,NED,False,,2026-11-30
 Lazio,Romano Floriani,1307957,defenders,"RB,RM,LM",Right-Back,DF,23,2003-01-27,15.0,ITA,False,,2026-11-30
-Lazio,Nuno Tavares,957118,defenders,LB,Left-Back,DF,26,2000-01-26,17.0,POR,True,Early December 2026,2026-11-30
+Lazio,Nuno Tavares,957118,defenders,LB,Left-Back,DF,26,2000-01-26,17.0,POR,True,Mid December 2026,2026-11-30
 Lazio,Alfonso Pedraza,629594,defenders,LB,Left-Back,DF,30,1996-04-09,23.0,ESP,False,,2026-11-30
 Lazio,Oliver Provstgaard,1333331,defenders,CB,Centre-Back,DF,23,2003-06-04,25.0,DEN,False,,2026-11-30
 Lazio,Manuel Lazzari,662205,defenders,RB,Right-Back,DF,33,1993-11-29,29.0,ITA,False,,2026-11-30
 Lazio,Ricardo Bordon,2159101,defenders,,Centre-Back,DF,20,2006-11-02,33.0,BRA,False,,2026-11-30
-Lazio,Josip Šutalo,1186228,defenders,CB,Centre-Back,DF,26,2000-02-28,37.0,CRO,True,Early December 2026,2026-11-30
+Lazio,Josip Šutalo,1186228,defenders,CB,Centre-Back,DF,26,2000-02-28,37.0,CRO,True,Mid December 2026,2026-11-30
 Lazio,Filipe Bordon,1574191,defenders,CB,Centre-Back,DF,21,2005-06-24,76.0,BRA,False,,2026-11-30
 Lazio,Adam Marušić,478447,defenders,RB,Right-Back,DF,34,1992-10-17,77.0,MNE,True,About 1-2 weeks,2026-11-30
 Lazio,Nicolò Rovella,1020963,midfielders,CM,Central Midfield,MF,24,2001-12-04,6.0,ITA,False,,2026-11-30
@@ -43,9 +43,9 @@ Roma,Mario Hermoso,671203,defenders,CB,Centre-Back,DF,31,1995-06-18,22.0,ESP,Fal
 Roma,Gianluca Mancini,588687,defenders,CB,Centre-Back,DF,30,1996-04-17,23.0,ITA,False,,2026-11-30
 Roma,Leonardo Balerdi,958464,defenders,CB,Centre-Back,DF,27,1999-01-26,26.0,ARG,False,,2026-11-30
 Roma,Daniele Ghilardi,1386006,defenders,CB,Centre-Back,DF,23,2003-01-06,87.0,ITA,False,,2026-11-30
-Roma,Devyne Rensch,1180321,midfielders,"RWB,LWB,RM",Right-Back,MF,23,2003-01-18,2.0,NED,True,Early December 2026,2026-11-30
+Roma,Devyne Rensch,1180321,midfielders,"RWB,LWB,RM",Right-Back,MF,23,2003-01-18,2.0,NED,True,Mid December 2026,2026-11-30
 Roma,Bryan Cristante,299799,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,31,1995-03-03,4.0,ITA,False,,2026-11-30
-Roma,Lorenzo Pellegrini,540307,midfielders,CAM,Attacking Midfield,MF,30,1996-06-19,7.0,ITA,True,Early December 2026,2026-11-30
+Roma,Lorenzo Pellegrini,540307,midfielders,CAM,Attacking Midfield,MF,30,1996-06-19,7.0,ITA,True,Mid December 2026,2026-11-30
 Roma,Marten de Roon,198559,midfielders,"CDM,CM",Defensive Midfield,MF,35,1991-03-29,15.0,NED,False,,2026-11-30
 Roma,Manu Koné,1016132,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-05-17,17.0,FRA,False,,2026-11-30
 Roma,Matías Soulé,1280082,midfielders,"CAM,ST",Attacking Midfield,MF,23,2003-04-15,18.0,ARG,False,,2026-11-30
@@ -56,7 +56,7 @@ Roma,Alessandro Di Nunzio,2026491,midfielders,CM,Central Midfield,MF,19,2007-04-
 Roma,Emanuele Lulli,1800491,midfielders,RWB,Right-Back,MF,19,2007-08-17,77.0,ITA,False,,2026-11-30
 Roma,Rodrigo Mora,1525065,midfielders,"CM,CAM,ST",Central Midfield,MF,19,2007-05-05,86.0,POR,False,,2026-11-30
 Roma,Santiago Castro,1282008,attackers,ST,Centre-Forward,FW,22,2004-09-18,9.0,ARG,False,,2026-11-30
-Roma,Donyell Malen,660301,attackers,"ST,RW",Centre-Forward,FW,27,1999-01-19,14.0,NED,False,,2026-11-30
+Roma,Donyell Malen,660301,attackers,"ST,RW",Centre-Forward,FW,27,1999-01-19,14.0,NED,True,Doubtful,2026-11-30
 Roma,Antonio Arena,1726757,attackers,ST,Centre-Forward,FW,17,2009-02-10,68.0,ITA,False,,2026-11-30
 Inter,Josep Martínez,772168,keepers,GK,Goalkeeper,GK,28,1998-05-27,1.0,ESP,True,Doubtful,2026-11-30
 Inter,Raffaele Di Gennaro,417743,keepers,,Goalkeeper,GK,33,1993-10-03,12.0,ITA,False,,2026-11-30
@@ -109,7 +109,7 @@ Como,Mattia Liberali,1593861,midfielders,"CAM,RW,CM",Attacking Midfield,MF,19,20
 Como,Matteo Papaccioli,1817857,midfielders,CAM,Attacking Midfield,MF,18,2008-05-09,54.0,ITA,False,,2026-11-30
 Como,Anastasios Douvikas,873270,attackers,ST,Centre-Forward,FW,27,1999-08-02,9.0,GRE,False,,2026-11-30
 Como,Assane Diao,1434889,attackers,"RW,LW",Right Winger,FW,21,2005-09-07,11.0,SEN,False,,2026-11-30
-Como,Jesús Rodríguez,1624039,attackers,LW,Left Winger,FW,21,2005-11-21,17.0,ESP,True,Early December 2026,2026-11-30
+Como,Jesús Rodríguez,1624039,attackers,LW,Left Winger,FW,21,2005-11-21,17.0,ESP,True,Mid December 2026,2026-11-30
 Como,Martin Baturina,1215064,attackers,"LW,CAM",Left Winger,FW,23,2003-02-16,20.0,CRO,False,,2026-11-30
 Como,Jayden Addai,1347241,attackers,RW,Right Winger,FW,21,2005-08-26,42.0,NED,False,,2026-11-30
 Como,Kevin Fustini,2470831,attackers,ST,Centre-Forward,FW,17,2009-07-03,56.0,ITA,False,,2026-11-30
@@ -161,7 +161,7 @@ Frosinone,Aleksa Terzić,992025,defenders,"LB,LWB",Left-Back,DF,27,1999-08-17,71
 Frosinone,Omar Fayed,1510384,defenders,CB,Centre-Back,DF,23,2003-07-04,74.0,EGY,False,,2026-11-30
 Frosinone,Gabriele Bracaglia,1396091,defenders,"LB,CB",Left-Back,DF,23,2003-07-19,79.0,ITA,False,,2026-11-30
 Frosinone,Enzo Tchato,1332850,defenders,RB,Right-Back,DF,24,2002-11-23,90.0,CMR,False,,2026-11-30
-Frosinone,Romano Schmid,749488,midfielders,"CAM,LW,RW,CM,ST,LM",Attacking Midfield,MF,26,2000-01-27,10.0,AUT,False,,2026-11-30
+Frosinone,Romano Schmid,749488,midfielders,"CAM,LW,RW,CM",Attacking Midfield,MF,26,2000-01-27,10.0,AUT,False,,2026-11-30
 Frosinone,Giacomo Calò,746829,midfielders,"CM,CDM",Central Midfield,MF,29,1997-02-05,14.0,ITA,False,,2026-11-30
 Frosinone,Matteo Cichella,1670272,midfielders,"CM,CDM",Central Midfield,MF,21,2005-10-04,16.0,ITA,False,,2026-11-30
 Frosinone,Alessio Zerbin,850295,midfielders,"RM,CM",Right Midfield,MF,27,1999-03-03,24.0,ITA,False,,2026-11-30
@@ -188,14 +188,14 @@ Juventus,Lloyd Kelly,819215,defenders,"CB,LB",Centre-Back,DF,28,1998-10-06,6.0,E
 Juventus,Pierre Kalulu,1131217,defenders,"RB,CB,RWB",Right-Back,DF,26,2000-06-05,15.0,FRA,False,,2026-11-30
 Juventus,Daniele Rugani,358155,defenders,CB,Centre-Back,DF,32,1994-07-29,24.0,ITA,False,,2026-11-30
 Juventus,Jhon Lucumí,860913,defenders,CB,Centre-Back,DF,28,1998-06-26,26.0,COL,False,,2026-11-30
-Juventus,Juan Cabal,1083562,defenders,"LB,LM",Left-Back,DF,25,2001-01-08,32.0,COL,False,,2026-11-30
+Juventus,Juan Cabal,1083562,defenders,"LB,LWB,LM",Left-Back,DF,25,2001-01-08,32.0,COL,False,,2026-11-30
 Juventus,Zeki Çelik,867225,midfielders,"RWB,CB,RB,LB,RM",Right-Back,MF,29,1997-02-17,2.0,TUR,False,,2026-11-30
 Juventus,Manuel Locatelli,624166,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-01-08,5.0,ITA,True,Late March 2027,2026-11-30
 Juventus,Teun Koopmeiners,866516,midfielders,"CM,CDM,CB",Central Midfield,MF,28,1998-02-28,8.0,NED,False,,2026-11-30
 Juventus,Edon Zhegrova,862616,midfielders,"RW,CAM",Right Winger,MF,27,1999-03-31,11.0,KVX,False,,2026-11-30
 Juventus,Douglas Luiz,787350,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-05-09,12.0,BRA,False,,2026-11-30
 Juventus,Kerim Alajbegović,1684401,midfielders,"LW,CAM,LM,CM",Left Winger,MF,19,2007-09-21,17.0,BIH,False,,2026-11-30
-Juventus,Khéphren Thuram-Ulien,980793,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,25,2001-03-26,19.0,FRA,True,Mid January 2027,2026-11-30
+Juventus,Khéphren Thuram-Ulien,980793,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-03-26,19.0,FRA,True,Mid January 2027,2026-11-30
 Juventus,Andrea Cambiaso,1078846,midfielders,"LWB,LB,LM,RM,RWB",Left-Back,MF,26,2000-02-20,20.0,ITA,False,,2026-11-30
 Juventus,Weston McKennie,848266,midfielders,"CAM,RWB,CM,RW,RM,LWB,CDM",Attacking Midfield,MF,28,1998-08-28,22.0,USA,False,,2026-11-30
 Juventus,Pape Sarr,1107280,midfielders,"CM,CDM,CAM",Central Midfield,MF,24,2002-09-14,29.0,SEN,False,,2026-11-30
@@ -203,7 +203,7 @@ Juventus,Nicolás González,841672,midfielders,"LM,CAM,LW",Left Midfield,MF,28,1
 Juventus,Augusto Owusu,1667019,midfielders,"CM,CAM",Central Midfield,MF,21,2005-01-28,41.0,ITA,False,,2026-11-30
 Juventus,Francisco Conceição,1185336,attackers,"RW,CAM",Right Winger,FW,23,2002-12-14,7.0,POR,False,,2026-11-30
 Juventus,Randal Kolo Muani,823825,attackers,"ST,RW,LW,CAM",Centre-Forward,FW,27,1998-12-05,9.0,FRA,False,,2026-11-30
-Juventus,Kenan Yıldız,1412132,attackers,"CAM,LW,ST",Attacking Midfield,FW,21,2005-05-04,10.0,TUR,True,Late December 2026,2026-11-30
+Juventus,Kenan Yıldız,1412132,attackers,"LW,CAM,ST",Left Winger,FW,21,2005-05-04,10.0,TUR,True,Late December 2026,2026-11-30
 Juventus,Jérémie Boga,643229,attackers,"LW,CAM,ST",Left Winger,FW,29,1997-01-03,13.0,CIV,False,,2026-11-30
 Juventus,Arkadiusz Milik,277460,attackers,ST,Centre-Forward,FW,32,1994-02-28,14.0,POL,False,,2026-11-30
 Juventus,Jeff Ekhator,1669628,attackers,"ST,CAM",Centre-Forward,FW,20,2006-11-11,18.0,ITA,False,,2026-11-30
@@ -213,7 +213,7 @@ Napoli,Claudio Pugliese,1830797,keepers,GK,Goalkeeper,GK,18,2008-04-15,12.0,ITA,
 Napoli,Nikita Contini,517068,keepers,GK,Goalkeeper,GK,30,1996-05-21,14.0,ITA,False,,2026-11-30
 Napoli,Vanja Milinković-Savić,543021,keepers,GK,Goalkeeper,GK,29,1997-02-20,32.0,SRB,False,,2026-11-30
 Napoli,Alessandro Buongiorno,823018,defenders,CB,Centre-Back,DF,27,1999-06-06,4.0,ITA,True,Doubtful,2026-11-30
-Napoli,Benoît Badiashile,955376,defenders,CB,Centre-Back,DF,25,2001-03-26,5.0,FRA,True,Early December 2026,2026-11-30
+Napoli,Benoît Badiashile,955376,defenders,CB,Centre-Back,DF,25,2001-03-26,5.0,FRA,True,Mid December 2026,2026-11-30
 Napoli,Amir Rrahmani,544693,defenders,CB,Centre-Back,DF,32,1994-02-24,13.0,KVX,False,,2026-11-30
 Napoli,Rafa Marín,1313884,defenders,CB,Centre-Back,DF,24,2002-05-19,16.0,ESP,False,,2026-11-30
 Napoli,Mathías Olivera,729093,defenders,"CB,LB,LWB,LM",Centre-Back,DF,29,1997-10-31,17.0,URU,False,,2026-11-30
@@ -227,8 +227,8 @@ Napoli,Scott McTominay,843099,midfielders,"CM,CDM,CAM",Central Midfield,MF,29,19
 Napoli,Kevin De Bruyne,169200,midfielders,"CAM,CM",Attacking Midfield,MF,35,1991-06-28,11.0,BEL,True,About 1-2 weeks,2026-11-30
 Napoli,Matteo Politano,415539,midfielders,"RWB,RW,RM,CAM",Right-Back,MF,33,1993-08-03,21.0,ITA,False,,2026-11-30
 Napoli,Giovane Nascimento,1355574,midfielders,"CAM,ST",Attacking Midfield,MF,23,2003-11-24,23.0,BRA,False,,2026-11-30
-Napoli,Antonio Vergara,1320863,midfielders,"CAM,CM,RW",Attacking Midfield,MF,23,2003-01-16,26.0,ITA,True,Early December 2026,2026-11-30
-Napoli,Alisson Santos,1355552,midfielders,"CAM,LW",Attacking Midfield,MF,24,2002-09-27,27.0,BRA,True,Early December 2026,2026-11-30
+Napoli,Antonio Vergara,1320863,midfielders,"CAM,CM,RW",Attacking Midfield,MF,23,2003-01-16,26.0,ITA,True,Mid December 2026,2026-11-30
+Napoli,Alisson Santos,1355552,midfielders,"CAM,LW",Attacking Midfield,MF,24,2002-09-27,27.0,BRA,True,Mid December 2026,2026-11-30
 Napoli,Leonardo Spinazzola,215242,midfielders,"LWB,LM,LB",Left-Back,MF,33,1993-03-25,37.0,ITA,False,,2026-11-30
 Napoli,Stanislav Lobotka,308517,midfielders,"CDM,CM",Defensive Midfield,MF,32,1994-11-25,68.0,SVK,True,Late December 2026,2026-11-30
 Napoli,Frank Anguissa,612863,midfielders,"CM,CDM",Central Midfield,MF,31,1995-11-16,99.0,CMR,False,,2026-11-30
@@ -253,7 +253,7 @@ Bologna,Martin Vitík,1198712,defenders,CB,Centre-Back,DF,23,2003-01-21,41.0,CZE
 Bologna,Tommaso Pobega,790732,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-07-15,4.0,ITA,False,,2026-11-30
 Bologna,Nikola Moro,641595,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-03-12,6.0,CRO,False,,2026-11-30
 Bologna,Mikel Amondarain,1661207,midfielders,"CDM,CAM,CM,RW,RM",Defensive Midfield,MF,21,2005-01-06,8.0,ARG,False,,2026-11-30
-Bologna,Oussama El Azzouzi,1283469,midfielders,CM,Central Midfield,MF,25,2001-05-29,17.0,MAR,True,Early December 2026,2026-11-30
+Bologna,Oussama El Azzouzi,1283469,midfielders,CM,Central Midfield,MF,25,2001-05-29,17.0,MAR,True,Mid December 2026,2026-11-30
 Bologna,Marco Libra,2008804,midfielders,CM,Central Midfield,MF,18,2008-03-21,18.0,VEN,False,,2026-11-30
 Bologna,Lewis Ferguson,888921,midfielders,"CM,CDM,CAM",Central Midfield,MF,27,1999-08-24,19.0,SCO,False,,2026-11-30
 Bologna,Jens Odgaard,689680,midfielders,"CAM,ST",Attacking Midfield,MF,27,1999-03-31,21.0,DEN,False,,2026-11-30
@@ -279,16 +279,16 @@ Genoa,Sebastian Otoa,1404077,defenders,CB,Centre-Back,DF,22,2004-05-13,34.0,DEN,
 Genoa,Mamedi Doucouré,1910652,defenders,,Centre-Back,DF,19,2007-01-19,74.0,FRA,False,,2026-11-30
 Genoa,Marcelo Vaz,2029779,defenders,,Centre-Back,DF,19,2007-07-31,85.0,GUI,False,,2026-11-30
 Genoa,Kingsley Ehizibue,586474,midfielders,"RM,RWB",Right Midfield,MF,31,1995-05-25,3.0,NED,False,,2026-11-30
-Genoa,Amorim,1469120,midfielders,"CM,CDM",Central Midfield,MF,21,2005-05-18,4.0,BRA,False,,2026-11-30
+Genoa,Amorim,1469120,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-05-18,4.0,BRA,False,,2026-11-30
 Genoa,Tommaso Baldanzi,1200591,midfielders,"CAM,CM",Attacking Midfield,MF,23,2003-03-23,8.0,ITA,True,Doubtful,2026-11-30
 Genoa,Junior Messias,1003368,midfielders,CAM,Attacking Midfield,MF,35,1991-05-13,10.0,BRA,False,,2026-11-30
 Genoa,Franz-Ethan Meichtry,1677025,midfielders,"RW,RM,CAM",Right Winger,MF,21,2005-07-08,11.0,SUI,False,,2026-11-30
 Genoa,Stefano Sabelli,364104,midfielders,"RM,LWB,LM",Right Midfield,MF,33,1993-01-13,20.0,ITA,False,,2026-11-30
 Genoa,Robinho Júnior,1784631,midfielders,RW,Right Winger,MF,18,2007-12-17,21.0,BRA,False,,2026-11-30
-Genoa,Hamed Traorè,875672,midfielders,"CAM,CDM,LW,CM",Attacking Midfield,MF,26,2000-02-16,25.0,CIV,False,,2026-11-30
+Genoa,Hamed Traorè,875672,midfielders,"CDM,CAM,LW",Defensive Midfield,MF,26,2000-02-16,25.0,CIV,False,,2026-11-30
 Genoa,Morten Frendrup,921543,midfielders,"CM,CDM",Central Midfield,MF,25,2001-04-07,32.0,DEN,False,,2026-11-30
 Genoa,Samuel Wiafe,1902062,midfielders,"CM,CDM",Central Midfield,MF,18,2008-06-22,71.0,ITA,False,,2026-11-30
-Genoa,Mikael Egill Ellertsson,942193,midfielders,"RM,CM,LWB,RWB,LM,LB",Right Midfield,MF,24,2002-03-11,77.0,ISL,False,,2026-11-30
+Genoa,Mikael Egill Ellertsson,942193,midfielders,"RWB,CM,LWB,RM,LB,CAM,RW",Right-Back,MF,24,2002-03-11,77.0,ISL,False,,2026-11-30
 Genoa,Stephan El Shaarawy,161328,midfielders,"CAM,LW",Attacking Midfield,MF,34,1992-10-27,92.0,ITA,False,,2026-11-30
 Genoa,Djibril Sow,707970,midfielders,"CM,CDM,RW,LM",Central Midfield,MF,29,1997-02-06,97.0,SUI,False,,2026-11-30
 Genoa,Vítinha,1215057,attackers,"ST,CAM",Centre-Forward,FW,26,2000-03-15,9.0,POR,False,,2026-11-30
@@ -305,24 +305,24 @@ Cagliari,Juan Rodríguez,1621219,defenders,CB,Centre-Back,DF,21,2005-05-30,15.0,
 Cagliari,Raphael Kofler,1396084,defenders,CB,Centre-Back,DF,21,2005-04-26,22.0,ITA,False,,2026-11-30
 Cagliari,Yerry Mina,496042,defenders,CB,Centre-Back,DF,32,1994-09-23,26.0,COL,False,,2026-11-30
 Cagliari,Adam Obert,1289961,defenders,"LB,LM,CB",Left-Back,DF,24,2002-08-23,33.0,SVK,False,,2026-11-30
+Cagliari,Nicola Grandu,1817272,defenders,LB,Left-Back,DF,20,2006-07-15,36.0,ITA,False,,2026-11-30
 Cagliari,Marton Prettenhoffer,2444144,defenders,,Centre-Back,DF,18,2008-03-10,37.0,HUN,False,,2026-11-30
 Cagliari,Riyad Idrissi,1668219,midfielders,LM,Left Midfield,MF,21,2005-06-13,3.0,ITA,False,,2026-11-30
 Cagliari,Alessandro Romano,1705649,midfielders,"CM,CDM",Central Midfield,MF,20,2006-06-17,4.0,ITA,False,,2026-11-30
-Cagliari,Harry Winks,528453,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-02-02,6.0,ENG,True,Early December 2026,2026-11-30
-Cagliari,Michel Ndary Adopo,936164,midfielders,"CM,CDM,RW,RWB,CAM",Central Midfield,MF,26,2000-07-19,8.0,FRA,False,,2026-11-30
+Cagliari,Harry Winks,528453,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-02-02,6.0,ENG,False,,2026-11-30
+Cagliari,Michel Ndary Adopo,936164,midfielders,"CM,CDM,CAM,RW",Central Midfield,MF,26,2000-07-19,8.0,FRA,False,,2026-11-30
+Cagliari,Jacopo Fazzini,1329487,midfielders,"LW,LM,CAM",Left Winger,MF,23,2003-03-16,10.0,ITA,False,,2026-11-30
 Cagliari,Mattia Felici,1021302,midfielders,RW,Right Winger,MF,25,2001-04-17,17.0,ITA,True,Out for season,2026-11-30
 Cagliari,Riccardo Ciervo,1210653,midfielders,"RM,RW",Right Midfield,MF,24,2002-04-01,20.0,ITA,False,,2026-11-30
-Cagliari,Roberto Gagliardini,485634,midfielders,"CM,CDM",Central Midfield,MF,32,1994-04-07,21.0,ITA,False,,2026-11-30
+Cagliari,Roberto Gagliardini,485634,midfielders,CM,Central Midfield,MF,32,1994-04-07,21.0,ITA,False,,2026-11-30
 Cagliari,Giuseppe Aurelio,1165232,midfielders,LM,Left Midfield,MF,26,2000-03-22,24.0,ITA,False,,2026-11-30
-Cagliari,Alessandro Deiola,449283,midfielders,"CB,CM,CDM",Centre-Back,MF,31,1995-08-01,27.0,ITA,False,,2026-11-30
-Cagliari,Joseph Liteta,1807301,midfielders,"CM,CDM",Central Midfield,MF,20,2006-02-22,27.0,ZAM,True,Unknown,2026-11-30
+Cagliari,Alessandro Deiola,449283,midfielders,"CM,CB,CDM",Central Midfield,MF,31,1995-08-01,27.0,ITA,False,,2026-11-30
+Cagliari,Joseph Liteta,1807301,midfielders,"CDM,CM",Defensive Midfield,MF,20,2006-02-22,27.0,ZAM,True,Unknown,2026-11-30
 Cagliari,Yukinari Sugawara,924610,midfielders,"RB,RWB,RM",Right-Back,MF,26,2000-06-28,28.0,JPN,False,,2026-11-30
 Cagliari,Demi Akarakiri,1724391,midfielders,"CDM,CAM",Defensive Midfield,MF,19,2007-09-29,30.0,ENG,False,,2026-11-30
 Cagliari,Ivan Sulev,1305226,midfielders,,Central Midfield,MF,20,2006-09-11,32.0,BUL,False,,2026-11-30
-Cagliari,Nicola Grandu,1817272,midfielders,RM,Right Midfield,MF,20,2006-07-15,36.0,ITA,False,,2026-11-30
 Cagliari,Yanis Massolin,1382392,midfielders,"CM,ST,CAM",Central Midfield,MF,24,2002-09-20,79.0,FRA,False,,2026-11-30
 Cagliari,Kevin Carlos,1166344,attackers,ST,Centre-Forward,FW,25,2001-04-10,9.0,ESP,False,,2026-11-30
-Cagliari,Jacopo Fazzini,1329487,attackers,"LW,CAM,LM,CM",Left Winger,FW,23,2003-03-16,10.0,ITA,False,,2026-11-30
 Cagliari,M'Bala Nzola,613334,attackers,ST,Centre-Forward,FW,30,1996-08-18,18.0,ANG,False,,2026-11-30
 Cagliari,Yael Trepy,1861022,attackers,RW,Right Winger,FW,20,2006-05-20,19.0,FRA,False,,2026-11-30
 Cagliari,Paul Mendy,1902196,attackers,ST,Centre-Forward,FW,19,2007-01-13,31.0,SEN,False,,2026-11-30
@@ -347,7 +347,7 @@ Atalanta,Mario Pašalić,446266,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,3
 Atalanta,Lazar Samardžić,1050178,midfielders,"CAM,CM",Attacking Midfield,MF,24,2002-02-24,10.0,SRB,False,,2026-11-30
 Atalanta,Éderson,957203,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-07-07,13.0,BRA,False,,2026-11-30
 Atalanta,Charles De Ketelaere,1095432,midfielders,"CAM,ST,RW",Attacking Midfield,MF,25,2001-03-10,17.0,BEL,False,,2026-11-30
-Atalanta,Giacomo Raspadori,951743,midfielders,"CAM,LW,ST",Attacking Midfield,MF,26,2000-02-18,18.0,ITA,False,,2026-11-30
+Atalanta,Giacomo Raspadori,951743,midfielders,"CAM,LW,ST",Attacking Midfield,MF,26,2000-02-18,18.0,ITA,True,About 1-2 weeks,2026-11-30
 Atalanta,Franck Kessié,579747,midfielders,"CM,CDM,CAM,CB",Central Midfield,MF,29,1996-12-19,19.0,CIV,False,,2026-11-30
 Atalanta,Lorenzo Bernasconi,1191093,midfielders,"LWB,LB",Left-Back,MF,23,2003-11-16,47.0,ITA,False,,2026-11-30
 Atalanta,Nicola Zalewski,1053714,midfielders,"CAM,LW,LWB,RW,LM",Attacking Midfield,MF,24,2002-01-23,59.0,POL,False,,2026-11-30
@@ -371,13 +371,13 @@ Torino,Ardian Ismajli,750880,defenders,CB,Centre-Back,DF,30,1996-09-30,44.0,ALB,
 Torino,Manuel Carrascosa,2182262,defenders,,Centre-Back,DF,18,2008-08-24,63.0,ESP,False,,2026-11-30
 Torino,Emirhan İlkhan,1301633,midfielders,"CM,CDM",Central Midfield,MF,22,2004-06-01,6.0,TUR,False,,2026-11-30
 Torino,Zakaria Aboukhlal,846761,midfielders,LM,Left Midfield,MF,26,2000-02-18,7.0,MAR,False,,2026-11-30
-Torino,Rolando Mandragora,577911,midfielders,"CM,CDM,CAM",Central Midfield,MF,29,1997-06-29,8.0,ITA,False,,2026-11-30
-Torino,Nikola Vlašić,557677,midfielders,"CM,CAM,ST,RW,RM",Central Midfield,MF,29,1997-10-04,10.0,CRO,False,,2026-11-30
+Torino,Rolando Mandragora,577911,midfielders,"CM,CDM",Central Midfield,MF,29,1997-06-29,8.0,ITA,False,,2026-11-30
+Torino,Nikola Vlašić,557677,midfielders,"CM,CAM,ST,RW",Central Midfield,MF,29,1997-10-04,10.0,CRO,False,,2026-11-30
 Torino,Daniel Bragança,1014980,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,27,1999-05-27,21.0,POR,False,,2026-11-30
-Torino,Cesare Casadei,1339372,midfielders,"CM,CAM",Central Midfield,MF,23,2003-01-10,22.0,ITA,False,,2026-11-30
+Torino,Cesare Casadei,1339372,midfielders,"CM,CAM,CDM",Central Midfield,MF,23,2003-01-10,22.0,ITA,False,,2026-11-30
 Torino,Kian Fitz-Jim,1218556,midfielders,"CM,CDM",Central Midfield,MF,23,2003-07-05,28.0,NED,False,,2026-11-30
 Torino,Niccolò Fortini,1642351,midfielders,"RB,RM,LM",Right-Back,MF,20,2006-02-13,29.0,ITA,False,,2026-11-30
-Torino,Rafik Belghali,1231029,midfielders,"RM,RB,RWB,LM",Right Midfield,MF,24,2002-06-07,45.0,ALG,True,Early December 2026,2026-11-30
+Torino,Rafik Belghali,1231029,midfielders,"RM,RB,RWB,LM",Right Midfield,MF,24,2002-06-07,45.0,ALG,True,Mid December 2026,2026-11-30
 Torino,Gvidas Gineitis,1421505,midfielders,"CM,CDM",Central Midfield,MF,22,2004-04-15,66.0,LTU,False,,2026-11-30
 Torino,Alessio Cacciamani,1746591,midfielders,"LM,LWB",Left Midfield,MF,19,2007-06-29,77.0,ITA,True,Doubtful,2026-11-30
 Torino,Andrea Luongo,1762472,midfielders,CM,Central Midfield,MF,18,2008-02-16,79.0,ITA,False,,2026-11-30
@@ -400,9 +400,9 @@ Monza,Eddy Kouadio,1676901,defenders,CB,Centre-Back,DF,20,2006-05-07,60.0,ITA,Fa
 Monza,Ricardo Mangas,824655,midfielders,"LWB,LB,LM",Left-Back,MF,28,1998-03-19,7.0,POR,False,,2026-11-30
 Monza,Foe Ondoa,1577900,midfielders,"CM,CDM,CAM",Central Midfield,MF,20,2005-12-12,8.0,FRA,False,,2026-11-30
 Monza,Omari Forson,1190023,midfielders,CAM,Attacking Midfield,MF,22,2004-07-20,11.0,ENG,False,,2026-11-30
-Monza,Ebenezer Akinsanmiro,1481909,midfielders,"CM,CDM",Central Midfield,MF,22,2004-11-25,14.0,NGA,False,,2026-11-30
+Monza,Ebenezer Akinsanmiro,1481909,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-11-25,14.0,NGA,False,,2026-11-30
 Monza,Keita Baldé,488958,midfielders,CAM,Attacking Midfield,MF,31,1995-03-08,17.0,SEN,False,,2026-11-30
-Monza,Samuele Birindelli,799497,midfielders,"RWB,CB,RM,LWB",Right-Back,MF,27,1999-08-19,19.0,ITA,False,,2026-11-30
+Monza,Samuele Birindelli,799497,midfielders,"RWB,CB,LWB",Right-Back,MF,27,1999-08-19,19.0,ITA,False,,2026-11-30
 Monza,Leonardo Colombo,1415623,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-06-04,21.0,ITA,False,,2026-11-30
 Monza,Adam Bakoune,1425693,midfielders,"RWB,RM",Right-Back,MF,20,2006-02-06,24.0,ITA,False,,2026-11-30
 Monza,Patrick Ciurria,480021,midfielders,"RM,CAM,RWB",Right Midfield,MF,31,1995-02-09,26.0,ITA,False,,2026-11-30
@@ -411,7 +411,7 @@ Monza,Andrea Colpani,937462,midfielders,"CAM,RM,RW",Attacking Midfield,MF,27,199
 Monza,Matteo Pessina,566654,midfielders,"CDM,CM",Defensive Midfield,MF,29,1997-04-21,32.0,ITA,False,,2026-11-30
 Monza,Jay Robinson,1453338,midfielders,"CAM,ST",Attacking Midfield,MF,19,2007-03-15,46.0,ENG,False,,2026-11-30
 Monza,Mathis Mout,1879542,midfielders,"CM,CDM",Central Midfield,MF,19,2007-08-06,80.0,ITA,False,,2026-11-30
-Monza,Michael Folorunsho,822440,midfielders,"CDM,CM,ST",Defensive Midfield,MF,28,1998-02-07,90.0,ITA,True,Early December 2026,2026-11-30
+Monza,Michael Folorunsho,822440,midfielders,"CDM,CM,ST",Defensive Midfield,MF,28,1998-02-07,90.0,ITA,True,Mid December 2026,2026-11-30
 Monza,Gustavo Varela,1585676,attackers,ST,Centre-Forward,FW,21,2005-01-30,9.0,POR,False,,2026-11-30
 Monza,Patrick Cutrone,639671,attackers,"ST,CAM",Centre-Forward,FW,28,1998-01-03,10.0,ITA,False,,2026-11-30
 Monza,Cyril Ngonge,994403,attackers,"RW,ST,CAM",Right Winger,FW,26,2000-05-26,16.0,BEL,True,Doubtful,2026-11-30
@@ -438,7 +438,7 @@ Lecce,Sadik Fofana,1285732,midfielders,CDM,Defensive Midfield,MF,23,2003-05-16,8
 Lecce,Medon Berisha,1395728,midfielders,CAM,Attacking Midfield,MF,23,2003-10-21,10.0,ALB,False,,2026-11-30
 Lecce,Youssef Maleh,789243,midfielders,"CM,CAM,CDM",Central Midfield,MF,28,1998-08-22,14.0,MAR,False,,2026-11-30
 Lecce,Omri Gandelman,1202114,midfielders,"CAM,CM,RW",Attacking Midfield,MF,26,2000-05-16,16.0,ISR,False,,2026-11-30
-Lecce,Ivan Ilić,1036182,midfielders,CM,Central Midfield,MF,25,2001-03-17,20.0,SRB,True,Early December 2026,2026-11-30
+Lecce,Ivan Ilić,1036182,midfielders,CM,Central Midfield,MF,25,2001-03-17,20.0,SRB,True,Mid December 2026,2026-11-30
 Lecce,Olaf Gorter,1414124,midfielders,CM,Central Midfield,MF,21,2005-01-31,28.0,NED,False,,2026-11-30
 Lecce,Lassana Coulibaly,664587,midfielders,"CAM,CM,CDM,RW",Attacking Midfield,MF,30,1996-04-10,29.0,MLI,False,,2026-11-30
 Lecce,Mohamed Kaba,1299869,midfielders,"CM,CAM",Central Midfield,MF,25,2001-10-27,77.0,FRA,True,Mid December 2026,2026-11-30
@@ -449,23 +449,23 @@ Lecce,Nikola Štulić,1178314,attackers,ST,Centre-Forward,FW,25,2001-09-08,9.0,S
 Lecce,Konan N’Dri,1027594,attackers,"RW,LW",Right Winger,FW,26,2000-10-27,11.0,NIG,False,,2026-11-30
 Lecce,Paco Esteban,1417101,attackers,ST,Centre-Forward,FW,20,2006-05-02,22.0,ESP,False,,2026-11-30
 Lecce,Hjalte Laerke,1666063,attackers,RW,Right Winger,FW,19,2007-04-23,34.0,DEN,False,,2026-11-30
-Lecce,Santiago Pierotti,1039403,attackers,RW,Right Winger,FW,25,2001-04-03,50.0,ARG,True,Early December 2026,2026-11-30
+Lecce,Santiago Pierotti,1039403,attackers,RW,Right Winger,FW,25,2001-04-03,50.0,ARG,True,Mid December 2026,2026-11-30
 Lecce,Willem Geubbels,883824,attackers,ST,Centre-Forward,FW,25,2001-08-16,69.0,FRA,False,,2026-11-30
 Lecce,Joël Monteiro,1187691,attackers,"LW,LM,CAM",Left Winger,FW,27,1999-08-05,99.0,SUI,False,,2026-11-30
 Fiorentina,Luca Lezzerini,282059,keepers,GK,Goalkeeper,GK,31,1995-03-24,19.0,ITA,False,,2026-11-30
-Fiorentina,David de Gea,182917,keepers,GK,Goalkeeper,GK,36,1990-11-07,43.0,ESP,False,,2026-11-30
+Fiorentina,David de Gea,182917,keepers,GK,Goalkeeper,GK,36,1990-11-07,43.0,ESP,True,Mid December 2026,2026-11-30
 Fiorentina,Mattia Magalotti,1838591,keepers,,Goalkeeper,GK,18,2008-03-08,51.0,ITA,False,,2026-11-30
 Fiorentina,Oliver Christensen,806972,keepers,GK,Goalkeeper,GK,27,1999-03-22,53.0,DEN,False,,2026-11-30
 Fiorentina,Dodô,750734,defenders,"RB,RM",Right-Back,DF,28,1998-11-17,2.0,BRA,False,,2026-11-30
 Fiorentina,Radu Drăgușin,1203661,defenders,CB,Centre-Back,DF,24,2002-02-03,3.0,ROU,False,,2026-11-30
-Fiorentina,Marin Pongračić,831474,defenders,CB,Centre-Back,DF,29,1997-09-11,5.0,CRO,True,Early December 2026,2026-11-30
+Fiorentina,Marin Pongračić,831474,defenders,CB,Centre-Back,DF,29,1997-09-11,5.0,CRO,True,Mid December 2026,2026-11-30
 Fiorentina,Luca Ranieri,935406,defenders,"CB,LB",Centre-Back,DF,27,1999-04-23,6.0,ITA,False,,2026-11-30
 Fiorentina,João Mário,958421,defenders,"RB,LB",Right-Back,DF,26,2000-01-03,17.0,POR,False,,2026-11-30
 Fiorentina,Álex Jiménez,1526689,defenders,"RB,RW",Right-Back,DF,21,2005-05-08,20.0,ESP,False,,2026-11-30
 Fiorentina,Valde,1712399,defenders,LB,Left-Back,DF,20,2006-10-20,21.0,ESP,False,,2026-11-30
 Fiorentina,Viery,1501917,defenders,"CB,LB",Centre-Back,DF,21,2005-01-02,33.0,BRA,True,Late December 2026,2026-11-30
 Fiorentina,Edoardo Sadotti,1837401,defenders,"RB,CB",Right-Back,DF,20,2006-02-27,67.0,ITA,False,,2026-11-30
-Fiorentina,Marco Brescianini,950596,midfielders,"CM,CDM",Central Midfield,MF,26,2000-01-20,4.0,ITA,False,,2026-11-30
+Fiorentina,Marco Brescianini,950596,midfielders,"CM,CDM,CAM",Central Midfield,MF,26,2000-01-20,4.0,ITA,False,,2026-11-30
 Fiorentina,Arthur Atta,1428426,midfielders,"CAM,CM,CDM",Attacking Midfield,MF,23,2003-01-14,14.0,FRA,False,,2026-11-30
 Fiorentina,Cher Ndour,1246009,midfielders,"CM,CDM,CAM",Central Midfield,MF,22,2004-07-27,27.0,ITA,False,,2026-11-30
 Fiorentina,Christ Inao Oulaï,1666494,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,20,2006-04-06,42.0,CIV,False,,2026-11-30
@@ -478,7 +478,7 @@ Fiorentina,Pote,875133,attackers,"LW,CAM",Left Winger,FW,28,1998-06-28,28.0,POR,
 Fiorentina,Wilfried Gnonto,1107286,attackers,"LW,RWB",Left Winger,FW,23,2003-11-05,29.0,ITA,False,,2026-11-30
 Fiorentina,Franco Mastantuono,1607566,attackers,"RW,RM",Right Winger,FW,19,2007-08-14,30.0,ARG,False,,2026-11-30
 Fiorentina,Mateo Pellegrino,1224237,attackers,ST,Centre-Forward,FW,25,2001-10-22,32.0,ARG,False,,2026-11-30
-Fiorentina,Fabiano Parisi,1093285,attackers,"RW,LB,LM,RM",Right Winger,FW,26,2000-11-09,65.0,ITA,True,Early December 2026,2026-11-30
+Fiorentina,Fabiano Parisi,1093285,attackers,"RW,LB,LM,RM",Right Winger,FW,26,2000-11-09,65.0,ITA,True,Late December 2026,2026-11-30
 Fiorentina,Gabriele Bertolini,1838599,attackers,ST,Centre-Forward,FW,20,2006-04-11,68.0,ITA,False,,2026-11-30
 Fiorentina,Federico Croci,2018923,attackers,"ST,CAM",Centre-Forward,FW,16,2010-07-01,70.0,ITA,False,,2026-11-30
 Fiorentina,Sulayman Jallow,1838587,attackers,,Centre-Forward,FW,19,2007-05-04,71.0,GAM,False,,2026-11-30
@@ -487,18 +487,18 @@ Udinese,Bartosz Mrozek,770994,keepers,GK,Goalkeeper,GK,26,2000-02-23,41.0,POL,Fa
 Udinese,Daniele Padelli,42692,keepers,GK,Goalkeeper,GK,41,1985-10-25,93.0,ITA,False,,2026-11-30
 Udinese,Edoardo Piana,1146636,keepers,GK,Goalkeeper,GK,23,2003-09-29,99.0,ITA,False,,2026-11-30
 Udinese,David Alaba,121633,defenders,CB,Centre-Back,DF,34,1992-06-24,5.0,AUT,False,,2026-11-30
-Udinese,Nicolò Bertola,1258292,defenders,"CB,LM,RWB",Centre-Back,DF,23,2003-03-23,13.0,ITA,True,Early December 2026,2026-11-30
+Udinese,Nicolò Bertola,1258292,defenders,"CB,LM,RWB",Centre-Back,DF,23,2003-03-23,13.0,ITA,True,Mid December 2026,2026-11-30
 Udinese,James Abankwah,1269329,defenders,"CB,RB,RWB",Centre-Back,DF,22,2004-01-16,14.0,IRL,False,,2026-11-30
-Udinese,Matteo Palma,1645922,defenders,CB,Centre-Back,DF,18,2008-03-13,16.0,ITA,True,Doubtful,2026-11-30
+Udinese,Matteo Palma,1645922,defenders,CB,Centre-Back,DF,18,2008-03-13,16.0,ITA,False,,2026-11-30
 Udinese,Christian Kabasele,149219,defenders,CB,Centre-Back,DF,35,1991-02-24,27.0,BEL,False,,2026-11-30
 Udinese,Oumar Solet,866708,defenders,CB,Centre-Back,DF,26,2000-02-07,28.0,CIV,False,,2026-11-30
 Udinese,Enzo Ebosse,769167,defenders,CB,Centre-Back,DF,27,1999-03-11,77.0,CMR,False,,2026-11-30
-Udinese,Sandi Lovrić,557346,midfielders,"CM,CAM",Central Midfield,MF,28,1998-03-28,4.0,SVN,False,,2026-11-30
-Udinese,Oier Zarraga,1106916,midfielders,CDM,Defensive Midfield,MF,27,1999-01-04,6.0,ESP,False,,2026-11-30
+Udinese,Sandi Lovrić,557346,midfielders,"CM,CDM",Central Midfield,MF,28,1998-03-28,4.0,SVN,False,,2026-11-30
+Udinese,Oier Zarraga,1106916,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-01-04,6.0,ESP,False,,2026-11-30
 Udinese,Jesper Karlström,322003,midfielders,"CM,CDM",Central Midfield,MF,31,1995-06-21,8.0,SWE,False,,2026-11-30
 Udinese,Hassane Kamara,488415,midfielders,"LM,LWB,LB",Left Midfield,MF,32,1994-03-05,11.0,CIV,False,,2026-11-30
 Udinese,Juan Arizala,1450999,midfielders,LM,Left Midfield,MF,21,2005-10-10,20.0,COL,False,,2026-11-30
-Udinese,Mërgim Vojvoda,560945,midfielders,"RWB,RW,RB,RM",Right-Back,MF,31,1995-02-01,23.0,KVX,False,,2026-11-30
+Udinese,Mërgim Vojvoda,560945,midfielders,"RWB,RW,RM,RB",Right-Back,MF,31,1995-02-01,23.0,KVX,False,,2026-11-30
 Udinese,Jakub Piotrowski,689987,midfielders,"CM,CDM",Central Midfield,MF,29,1997-10-04,24.0,POL,True,About 1-2 weeks,2026-11-30
 Udinese,Giorgi Chakvetadze,837847,midfielders,"LM,CAM,ST,LW,CDM",Left Midfield,MF,27,1999-08-29,30.0,GEO,False,,2026-11-30
 Udinese,Jurgen Ekkelenkamp,934156,midfielders,"CAM,CM,LW",Attacking Midfield,MF,26,2000-04-05,32.0,NED,False,,2026-11-30
@@ -511,7 +511,7 @@ Udinese,Keinan Davis,724368,attackers,ST,Centre-Forward,FW,28,1998-02-13,9.0,JAM
 Udinese,Nicolò Zaniolo,818893,attackers,"ST,CAM",Centre-Forward,FW,27,1999-07-02,10.0,ITA,False,,2026-11-30
 Udinese,Vakoun Issouf Bayo,644738,attackers,ST,Centre-Forward,FW,29,1997-01-10,15.0,CIV,False,,2026-11-30
 Udinese,Giulio Vinciati,1805112,attackers,,Centre-Forward,FW,19,2007-08-29,45.0,ITA,False,,2026-11-30
-Udinese,Lazar Jovanović,1518938,attackers,RW,Right Winger,FW,19,2006-11-30,91.0,SRB,False,,2026-11-30
+Udinese,Lazar Jovanović,1518938,attackers,RW,Right Winger,FW,20,2006-11-30,91.0,SRB,False,,2026-11-30
 Sassuolo,Giacomo Satalino,727654,keepers,GK,Goalkeeper,GK,27,1999-05-20,12.0,ITA,False,,2026-11-30
 Sassuolo,Lorenzo Nyarko,1839106,keepers,,Goalkeeper,GK,19,2007-10-20,22.0,ITA,False,,2026-11-30
 Sassuolo,Arijanet Murić,760752,keepers,GK,Goalkeeper,GK,28,1998-11-07,49.0,KVX,False,,2026-11-30
@@ -535,7 +535,7 @@ Sassuolo,Nemanja Matić,115067,midfielders,CM,Central Midfield,MF,38,1988-08-01,
 Sassuolo,Rafael Obrador,1167529,midfielders,"LM,LWB,LB",Left Midfield,MF,22,2004-02-24,33.0,ESP,False,,2026-11-30
 Sassuolo,Luca Lipani,1369279,midfielders,"CM,CDM",Central Midfield,MF,21,2005-05-18,35.0,ITA,False,,2026-11-30
 Sassuolo,Kristian Thorstvedt,921921,midfielders,"CM,CAM",Central Midfield,MF,27,1999-03-13,42.0,NOR,False,,2026-11-30
-Sassuolo,Darryl Bakola,1641041,midfielders,"CM,CDM",Central Midfield,MF,18,2007-11-30,50.0,FRA,False,,2026-11-30
+Sassuolo,Darryl Bakola,1641041,midfielders,"CM,CDM",Central Midfield,MF,19,2007-11-30,50.0,FRA,False,,2026-11-30
 Sassuolo,Ibrahim Sulemana,1396375,midfielders,"CM,CDM,LM",Central Midfield,MF,23,2003-05-22,55.0,GHA,False,,2026-11-30
 Sassuolo,Ismaël Koné,1288119,midfielders,CM,Central Midfield,MF,24,2002-06-16,90.0,CAN,True,Doubtful,2026-11-30
 Sassuolo,Cristian Volpato,1308909,attackers,"RW,CAM",Right Winger,FW,23,2003-11-15,7.0,AUS,False,,2026-11-30
@@ -554,16 +554,16 @@ Parma,Alessandro Mazzocchi,1997571,keepers,,Goalkeeper,GK,18,2008-04-08,75.0,ITA
 Parma,Abdoulaye Ndiaye,1053676,defenders,CB,Centre-Back,DF,24,2002-04-10,3.0,SEN,False,,2026-11-30
 Parma,Lautaro Valenti,968029,defenders,CB,Centre-Back,DF,27,1999-01-14,5.0,ARG,False,,2026-11-30
 Parma,Enrico Del Prato,935380,defenders,"CB,RB,RM,RWB",Centre-Back,DF,27,1999-11-10,15.0,ITA,False,,2026-11-30
-Parma,Franco Carboni,1199360,defenders,CB,Centre-Back,DF,23,2003-04-04,29.0,ARG,False,,2026-11-30
 Parma,Diego Carlos,570434,defenders,CB,Centre-Back,DF,33,1993-03-15,34.0,BRA,False,,2026-11-30
 Parma,Mariano Troilo,1520184,defenders,CB,Centre-Back,DF,23,2003-06-28,37.0,ARG,False,,2026-11-30
 Parma,Dominik Drobnič,1891769,defenders,CB,Centre-Back,DF,19,2007-04-05,72.0,SVN,True,Mid December 2026,2026-11-30
 Parma,Vincent Sierro,634310,midfielders,"CM,CDM",Central Midfield,MF,31,1995-10-08,4.0,SUI,False,,2026-11-30
-Parma,Benjamín Cremaschi,1354177,midfielders,RW,Right Winger,MF,21,2005-03-02,8.0,USA,False,,2026-11-30
+Parma,Benjamín Cremaschi,1354177,midfielders,"RW,RM",Right Winger,MF,21,2005-03-02,8.0,USA,False,,2026-11-30
 Parma,Adrián Bernabé,951714,midfielders,"CM,CAM,CDM",Central Midfield,MF,25,2001-05-26,10.0,ESP,False,,2026-11-30
-Parma,Emanuele Valeri,867789,midfielders,"LM,LB,LWB,LW",Left Midfield,MF,27,1998-12-07,14.0,ITA,False,,2026-11-30
+Parma,Emanuele Valeri,867789,midfielders,"LM,LB,LWB",Left Midfield,MF,27,1998-12-07,14.0,ITA,False,,2026-11-30
 Parma,Mandela Keita,1239749,midfielders,"CM,CDM",Central Midfield,MF,24,2002-05-10,16.0,BEL,False,,2026-11-30
 Parma,Sascha Britschgi,1693531,midfielders,"RM,RWB,RB,LB",Right Midfield,MF,20,2006-08-27,27.0,SUI,False,,2026-11-30
+Parma,Franco Carboni,1199360,midfielders,CB,Centre-Back,MF,23,2003-04-04,29.0,ARG,False,,2026-11-30
 Parma,Christian Ordóñez,1393542,midfielders,CM,Central Midfield,MF,22,2004-07-24,32.0,ARG,False,,2026-11-30
 Parma,Hans Nicolussi Caviglia,845994,midfielders,CM,Central Midfield,MF,26,2000-06-18,41.0,ITA,False,,2026-11-30
 Parma,Abdou-Salam Konaté,1844134,midfielders,CM,Central Midfield,MF,20,2006-11-25,47.0,FRA,False,,2026-11-30
@@ -571,11 +571,11 @@ Parma,Giovanni Fabbian,1276505,midfielders,"CM,CAM",Central Midfield,MF,23,2003-
 Parma,Ousmane Diallo,1684415,attackers,RW,Right Winger,FW,19,2007-06-12,7.0,ESP,False,,2026-11-30
 Parma,David Romero,1233748,attackers,ST,Centre-Forward,FW,23,2003-03-25,9.0,ARG,True,Late December 2026,2026-11-30
 Parma,Pontus Almqvist,822589,attackers,ST,Centre-Forward,FW,27,1999-07-10,11.0,SWE,False,,2026-11-30
-Parma,El Bilal Touré,1054114,attackers,"LW,ST,CAM",Left Winger,FW,25,2001-10-03,19.0,MLI,False,,2026-11-30
+Parma,El Bilal Touré,1054114,attackers,"ST,LW,CAM",Centre-Forward,FW,25,2001-10-03,19.0,MLI,False,,2026-11-30
 Parma,Matija Frigan,1190371,attackers,LW,Left Winger,FW,23,2003-02-11,20.0,CRO,False,,2026-11-30
 Parma,Nesta Elphege,1460253,attackers,ST,Centre-Forward,FW,25,2001-01-09,23.0,FRA,False,,2026-11-30
 Parma,Thomás de Martis,1797278,attackers,ST,Centre-Forward,FW,18,2008-06-26,25.0,ARG,False,,2026-11-30
-Parma,Simone Lontani,1843609,attackers,"ST,CAM",Centre-Forward,FW,18,2008-01-18,76.0,ITA,False,,2026-11-30
+Parma,Simone Lontani,1843609,attackers,"ST,LW,CAM",Centre-Forward,FW,18,2008-01-18,76.0,ITA,False,,2026-11-30
 Venezia,Filip Stanković,1130600,keepers,GK,Goalkeeper,GK,24,2002-02-25,1.0,SRB,False,,2026-11-30
 Venezia,Matteo Grandi,415091,keepers,GK,Goalkeeper,GK,34,1992-10-12,23.0,ITA,False,,2026-11-30
 Venezia,Alessio Pozzi,879393,keepers,,Goalkeeper,GK,25,2000-12-14,28.0,ITA,False,,2026-11-30

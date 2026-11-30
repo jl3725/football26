@@ -14,7 +14,7 @@ Rapid Wien,Bendegúz Bolla,888904,defenders,"RB,RWB,LB,RM",Right-Back,DF,27,1999
 Rapid Wien,Nikolaus Wurmbrand,1663487,midfielders,"CAM,LW,RW",Attacking Midfield,MF,20,2006-01-05,15,AUT,False,,2026-11-30
 Rapid Wien,Matthias Seidl,1276078,midfielders,"CDM,CAM,CM,LW",Defensive Midfield,MF,25,2001-01-24,18,AUT,False,,2026-11-30
 Rapid Wien,Nicolas Bajlicz,1385516,midfielders,"CDM,CAM,CM,LWB,RW",Defensive Midfield,MF,22,2004-07-08,30,AUT,False,,2026-11-30
-Rapid Wien,Lorenz Szladits,1663493,midfielders,"CDM,CM,RW,CAM,ST",Defensive Midfield,MF,20,2006-11-10,44,AUT,False,,2026-11-30
+Rapid Wien,Lorenz Szladits,1663493,midfielders,"CAM,CDM,CM,RW,ST",Attacking Midfield,MF,20,2006-11-10,44,AUT,False,,2026-11-30
 Rapid Wien,Marco Tilio,1053472,attackers,"RW,CAM",Right Winger,FW,25,2001-08-23,7,AUS,False,,2026-11-30
 Rapid Wien,Tonni Adamsen,950603,attackers,"ST,CAM",Centre-Forward,FW,32,1994-11-15,8,DEN,False,,2026-11-30
 Rapid Wien,Ercan Kara,1072519,attackers,ST,Centre-Forward,FW,30,1996-01-03,9,AUT,False,,2026-11-30
@@ -65,14 +65,14 @@ LASK,Yvan Dibango,1254266,defenders,"LB,LWB",Left-Back,DF,24,2002-03-10,25,CMR,F
 LASK,Alemão,1437941,defenders,CB,Centre-Back,DF,24,2002-11-06,43,BRA,False,,2026-11-30
 LASK,Amin Ibrahim,1922879,defenders,CB,Centre-Back,DF,18,2008-06-23,48,USA,False,,2026-11-30
 LASK,Cheikne Kébé,1833178,defenders,,Centre-Back,DF,21,2005-11-26,52,MLI,False,,2026-11-30
-LASK,George Bello,953995,midfielders,"LWB,LM",Left-Back,MF,24,2002-01-22,2,USA,True,About 1-2 weeks,2026-11-30
+LASK,George Bello,953995,midfielders,"LWB,LM",Left-Back,MF,24,2002-01-22,2,USA,False,,2026-11-30
 LASK,Art Smakaj,1510970,midfielders,CDM,Defensive Midfield,MF,23,2003-02-04,5,KVX,False,,2026-11-30
 LASK,Melayro Bogarde,1108604,midfielders,"CDM,CM,LWB",Defensive Midfield,MF,24,2002-05-28,6,SUR,False,,2026-11-30
 LASK,Kryštof Daněk,1118147,midfielders,"CAM,CM",Attacking Midfield,MF,23,2003-01-05,9,CZE,False,,2026-11-30
 LASK,Robert Ljubičić,939430,midfielders,"CM,RM,CAM,RW",Central Midfield,MF,27,1999-07-14,10,AUT,False,,2026-11-30
 LASK,Alessandro Schöpf,461357,midfielders,"CDM,CM",Defensive Midfield,MF,32,1994-02-07,18,AUT,False,,2026-11-30
 LASK,Kasper Jørgensen,1029360,midfielders,"RWB,RM",Right-Back,MF,27,1999-11-07,20,DEN,False,,2026-11-30
-LASK,Florian Flecker,619687,midfielders,RWB,Right-Back,MF,31,1995-10-29,29,AUT,True,About 1-2 weeks,2026-11-30
+LASK,Florian Flecker,619687,midfielders,RWB,Right-Back,MF,31,1995-10-29,29,AUT,False,,2026-11-30
 LASK,Sascha Horvath,426726,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-08-22,30,AUT,False,,2026-11-30
 LASK,Jonas Ilk,2023415,midfielders,CDM,Defensive Midfield,MF,19,2007-04-06,47,AUT,False,,2026-11-30
 LASK,Samuel Adeniran,1188855,attackers,"ST,LW",Centre-Forward,FW,28,1998-09-30,7,USA,False,,2026-11-30
@@ -84,7 +84,7 @@ LASK,Naël Kane,1756283,attackers,RW,Right Winger,FW,20,2006-04-12,45,CAN,False,
 Hartberg,Luka Marić,1233946,keepers,GK,Goalkeeper,GK,24,2002-07-19,21,AUT,False,,2026-11-30
 Hartberg,Harald Postl,1512858,keepers,,Goalkeeper,GK,21,2005-09-29,44,AUT,False,,2026-11-30
 Hartberg,Ármin Pécsi,1366340,keepers,GK,Goalkeeper,GK,21,2005-02-24,91,HUN,False,,2026-11-30
-Hartberg,Luca Pazourek,1315098,defenders,"RWB,LWB",Right-Back,DF,21,2005-02-04,2,AUT,True,Doubtful,2026-11-30
+Hartberg,Luca Pazourek,1315098,defenders,"RWB,LWB",Right-Back,DF,21,2005-02-04,2,AUT,False,,2026-11-30
 Hartberg,Simon Freund,2146239,defenders,,Centre-Back,DF,21,2005-03-03,3,AUT,False,,2026-11-30
 Hartberg,Habib Coulibaly,1783320,defenders,"CB,LWB,LB",Centre-Back,DF,23,2003-11-11,6,CIV,False,,2026-11-30
 Hartberg,Manuel Pfeifer,861775,defenders,"LB,LWB",Left-Back,DF,27,1999-09-10,12,AUT,False,,2026-11-30
@@ -155,7 +155,7 @@ Sturm Graz,Jürgen Heil,861777,defenders,"RWB,RB,CM,RM",Right-Back,DF,29,1997-04
 Sturm Graz,Paul-Friedrich Koller,1002670,defenders,CB,Centre-Back,DF,24,2002-02-22,30,AUT,True,Doubtful,2026-11-30
 Sturm Graz,Jon Gorenc Stankovič,446392,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-01-14,4,SVN,False,,2026-11-30
 Sturm Graz,Filip Rózga,1484822,midfielders,"LM,RW",Left Midfield,MF,20,2006-08-07,8,POL,True,A few weeks,2026-11-30
-Sturm Graz,Otar Kiteishvili,652954,midfielders,"CAM,CM,LW",Attacking Midfield,MF,30,1996-03-26,10,GEO,True,Unknown,2026-11-30
+Sturm Graz,Otar Kiteishvili,652954,midfielders,"CAM,CM,LW",Attacking Midfield,MF,30,1996-03-26,10,GEO,False,,2026-11-30
 Sturm Graz,Gizo Mamageishvili,1382325,midfielders,"CAM,LW,ST",Attacking Midfield,MF,23,2003-01-15,15,GEO,False,,2026-11-30
 Sturm Graz,Emran Soglo,1525418,midfielders,"LB,LM,LWB,RW",Left-Back,MF,21,2005-07-11,18,FRA,False,,2026-11-30
 Sturm Graz,Simon Seidl,1385123,midfielders,"CAM,ST,RM,CDM,LW,LM",Attacking Midfield,MF,24,2002-09-04,19,AUT,False,,2026-11-30
@@ -185,7 +185,7 @@ Altach,Vesel Demaku,919376,midfielders,"CM,CDM",Central Midfield,MF,26,2000-02-0
 Altach,Denizcan Cosgun,1231905,midfielders,RM,Right Midfield,MF,24,2002-02-16,7,AUT,False,,2026-11-30
 Altach,Mike-Steven Bähre,614961,midfielders,"CM,CDM",Central Midfield,MF,31,1995-08-10,8,GER,False,,2026-11-30
 Altach,Johannes Naschberger,1184073,midfielders,"RM,RWB,CM,CDM",Right Midfield,MF,26,2000-01-25,14,AUT,False,,2026-11-30
-Altach,Yanis Eisschill,1788307,midfielders,"CM,CDM",Central Midfield,MF,21,2005-10-13,22,AUT,False,,2026-11-30
+Altach,Yanis Eisschill,1788307,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-10-13,22,AUT,False,,2026-11-30
 Altach,Salif Tietietta,1663200,midfielders,,Central Midfield,MF,22,2004-11-29,24,BFA,False,,2026-11-30
 Altach,Niklas Niehoff,1357426,midfielders,"RM,RWB,RW",Right Midfield,MF,22,2004-08-20,29,GER,False,,2026-11-30
 Altach,Nemanja Krstovic,1807864,midfielders,,Central Midfield,MF,18,2008-08-29,32,AUT,False,,2026-11-30
@@ -239,14 +239,14 @@ Austria Wien,Philipp Wiesinger,459258,defenders,CB,Centre-Back,DF,32,1994-05-23,
 Austria Wien,Johannes Handl,951272,defenders,CB,Centre-Back,DF,28,1998-05-07,46,AUT,False,,2026-11-30
 Austria Wien,Valentino Müller,655692,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-01-19,5,AUT,False,,2026-11-30
 Austria Wien,Philipp Maybach,1670148,midfielders,"CDM,CM",Defensive Midfield,MF,18,2007-12-14,6,AUT,False,,2026-11-30
-Austria Wien,Vasilije Markovic,1838767,midfielders,"CAM,CDM",Attacking Midfield,MF,18,2008-05-12,7,AUT,False,,2026-11-30
+Austria Wien,Vasilije Markovic,1838767,midfielders,"CAM,CDM,LW",Attacking Midfield,MF,18,2008-05-12,7,AUT,False,,2026-11-30
 Austria Wien,Sanel Šaljić,1385055,midfielders,"CAM,LW,ST",Attacking Midfield,MF,21,2005-11-27,10,AUT,False,,2026-11-30
 Austria Wien,Kang-Hee Lee,1149438,midfielders,"CDM,CB",Defensive Midfield,MF,25,2001-08-24,16,KOR,True,A few weeks,2026-11-30
 Austria Wien,Tae-Seok Lee,1107251,midfielders,"LWB,LB,LM",Left-Back,MF,24,2002-07-28,17,KOR,False,,2026-11-30
 Austria Wien,Julian Hettwer,1206523,midfielders,"CAM,LW",Attacking Midfield,MF,23,2003-06-15,20,GER,False,,2026-11-30
-Austria Wien,Matteo Schablas,1515195,midfielders,"LB,LWB",Left-Back,MF,21,2005-03-14,21,AUT,False,,2026-11-30
+Austria Wien,Matteo Schablas,1515195,midfielders,"LWB,LB",Left-Back,MF,21,2005-03-14,21,AUT,False,,2026-11-30
 Austria Wien,Florian Wustinger,1213388,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-07-21,22,AUT,False,,2026-11-30
-Austria Wien,Reinhold Ranftl,447085,midfielders,"RWB,RM,CB,RB",Right-Back,MF,34,1992-01-24,26,AUT,False,,2026-11-30
+Austria Wien,Reinhold Ranftl,447085,midfielders,"RWB,CB,RM,RB",Right-Back,MF,34,1992-01-24,26,AUT,False,,2026-11-30
 Austria Wien,Manfred Fischer,658636,midfielders,"CAM,RW,CDM",Attacking Midfield,MF,31,1995-08-06,30,AUT,False,,2026-11-30
 Austria Wien,Manprit Sarkaria,766797,attackers,CAM,Attacking Midfield,FW,30,1996-08-26,11,AUT,True,Unknown,2026-11-30
 Austria Wien,Kelvin Boateng,1160111,attackers,"ST,CAM",Centre-Forward,FW,26,2000-03-24,14,UGA,False,,2026-11-30
@@ -256,6 +256,7 @@ Austria Lustenau,Domenik Schierl,459256,keepers,GK,Goalkeeper,GK,32,1994-07-20,2
 Austria Lustenau,Phillip Böhm,1663025,keepers,GK,Goalkeeper,GK,24,2002-02-12,30,GER,False,,2026-11-30
 Austria Lustenau,Frederic Flatz,1663359,keepers,,Goalkeeper,GK,20,2006-08-25,33,AUT,False,,2026-11-30
 Austria Lustenau,Danilo Soares,207039,defenders,LB,Left-Back,DF,35,1991-10-29,3,BRA,True,Doubtful,2026-11-30
+Austria Lustenau,Emir Tuna,2062050,defenders,,Centre-Back,DF,17,2009-02-10,5,AUT,False,,2026-11-30
 Austria Lustenau,Fabian Gmeiner,792751,defenders,"RB,CB,LB",Right-Back,DF,29,1997-01-27,7,AUT,False,,2026-11-30
 Austria Lustenau,Novak Rajic,2100444,defenders,,Centre-Back,DF,18,2008-09-27,12,AUT,True,Unknown,2026-11-30
 Austria Lustenau,Emmanuel Chukwu,1789411,defenders,CB,Centre-Back,DF,20,2006-11-07,15,NGA,True,Early January 2027,2026-11-30
@@ -263,8 +264,7 @@ Austria Lustenau,Robin Voisine,1362354,defenders,CB,Centre-Back,DF,24,2002-04-07
 Austria Lustenau,Anilson,1255208,defenders,RB,Right-Back,DF,25,2001-09-04,21,BRA,False,,2026-11-30
 Austria Lustenau,Lukas Ibertsberger,1276628,defenders,LB,Left-Back,DF,23,2003-08-06,26,AUT,False,,2026-11-30
 Austria Lustenau,Niklas Pertlwieser,1353012,defenders,"CB,LB",Centre-Back,DF,23,2003-11-23,29,AUT,False,,2026-11-30
-Austria Lustenau,Matthias Maak,207070,defenders,"CB,RB",Centre-Back,DF,34,1992-05-12,31,AUT,False,,2026-11-30
-Austria Lustenau,Emir Tuna,2487911,midfielders,,Central Midfield,MF,17,2009-02-10,5,AUT,False,,2026-11-30
+Austria Lustenau,Matthias Maak,207070,defenders,CB,Centre-Back,DF,34,1992-05-12,31,AUT,False,,2026-11-30
 Austria Lustenau,Dion Kacuri,1310255,midfielders,"CDM,CM",Defensive Midfield,MF,22,2004-02-11,8,KVX,False,,2026-11-30
 Austria Lustenau,Ibrahim Ouattara,1683132,midfielders,CM,Central Midfield,MF,22,2004-06-26,10,CIV,False,,2026-11-30
 Austria Lustenau,Sacha Delaye,1258142,midfielders,"CM,CDM,CAM",Central Midfield,MF,24,2002-04-23,19,FRA,False,,2026-11-30
@@ -321,7 +321,7 @@ Wolfsberger AC,Nicolas Wimmer,951288,defenders,CB,Centre-Back,DF,31,1995-03-15,3
 Wolfsberger AC,David Djuric,1786576,defenders,CB,Centre-Back,DF,20,2006-03-19,70,SRB,False,,2026-11-30
 Wolfsberger AC,Boris Matić,1663147,midfielders,"RWB,RB,LWB",Right-Back,MF,22,2004-08-19,2,SRB,False,,2026-11-30
 Wolfsberger AC,Donis Avdijaj,520348,midfielders,"CAM,ST,CM,LW,CDM",Attacking Midfield,MF,30,1996-08-25,10,KVX,False,,2026-11-30
-Wolfsberger AC,Aaron Schwarz,1420931,midfielders,"LM,LW,LWB,RW,LB",Left Midfield,MF,22,2004-03-20,11,AUT,False,,2026-11-30
+Wolfsberger AC,Aaron Schwarz,1420931,midfielders,"LM,LW,LWB,LB",Left Midfield,MF,22,2004-03-20,11,AUT,False,,2026-11-30
 Wolfsberger AC,Michael Schweiger,2072701,midfielders,,Central Midfield,MF,21,2005-08-25,18,GER,False,,2026-11-30
 Wolfsberger AC,Otar Mamageishvili,1317741,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-01-15,19,GEO,True,About 1-2 weeks,2026-11-30
 Wolfsberger AC,Thorsten Schriebl,951278,midfielders,"CM,RM",Central Midfield,MF,28,1998-11-24,20,AUT,False,,2026-11-30
@@ -336,8 +336,8 @@ Wolfsberger AC,René Renner,557831,midfielders,"LWB,LM,LB",Left-Back,MF,33,1993-
 Wolfsberger AC,Niklas Ramsbacher,2487855,midfielders,,Central Midfield,MF,19,2007-07-24,79,AUT,False,,2026-11-30
 Wolfsberger AC,Luca Hassler,1276614,attackers,ST,Centre-Forward,FW,22,2003-12-13,7,AUT,False,,2026-11-30
 Wolfsberger AC,Giacomo Vrioni,814285,attackers,ST,Centre-Forward,FW,28,1998-10-15,9,ALB,True,Early February 2027,2026-11-30
-Wolfsberger AC,Marco Schabauer,1669450,attackers,"RW,ST,CAM,CM",Right Winger,FW,21,2005-10-21,17,AUT,False,,2026-11-30
+Wolfsberger AC,Marco Schabauer,1669450,attackers,"RW,ST,CAM",Right Winger,FW,21,2005-10-21,17,AUT,False,,2026-11-30
 Wolfsberger AC,Phillip Verhounig,1481059,attackers,"ST,CAM",Centre-Forward,FW,20,2006-01-05,23,AUT,False,,2026-11-30
 Wolfsberger AC,Markus Pink,167119,attackers,ST,Centre-Forward,FW,35,1991-02-24,32,AUT,False,,2026-11-30
 Wolfsberger AC,Sankara Karamoko,1435402,attackers,ST,Centre-Forward,FW,23,2003-11-09,49,CIV,False,,2026-11-30
-Wolfsberger AC,Jack Lahne,833208,attackers,"RW,ST,LW",Right Winger,FW,25,2001-10-24,82,ZAM,True,About 1-2 weeks,2026-11-30
+Wolfsberger AC,Jack Lahne,833208,attackers,"RW,LW",Right Winger,FW,25,2001-10-24,82,ZAM,True,About 1-2 weeks,2026-11-30

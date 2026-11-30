@@ -41,7 +41,7 @@ Benfica,Souffian El Karouani,1079500,defenders,LB,Left-Back,DF,26,2000-10-19,34.
 Benfica,Tomás Araújo,1187283,defenders,"CB,RB",Centre-Back,DF,24,2002-05-16,44.0,POR,False,,2026-11-30
 Benfica,Daniel Banjaqui,1763613,defenders,"RB,RM",Right-Back,DF,18,2008-03-24,58.0,POR,False,,2026-11-30
 Benfica,Enzo Barrenechea,1352923,midfielders,CDM,Defensive Midfield,MF,25,2001-05-22,5.0,ARG,False,,2026-11-30
-Benfica,Fredrik Aursnes,310768,midfielders,"CDM,RW,CM,RB",Defensive Midfield,MF,30,1995-12-10,8.0,NOR,True,A few days,2026-11-30
+Benfica,Fredrik Aursnes,310768,midfielders,"CDM,RW,CM,RB",Defensive Midfield,MF,30,1995-12-10,8.0,NOR,True,Day to day,2026-11-30
 Benfica,Georgiy Sudakov,1192398,midfielders,"CAM,LW,CM,CDM,LM",Attacking Midfield,MF,24,2002-09-01,10.0,UKR,False,,2026-11-30
 Benfica,Jakub Kamiński,1067260,midfielders,"CAM,LM,LW,CM,CDM,RWB",Attacking Midfield,MF,24,2002-06-05,13.0,POL,False,,2026-11-30
 Benfica,Manu Silva,1198071,midfielders,CDM,Defensive Midfield,MF,25,2001-06-12,16.0,POR,False,,2026-11-30
@@ -62,7 +62,7 @@ Benfica,Gonçalo Moreira,1597917,attackers,"RW,CM",Right Winger,FW,20,2006-01-03
 Sporting CP,Rui Silva,361717,keepers,GK,Goalkeeper,GK,32,1994-02-07,1.0,POR,False,,2026-11-30
 Sporting CP,Kaique Pereira,1320169,keepers,GK,Goalkeeper,GK,23,2003-04-16,30.0,BRA,False,,2026-11-30
 Sporting CP,Diego Callai,1282449,keepers,GK,Goalkeeper,GK,22,2004-07-18,41.0,BRA,False,,2026-11-30
-Sporting CP,Zeno Debast,1232172,defenders,CB,Centre-Back,DF,23,2003-10-24,6.0,BEL,True,Day to day,2026-11-30
+Sporting CP,Zeno Debast,1232172,defenders,CB,Centre-Back,DF,23,2003-10-24,6.0,BEL,False,,2026-11-30
 Sporting CP,Georgios Vagiannidis,1119687,defenders,RB,Right-Back,DF,25,2001-09-12,13.0,GRE,False,,2026-11-30
 Sporting CP,Moncef Zekri,1755850,defenders,LB,Left-Back,DF,18,2008-09-20,18.0,MAR,False,,2026-11-30
 Sporting CP,Maxi Araújo,1031656,defenders,"LB,LM,LW,LWB",Left-Back,DF,26,2000-02-15,20.0,URU,False,,2026-11-30
@@ -141,7 +141,7 @@ Gil Vicente FC,Santi García,1470001,midfielders,"CAM,CDM",Attacking Midfield,MF
 Gil Vicente FC,Andreas Lausen,1190762,midfielders,"CDM,CM",Defensive Midfield,MF,24,2002-10-15,12.0,DEN,False,,2026-11-30
 Gil Vicente FC,Sergio Bermejo,965022,midfielders,RW,Right Winger,MF,29,1997-08-17,17.0,ESP,False,,2026-11-30
 Gil Vicente FC,Guilherme Gomes,1688253,midfielders,CAM,Attacking Midfield,MF,20,2006-02-02,19.0,BRA,False,,2026-11-30
-Gil Vicente FC,Gonçalo Maia,1525794,midfielders,,Central Midfield,MF,20,2005-11-30,82.0,POR,False,,2026-11-30
+Gil Vicente FC,Gonçalo Maia,1525794,midfielders,,Central Midfield,MF,21,2005-11-30,82.0,POR,False,,2026-11-30
 Gil Vicente FC,Diogo Prioste,1374498,midfielders,"CM,CDM",Central Midfield,MF,22,2004-03-26,86.0,POR,False,,2026-11-30
 Gil Vicente FC,Tidjany Touré,1436985,attackers,LW,Left Winger,FW,24,2002-07-15,7.0,FRA,False,,2026-11-30
 Gil Vicente FC,Walace França,1927905,attackers,ST,Centre-Forward,FW,21,2005-08-24,9.0,BRA,False,,2026-11-30
@@ -150,7 +150,7 @@ Gil Vicente FC,Gil Martins,1574202,attackers,LW,Left Winger,FW,20,2006-05-12,20.
 Gil Vicente FC,Héctor Hernández,575229,attackers,ST,Centre-Forward,FW,31,1995-09-14,23.0,ESP,False,,2026-11-30
 Gil Vicente FC,Agustín Moreira,1469852,attackers,LW,Left Winger,FW,25,2001-05-28,27.0,URU,False,,2026-11-30
 Gil Vicente FC,Martín Fernández,1302813,attackers,LW,Left Winger,FW,23,2003-06-23,32.0,URU,False,,2026-11-30
-Gil Vicente FC,Murilo,586719,attackers,"RW,RM",Right Winger,FW,32,1994-10-31,77.0,BRA,False,,2026-11-30
+Gil Vicente FC,Murilo,586719,attackers,RW,Right Winger,FW,32,1994-10-31,77.0,BRA,False,,2026-11-30
 Gil Vicente FC,Mohamed Kaba,1802474,attackers,ST,Centre-Forward,FW,24,2002-09-07,99.0,MLI,False,,2026-11-30
 Arouca,Jakub Vinarčík,1427016,keepers,GK,Goalkeeper,GK,21,2005-07-11,1.0,SVK,False,,2026-11-30
 Arouca,Ignacio de Arruabarrena,630168,keepers,GK,Goalkeeper,GK,29,1997-01-16,12.0,URU,False,,2026-11-30
@@ -163,7 +163,7 @@ Arouca,Javi Sánchez,683761,defenders,CB,Centre-Back,DF,29,1997-03-14,15.0,ESP,F
 Arouca,Orest Lebedenko,864304,defenders,LB,Left-Back,DF,28,1998-09-23,18.0,UKR,False,,2026-11-30
 Arouca,Tiago Esgaio,816222,defenders,RB,Right-Back,DF,31,1995-08-01,28.0,POR,False,,2026-11-30
 Arouca,Mario Climent,1589224,defenders,LB,Left-Back,DF,24,2002-01-30,37.0,ESP,False,,2026-11-30
-Arouca,Espen van Ee,1526602,midfielders,CDM,Defensive Midfield,MF,23,2003-07-05,6.0,NED,False,,2026-11-30
+Arouca,Espen van Ee,1526602,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-07-05,6.0,NED,False,,2026-11-30
 Arouca,Taichi Fukui,1269404,midfielders,"CDM,CAM",Defensive Midfield,MF,22,2004-07-15,8.0,JPN,False,,2026-11-30
 Arouca,Pablo Gozálbez,1118703,midfielders,"CAM,RW",Attacking Midfield,MF,25,2001-04-30,10.0,ESP,False,,2026-11-30
 Arouca,Hyun-Ju Lee,1328820,midfielders,CAM,Attacking Midfield,MF,23,2003-02-07,14.0,KOR,False,,2026-11-30
@@ -198,7 +198,7 @@ Académico de Viseu,Tomas Silva,1427859,midfielders,CDM,Defensive Midfield,MF,23
 Académico de Viseu,André Ceitil,908826,midfielders,CDM,Defensive Midfield,MF,31,1995-03-11,6.0,POR,False,,2026-11-30
 Académico de Viseu,Luís Silva,476945,midfielders,"CDM,CM",Defensive Midfield,MF,34,1992-09-29,7.0,POR,False,,2026-11-30
 Académico de Viseu,Cihan Kahraman,726551,midfielders,"CAM,CM,CDM",Attacking Midfield,MF,28,1998-10-08,8.0,TUR,False,,2026-11-30
-Académico de Viseu,Soufiane Messeguem,1274539,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,25,2001-02-05,14.0,GER,False,,2026-11-30
+Académico de Viseu,Soufiane Messeguem,1274539,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,25,2001-02-05,14.0,GER,False,,2026-11-30
 Académico de Viseu,Cristian Ferreira,892175,midfielders,CDM,Defensive Midfield,MF,27,1999-09-12,18.0,ARG,False,,2026-11-30
 Académico de Viseu,Andro Babić,1428038,midfielders,CM,Central Midfield,MF,22,2004-09-08,29.0,CRO,False,,2026-11-30
 Académico de Viseu,Alejandro Mestanza,1477850,midfielders,RM,Right Midfield,MF,21,2004-12-07,45.0,ESP,False,,2026-11-30
@@ -214,7 +214,7 @@ Académico de Viseu,Paulinho,1209573,attackers,ST,Centre-Forward,FW,27,1999-09-2
 Braga,Tiago Sá,470815,keepers,GK,Goalkeeper,GK,31,1995-01-11,12.0,POR,False,,2026-11-30
 Braga,Bernardo Fontes,1362439,keepers,GK,Goalkeeper,GK,24,2002-07-23,31.0,BRA,False,,2026-11-30
 Braga,Sikou Niakaté,821312,defenders,CB,Centre-Back,DF,27,1999-07-10,4.0,MLI,True,Day to day,2026-11-30
-Braga,Carvalho,816001,defenders,CB,Centre-Back,DF,29,1997-05-27,6.0,BRA,False,,2026-11-30
+Braga,Carvalho,816001,defenders,CB,Centre-Back,DF,29,1997-05-27,6.0,BRA,True,Late December 2026,2026-11-30
 Braga,Gustaf Lagerbielke,919848,defenders,CB,Centre-Back,DF,26,2000-04-10,14.0,SWE,False,,2026-11-30
 Braga,Sergio Barcia,1203886,defenders,CB,Centre-Back,DF,25,2000-12-31,22.0,ESP,False,,2026-11-30
 Braga,Bright Arrey-Mbi,1125232,defenders,"CB,LB",Centre-Back,DF,23,2003-03-26,26.0,GER,False,,2026-11-30
@@ -255,20 +255,20 @@ Alverca,Óscar Torrellas,1842328,defenders,CB,Centre-Back,DF,19,2007-01-13,77.0,
 Alverca,Lucca Giuntini,1817035,midfielders,,Central Midfield,MF,21,2005-07-12,,BRA,False,,2026-11-30
 Alverca,Tiago Octavio,2080970,midfielders,,Central Midfield,MF,22,2004-07-08,,POR,False,,2026-11-30
 Alverca,Nabili Touaizi,940443,midfielders,"RM,RWB",Right Midfield,MF,25,2001-02-01,2.0,ESP,False,,2026-11-30
-Alverca,Sabit Abdulai,1158933,midfielders,CM,Central Midfield,MF,27,1999-05-11,5.0,GHA,True,Day to day,2026-11-30
+Alverca,Sabit Abdulai,1158933,midfielders,"CM,CDM",Central Midfield,MF,27,1999-05-11,5.0,GHA,True,Day to day,2026-11-30
 Alverca,Davy Gui,1707494,midfielders,"CM,CDM",Central Midfield,MF,20,2006-06-15,6.0,CIV,False,,2026-11-30
 Alverca,Vasco Moreira,1524672,midfielders,"CM,RW",Central Midfield,MF,25,2001-05-07,8.0,POR,False,,2026-11-30
 Alverca,Isaac James,1670614,midfielders,"LM,CB,LWB,LB",Left Midfield,MF,22,2004-08-28,12.0,NGA,False,,2026-11-30
 Alverca,Zakaria Kassary,1813121,midfielders,LM,Left Midfield,MF,20,2006-01-25,18.0,MAR,False,,2026-11-30
 Alverca,Diogo Spencer,1374499,midfielders,"RM,RWB,LM",Right Midfield,MF,22,2004-04-17,20.0,POR,False,,2026-11-30
-Alverca,Ian Luccas,1459547,midfielders,"CDM,CM,ST,CAM",Defensive Midfield,MF,23,2003-02-11,25.0,BRA,False,,2026-11-30
+Alverca,Ian Luccas,1459547,midfielders,"CM,CDM,ST,CAM",Central Midfield,MF,23,2003-02-11,25.0,BRA,False,,2026-11-30
 Alverca,Rayan Lucas,1578180,midfielders,"CDM,CM",Defensive Midfield,MF,21,2005-01-03,35.0,BRA,False,,2026-11-30
 Alverca,Francisco Chissumba,1524671,midfielders,"LM,LWB",Left Midfield,MF,21,2005-05-29,55.0,POR,False,,2026-11-30
 Alverca,Zé Rafael,319796,midfielders,CM,Central Midfield,MF,33,1993-06-16,93.0,BRA,False,,2026-11-30
 Alverca,Rodrigo Pereira,1752129,attackers,,Centre-Forward,FW,22,2004-09-19,,POR,False,,2026-11-30
 Alverca,André Vidigal,819916,attackers,LW,Left Winger,FW,28,1998-08-17,7.0,ANG,False,,2026-11-30
 Alverca,Vivaldo Semedo,1402324,attackers,ST,Centre-Forward,FW,21,2005-01-28,9.0,POR,False,,2026-11-30
-Alverca,Chiquinho,1127007,attackers,"LW,RW,CAM",Left Winger,FW,26,2000-02-05,10.0,POR,False,,2026-11-30
+Alverca,Chiquinho,1127007,attackers,"LW,CAM,RW",Left Winger,FW,26,2000-02-05,10.0,POR,False,,2026-11-30
 Alverca,Cédric Nuozzi,1446701,attackers,LW,Left Winger,FW,20,2006-01-30,11.0,BEL,False,,2026-11-30
 Alverca,Samy Jr. Merheg,1612706,attackers,"ST,CAM",Centre-Forward,FW,19,2006-12-06,17.0,LIB,False,,2026-11-30
 Alverca,Dawda Camara,1305565,attackers,ST,Centre-Forward,FW,24,2002-11-04,19.0,MTN,False,,2026-11-30
@@ -282,7 +282,7 @@ Moreirense,Leandro Santos,1558067,defenders,RB,Right-Back,DF,21,2005-09-28,2.0,P
 Moreirense,Kevyn Monteiro,1807642,defenders,CB,Centre-Back,DF,21,2005-09-13,4.0,BRA,False,,2026-11-30
 Moreirense,Álvaro Martínez,1791693,defenders,LB,Left-Back,DF,24,2002-05-04,17.0,ESP,False,,2026-11-30
 Moreirense,Maracás,938392,defenders,CB,Centre-Back,DF,32,1994-04-27,26.0,BRA,False,,2026-11-30
-Moreirense,Kiko,1525010,defenders,LB,Left-Back,DF,24,2002-04-16,27.0,POR,True,About a week,2026-11-30
+Moreirense,Kiko,1525010,defenders,"LB,CB",Left-Back,DF,24,2002-04-16,27.0,POR,True,About a week,2026-11-30
 Moreirense,Pedro Jesus,2131166,defenders,,Centre-Back,DF,18,2007-12-25,31.0,BRA,False,,2026-11-30
 Moreirense,Janderson,1736526,defenders,,Centre-Back,DF,21,2005-08-31,32.0,BRA,False,,2026-11-30
 Moreirense,Gilberto Batista,1413843,defenders,CB,Centre-Back,DF,22,2003-12-29,66.0,GNB,False,,2026-11-30
@@ -300,7 +300,7 @@ Moreirense,Miguel Silva,1899609,midfielders,,Central Midfield,MF,18,2007-12-17,8
 Moreirense,Manuel Mendonça,1525414,attackers,"CAM,RW,ST,LW",Attacking Midfield,FW,21,2005-03-24,7.0,POR,False,,2026-11-30
 Moreirense,Alexandre Duville-Parsemain,1283074,attackers,ST,Centre-Forward,FW,23,2003-05-27,9.0,MTQ,False,,2026-11-30
 Moreirense,Kiko Bondoso,1150871,attackers,"LW,RW,RM",Left Winger,FW,31,1995-11-17,10.0,POR,True,About a week,2026-11-30
-Moreirense,Landerson,1797925,attackers,"LW,RW",Left Winger,FW,19,2006-12-12,11.0,BRA,False,,2026-11-30
+Moreirense,Landerson,1797925,attackers,"LW,LM,RW",Left Winger,FW,19,2006-12-12,11.0,BRA,False,,2026-11-30
 Moreirense,Tiago Andrade,1418639,attackers,"LW,RW",Left Winger,FW,21,2005-10-21,19.0,POR,False,,2026-11-30
 Moreirense,Songa Chipyoka,1558824,attackers,LW,Left Winger,FW,22,2004-09-24,28.0,ZAM,False,,2026-11-30
 Moreirense,Dante Brito,2444668,attackers,,Centre-Forward,FW,18,2008-04-13,35.0,BRA,False,,2026-11-30
@@ -327,7 +327,7 @@ Famalicão,Marcos Peña,1477586,midfielders,CDM,Defensive Midfield,MF,21,2005-01
 Famalicão,Pedro Santos,1356599,midfielders,"CAM,CM",Attacking Midfield,MF,23,2003-02-10,10.0,POR,False,,2026-11-30
 Famalicão,Mathias De Amorim,1527142,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,21,2004-12-10,14.0,POR,False,,2026-11-30
 Famalicão,Paulo Moreira,1203521,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,26,2000-02-17,19.0,POR,False,,2026-11-30
-Famalicão,Tamás Szucs,1315571,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,21,2005-01-16,21.0,HUN,False,,2026-11-30
+Famalicão,Tamás Szucs,1315571,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,21,2005-01-16,21.0,HUN,True,Day to day,2026-11-30
 Famalicão,Mathis Jangéal,1819218,midfielders,CM,Central Midfield,MF,18,2008-06-24,24.0,FRA,False,,2026-11-30
 Famalicão,Sorriso,1257305,attackers,"LW,RW",Left Winger,FW,25,2001-02-23,7.0,BRA,False,,2026-11-30
 Famalicão,Umar Abubakar,1783963,attackers,ST,Centre-Forward,FW,20,2006-02-15,9.0,NGA,False,,2026-11-30
@@ -351,14 +351,14 @@ Nacional,Pedro Silva,2140899,defenders,,Centre-Back,DF,18,2008-11-21,55.0,POR,Fa
 Nacional,Deivison,1791597,defenders,RB,Right-Back,DF,20,2006-05-04,88.0,BRA,False,,2026-11-30
 Nacional,Josué,1568991,midfielders,CM,Central Midfield,MF,21,2005-04-25,,BRA,False,,2026-11-30
 Nacional,Matheus Dias,1380814,midfielders,"CM,CDM,CB",Central Midfield,MF,24,2002-05-09,6.0,BRA,False,,2026-11-30
-Nacional,Miguel Baeza,1088053,midfielders,"CM,CDM,RW,CAM",Central Midfield,MF,26,2000-03-27,8.0,ESP,False,,2026-11-30
+Nacional,Miguel Baeza,1088053,midfielders,"CM,CAM,CDM,RW",Central Midfield,MF,26,2000-03-27,8.0,ESP,False,,2026-11-30
 Nacional,Stavros Gavriel,1178054,midfielders,"RW,CAM",Right Winger,MF,24,2002-01-29,11.0,CYP,False,,2026-11-30
 Nacional,Chiheb Labidi,1242656,midfielders,"CM,CAM",Central Midfield,MF,25,2001-06-01,15.0,TUN,False,,2026-11-30
 Nacional,Matchoi,1069628,midfielders,CM,Central Midfield,MF,23,2003-04-10,20.0,POR,False,,2026-11-30
 Nacional,Filipe Soares,793256,midfielders,"CM,CDM",Central Midfield,MF,27,1999-05-20,22.0,POR,True,Early January 2027,2026-11-30
 Nacional,Mateus Iseppe,1804860,midfielders,CAM,Attacking Midfield,MF,20,2006-05-02,23.0,BRA,False,,2026-11-30
 Nacional,Joel da Silva,1393748,midfielders,CM,Central Midfield,MF,23,2003-02-11,26.0,POR,False,,2026-11-30
-Nacional,Liziero,902693,midfielders,"CM,CAM,CDM",Central Midfield,MF,28,1998-02-07,28.0,BRA,True,Day to day,2026-11-30
+Nacional,Liziero,902693,midfielders,"CM,CDM,CAM",Central Midfield,MF,28,1998-02-07,28.0,BRA,True,Day to day,2026-11-30
 Nacional,Martim Watts,1431813,midfielders,LW,Left Winger,MF,21,2005-07-14,30.0,POR,False,,2026-11-30
 Nacional,Danel Dongmo,1393659,midfielders,"CM,CDM",Central Midfield,MF,25,2001-01-31,31.0,CMR,False,,2026-11-30
 Nacional,Wesley,887683,midfielders,"RB,RM,RWB",Right-Back,MF,26,2000-03-13,52.0,BRA,False,,2026-11-30
@@ -398,7 +398,7 @@ Estrela,René Mitongo,1752161,attackers,ST,Centre-Forward,FW,18,2008-01-18,49.0,
 Estrela,Henrique Poniewas,1796175,attackers,,Centre-Forward,FW,20,2006-09-25,72.0,BRA,False,,2026-11-30
 Estrela,Alisson Jesus,1653548,attackers,,Centre-Forward,FW,21,2005-04-11,80.0,BRA,False,,2026-11-30
 Estrela,Beni Souza,1559610,attackers,LW,Left Winger,FW,23,2003-08-21,93.0,FRA,False,,2026-11-30
-Estrela,Abraham Marcus,1187131,attackers,RW,Right Winger,FW,26,2000-01-02,99.0,NGA,False,,2026-11-30
+Estrela,Abraham Marcus,1187131,attackers,"RW,RM",Right Winger,FW,26,2000-01-02,99.0,NGA,False,,2026-11-30
 Vit. Guimarães,Juan Diego Castillo,1477865,keepers,GK,Goalkeeper,GK,23,2003-01-13,22.0,COL,False,,2026-11-30
 Vit. Guimarães,Oliwier Zych,1117055,keepers,GK,Goalkeeper,GK,22,2004-06-28,48.0,POL,False,,2026-11-30
 Vit. Guimarães,Maga,1282445,defenders,RB,Right-Back,DF,24,2002-11-16,2.0,POR,False,,2026-11-30
@@ -499,14 +499,14 @@ Rio Ave,Simón García,1579303,defenders,CB,Centre-Back,DF,21,2005-01-11,3.0,COL
 Rio Ave,Nelson Abbey,1118906,defenders,"LB,CB",Left-Back,DF,23,2003-08-28,6.0,ENG,False,,2026-11-30
 Rio Ave,Julien Lomboto,1452500,defenders,CB,Centre-Back,DF,24,2002-05-13,13.0,FRA,False,,2026-11-30
 Rio Ave,Jakub Brabec,173899,defenders,CB,Centre-Back,DF,34,1992-08-06,14.0,CZE,False,,2026-11-30
-Rio Ave,Marios Vrousai,914964,defenders,"RB,LB,RM,LM",Right-Back,DF,28,1998-07-02,17.0,GRE,False,,2026-11-30
+Rio Ave,Marios Vrousai,914964,defenders,"RB,RM,LB,LM",Right-Back,DF,28,1998-07-02,17.0,GRE,False,,2026-11-30
 Rio Ave,João Tomé,1374504,defenders,"RB,RM",Right-Back,DF,23,2003-02-12,20.0,POR,False,,2026-11-30
 Rio Ave,Francisco Petrasso,1435030,defenders,CB,Centre-Back,DF,24,2002-01-28,23.0,ARG,False,,2026-11-30
 Rio Ave,Pedro Amaral,776584,defenders,"LB,LM,CB,RM",Left-Back,DF,29,1997-08-25,24.0,POR,False,,2026-11-30
 Rio Ave,Gustavo Mancha,1736561,defenders,CB,Centre-Back,DF,22,2004-07-25,39.0,BRA,False,,2026-11-30
 Rio Ave,Caike,1931556,defenders,,Centre-Back,DF,21,2005-05-14,60.0,BRA,False,,2026-11-30
 Rio Ave,Andreas-Richardos Ntoi,1403350,midfielders,"CDM,CM,CB,RB",Defensive Midfield,MF,23,2003-02-02,5.0,GRE,False,,2026-11-30
-Rio Ave,Ryan Guilherme,1254743,midfielders,CDM,Defensive Midfield,MF,23,2002-12-07,8.0,BRA,False,,2026-11-30
+Rio Ave,Ryan Guilherme,1254743,midfielders,"CDM,CM",Defensive Midfield,MF,23,2002-12-07,8.0,BRA,False,,2026-11-30
 Rio Ave,Brandon Aguilera,1021336,midfielders,CM,Central Midfield,MF,23,2003-06-28,10.0,CRC,False,,2026-11-30
 Rio Ave,Malik Sellouki,1230595,midfielders,"RM,CAM,ST,LM",Right Midfield,MF,26,2000-03-21,19.0,FRA,False,,2026-11-30
 Rio Ave,Tamás Nikitscher,1204394,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-11-03,44.0,HUN,False,,2026-11-30
@@ -514,13 +514,13 @@ Rio Ave,Giorgos Liavas,958222,midfielders,"CDM,RB,CM",Defensive Midfield,MF,25,2
 Rio Ave,Antoine Wenck,2131163,midfielders,,Central Midfield,MF,20,2006-06-30,70.0,SEN,False,,2026-11-30
 Rio Ave,Dijar Ferati,1640801,midfielders,LM,Left Midfield,MF,18,2008-09-24,75.0,ALB,False,,2026-11-30
 Rio Ave,Miguel Patricio,2131164,midfielders,CAM,Attacking Midfield,MF,19,2007-01-27,79.0,POR,False,,2026-11-30
-Rio Ave,Diogo Nascimento,1210508,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,24,2002-11-02,90.0,POR,False,,2026-11-30
+Rio Ave,Diogo Nascimento,1210508,midfielders,"CDM,CAM,CM",Defensive Midfield,MF,24,2002-11-02,90.0,POR,False,,2026-11-30
 Rio Ave,Diogo Bezerra,1693611,attackers,"RW,LW",Right Winger,FW,24,2002-07-16,7.0,BRA,False,,2026-11-30
 Rio Ave,Tamble Monteiro,1195295,attackers,ST,Centre-Forward,FW,26,2000-11-15,9.0,GNB,False,,2026-11-30
 Rio Ave,Jalen Blesa,1611573,attackers,"ST,CAM,LW",Centre-Forward,FW,25,2001-02-05,11.0,ESP,False,,2026-11-30
 Rio Ave,Radek Šiler,1621148,attackers,ST,Centre-Forward,FW,22,2004-09-10,21.0,CZE,False,,2026-11-30
 Rio Ave,Tobías Medina,1513342,attackers,CAM,Attacking Midfield,FW,22,2004-03-03,27.0,ARG,False,,2026-11-30
-Rio Ave,Roland Galcík,972080,attackers,RW,Right Winger,FW,25,2001-06-30,30.0,SVK,False,,2026-11-30
+Rio Ave,Roland Galcík,972080,attackers,"RW,LW",Right Winger,FW,25,2001-06-30,30.0,SVK,False,,2026-11-30
 Rio Ave,Samuel Alves,1927468,attackers,,Centre-Forward,FW,18,2008-03-30,67.0,BRA,False,,2026-11-30
 Rio Ave,Dario Špikić,1067806,attackers,"LW,RW",Left Winger,FW,27,1999-03-22,77.0,CRO,False,,2026-11-30
 Rio Ave,Sebastian Clemmensen,1513663,attackers,"RW,ST",Right Winger,FW,23,2003-09-01,80.0,DEN,False,,2026-11-30

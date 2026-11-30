@@ -20,7 +20,7 @@ Barcelona,Frenkie de Jong,638622,midfielders,"CDM,CM,CB",Defensive Midfield,MF,2
 Barcelona,Marc Bernal,1573126,midfielders,"CDM,CM",Defensive Midfield,MF,19,2007-05-26,22.0,ESP,True,Doubtful,2026-11-30
 Barcelona,Gabriel Jesus,576165,attackers,ST,Centre-Forward,FW,29,1997-04-03,9.0,BRA,False,,2026-11-30
 Barcelona,Lamine Yamal,1467236,attackers,RW,Right Winger,FW,19,2007-07-13,10.0,ESP,False,,2026-11-30
-Barcelona,Raphinha,696679,attackers,"LW,ST,CAM,RW,LM",Left Winger,FW,29,1996-12-14,11.0,BRA,False,,2026-11-30
+Barcelona,Raphinha,696679,attackers,"ST,LW,CAM,RW,LM",Centre-Forward,FW,29,1996-12-14,11.0,BRA,False,,2026-11-30
 Barcelona,Karim Adeyemi,959594,attackers,"CAM,RW,LW,ST",Attacking Midfield,FW,24,2002-01-18,14.0,GER,False,,2026-11-30
 Barcelona,Anthony Gordon,906937,attackers,"LW,ST",Left Winger,FW,25,2001-02-24,17.0,ENG,False,,2026-11-30
 Barcelona,Roony Bardghji,1315475,attackers,RW,Right Winger,FW,21,2005-11-15,19.0,SWE,True,Late February 2027,2026-11-30
@@ -40,10 +40,10 @@ Atlético Madrid,Rodrigo Mendoza,1419969,midfielders,"CM,CDM,CAM,LM",Central Mid
 Atlético Madrid,Johnny Cardoso,1173678,midfielders,"CM,CDM",Central Midfield,MF,25,2001-09-20,5.0,USA,False,,2026-11-30
 Atlético Madrid,Koke,184533,midfielders,"CM,CDM",Central Midfield,MF,34,1992-01-08,6.0,ESP,False,,2026-11-30
 Atlético Madrid,Pablo Barrios,1338192,midfielders,"CM,CDM",Central Midfield,MF,23,2003-06-15,8.0,ESP,False,,2026-11-30
-Atlético Madrid,Álex Baena,942372,midfielders,"LM,LW,CAM,ST,CM,RM",Left Midfield,MF,25,2001-07-20,10.0,ESP,False,,2026-11-30
+Atlético Madrid,Álex Baena,942372,midfielders,"LM,LW,CAM,ST,RM,CM",Left Midfield,MF,25,2001-07-20,10.0,ESP,False,,2026-11-30
 Atlético Madrid,Ademola Lookman,690516,midfielders,"LM,CAM,ST,LW",Left Midfield,MF,29,1997-10-20,11.0,NGA,True,Early January 2027,2026-11-30
 Atlético Madrid,Giuliano Simeone,1226147,midfielders,"RM,RWB,RW",Right Midfield,MF,23,2002-12-18,20.0,ARG,False,,2026-11-30
-Atlético Madrid,Alejandro Grimaldo,288406,midfielders,"LWB,LB",Left-Back,MF,31,1995-09-20,22.0,ESP,False,,2026-11-30
+Atlético Madrid,Alejandro Grimaldo,288406,midfielders,"LWB,LB,LM",Left-Back,MF,31,1995-09-20,22.0,ESP,False,,2026-11-30
 Atlético Madrid,Morten Hjulmand,950199,midfielders,"CDM,CM",Defensive Midfield,MF,27,1999-06-25,23.0,DEN,False,,2026-11-30
 Atlético Madrid,Lee Kang-In,940976,attackers,"ST,RW,CAM,RM,CM",Centre-Forward,FW,25,2001-02-19,7.0,KOR,False,,2026-11-30
 Atlético Madrid,Alexander Sørloth,440330,attackers,"ST,RW",Centre-Forward,FW,30,1995-12-05,9.0,NOR,True,About 1-2 weeks,2026-11-30
@@ -57,17 +57,17 @@ Real Madrid,Éder Militão,844415,defenders,CB,Centre-Back,DF,28,1998-01-18,3.0,
 Real Madrid,Dean Huijsen,1367619,defenders,CB,Centre-Back,DF,21,2005-04-14,4.0,ESP,False,,2026-11-30
 Real Madrid,Trent Alexander-Arnold,760712,defenders,RB,Right-Back,DF,28,1998-10-07,12.0,ENG,True,A few days,2026-11-30
 Real Madrid,Ibrahima Konaté,820140,defenders,CB,Centre-Back,DF,27,1999-05-25,16.0,FRA,False,,2026-11-30
-Real Madrid,Marc Cucurella,873289,defenders,"LB,LWB",Left-Back,DF,28,1998-07-22,17.0,ESP,False,,2026-11-30
+Real Madrid,Marc Cucurella,873289,defenders,"LB,LM,LWB",Left-Back,DF,28,1998-07-22,17.0,ESP,False,,2026-11-30
 Real Madrid,Álvaro Carreras,1190025,defenders,"LB,CB",Left-Back,DF,23,2003-03-23,18.0,ESP,False,,2026-11-30
 Real Madrid,Antonio Rüdiger,276738,defenders,CB,Centre-Back,DF,33,1993-03-03,22.0,GER,False,,2026-11-30
 Real Madrid,Ferland Mendy,623537,defenders,LB,Left-Back,DF,31,1995-06-08,23.0,FRA,False,,2026-11-30
 Real Madrid,Denzel Dumfries,593118,defenders,"RB,RM",Right-Back,DF,30,1996-04-18,24.0,NED,False,,2026-11-30
 Real Madrid,Jude Bellingham,1077894,midfielders,"CAM,CM,LM",Attacking Midfield,MF,23,2003-06-29,5.0,ENG,False,,2026-11-30
 Real Madrid,Eduardo Camavinga,1015185,midfielders,"CDM,CM,LM,LB",Defensive Midfield,MF,24,2002-11-10,6.0,FRA,False,,2026-11-30
-Real Madrid,Federico Valverde,743533,midfielders,"RM,RB,CDM,CM,RW,CAM",Right Midfield,MF,28,1998-07-22,8.0,URU,False,,2026-11-30
+Real Madrid,Federico Valverde,743533,midfielders,"RB,RM,CDM,CM,RW,CAM",Right-Back,MF,28,1998-07-22,8.0,URU,False,,2026-11-30
 Real Madrid,Rodrygo,895362,midfielders,"RM,RW",Right Midfield,MF,25,2001-01-09,11.0,BRA,True,Early January 2027,2026-11-30
 Real Madrid,Aurélien Tchouaméni,914458,midfielders,"CM,CDM",Central Midfield,MF,26,2000-01-27,14.0,FRA,False,,2026-11-30
-Real Madrid,Arda Güler,1253890,midfielders,"CAM,RW,CM,LM,RM,ST,CDM",Attacking Midfield,MF,21,2005-02-25,15.0,TUR,False,,2026-11-30
+Real Madrid,Arda Güler,1253890,midfielders,"CAM,RW,CM,LM,CDM,RM,ST",Attacking Midfield,MF,21,2005-02-25,15.0,TUR,False,,2026-11-30
 Real Madrid,Bernardo Silva,488139,midfielders,"CDM,CAM,CM,RW",Defensive Midfield,MF,32,1994-08-10,20.0,POR,False,,2026-11-30
 Real Madrid,Vinícius Júnior,846033,attackers,"LW,ST",Left Winger,FW,26,2000-07-12,7.0,BRA,False,,2026-11-30
 Real Madrid,Endrick,1406729,attackers,"RW,ST",Right Winger,FW,20,2006-07-21,9.0,BRA,True,About 1-2 weeks,2026-11-30
@@ -89,12 +89,12 @@ Real Betis,Aitor Ruibal,676533,defenders,"RB,LW,ST",Right-Back,DF,30,1996-03-22,
 Real Betis,Facundo Bernal,1436133,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-08-21,6.0,URU,False,,2026-11-30
 Real Betis,Pablo Fornals,683450,midfielders,"CAM,CDM,CM,RW",Attacking Midfield,MF,30,1996-02-22,8.0,ESP,False,,2026-11-30
 Real Betis,Iker Losada,1082930,midfielders,"LW,CM,LM",Left Winger,MF,25,2001-08-01,14.0,ESP,False,,2026-11-30
-Real Betis,Álvaro Fidalgo,895954,midfielders,"CM,CAM,CDM",Central Midfield,MF,29,1997-04-09,15.0,MEX,False,,2026-11-30
+Real Betis,Álvaro Fidalgo,895954,midfielders,"CM,CAM",Central Midfield,MF,29,1997-04-09,15.0,MEX,False,,2026-11-30
 Real Betis,Nelson Deossa,1315711,midfielders,"CDM,CM,CAM,ST",Defensive Midfield,MF,26,2000-02-06,18.0,COL,False,,2026-11-30
 Real Betis,Giovani Lo Celso,604126,midfielders,"CM,RW,CAM",Central Midfield,MF,30,1996-04-09,20.0,ARG,True,Mid December 2026,2026-11-30
 Real Betis,Marc Roca,640220,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-11-26,21.0,ESP,False,,2026-11-30
 Real Betis,Isco,191315,midfielders,CAM,Attacking Midfield,MF,34,1992-04-21,22.0,ESP,False,,2026-11-30
-Real Betis,Dani Ceballos,531629,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-08-07,25.0,ESP,True,Early December 2026,2026-11-30
+Real Betis,Dani Ceballos,531629,midfielders,"CDM,CM",Defensive Midfield,MF,30,1996-08-07,25.0,ESP,True,Mid December 2026,2026-11-30
 Real Betis,Antony,967622,attackers,"RW,RM",Right Winger,FW,26,2000-02-24,7.0,BRA,False,,2026-11-30
 Real Betis,Juan Hernández,852071,attackers,ST,Centre-Forward,FW,27,1999-04-20,9.0,COL,False,,2026-11-30
 Real Betis,Abdessamad Ezzalzouli,1209399,attackers,"LW,LM",Left Winger,FW,24,2001-12-17,10.0,MAR,False,,2026-11-30
@@ -120,7 +120,7 @@ Sevilla,Chidera Ejuke,837270,midfielders,"RW,LM,RM",Right Winger,MF,28,1998-01-0
 Sevilla,Youssouf Fofana,954621,midfielders,"CM,CDM,CAM",Central Midfield,MF,27,1999-01-10,24.0,FRA,False,,2026-11-30
 Sevilla,Alfon González,926643,attackers,"LM,LW",Left Midfield,FW,27,1999-05-04,7.0,ESP,True,Out for season,2026-11-30
 Sevilla,Robbie Ure,1399218,attackers,ST,Centre-Forward,FW,22,2004-02-26,9.0,SCO,False,,2026-11-30
-Sevilla,Rubén Vargas,860752,attackers,"LW,RW,RM,CAM",Left Winger,FW,28,1998-08-05,11.0,SUI,False,,2026-11-30
+Sevilla,Rubén Vargas,860752,attackers,"LW,RW,RM",Left Winger,FW,28,1998-08-05,11.0,SUI,False,,2026-11-30
 Sevilla,Isaac Romero,1130991,attackers,"ST,CAM",Centre-Forward,FW,26,2000-05-18,16.0,ESP,False,,2026-11-30
 Sevilla,Lucas Stassin,1398377,attackers,ST,Centre-Forward,FW,22,2004-11-29,19.0,BEL,False,,2026-11-30
 Sevilla,Félix Correia,942358,attackers,"LW,LM,RW",Left Winger,FW,25,2001-01-22,20.0,POR,False,,2026-11-30
@@ -133,13 +133,13 @@ Real Sociedad,Jon Martín,1523234,defenders,CB,Centre-Back,DF,20,2006-04-23,6.0,
 Real Sociedad,Jon Pacheco,1112072,defenders,CB,Centre-Back,DF,25,2001-01-08,16.0,ESP,False,,2026-11-30
 Real Sociedad,Sergio Gómez,844477,defenders,LB,Left-Back,DF,26,2000-09-04,17.0,ESP,False,,2026-11-30
 Real Sociedad,Mamadou Sarr,1426170,defenders,CB,Centre-Back,DF,21,2005-08-29,19.0,SEN,False,,2026-11-30
-Real Sociedad,Álvaro Odriozola,636570,defenders,RB,Right-Back,DF,30,1995-12-14,20.0,ESP,True,Early December 2026,2026-11-30
+Real Sociedad,Álvaro Odriozola,636570,defenders,RB,Right-Back,DF,30,1995-12-14,20.0,ESP,True,Mid December 2026,2026-11-30
 Real Sociedad,Héctor Fort,1490110,defenders,"RB,RM,RWB",Right-Back,DF,20,2006-08-02,22.0,ESP,False,,2026-11-30
 Real Sociedad,Jon Gorrotxategi,1323827,midfielders,"CM,CDM",Central Midfield,MF,24,2002-09-02,4.0,ESP,False,,2026-11-30
 Real Sociedad,Beñat Turrientes,1210647,midfielders,"CDM,CM",Defensive Midfield,MF,24,2002-01-31,8.0,ESP,False,,2026-11-30
-Real Sociedad,Gonçalo Guedes,536455,midfielders,"LM,LW,RM,ST",Left Midfield,MF,30,1996-11-29,11.0,POR,False,,2026-11-30
+Real Sociedad,Gonçalo Guedes,536455,midfielders,"LM,LW,RM,RW",Left Midfield,MF,30,1996-11-29,11.0,POR,False,,2026-11-30
 Real Sociedad,Carlos Soler,708890,midfielders,"CM,CDM,CAM,ST",Central Midfield,MF,29,1997-01-02,18.0,ESP,False,,2026-11-30
-Real Sociedad,Yangel Herrera,730901,midfielders,"CM,CDM",Central Midfield,MF,28,1998-01-07,21.0,VEN,True,Early December 2026,2026-11-30
+Real Sociedad,Yangel Herrera,730901,midfielders,"CM,CDM",Central Midfield,MF,28,1998-01-07,21.0,VEN,True,Mid December 2026,2026-11-30
 Real Sociedad,Luka Sučić,959597,midfielders,"CAM,ST,RM,RW",Attacking Midfield,MF,24,2002-09-08,24.0,CRO,False,,2026-11-30
 Real Sociedad,Ander Barrenetxea,1002618,attackers,"LW,LM,RW,RM",Left Winger,FW,24,2001-12-27,7.0,ESP,True,Out for season,2026-11-30
 Real Sociedad,Orri Óskarsson,1097229,attackers,ST,Centre-Forward,FW,22,2004-08-29,9.0,ISL,False,,2026-11-30
@@ -162,7 +162,7 @@ Racing Santander,Íñigo Sainz-Maza,1168852,midfielders,"CDM,CM",Defensive Midfi
 Racing Santander,André Almeida,777028,midfielders,"CAM,CM,LM",Attacking Midfield,MF,26,2000-05-30,8.0,POR,False,,2026-11-30
 Racing Santander,Maguette Gueye,1363232,midfielders,CDM,Defensive Midfield,MF,23,2002-12-30,14.0,SEN,True,Late December 2026,2026-11-30
 Racing Santander,Matteo Prati,1396089,midfielders,"CDM,CM",Defensive Midfield,MF,22,2003-12-28,18.0,ITA,False,,2026-11-30
-Racing Santander,Sergio Canales,150649,midfielders,"CAM,RW,ST",Attacking Midfield,MF,35,1991-02-16,20.0,ESP,False,,2026-11-30
+Racing Santander,Sergio Canales,150649,midfielders,"CAM,RW",Attacking Midfield,MF,35,1991-02-16,20.0,ESP,False,,2026-11-30
 Racing Santander,Iván Martín,967871,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,27,1999-02-14,23.0,ESP,False,,2026-11-30
 Racing Santander,Giorgi Guliashvili,1065640,attackers,ST,Centre-Forward,FW,25,2001-09-05,7.0,GEO,False,,2026-11-30
 Racing Santander,Juan Carlos Arana,1225417,attackers,ST,Centre-Forward,FW,26,2000-02-08,9.0,ESP,False,,2026-11-30
@@ -181,7 +181,7 @@ Athletic Club,Jesús Areso,1037537,defenders,RB,Right-Back,DF,27,1999-07-02,12.0
 Athletic Club,Unai Eguiluz,1425770,defenders,CB,Centre-Back,DF,24,2002-03-19,13.0,ESP,True,Mid January 2027,2026-11-30
 Athletic Club,Aymeric Laporte,411617,defenders,CB,Centre-Back,DF,32,1994-05-27,14.0,ESP,False,,2026-11-30
 Athletic Club,Hugo Rincón,1427819,defenders,RB,Right-Back,DF,23,2003-01-27,15.0,ESP,False,,2026-11-30
-Athletic Club,Yuri Berchiche,80295,defenders,"LB,CB",Left-Back,DF,36,1990-02-10,17.0,ESP,False,,2026-11-30
+Athletic Club,Yuri Berchiche,80295,defenders,"LB,CB",Left-Back,DF,36,1990-02-10,17.0,ESP,True,Doubtful,2026-11-30
 Athletic Club,Beñat Prados,1229176,midfielders,CDM,Defensive Midfield,MF,25,2001-02-08,6.0,ESP,False,,2026-11-30
 Athletic Club,Oihan Sancet,950545,midfielders,CAM,Attacking Midfield,MF,26,2000-04-25,8.0,ESP,False,,2026-11-30
 Athletic Club,Iñigo Ruiz de Galarreta,282462,midfielders,CDM,Defensive Midfield,MF,33,1993-08-06,16.0,ESP,False,,2026-11-30
@@ -192,11 +192,11 @@ Athletic Club,Álvaro Djaló,1355668,midfielders,"CAM,LM",Attacking Midfield,MF,
 Athletic Club,Peio Canales,1585726,midfielders,"CAM,CDM",Attacking Midfield,MF,21,2005-01-17,28.0,ESP,False,,2026-11-30
 Athletic Club,Alex Berenguer,574629,attackers,"RW,LW,CAM",Right Winger,FW,31,1995-07-04,7.0,ESP,False,,2026-11-30
 Athletic Club,Iñaki Williams,604105,attackers,"RW,ST,LW",Right Winger,FW,32,1994-06-15,9.0,GHA,False,,2026-11-30
-Athletic Club,Nico Williams,1202110,attackers,"LW,LM",Left Winger,FW,24,2002-07-12,10.0,ESP,False,,2026-11-30
+Athletic Club,Nico Williams,1202110,attackers,LW,Left Winger,FW,24,2002-07-12,10.0,ESP,False,,2026-11-30
 Athletic Club,Gorka Guruzeta,711231,attackers,"ST,CAM",Centre-Forward,FW,30,1996-09-12,11.0,ESP,True,Out for season,2026-11-30
-Athletic Club,Maroan Sannadi,1425206,attackers,ST,Centre-Forward,FW,25,2001-02-01,21.0,MAR,True,Early December 2026,2026-11-30
+Athletic Club,Maroan Sannadi,1425206,attackers,ST,Centre-Forward,FW,25,2001-02-01,21.0,MAR,True,Mid December 2026,2026-11-30
 Athletic Club,Nico Serrano,1203614,attackers,RW,Right Winger,FW,23,2003-03-05,22.0,ESP,False,,2026-11-30
-Athletic Club,Robert Navarro,1011117,attackers,"RW,LW,CAM",Right Winger,FW,24,2002-04-12,23.0,ESP,False,,2026-11-30
+Athletic Club,Robert Navarro,1011117,attackers,"LW,RW,CAM",Left Winger,FW,24,2002-04-12,23.0,ESP,False,,2026-11-30
 Alavés,Antonio Sivera,530468,keepers,GK,Goalkeeper,GK,30,1996-08-11,1.0,ESP,False,,2026-11-30
 Alavés,Adrián Rodríguez,1136937,keepers,GK,Goalkeeper,GK,25,2000-12-12,13.0,ARG,False,,2026-11-30
 Alavés,Nicolás Valentini,1249665,defenders,CB,Centre-Back,DF,25,2001-04-06,2.0,ARG,False,,2026-11-30
@@ -209,13 +209,13 @@ Alavés,Jonny Otto,360918,defenders,"CB,RB,LB",Centre-Back,DF,32,1994-03-03,17.0
 Alavés,Carlos Protesoni,799914,defenders,"CB,CM",Centre-Back,DF,28,1998-03-30,23.0,URU,True,About 1-2 weeks,2026-11-30
 Alavés,Denis Suárez,282281,midfielders,"CM,CAM",Central Midfield,MF,32,1994-01-06,4.0,ESP,False,,2026-11-30
 Alavés,Ander Guevara,873827,midfielders,CM,Central Midfield,MF,29,1997-07-07,6.0,ESP,False,,2026-11-30
-Alavés,Ángel Pérez,1563022,midfielders,"RM,RWB,RW,RB",Right Midfield,MF,24,2002-06-08,7.0,ESP,False,,2026-11-30
+Alavés,Ángel Pérez,1563022,midfielders,"RM,RWB,RW",Right Midfield,MF,24,2002-06-08,7.0,ESP,False,,2026-11-30
 Alavés,Antonio Blanco,845998,midfielders,"CM,CDM",Central Midfield,MF,26,2000-07-23,8.0,ESP,False,,2026-11-30
 Alavés,Carles Aleñá,637756,midfielders,"LM,CM,LW",Left Midfield,MF,28,1998-01-05,10.0,ESP,False,,2026-11-30
 Alavés,Mikel Rodríguez,1426189,midfielders,"CM,LM,CDM,LW,CAM",Central Midfield,MF,24,2002-04-03,18.0,ESP,True,Out for season,2026-11-30
 Alavés,Pablo Ibáñez,1238154,midfielders,"CM,CAM",Central Midfield,MF,28,1998-09-20,19.0,ESP,False,,2026-11-30
 Alavés,Abderrahman Rebbach,1200941,midfielders,"LM,LWB,LW",Left Midfield,MF,28,1998-08-11,21.0,ALG,False,,2026-11-30
-Alavés,Selu Diallo,1431307,midfielders,"CDM,CM,CAM,ST",Defensive Midfield,MF,23,2003-10-01,24.0,GUI,False,,2026-11-30
+Alavés,Selu Diallo,1431307,midfielders,"CDM,CAM,CM,ST",Defensive Midfield,MF,23,2003-10-01,24.0,GUI,False,,2026-11-30
 Alavés,Mariano Díaz,518525,attackers,ST,Centre-Forward,FW,33,1993-08-01,9.0,DOM,False,,2026-11-30
 Alavés,Toni Martínez,640123,attackers,ST,Centre-Forward,FW,29,1997-06-30,11.0,ESP,False,,2026-11-30
 Alavés,Lucas Boyé,561164,attackers,ST,Centre-Forward,FW,30,1996-02-28,15.0,ARG,False,,2026-11-30
@@ -227,12 +227,12 @@ Villarreal,Péter Gulácsi,151001,keepers,GK,Goalkeeper,GK,36,1990-05-06,25.0,HU
 Villarreal,Logan Costa,922877,defenders,CB,Centre-Back,DF,25,2001-04-01,2.0,CPV,False,,2026-11-30
 Villarreal,Alex Freeman,1338696,defenders,"RB,CB",Right-Back,DF,22,2004-08-09,3.0,USA,False,,2026-11-30
 Villarreal,Pau Navarro,1531887,defenders,"CB,RB",Centre-Back,DF,21,2005-04-25,6.0,ESP,False,,2026-11-30
-Villarreal,Juan Foyth,833219,defenders,CB,Centre-Back,DF,28,1998-01-12,8.0,ARG,False,,2026-11-30
-Villarreal,Renato Veiga,1343750,defenders,CB,Centre-Back,DF,23,2003-07-29,12.0,POR,False,,2026-11-30
+Villarreal,Juan Foyth,833219,defenders,CB,Centre-Back,DF,28,1998-01-12,8.0,ARG,True,Back in training,2026-11-30
+Villarreal,Renato Veiga,1343750,defenders,CB,Centre-Back,DF,23,2003-07-29,12.0,POR,True,Late December 2026,2026-11-30
 Villarreal,Santiago Mouriño,1407468,defenders,"RB,CB",Right-Back,DF,24,2002-02-13,15.0,URU,False,,2026-11-30
 Villarreal,Carlos Romero,1395964,defenders,LB,Left-Back,DF,25,2001-10-29,20.0,ESP,False,,2026-11-30
 Villarreal,Sergi Cardona,1059657,defenders,LB,Left-Back,DF,27,1999-07-08,23.0,ESP,False,,2026-11-30
-Villarreal,Alassane Diatta,1695966,midfielders,LM,Left Midfield,MF,21,2005-05-14,5.0,SEN,True,Early December 2026,2026-11-30
+Villarreal,Alassane Diatta,1695966,midfielders,LM,Left Midfield,MF,21,2005-05-14,5.0,SEN,True,Mid December 2026,2026-11-30
 Villarreal,Alberto Moleiro,1184694,midfielders,"LM,CAM,ST,LW",Left Midfield,MF,23,2003-09-30,10.0,ESP,False,,2026-11-30
 Villarreal,Santi Comesaña,671865,midfielders,"CM,CDM",Central Midfield,MF,30,1996-10-05,14.0,ESP,False,,2026-11-30
 Villarreal,Carlos Maciá,1841906,midfielders,"CM,CDM",Central Midfield,MF,18,2008-09-01,16.0,ESP,False,,2026-11-30
@@ -242,8 +242,8 @@ Villarreal,Nicolas Pépé,575735,midfielders,"RM,ST,RW,CAM",Right Midfield,MF,31
 Villarreal,Nathan Saliba,1216798,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,22,2004-02-07,24.0,CAN,True,Early January 2027,2026-11-30
 Villarreal,Gerard Moreno,246438,attackers,ST,Centre-Forward,FW,34,1992-04-07,7.0,ESP,False,,2026-11-30
 Villarreal,Georges Mikautadze,1117069,attackers,ST,Centre-Forward,FW,26,2000-10-31,9.0,GEO,False,,2026-11-30
-Villarreal,Ilias Akhomach,1311915,attackers,"RW,RM",Right Winger,FW,22,2004-04-16,11.0,MAR,False,,2026-11-30
-Villarreal,Tani Oluwaseyi,1338740,attackers,"ST,LM,LW",Centre-Forward,FW,26,2000-05-15,21.0,CAN,False,,2026-11-30
+Villarreal,Ilias Akhomach,1311915,attackers,"RW,RM",Right Winger,FW,22,2004-04-16,11.0,MAR,True,Back in training,2026-11-30
+Villarreal,Tani Oluwaseyi,1338740,attackers,"ST,LW,LM",Centre-Forward,FW,26,2000-05-15,21.0,CAN,False,,2026-11-30
 Villarreal,Ayoze Pérez,479020,attackers,ST,Centre-Forward,FW,33,1993-07-29,22.0,ESP,False,,2026-11-30
 Osasuna,Sergio Herrera,683762,keepers,GK,Goalkeeper,GK,33,1993-06-05,1.0,ESP,False,,2026-11-30
 Osasuna,Aitor Fernández,213471,keepers,GK,Goalkeeper,GK,35,1991-05-03,13.0,ESP,True,Late December 2026,2026-11-30
@@ -251,7 +251,7 @@ Osasuna,Jorge Herrando,1098365,defenders,CB,Centre-Back,DF,25,2001-02-28,5.0,ESP
 Osasuna,Diego Rico,488718,defenders,"LB,LWB",Left-Back,DF,33,1993-02-23,15.0,ESP,False,,2026-11-30
 Osasuna,Valentin Rosier,763970,defenders,RB,Right-Back,DF,30,1996-08-19,19.0,FRA,False,,2026-11-30
 Osasuna,Flavien Boyomo,1187734,defenders,CB,Centre-Back,DF,25,2001-10-07,22.0,CMR,False,,2026-11-30
-Osasuna,Abel Bretones,1323398,defenders,"LB,LWB,LM",Left-Back,DF,26,2000-08-21,23.0,ESP,True,About 1-2 weeks,2026-11-30
+Osasuna,Abel Bretones,1323398,defenders,"LB,LWB",Left-Back,DF,26,2000-08-21,23.0,ESP,True,About 1-2 weeks,2026-11-30
 Osasuna,Alejandro Catena,814663,defenders,CB,Centre-Back,DF,32,1994-10-28,24.0,ESP,False,,2026-11-30
 Osasuna,Iñigo Arguibide,1614872,defenders,"RB,RWB",Right-Back,DF,21,2005-04-19,27.0,ESP,False,,2026-11-30
 Osasuna,Asier Osambela,1431121,defenders,CB,Centre-Back,DF,22,2004-10-30,29.0,ESP,False,,2026-11-30
@@ -259,8 +259,8 @@ Osasuna,Rockson Yeboah,1603025,defenders,CB,Centre-Back,DF,22,2004-08-02,48.0,GH
 Osasuna,Lucas Torró,303879,midfielders,"CDM,CM",Defensive Midfield,MF,32,1994-07-19,6.0,ESP,False,,2026-11-30
 Osasuna,Jon Moncayola,921825,midfielders,"CDM,CM",Defensive Midfield,MF,28,1998-05-13,7.0,ESP,False,,2026-11-30
 Osasuna,Iker Muñoz,1323863,midfielders,"CDM,CM",Defensive Midfield,MF,24,2002-09-05,8.0,ESP,False,,2026-11-30
-Osasuna,Aimar Oroz,1054786,midfielders,"CAM,CM,ST",Attacking Midfield,MF,25,2001-11-27,10.0,ESP,False,,2026-11-30
-Osasuna,Moi Gómez,262592,midfielders,"CM,CAM,CDM,LM,LW",Central Midfield,MF,32,1994-06-23,16.0,ESP,False,,2026-11-30
+Osasuna,Aimar Oroz,1054786,midfielders,"CAM,ST",Attacking Midfield,MF,25,2001-11-27,10.0,ESP,False,,2026-11-30
+Osasuna,Moi Gómez,262592,midfielders,"CM,CDM,CAM,LM,LW",Central Midfield,MF,32,1994-06-23,16.0,ESP,False,,2026-11-30
 Osasuna,Raúl García,1094778,attackers,ST,Centre-Forward,FW,26,2000-11-03,9.0,ESP,False,,2026-11-30
 Osasuna,Enrique Barja,574624,attackers,"LW,LM",Left Winger,FW,29,1997-04-01,11.0,ESP,False,,2026-11-30
 Osasuna,Rubén García,384413,attackers,"RW,RM,CAM",Right Winger,FW,33,1993-07-14,14.0,ESP,False,,2026-11-30
@@ -278,7 +278,7 @@ Espanyol,Unai Núñez,805352,defenders,"CB,RB",Centre-Back,DF,29,1997-01-30,14.0
 Espanyol,Vanja Drkušić,955204,defenders,"CB,RB",Centre-Back,DF,27,1999-10-30,16.0,SVN,False,,2026-11-30
 Espanyol,Roger Hinojo,1727689,defenders,LB,Left-Back,DF,21,2005-02-21,21.0,ESP,False,,2026-11-30
 Espanyol,Omar El Hilali,1208708,defenders,"RB,RWB,CB",Right-Back,DF,23,2003-09-12,23.0,MAR,False,,2026-11-30
-Espanyol,Urko González,1187767,midfielders,"CM,CDM",Central Midfield,MF,25,2001-03-20,4.0,ESP,True,Early December 2026,2026-11-30
+Espanyol,Urko González,1187767,midfielders,"CM,CDM",Central Midfield,MF,25,2001-03-20,4.0,ESP,True,Mid December 2026,2026-11-30
 Espanyol,Edu Expósito,837089,midfielders,"CDM,CM,CAM,ST",Defensive Midfield,MF,30,1996-08-01,8.0,ESP,False,,2026-11-30
 Espanyol,Pol Lozano,750031,midfielders,"CM,CDM",Central Midfield,MF,27,1999-10-06,10.0,ESP,False,,2026-11-30
 Espanyol,Jofre Carreras,1184777,midfielders,RM,Right Midfield,MF,25,2001-06-17,17.0,ESP,False,,2026-11-30
@@ -300,7 +300,7 @@ Deportivo A Coruña,Adrià Altimira,1256478,defenders,"RB,RM,RWB,RW",Right-Back,
 Deportivo A Coruña,Arnau Comas,1120002,defenders,CB,Centre-Back,DF,26,2000-04-11,3.0,ESP,False,,2026-11-30
 Deportivo A Coruña,Lucas Noubi,1332025,defenders,"CB,RB",Centre-Back,DF,21,2005-01-15,4.0,BEL,False,,2026-11-30
 Deportivo A Coruña,Dani Barcia,1372810,defenders,CB,Centre-Back,DF,23,2003-01-19,5.0,ESP,False,,2026-11-30
-Deportivo A Coruña,Giacomo Quagliata,1077977,defenders,"LB,LWB,LM",Left-Back,DF,26,2000-02-19,12.0,ITA,False,,2026-11-30
+Deportivo A Coruña,Giacomo Quagliata,1077977,defenders,"LB,LWB",Left-Back,DF,26,2000-02-19,12.0,ITA,False,,2026-11-30
 Deportivo A Coruña,Miguel Loureiro,800891,defenders,"CB,RB",Centre-Back,DF,30,1996-11-21,15.0,ESP,False,,2026-11-30
 Deportivo A Coruña,Angeliño,603537,defenders,LB,Left-Back,DF,29,1997-01-04,17.0,ESP,False,,2026-11-30
 Deportivo A Coruña,José Giménez,474589,defenders,CB,Centre-Back,DF,31,1995-01-20,20.0,URU,False,,2026-11-30
@@ -311,7 +311,7 @@ Deportivo A Coruña,Diego Villares,988178,midfielders,"CM,CDM",Central Midfield,
 Deportivo A Coruña,Riki Rodríguez,970566,midfielders,"CM,CDM,LM",Central Midfield,MF,29,1997-09-25,14.0,ESP,False,,2026-11-30
 Deportivo A Coruña,Lorenzo Amatucci,1425989,midfielders,"CM,CDM",Central Midfield,MF,22,2004-02-05,16.0,ITA,False,,2026-11-30
 Deportivo A Coruña,Luismi Cruz,1204447,midfielders,"LM,RM,ST,CAM,RW,RWB",Left Midfield,MF,25,2001-05-23,19.0,ESP,False,,2026-11-30
-Deportivo A Coruña,Mario Soriano,1050828,midfielders,"CM,CDM,ST,LM,CAM,RM",Central Midfield,MF,24,2002-04-22,21.0,ESP,False,,2026-11-30
+Deportivo A Coruña,Mario Soriano,1050828,midfielders,"CM,CDM,ST,LM,CAM",Central Midfield,MF,24,2002-04-22,21.0,ESP,False,,2026-11-30
 Deportivo A Coruña,Pierre-Emerick Aubameyang,150565,attackers,ST,Centre-Forward,FW,37,1989-06-18,7.0,GAB,False,,2026-11-30
 Deportivo A Coruña,Zakaria Eddahchouri,1029029,attackers,ST,Centre-Forward,FW,26,2000-05-11,9.0,NED,False,,2026-11-30
 Deportivo A Coruña,Yeremay Hernández,1319204,attackers,"ST,LW,LM",Centre-Forward,FW,23,2002-12-10,10.0,ESP,False,,2026-11-30
@@ -385,14 +385,14 @@ Valencia,Arnau Martínez,1194892,defenders,"RB,LB,CB,CDM",Right-Back,DF,23,2003-
 Valencia,Pablo Maffeo,673356,defenders,"RB,RWB",Right-Back,DF,29,1997-07-12,24.0,ARG,False,,2026-11-30
 Valencia,Iker Córdoba,1637860,defenders,CB,Centre-Back,DF,21,2005-11-11,36.0,ESP,False,,2026-11-30
 Valencia,Guido Rodríguez,586768,midfielders,"CM,CDM",Central Midfield,MF,32,1994-04-12,2.0,ARG,False,,2026-11-30
-Valencia,Javier Guerra,1284429,midfielders,"ST,CM,CAM,CDM,LM",Centre-Forward,MF,23,2003-05-13,8.0,ESP,False,,2026-11-30
+Valencia,Javier Guerra,1284429,midfielders,"CM,ST,CDM,CAM,LM",Central Midfield,MF,23,2003-05-13,8.0,ESP,False,,2026-11-30
 Valencia,Harvey Elliott,963964,midfielders,CAM,Attacking Midfield,MF,23,2003-04-04,10.0,ENG,False,,2026-11-30
-Valencia,Luis Rioja,638070,midfielders,"RM,LM,RW",Right Midfield,MF,33,1993-10-16,11.0,ESP,False,,2026-11-30
+Valencia,Luis Rioja,638070,midfielders,"RM,LM,RW,LW,RWB",Right Midfield,MF,33,1993-10-16,11.0,ESP,False,,2026-11-30
 Valencia,Aliou Dieng,723148,midfielders,"CM,CDM,RW",Central Midfield,MF,29,1997-10-16,15.0,MLI,False,,2026-11-30
 Valencia,Pepelu,673689,midfielders,"CM,CB,CDM",Central Midfield,MF,28,1998-08-11,18.0,ESP,False,,2026-11-30
 Valencia,Dani Raba,784246,midfielders,RM,Right Midfield,MF,31,1995-10-29,19.0,ESP,False,,2026-11-30
 Valencia,Filip Ugrinic,800615,midfielders,"CM,CAM",Central Midfield,MF,27,1999-01-05,23.0,SUI,False,,2026-11-30
-Valencia,Ryunosuke Sato,1611149,midfielders,"ST,LM,RM,LWB",Centre-Forward,MF,20,2006-10-16,39.0,JPN,False,,2026-11-30
+Valencia,Ryunosuke Sato,1611149,midfielders,"ST,LM,RM",Centre-Forward,MF,20,2006-10-16,39.0,JPN,False,,2026-11-30
 Valencia,Sergi Canós,673937,attackers,"LW,LM",Left Winger,FW,29,1997-02-02,,ESP,True,Back in training,2026-11-30
 Valencia,Umar Sadiq,590494,attackers,ST,Centre-Forward,FW,29,1997-02-02,6.0,NGA,False,,2026-11-30
 Valencia,Arnaut Danjuma,704151,attackers,"LM,ST,LW",Left Midfield,FW,29,1997-01-31,7.0,NED,False,,2026-11-30
@@ -428,10 +428,10 @@ Getafe,David Soria,581919,keepers,GK,Goalkeeper,GK,33,1993-04-04,13.0,ESP,False,
 Getafe,Djené,421365,defenders,"CB,CM,CDM",Centre-Back,DF,34,1991-12-31,2.0,TOG,False,,2026-11-30
 Getafe,Davinchi,1676086,defenders,"LWB,LB",Left-Back,DF,19,2007-10-16,3.0,ESP,False,,2026-11-30
 Getafe,Saba Sazonov,1179368,defenders,CB,Centre-Back,DF,24,2002-02-01,4.0,GEO,False,,2026-11-30
-Getafe,Abdelkabir Abqar,956921,defenders,CB,Centre-Back,DF,27,1999-03-10,5.0,MAR,True,Early December 2026,2026-11-30
+Getafe,Abdelkabir Abqar,956921,defenders,CB,Centre-Back,DF,27,1999-03-10,5.0,MAR,False,,2026-11-30
 Getafe,Nemanja Gudelj,178753,defenders,"CB,CDM,CM",Centre-Back,DF,35,1991-11-16,8.0,SRB,False,,2026-11-30
 Getafe,Daniel Carvajal,282674,defenders,RB,Right-Back,DF,34,1992-01-11,14.0,ESP,True,About 1-2 weeks,2026-11-30
-Getafe,Sebastián Boselli,1414777,defenders,CB,Centre-Back,DF,22,2003-12-04,15.0,URU,True,Early December 2026,2026-11-30
+Getafe,Sebastián Boselli,1414777,defenders,CB,Centre-Back,DF,22,2003-12-04,15.0,URU,False,,2026-11-30
 Getafe,Kiko,175311,defenders,"RWB,RM,RB",Right-Back,DF,35,1991-02-02,17.0,ESP,False,,2026-11-30
 Getafe,Andrés García,1430406,defenders,"RB,RM,RW",Right-Back,DF,23,2003-02-07,21.0,ESP,False,,2026-11-30
 Getafe,Johan Mojica,474673,defenders,"LB,LWB,LM",Left-Back,DF,34,1992-08-21,22.0,COL,False,,2026-11-30
@@ -456,9 +456,9 @@ Elche,Bambo Diaby,884383,defenders,CB,Centre-Back,DF,28,1997-12-17,4.0,ESP,False
 Elche,Federico Redondo,1277343,defenders,CB,Centre-Back,DF,23,2003-01-18,5.0,ARG,False,,2026-11-30
 Elche,Pedro Bigas,291635,defenders,"CB,LB",Centre-Back,DF,36,1990-05-15,6.0,ESP,False,,2026-11-30
 Elche,Kevin Lomónaco,1206583,defenders,CB,Centre-Back,DF,24,2002-01-08,15.0,ARG,False,,2026-11-30
+Elche,Rubén Sánchez,1330035,defenders,"RB,RW",Right-Back,DF,25,2001-02-04,22.0,ESP,True,Mid December 2026,2026-11-30
 Elche,Víctor Chust,1192393,defenders,CB,Centre-Back,DF,26,2000-03-05,23.0,ESP,False,,2026-11-30
 Elche,Matia Barzić,1670276,defenders,CB,Centre-Back,DF,22,2004-05-31,26.0,CRO,False,,2026-11-30
-Elche,Yago Santiago,1137497,midfielders,"LM,LW",Left Midfield,MF,23,2003-04-15,7.0,ESP,True,Doubtful,2026-11-30
 Elche,Marc Aguado,1392232,midfielders,"CM,CDM",Central Midfield,MF,26,2000-02-22,8.0,ESP,False,,2026-11-30
 Elche,Facundo Buonanotte,1336566,midfielders,CAM,Attacking Midfield,MF,21,2004-12-23,10.0,ARG,False,,2026-11-30
 Elche,Germán Valera,1102708,midfielders,"LM,LWB,LW,RW,LB",Left Midfield,MF,24,2002-03-16,11.0,ESP,False,,2026-11-30
@@ -471,6 +471,7 @@ Elche,Tete Morente,801213,midfielders,"RM,LM,RWB",Right Midfield,MF,29,1996-12-0
 Elche,Lucas Cepeda,1280756,midfielders,"RW,CM,CAM,RM",Right Winger,MF,24,2002-10-31,21.0,CHI,False,,2026-11-30
 Elche,Ali Houary,1670281,midfielders,"CM,LM",Central Midfield,MF,21,2005-08-05,29.0,MAR,False,,2026-11-30
 Elche,Javi Morcillo,1732412,midfielders,"CM,CB",Central Midfield,MF,20,2006-03-15,47.0,ESP,False,,2026-11-30
+Elche,Yago Santiago,1137497,attackers,"LW,LM",Left Winger,FW,23,2003-04-15,7.0,ESP,True,Doubtful,2026-11-30
 Elche,Ezequiel Ponce,493216,attackers,ST,Centre-Forward,FW,29,1997-03-29,9.0,ARG,False,,2026-11-30
 Elche,Fer Niño,1127224,attackers,ST,Centre-Forward,FW,26,2000-10-24,14.0,ESP,False,,2026-11-30
 Elche,Abiel Osorio,1343195,attackers,ST,Centre-Forward,FW,24,2002-06-13,24.0,ARG,False,,2026-11-30
@@ -492,7 +493,7 @@ Málaga,David Larrubia,1108863,midfielders,"RM,RW",Right Midfield,MF,24,2002-04-
 Málaga,Joaquín Muñoz,951739,midfielders,"LM,LW,RM",Left Midfield,MF,27,1999-03-10,11.0,ESP,True,Doubtful,2026-11-30
 Málaga,Rafa Rodríguez,1434474,midfielders,"CM,CDM,ST",Central Midfield,MF,23,2003-07-10,14.0,ESP,False,,2026-11-30
 Málaga,Pablo Martínez,923298,midfielders,"CDM,CAM,CM,LW",Defensive Midfield,MF,28,1998-02-22,18.0,ESP,False,,2026-11-30
-Málaga,Dani Lorenzo,1317624,midfielders,"CM,CAM,ST,LM,CDM",Central Midfield,MF,23,2003-04-05,22.0,ESP,False,,2026-11-30
+Málaga,Dani Lorenzo,1317624,midfielders,"CM,CAM,LM,ST,CDM",Central Midfield,MF,23,2003-04-05,22.0,ESP,False,,2026-11-30
 Málaga,Izan Merino,1669619,midfielders,"CM,CDM",Central Midfield,MF,20,2006-04-15,23.0,ESP,False,,2026-11-30
 Málaga,Julen Lobete,1098594,midfielders,LW,Left Winger,MF,26,2000-09-18,24.0,ESP,True,Out for season,2026-11-30
 Málaga,Aarón Ochoa,1669621,midfielders,"LM,CAM",Left Midfield,MF,19,2007-04-18,35.0,IRL,True,Doubtful,2026-11-30

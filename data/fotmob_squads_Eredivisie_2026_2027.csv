@@ -32,7 +32,7 @@ Twente,Michał Rosiak,1442493,defenders,RWB,Right-Back,DF,21,2005-10-12,2.0,POL,
 Twente,Robin Pröpper,298933,defenders,CB,Centre-Back,DF,33,1993-09-23,3.0,NED,False,,2026-11-30
 Twente,Ruud Nijstad,1709029,defenders,"CB,LB",Centre-Back,DF,18,2008-01-17,4.0,NED,False,,2026-11-30
 Twente,Stav Lemkin,1408459,defenders,CB,Centre-Back,DF,23,2003-04-02,23.0,ISR,False,,2026-11-30
-Twente,Krzysztof Kurowski,1526656,defenders,LB,Left-Back,DF,20,2006-08-29,24.0,POL,True,Mid December 2026,2026-11-30
+Twente,Krzysztof Kurowski,1526656,defenders,LB,Left-Back,DF,20,2006-08-29,24.0,POL,False,,2026-11-30
 Twente,Bart van Rooij,956726,defenders,RB,Right-Back,DF,25,2001-05-26,28.0,NED,False,,2026-11-30
 Twente,Aske Adelgaard,1391319,defenders,"LB,RB",Left-Back,DF,23,2003-11-10,29.0,DEN,False,,2026-11-30
 Twente,Max Bruns,1209260,defenders,CB,Centre-Back,DF,24,2002-11-06,38.0,NED,True,Day to day,2026-11-30
@@ -118,7 +118,7 @@ Heerenveen,Sam Kersten,782557,defenders,CB,Centre-Back,DF,28,1998-01-30,4.0,NED,
 Heerenveen,Mats Egbring,1526199,defenders,RB,Right-Back,DF,20,2006-09-17,15.0,NED,False,,2026-11-30
 Heerenveen,Vasilios Zagaritis,1085390,defenders,LB,Left-Back,DF,25,2001-05-04,19.0,GRE,False,,2026-11-30
 Heerenveen,Darling Bladi,1595975,defenders,CM,Central Midfield,DF,22,2004-06-11,23.0,FRA,False,,2026-11-30
-Heerenveen,Hristiyan Petrov,1162008,defenders,"LB,CB",Left-Back,DF,24,2002-06-24,28.0,BUL,True,Mid December 2026,2026-11-30
+Heerenveen,Hristiyan Petrov,1162008,defenders,"LB,CB",Left-Back,DF,24,2002-06-24,28.0,BUL,False,,2026-11-30
 Heerenveen,Robin Bouw,1701657,defenders,,Centre-Back,DF,20,2006-04-24,34.0,NED,False,,2026-11-30
 Heerenveen,Ingmar Mulder,1899979,defenders,,Centre-Back,DF,21,2005-01-23,38.0,NED,False,,2026-11-30
 Heerenveen,Jimte Scholten,2130940,defenders,RB,Right-Back,DF,20,2006-03-09,41.0,NED,False,,2026-11-30
@@ -168,7 +168,7 @@ Feyenoord,Gonçalo Borges,1080520,attackers,"LW,RW",Left Winger,FW,25,2001-03-29
 Feyenoord,Reiss Nelson,748382,attackers,LW,Left Winger,FW,26,1999-12-10,17.0,ENG,False,,2026-11-30
 Feyenoord,Nacho Ferri,1382019,attackers,ST,Centre-Forward,FW,22,2004-10-05,19.0,ESP,False,,2026-11-30
 Feyenoord,Tobias van den Elshout,1692856,attackers,LW,Left Winger,FW,19,2007-02-02,22.0,NED,False,,2026-11-30
-Feyenoord,Anis Hadj Moussa,1576876,attackers,"RW,RM",Right Winger,FW,24,2002-02-11,23.0,ALG,True,Day to day,2026-11-30
+Feyenoord,Anis Hadj Moussa,1576876,attackers,RW,Right Winger,FW,24,2002-02-11,23.0,ALG,True,Day to day,2026-11-30
 Feyenoord,Gaoussou Diarra,1675966,attackers,LW,Left Winger,FW,24,2002-11-21,27.0,MLI,False,,2026-11-30
 Feyenoord,Jivayno Zinhagel,1946394,attackers,LW,Left Winger,FW,17,2009-04-18,36.0,NED,False,,2026-11-30
 Feyenoord,Shaqueel van Persie,1553365,attackers,ST,Centre-Forward,FW,20,2006-11-16,49.0,NED,False,,2026-11-30
@@ -226,11 +226,11 @@ Cambuur,Rafik El Arguioui,1344244,midfielders,"CM,CAM,ST,CDM",Central Midfield,M
 Cambuur,Ethan Apkakou,1893952,midfielders,"CM,CDM",Central Midfield,MF,20,2006-10-15,17.0,FRA,False,,2026-11-30
 Cambuur,Wiebe van der Heide,1868386,midfielders,CM,Central Midfield,MF,20,2006-05-09,18.0,NED,False,,2026-11-30
 Cambuur,Daan Visser,1737697,midfielders,CM,Central Midfield,MF,22,2004-11-05,20.0,NED,False,,2026-11-30
-Cambuur,Mathieu Maertens,497572,midfielders,"ST,CDM,CAM,CM,RW",Centre-Forward,MF,31,1995-03-27,33.0,BEL,False,,2026-11-30
+Cambuur,Mathieu Maertens,497572,midfielders,"CDM,ST,CAM,CM,RW",Defensive Midfield,MF,31,1995-03-27,33.0,BEL,False,,2026-11-30
 Cambuur,Damian Westerhof,2128846,midfielders,CDM,Defensive Midfield,MF,17,2008-12-23,48.0,NED,True,Day to day,2026-11-30
 Cambuur,Sami Bouhoudane,1623572,attackers,ST,Centre-Forward,FW,18,2008-01-13,7.0,NED,False,,2026-11-30
 Cambuur,Skye Vink,1403394,attackers,"ST,CM,CAM,CDM",Centre-Forward,FW,20,2006-07-01,9.0,NED,True,Mid December 2026,2026-11-30
-Cambuur,Ilyès Hamache,1280182,attackers,"LW,LM",Left Winger,FW,23,2003-02-11,11.0,FRA,False,,2026-11-30
+Cambuur,Ilyès Hamache,1280182,attackers,"LW,LM,CAM",Left Winger,FW,23,2003-02-11,11.0,FRA,False,,2026-11-30
 Cambuur,Nicolas Binder,1195326,attackers,ST,Centre-Forward,FW,24,2002-01-13,13.0,AUT,False,,2026-11-30
 Cambuur,Fabian Kvam,1685344,attackers,"LW,RW",Left Winger,FW,21,2005-10-18,15.0,NOR,False,,2026-11-30
 Cambuur,Danyello Look,1874120,attackers,CDM,Defensive Midfield,FW,19,2007-03-22,19.0,NED,False,,2026-11-30
@@ -280,7 +280,7 @@ Excelsior,Simon Janssen,947896,defenders,LB,Left-Back,DF,26,2000-09-25,15.0,NED,
 Excelsior,Osman Mohamed Turay,1830760,defenders,LB,Left-Back,DF,18,2008-03-17,22.0,GER,False,,2026-11-30
 Excelsior,Guilliano Cairo,1667712,defenders,CB,Centre-Back,DF,20,2006-03-18,24.0,NED,False,,2026-11-30
 Excelsior,Daniël van Vianen,1301320,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-04-28,6.0,NED,False,,2026-11-30
-Excelsior,Irakli Yegoian,1434603,midfielders,"CM,CDM,CAM,LW",Central Midfield,MF,22,2004-03-19,8.0,GEO,False,,2026-11-30
+Excelsior,Irakli Yegoian,1434603,midfielders,"CM,CAM,CDM,LW",Central Midfield,MF,22,2004-03-19,8.0,GEO,False,,2026-11-30
 Excelsior,Noah Naujoks,1276314,midfielders,"CAM,CM,ST",Attacking Midfield,MF,24,2002-05-02,10.0,NED,False,,2026-11-30
 Excelsior,Valentin Sulzbacher,1357944,midfielders,"CDM,CB",Defensive Midfield,MF,21,2005-03-11,18.0,AUT,False,,2026-11-30
 Excelsior,Lennard Hartjes,1276311,midfielders,"CM,CDM,CAM",Central Midfield,MF,23,2003-04-07,20.0,NED,False,,2026-11-30
@@ -405,7 +405,7 @@ NEC Nijmegen,Emre Mor,683333,midfielders,RWB,Right-Back,MF,29,1997-07-24,7.0,TUR
 NEC Nijmegen,Isak Hansen-Aarøen,1162969,midfielders,CDM,Defensive Midfield,MF,22,2004-08-22,8.0,NOR,False,,2026-11-30
 NEC Nijmegen,Tjaronn Chery,117541,midfielders,"CAM,ST,RW",Attacking Midfield,MF,38,1988-06-04,9.0,SUR,False,,2026-11-30
 NEC Nijmegen,Dušan Tadić,94267,midfielders,"CAM,ST,RM,RW,LW",Attacking Midfield,MF,38,1988-11-20,10.0,SRB,False,,2026-11-30
-NEC Nijmegen,Willum Willumsson,774237,midfielders,CAM,Attacking Midfield,MF,28,1998-10-23,11.0,ISL,False,,2026-11-30
+NEC Nijmegen,Willum Willumsson,774237,midfielders,"CAM,RM",Attacking Midfield,MF,28,1998-10-23,11.0,ISL,False,,2026-11-30
 NEC Nijmegen,Dennis Geiger,784495,midfielders,"CAM,CDM,CM",Attacking Midfield,MF,28,1998-06-10,18.0,GER,False,,2026-11-30
 NEC Nijmegen,Adam Tahaui,1667708,midfielders,"CAM,CM,RWB",Attacking Midfield,MF,21,2005-07-21,19.0,NED,False,,2026-11-30
 NEC Nijmegen,Noé Lebreton,1366049,midfielders,"CAM,CDM,CM,LWB,LW",Attacking Midfield,MF,22,2004-04-22,20.0,FRA,False,,2026-11-30
@@ -436,10 +436,10 @@ Sparta R.,Cedric Hatenboer,1603786,midfielders,"CDM,CM",Defensive Midfield,MF,21
 Sparta R.,Alwande Roaldsøy,1506448,midfielders,CM,Central Midfield,MF,22,2004-06-09,16.0,NOR,False,,2026-11-30
 Sparta R.,Robin van Cruijsen,1797591,midfielders,"CAM,CM,RW,RM,CDM",Attacking Midfield,MF,20,2006-02-20,17.0,NED,False,,2026-11-30
 Sparta R.,Jens Toornstra,188557,midfielders,"CDM,CM",Defensive Midfield,MF,37,1989-04-04,18.0,NED,False,,2026-11-30
-Sparta R.,Isaac Babadi,1252642,midfielders,"LM,LW,RW",Left Midfield,MF,21,2005-04-06,21.0,NED,False,,2026-11-30
-Sparta R.,Mitchell van Bergen,709734,attackers,"RW,LW,RM",Right Winger,FW,27,1999-08-27,7.0,NED,False,,2026-11-30
+Sparta R.,Isaac Babadi,1252642,midfielders,"LM,LW",Left Midfield,MF,21,2005-04-06,21.0,NED,False,,2026-11-30
+Sparta R.,Mitchell van Bergen,709734,attackers,"RW,LW",Right Winger,FW,27,1999-08-27,7.0,NED,False,,2026-11-30
 Sparta R.,Milan Zonneveld,1291881,attackers,ST,Centre-Forward,FW,23,2003-10-08,9.0,NED,False,,2026-11-30
-Sparta R.,Shunsuke Mito,1227814,attackers,"LW,CAM,LM",Left Winger,FW,24,2002-09-28,10.0,JPN,False,,2026-11-30
+Sparta R.,Shunsuke Mito,1227814,attackers,"LW,CAM",Left Winger,FW,24,2002-09-28,10.0,JPN,False,,2026-11-30
 Sparta R.,Casper Terho,1087574,attackers,RW,Right Winger,FW,23,2003-06-24,15.0,FIN,False,,2026-11-30
 Sparta R.,Andrej Kostić,1659858,attackers,ST,Centre-Forward,FW,19,2007-01-16,19.0,MNE,False,,2026-11-30
 Sparta R.,Joel Ideho,1206283,attackers,LW,Left Winger,FW,23,2003-07-17,22.0,NED,False,,2026-11-30
@@ -490,7 +490,7 @@ ADO Den Haag,Devyn Payne,1641227,defenders,,Centre-Back,DF,21,2005-06-26,31.0,US
 ADO Den Haag,Sanyika Bergtop,1737699,defenders,LB,Left-Back,DF,19,2007-07-31,35.0,SUR,False,,2026-11-30
 ADO Den Haag,Jan Žambůrek,1024959,midfielders,"CDM,CM",Defensive Midfield,MF,25,2001-02-13,8.0,CZE,False,,2026-11-30
 ADO Den Haag,Evan Rottier,1183486,midfielders,"CAM,ST,CM,LW",Attacking Midfield,MF,24,2002-02-11,11.0,NED,False,,2026-11-30
-ADO Den Haag,Mylian Jiménez,1243243,midfielders,"CDM,CM",Defensive Midfield,MF,23,2003-01-13,14.0,NED,False,,2026-11-30
+ADO Den Haag,Mylian Jiménez,1243243,midfielders,"CDM,CM,CAM",Defensive Midfield,MF,23,2003-01-13,14.0,NED,False,,2026-11-30
 ADO Den Haag,Finn de Bruin,1599289,midfielders,CM,Central Midfield,MF,22,2004-04-05,16.0,NED,False,,2026-11-30
 ADO Den Haag,Jalen Hawkings,1159196,midfielders,"RW,CM,LM,RM,LW",Right Winger,MF,25,2001-01-24,17.0,USA,False,,2026-11-30
 ADO Den Haag,Juho Kilo,1300344,midfielders,"CDM,CM",Defensive Midfield,MF,24,2002-06-23,25.0,FIN,False,,2026-11-30
@@ -503,7 +503,7 @@ ADO Den Haag,Illaijh de Ruijter,1690581,attackers,LW,Left Winger,FW,20,2006-09-1
 ADO Den Haag,Luka Reischl,1189519,attackers,"ST,CAM",Centre-Forward,FW,22,2004-01-10,19.0,AUT,True,Day to day,2026-11-30
 ADO Den Haag,Cameron Peupion,1197512,attackers,"LW,RW",Left Winger,FW,24,2002-09-23,21.0,AUS,False,,2026-11-30
 ADO Den Haag,Alex Pozo,785855,attackers,RW,Right Winger,FW,27,1999-02-22,24.0,ESP,False,,2026-11-30
-ADO Den Haag,Nigel Thomas,1012783,attackers,"RW,LW,LM",Right Winger,FW,25,2001-02-01,27.0,CUW,False,,2026-11-30
+ADO Den Haag,Nigel Thomas,1012783,attackers,"LW,RW,ST,LM",Left Winger,FW,25,2001-02-01,27.0,CUW,False,,2026-11-30
 ADO Den Haag,Dani van Leonen,1874101,attackers,,Centre-Forward,FW,19,2007-02-12,32.0,NED,False,,2026-11-30
 ADO Den Haag,Yannick Eduardo,1554760,attackers,ST,Centre-Forward,FW,20,2006-01-23,46.0,CZE,False,,2026-11-30
 ADO Den Haag,Donat Barany,1179041,attackers,ST,Centre-Forward,FW,26,2000-09-04,77.0,HUN,False,,2026-11-30
