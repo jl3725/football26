@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-30T20:34:30+00:00",
+ "checked": "2026-12-02T05:05:31+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,28 +7,25 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "kg_reload.yml 최근 실행 cancelled (2026-11-24T13:27) https://github.com/jl3725/football26/actions/runs/45403676973"
+   "daily_data.yml 최근 실행 failure (2026-12-01T23:00) https://github.com/jl3725/football26/actions/runs/46765492046",
+   "match_refresh.yml 최근 실행 failure (2026-12-01T11:44) https://github.com/jl3725/football26/actions/runs/46639360858"
   ],
   "news": [],
   "tm_agent": [],
-  "coverage": [
-   "Bundesliga 감독 프로필 누락 ['Union Berlin'] — daily_data 감독 수집 단계 확인"
-  ],
+  "coverage": [],
   "rating_history": [],
   "ratings": [
    "스카우트 기준 이탈: Jeremy Doku 89 (기대 82~86)"
   ],
   "names": [],
   "xg": [],
-  "agents": [
-   "SERVING · Ask Scout 답 평가 — 마지막 성공 320시간 전(허용 192시간, kg_reload)"
-  ],
+  "agents": [],
   "expectations": [],
   "screen": [
-   "season_log Columbus Crew: Sean Zawadzki 헤더 3240′ 1G 1A ≠ SEASON LOG 3060′ 1G 1A",
-   "season_log Columbus Crew: Patrick Schulte 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A",
+   "season_log Charlotte FC: Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A",
+   "season_log New England Revolution: Matt Turner 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A",
    "season_log Real Salt Lake: Rafael Cabral 헤더 3240′ 0G 0A ≠ SEASON LOG 2970′ 0G 0A",
-   "season_log Charlotte FC: Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "season_log Portland Timbers: James Pantemis 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
   ],
   "squads": [],
   "identity": [],
@@ -37,9 +34,7 @@
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 13경기(가운데 값 6경기 늦음)"
   ],
   "digest": [],
-  "scout_answers": [
-   "Ask Scout 답 평가 마지막 2026-11-17 — kg_reload 확인"
-  ]
+  "scout_answers": []
  },
- "ai_cause": "**workflows**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**coverage**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `understat_live` 단계에서 코드 75번 오류가 반복 발생하여 데이터 수집이 중단된 상태입니다. (match_refresh, understat_live 단계 추정)\n- 외부 API 응답 오류 혹은 데이터 형식 변경 가능성을 먼저 확인해야 합니다. (match_refresh, understat_live 단계 추정)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `understat_live` 단계의 코드 75번 오류로 인해 통계 데이터 업데이트가 지연되고 있습니다. (match_refresh, understat_live 단계 추정)\n- 해당 단계의 반복적인 실패가 데이터 정합성 지연의 직접적인 원인인지 확인이 필요합니다. (match_refresh, understat_live 단계 추정)\n**scout_answers**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)"
+ "ai_cause": "**workflows**\n- 외부 데이터 소스(understat, lite, fotmob)의 응답 오류(code 1, 75)가 빈번하므로, API 연결 상태나 데이터 제공처의 일시적 장애를 먼저 확인하십시오. (match_refresh 및 daily_data의 각 단계 추정)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- 데이터 수집 단계(understat, lite, fotmob)에서 지속적인 실패가 발생하여 통계 업데이트가 지연되고 있으므로, 수집 스크립트의 오류 로그를 먼저 점검하십시오. (match_refresh 및 daily_data의 각 단계 추정)"
 }
