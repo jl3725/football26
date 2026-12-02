@@ -9,11 +9,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 554,
+   "total": 555,
    "exact": 506,
    "rule": 13,
    "ambiguous": 0,
-   "orphan": 35,
+   "orphan": 36,
    "orphans": [
     {
      "squad": "Sunderland",
@@ -277,8 +277,8 @@
    ]
   },
   "espn_subs": {
-   "total": 421,
-   "exact": 421,
+   "total": 423,
+   "exact": 423,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 398,
-   "exact": 398,
+   "total": 401,
+   "exact": 401,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -321,8 +321,8 @@
    "minutes": 2
   },
   "s365_ratings": {
-   "total": 449,
-   "exact": 442,
+   "total": 451,
+   "exact": 444,
    "rule": 5,
    "ambiguous": 1,
    "orphan": 0,
@@ -474,11 +474,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 531,
+   "total": 532,
    "exact": 502,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 29,
+   "orphan": 30,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -632,9 +632,9 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 325,
-   "exact": 309,
-   "rule": 15,
+   "total": 329,
+   "exact": 312,
+   "rule": 16,
    "ambiguous": 0,
    "orphan": 1,
    "orphans": [
@@ -646,8 +646,8 @@
    ]
   },
   "match_events": {
-   "total": 420,
-   "exact": 420,
+   "total": 424,
+   "exact": 424,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1111,11 +1111,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 547,
-   "exact": 524,
+   "total": 554,
+   "exact": 530,
    "rule": 1,
    "ambiguous": 0,
-   "orphan": 22,
+   "orphan": 23,
    "orphans": [
     {
      "squad": "Parma",
@@ -1226,6 +1226,11 @@
      "squad": "Torino",
      "name": "Zalán Kugyela",
      "starts": 0
+    },
+    {
+     "squad": "Como",
+     "name": "Ettore Broggian",
+     "starts": 0
     }
    ]
   },
@@ -1254,8 +1259,8 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 321,
-   "exact": 319,
+   "total": 324,
+   "exact": 322,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 1,
@@ -1268,8 +1273,8 @@
    ]
   },
   "match_events": {
-   "total": 379,
-   "exact": 379,
+   "total": 380,
+   "exact": 380,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1955,8 +1960,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 449,
-   "exact": 442,
+   "total": 451,
+   "exact": 444,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 7,
@@ -2015,8 +2020,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 337,
-   "exact": 337,
+   "total": 338,
+   "exact": 338,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
