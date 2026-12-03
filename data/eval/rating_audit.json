@@ -1,5 +1,5 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "model": "v3.18",
  "players": 7005,
  "golden": [],
@@ -41,6 +41,14 @@
    "league": "EPL",
    "ovr": 88,
    "lo": 84,
+   "hi": 87,
+   "off": 1
+  },
+  {
+   "player": "Arda Güler",
+   "league": "LaLiga",
+   "ovr": 88,
+   "lo": 82,
    "hi": 87,
    "off": 1
   },
@@ -118,11 +126,12 @@
    ]
   },
   "young_elite": {
-   "n": 2,
+   "n": 3,
    "limit": 6,
    "desc": "21세 이하 OVR 88+",
    "examples": [
     "Lamine Yamal(Barcelona, 19) 91 ← 91",
+    "Arda Güler(Real Madrid, 21) 88 ← 87",
     "Désiré Doué(PSG, 21) 88 ← 88"
    ]
   },

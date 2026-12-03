@@ -1,12 +1,12 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "model": "v3.18",
  "checked": 53394,
  "mismatches": [],
  "leagues": {
   "EPL": {
    "teams": 20,
-   "checked": 3686,
+   "checked": 3687,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -38,7 +38,7 @@
   },
   "Championship": {
    "teams": 24,
-   "checked": 5111,
+   "checked": 5106,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -46,7 +46,7 @@
   },
   "DanishSuperliga": {
    "teams": 12,
-   "checked": 2625,
+   "checked": 2624,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3490,
+   "checked": 3492,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -77,11 +77,11 @@
    "changes_top": [
     {
      "team": "Santa Clara",
-     "player": "Frederico Silva",
-     "from": 53,
-     "to": 50,
-     "d": -3,
-     "since": "2026-12-02",
+     "player": "Henrique Silva",
+     "from": 50,
+     "to": 53,
+     "d": 3,
+     "since": "2026-12-03",
      "model_change": false
     }
    ]
@@ -96,7 +96,7 @@
   },
   "MLS": {
    "teams": 30,
-   "checked": 7221,
+   "checked": 7222,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -104,7 +104,7 @@
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3905,
+   "checked": 3907,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

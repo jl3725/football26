@@ -39,7 +39,7 @@ Bayern Munich,tm480692,Luis Díaz,480692,Luis Díaz,players_full,100
 Bayern Munich,tm17259,Manuel Neuer,17259,Manuel Neuer,players_full,100
 Bayern Munich,tm566723,Michael Olise,566723,Michael Olise,players_full,100
 Bayern Munich,tm691892,Nathaniel Brown,691892,Nathaniel Brown,players_full,100
-Bayern Munich,pf:Bayern Munich:noah codjo evora,Noah Codjo-Evora,,Noah Codjo-Evora,players_full,100
+Bayern Munich,tm1261029,Noah Codjo-Evora,1261029,Noah Codjo-Evora,players_full,100
 Bayern Munich,tm475413,Sacha Boey,475413,Sacha Boey,players_full,100
 Bayern Munich,tm159471,Serge Gnabry,159471,Serge Gnabry,players_full,100
 Bayern Munich,tm1070018,Tim Binder,1070018,Tim Binder,players_full,100
@@ -457,7 +457,7 @@ Wolfsburg,tm388160,Fraser Hornby,388160,Fraser Hornby,transfermarkt_contracts,10
 Wolfsburg,tm196139,Robert Glatzel,196139,Robert Glatzel,transfermarkt_contracts,100
 Bayern Munich,tm40680,Sven Ulreich,40680,Sven Ulreich,transfermarkt_contracts,100
 Bayern Munich,tm503482,Kim Min-jae,503482,Min-jae Kim,transfermarkt_contracts,99
-Bayern Munich,tm483046,Josip Stanišić,483046,Josip Stanisic,transfermarkt_contracts,99
+Bayern Munich,tm792380,Aleksandar Pavlovic,792380,Aleksandar Pavlović,transfermarkt_contracts,99
 Bayern Munich,tm1118495,David Santos Daiber,1118495,David Santos Daiber,transfermarkt_contracts,100
 Dortmund,tm76158,Alexander Meyer,76158,Alexander Meyer,transfermarkt_contracts,100
 Dortmund,tm94192,Patrick Drewes,94192,Patrick Drewes,transfermarkt_contracts,100
@@ -504,7 +504,6 @@ Hoffenheim,tm718460,Lúkas Petersson,718460,Lúkas Petersson,transfermarkt_contr
 Hoffenheim,tm620217,Robin Hranáč,620217,Robin Hranac,transfermarkt_contracts,99
 Hoffenheim,tm907277,Sean Dulic,907277,Sean Dulic,transfermarkt_contracts,100
 Hoffenheim,tm1116191,Luis Engelns,1116191,Luis Engelns,transfermarkt_contracts,100
-Hoffenheim,tm46580,Andrej Kramarić,46580,Andrej Kramaric,transfermarkt_contracts,99
 Hoffenheim,tm552057,Adam Hložek,552057,Adam Hlozek,transfermarkt_contracts,99
 Freiburg,tm284769,Florian Müller,284769,Florian Müller,transfermarkt_contracts,100
 Freiburg,tm160954,Jannik Huth,160954,Jannik Huth,transfermarkt_contracts,100
@@ -516,7 +515,7 @@ Freiburg,tm337036,Florent Muslija,337036,Florent Muslija,transfermarkt_contracts
 Freiburg,pf:Freiburg:jan niklas beste,Jan-Niklas Beste,,Niklas Beste,transfermarkt_contracts,85
 Freiburg,tm605268,Igor Matanović,605268,Igor Matanovic,transfermarkt_contracts,99
 Freiburg,tm916623,Keisuke Gotō,916623,Keisuke Goto,transfermarkt_contracts,99
-Augsburg,tm610190,Nediljko Labrovic,610190,Nediljko Labrovic,transfermarkt_contracts,100
+Augsburg,tm610190,Nediljko Labrović,610190,Nediljko Labrović,transfermarkt_contracts,100
 Augsburg,tm954082,Tom Wisbereit,954082,Tom Wisbereit,transfermarkt_contracts,100
 Augsburg,pf:Augsburg:abdulai juma bah,Abdulai Juma Bah,,Juma Bah,transfermarkt_contracts,85
 Augsburg,pf:Augsburg:hannes behrens,Hannes Behrens,,Hennes Behrens,transfermarkt_contracts,80
@@ -546,9 +545,9 @@ Köln,tm464154,Imad Rondić,464154,Imad Rondic,transfermarkt_contracts,99
 Hamburger SV,tm549378,Sander Tangvik,549378,Sander Tangvik,transfermarkt_contracts,100
 Hamburger SV,tm1048715,Fernando Dickes,1048715,Fernando Dickes,transfermarkt_contracts,100
 Hamburger SV,tm1303450,Elias Lahti,1303450,Elias Lahti,transfermarkt_contracts,100
-Hamburger SV,tm432757,Mario Vušković,432757,Mario Vuskovic,transfermarkt_contracts,99
 Hamburger SV,pf:Hamburger SV:jason bissi mouelle,Jason Bissi Mouelle,,Jason Bissi-Mouelle,transfermarkt_contracts,100
 Hamburger SV,tm537598,Fabio Vieira,537598,Fábio Vieira,transfermarkt_contracts,99
+Hamburger SV,tm503866,Albert Grønbaek,503866,Albert Grønbæk,transfermarkt_contracts,99
 Hamburger SV,tm412935,Immanuel Pherai,412935,Immanuel Pherai,transfermarkt_contracts,100
 Gladbach,tm455922,Jan Olschowsky,455922,Jan Olschowsky,transfermarkt_contracts,100
 Gladbach,tm31653,Tobias Sippel,31653,Tobias Sippel,transfermarkt_contracts,100
@@ -585,7 +584,6 @@ Schalke 04,tm422051,Nikola Katić,422051,Nikola Katic,transfermarkt_contracts,99
 Schalke 04,tm287188,Dejan Ljubičić,287188,Dejan Ljubicic,transfermarkt_contracts,99
 Schalke 04,tm241307,Finn Porath,241307,Finn Porath,transfermarkt_contracts,100
 Schalke 04,tm292246,Hwang Hee-chan,292246,Hee-chan Hwang,transfermarkt_contracts,99
-Schalke 04,tm28396,Edin Džeko,28396,Edin Dzeko,transfermarkt_contracts,99
 Schalke 04,tm802560,Emil Højlund,802560,Emil Højlund,transfermarkt_contracts,100
 SV Elversberg,tm85534,Tim Boss,85534,Tim Boss,transfermarkt_contracts,100
 SV Elversberg,tm44536,Frank Lehmann,44536,Frank Lehmann,transfermarkt_contracts,100
@@ -604,28 +602,26 @@ SC Paderborn,pf:SC Paderborn:lauren ulrich,Lauren Ulrich,,Laurin Ulrich,transfer
 SC Paderborn,tm378424,Sebastian Klaas,378424,Sebastian Klaas,transfermarkt_contracts,100
 SC Paderborn,tm685484,Luka Đurić,685484,Luka Duric,transfermarkt_contracts,99
 SC Paderborn,tm421323,Timur Gayret,421323,Timur Gayret,transfermarkt_contracts,100
+SC Paderborn,tm604327,Gabriel Vidovic,604327,Gabriel Vidović,transfermarkt_contracts,99
 SC Paderborn,pf:SC Paderborn:oliver batista meier,Oliver Batista-Meier,,Oliver Batista Meier,transfermarkt_contracts,100
 SC Paderborn,tm814986,Albert Millgramm,814986,Albert Millgramm,transfermarkt_contracts,100
 SC Paderborn,tm1299403,Lasse Eickel,1299403,Lasse Eickel,transfermarkt_contracts,100
-Augsburg,tm610190,Nediljko Labrovic,610190,Nediljko Labrović,wiki_squads,100
 Bayern Munich,tm353892,Hiroki Ito,353892,Hiroki Itō,wiki_squads,100
-Bayern Munich,tm792380,Aleksandar Pavlovic,792380,Aleksandar Pavlović,wiki_squads,100
 Frankfurt,tm358504,Ritsu Doan,358504,Ritsu Dōan,wiki_squads,100
 Frankfurt,tm1079622,Amil Siljevic,1079622,Amil Šiljević,wiki_squads,100
 Gladbach,tm355816,Ko Itakura,355816,Kō Itakura,wiki_squads,100
 Gladbach,tm550580,Shuto Machino,550580,Shūto Machino,wiki_squads,100
-Hamburger SV,tm503866,Albert Grønbaek,503866,Albert Grønbæk,wiki_squads,100
 Hoffenheim,tm415035,Koki Machida,415035,Kōki Machida,wiki_squads,100
 Mainz 05,tm470038,Ransford Königsdörffer,470038,Ransford-Yeboah Königsdörffer,wiki_squads,85
 Mainz 05,tm733371,Sota Kawasaki,733371,Sōta Kawasaki,wiki_squads,100
 Mainz 05,tm1392952,Alynho Haidara,1392952,Alynho Haïdara,wiki_squads,100
-SC Paderborn,tm604327,Gabriel Vidovic,604327,Gabriel Vidović,wiki_squads,100
 Stuttgart,tm1297520,Ertugrul Yigit,1297520,Ertuğrul Yiğit,wiki_squads,100
 Stuttgart,tm388067,Stefan Drljaca,388067,Stefan Drljača,wiki_squads,100
 Union Berlin,tm583699,Andrej Ilic,583699,Andrej Ilić,wiki_squads,100
 Werder Bremen,tm649022,Moussa Ndiaye,649022,Moussa N'Diaye,wiki_squads,100
 Bayern Munich,tm503482,Kim Min-jae,503482,Kim Min-Jae,espn_lineups,100
 Bayern Munich,tm744728,Arijon Ibrahimović,744728,Arijon Ibrahimovic,espn_lineups,99
+Bayern Munich,tm483046,Josip Stanišić,483046,Josip Stanisic,espn_lineups,100
 Stuttgart,esp:Stuttgart:badredine bouanani,Badredine Bouanani,,Badredine Bouanani,espn_lineups,100
 Stuttgart,pf:Stuttgart:chema,Chema,,Chema Andrés,espn_lineups,60
 Stuttgart,tm620598,Ameen Al-Dakhil,620598,Ameen Al Dakhil,espn_lineups,100
@@ -635,6 +631,7 @@ Köln,tm405687,Tom Krauß,405687,Tom Krauss,espn_lineups,100
 Köln,tm116088,Marius Bülter,116088,Marius Bulter,espn_lineups,100
 Köln,esp:Köln:jonathan friemel,Jonathan Friemel,,Jonathan Friemel,espn_lineups,100
 Köln,tm322517,Joël Schmied,322517,Joel Schmied,espn_lineups,100
+Hoffenheim,tm46580,Andrej Kramarić,46580,Andrej Kramaric,espn_lineups,100
 Hoffenheim,tm620217,Robin Hranáč,620217,Robin Hranác,espn_lineups,100
 Mainz 05,tm314398,Lee Jae-sung,314398,Lee Jae-Sung,espn_lineups,100
 SC Paderborn,tm600942,Nahuel Noll,600942,Nahuel Nicolas Noll,espn_lineups,85
@@ -658,9 +655,11 @@ Werder Bremen,esp:Werder Bremen:julian malatini,Julian Malatini,,Julian Malatini
 Werder Bremen,pf:Werder Bremen:patrice covic,Patrice Čović,,Patrice Covic,espn_lineups,100
 Augsburg,tm639414,Seol Young-woo,639414,Seol Young-Woo,espn_lineups,100
 Augsburg,esp:Augsburg:nathanael mbuku,Nathanaël Mbuku,,Nathanaël Mbuku,espn_lineups,100
+Augsburg,tm610190,Nediljko Labrović,610190,Nediljko Labrovic,espn_lineups,100
 Schalke 04,tm292812,Hasan Kuruçay,292812,Hasan Kurucay,espn_lineups,100
 Schalke 04,tm697740,Soufiane El-Faouzi,697740,Soufian El-Faouzi,espn_lineups,80
 Schalke 04,tm969376,Mertcan Ayhan,969376,Mert Can Ayhan,espn_lineups,95
+Schalke 04,tm28396,Edin Džeko,28396,Edin Dzeko,espn_lineups,100
 Union Berlin,tm107775,Frederik Rønnow,107775,Frederik Ronnow,espn_lineups,100
 Freiburg,esp:Freiburg:ifechukwu ogbus,Ifechukwu Ogbus,,Ifechukwu Ogbus,espn_lineups,100
 Werder Bremen,tm649022,Moussa Ndiaye,649022,N'Diaye Moussa,espn_lineups,95
@@ -685,6 +684,7 @@ Schalke 04,esp:Schalke 04:edion gashi,Edion Gashi,,Edion Gashi,espn_lineups,100
 Hoffenheim,esp:Hoffenheim:klaus gjasula,Klaus Gjasula,,Klaus Gjasula,espn_lineups,100
 Hoffenheim,pf:Hoffenheim:muhammed batuhan zor,Muhammed Batuhan Zor,,Muhammed Yasin Batuhan Zor,espn_lineups,85
 Hoffenheim,esp:Hoffenheim:oskar hencke,Oskar Hencke,,Oskar Hencke,espn_lineups,100
+Hamburger SV,tm432757,Mario Vušković,432757,Mario Vuskovic,espn_lineups,100
 Hamburger SV,esp:Hamburger SV:jannes von diczelski,Jannes Von Diczelski,,Jannes Von Diczelski,espn_lineups,100
 Bayern Munich,esp:Bayern Munich:maycon cardozo,Maycon Cardozo,,Maycon Cardozo,espn_lineups,100
 Bayern Munich,esp:Bayern Munich:bastian assomo,Bastian Assomo,,Bastian Assomo,espn_lineups,100
