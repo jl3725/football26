@@ -1,10 +1,14 @@
 target_club,player,pos_detail,age,current_club,market_value_eur,probability,date
+Atalanta,Matej Deket,Centre-Forward,17,FK Borac Banja Luka,800000.0,,03/12/2026
+Atalanta,Fikayo Tomori,Centre-Back,28,AC Milan,10000000.0,,03/12/2026
+Atalanta,Sergio Ramos,Centre-Back,40,Without ClubWithout Club,800000.0,,03/12/2026
 Atalanta,Furkan Dursun,Centre-Forward,21,FC Thun,800000.0,,02/12/2026
 Atalanta,Tammy Abraham,Centre-Forward,29,Aston Villa,18000000.0,,02/12/2026
 Atalanta,Benjamin Nygren,Attacking Midfield,25,Celtic FC,14000000.0,,25/11/2026
 Atalanta,Eddy Kouadio,Centre-Back,20,AC Monza,6000000.0,,25/11/2026
 Atalanta,Pedro Morisco,Goalkeeper,22,Coritiba Foot Ball Club,9000000.0,,14/11/2026
 Atalanta,Arthur Dias,Centre-Back,19,Club Athletico Paranaense,15000000.0,,16/09/2026
+Bologna,Aleksandar Stanković,Defensive Midfield,21,Inter Milan,32000000.0,,03/12/2026
 Bologna,Tammy Abraham,Centre-Forward,29,Aston Villa,18000000.0,,02/12/2026
 Bologna,Christian Ordóñez,Central Midfield,22,Parma Calcio 1913,6500000.0,,02/12/2026
 Bologna,Giacomo Faticanti,Defensive Midfield,22,US Avellino 1912,4500000.0,,02/12/2026
@@ -46,6 +50,8 @@ Genoa,Jeff Ekhator,Centre-Forward,20,Juventus FC,18000000.0,,01/12/2026
 Genoa,Alejandro Hernandez,Right-Back,18,Real Aversa 1925,400000.0,,24/11/2026
 Genoa,Noa Lang,Left Winger,27,SSC Napoli,20000000.0,,18/11/2026
 Genoa,Christian Comotto,Central Midfield,18,AC Milan,10000000.0,,15/11/2026
+Inter,Anatoliy Trubin,Goalkeeper,25,SL Benfica,20000000.0,,03/12/2026
+Inter,Gianluigi Donnarumma,Goalkeeper,27,Manchester City,45000000.0,,03/12/2026
 Inter,Linus Gechter,Centre-Back,22,Hertha BSC,4500000.0,,30/11/2026
 Inter,Pedro Henrique,Left-Back,24,Shakhtar Donetsk,8000000.0,,24/11/2026
 Inter,Gustavo Varela,Centre-Forward,21,AC Monza,5000000.0,,24/11/2026
@@ -59,6 +65,10 @@ Inter,Niko Ilicevic,Attacking Midfield,16,Eintracht Frankfurt,5000000.0,,06/10/2
 Inter,Finn Jeltsch,Centre-Back,20,VfB Stuttgart,35000000.0,,01/10/2026
 Inter,Tarik Muharemović,Centre-Back,23,Leeds United,40000000.0,,01/10/2026
 Inter,Paul Mendy,Centre-Forward,19,Cagliari Calcio,12000000.0,,30/09/2026
+Juventus,Luca Koleosho,Left Winger,22,Paris FC,10000000.0,,03/12/2026
+Juventus,Nicolò Cambiaghi,Left Winger,25,Bologna FC 1909,14000000.0,,03/12/2026
+Juventus,Matteo Palma,Centre-Back,18,Udinese Calcio,8000000.0,,03/12/2026
+Juventus,Dominic Vavassori,Second Striker,20,Palermo FC,7500000.0,,03/12/2026
 Juventus,Noah Saviolo,Left Winger,22,Trabzonspor,12000000.0,,02/12/2026
 Juventus,Giovanni Leoni,Centre-Back,19,Liverpool FC,25000000.0,,02/12/2026
 Juventus,Yassir Zabiri,Centre-Forward,21,Racing Santander,20000000.0,,02/12/2026
@@ -80,14 +90,10 @@ Juventus,Pedro Morisco,Goalkeeper,22,Coritiba Foot Ball Club,9000000.0,,14/11/20
 Juventus,Gustavo Varela,Centre-Forward,21,AC Monza,5000000.0,,14/11/2026
 Juventus,Youssouf Fofana,Central Midfield,27,Sevilla FC,15000000.0,,13/11/2026
 Juventus,David Raum,Left-Back,28,RB Leipzig,25000000.0,,12/11/2026
-Juventus,Juan Miranda,Left-Back,26,Bologna FC 1909,15000000.0,,12/11/2026
-Juventus,Alejandro Balde,Left-Back,23,FC Barcelona,40000000.0,,12/11/2026
-Juventus,Maxim De Cuyper,Left-Back,25,Brighton & Hove Albion,30000000.0,,12/11/2026
-Juventus,Rayan Aït-Nouri,Left-Back,25,Manchester City,35000000.0,,11/11/2026
 Lazio,Marco Brescianini,Central Midfield,26,ACF Fiorentina,9000000.0,,19/11/2026
 Lazio,Dennis Man,Right Winger,28,PSV Eindhoven,12000000.0,,14/11/2026
+Milan,Endrick,Centre-Forward,20,Real Madrid,40000000.0,60,03/12/2026
 Milan,Yassir Zabiri,Centre-Forward,21,Racing Santander,20000000.0,,02/12/2026
-Milan,Endrick,Centre-Forward,20,Real Madrid,40000000.0,55,02/12/2026
 Milan,Gianluca Scamacca,Centre-Forward,27,Atalanta BC,25000000.0,,01/12/2026
 Milan,David Raum,Left-Back,28,RB Leipzig,25000000.0,,30/11/2026
 Milan,Ilyes Hamache,Left Winger,23,SC Cambuur Leeuwarden,900000.0,,30/11/2026
@@ -111,12 +117,15 @@ Milan,Luca Reggiani,Centre-Back,18,Borussia Dortmund,10000000.0,,24/10/2026
 Milan,Agustín Giay,Right-Back,22,Sociedade Esportiva Palmeiras,11000000.0,,20/10/2026
 Milan,Alessandro Plizzari,Goalkeeper,26,FC Südtirol,1500000.0,,15/10/2026
 Milan,Alex Scott,Central Midfield,23,AFC Bournemouth,70000000.0,,11/10/2026
+Monza,Robinio Vaz,Centre-Forward,19,Hull City,18000000.0,,03/12/2026
 Monza,Antonio Stefano Merola,Left Winger,19,Juventus Next Gen,250000.0,,02/12/2026
 Monza,Jeff Ekhator,Centre-Forward,20,Juventus FC,18000000.0,,01/12/2026
 Monza,Suleiman Camara,Right Winger,24,Slovan Bratislava,1500000.0,,25/11/2026
 Monza,Lorenzo Mezzotero,Centre-Forward,18,UC Sampdoria,400000.0,,10/11/2026
 Monza,Renê,Left Winger,23,Esporte Clube Vitória,5000000.0,,04/11/2026
 Monza,Aleksandr Maksimenko,Goalkeeper,28,Spartak Moscow,4000000.0,,20/10/2026
+Napoli,Krzysztof Narożny,Goalkeeper,16,Miedz Legnica,,,03/12/2026
+Napoli,Kristian Thorstvedt,Central Midfield,27,US Sassuolo,10000000.0,,03/12/2026
 Napoli,Ngal'ayel Mukau,Defensive Midfield,22,LOSC Lille,15000000.0,,02/12/2026
 Napoli,Tammy Abraham,Centre-Forward,29,Aston Villa,18000000.0,,02/12/2026
 Napoli,Giovanni Leoni,Centre-Back,19,Liverpool FC,25000000.0,,02/12/2026
@@ -138,13 +147,13 @@ Napoli,Jamie Gittens,Left Winger,22,Chelsea FC,25000000.0,,16/11/2026
 Napoli,Sven Mijnans,Attacking Midfield,26,PSV Eindhoven,15000000.0,,15/11/2026
 Napoli,Giorgi Kvernadze,Left Winger,23,Frosinone Calcio,8000000.0,,12/11/2026
 Napoli,Alessio Cacciamani,Left Midfield,19,Torino FC,12000000.0,,12/11/2026
-Napoli,Tylel Tati,Centre-Back,18,FC Nantes,15000000.0,,12/11/2026
+Napoli,Tylel Tati,Centre-Back,18,FC Nantes,12000000.0,,12/11/2026
 Napoli,Patrick Zabi,Central Midfield,20,Paris FC,20000000.0,,12/11/2026
-Napoli,Rayan Aït-Nouri,Left-Back,25,Manchester City,35000000.0,,11/11/2026
-Napoli,Gavi,Central Midfield,22,FC Barcelona,25000000.0,,11/11/2026
+Parma,Marco Di Césare,Centre-Back,24,Racing Club,5000000.0,,03/12/2026
 Parma,Francesco Acerbi,Centre-Back,38,Without ClubWithout Club,1500000.0,,02/12/2026
 Parma,Bismark Owusu,Right Winger,18,Leicester City U18,,,25/11/2026
 Parma,Louis Oppie,Left-Back,24,FC St. Pauli,2000000.0,,26/10/2026
+Roma,Gabriel Sara,Central Midfield,27,Galatasaray,27000000.0,,03/12/2026
 Roma,Amine Adli,Left Winger,26,AFC Bournemouth,20000000.0,,02/12/2026
 Roma,Marcus Rashford,Left Winger,29,Manchester United,35000000.0,,02/12/2026
 Roma,Ademola Lookman,Left Winger,29,Atlético de Madrid,40000000.0,,01/12/2026
@@ -164,7 +173,6 @@ Roma,Gabriel Zarrella,Centre-Back,18,VfB Stuttgart U19,,,19/10/2026
 Roma,Raphaël Guerreiro,Left-Back,32,Without ClubWithout Club,2000000.0,,08/09/2026
 Roma,Jadon Sancho,Left Winger,26,Without ClubWithout Club,10000000.0,,07/09/2026
 Roma,Oleksandr Zinchenko,Left-Back,29,Without ClubWithout Club,6000000.0,,06/09/2026
-Roma,Wilfried Zaha,Left Winger,34,Without ClubWithout Club,2500000.0,,03/09/2026
 Sassuolo,Edoardo Biondini,Central Midfield,17,FC Empoli,8000000.0,,02/12/2026
 Sassuolo,Lorenzo Lucca,Centre-Forward,26,SSC Napoli,20000000.0,,02/12/2026
 Sassuolo,Alejandro Hernandez,Right-Back,18,Real Aversa 1925,400000.0,,24/11/2026
