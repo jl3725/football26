@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-03T09:31:30+00:00",
+ "checked": "2026-12-04T16:29:03+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-03T04:11) https://github.com/jl3725/football26/actions/runs/47033363952",
-   "match_refresh.yml 최근 실행 failure (2026-12-02T22:50) https://github.com/jl3725/football26/actions/runs/46989029405"
+   "daily_data.yml 최근 실행 failure (2026-12-04T05:29) https://github.com/jl3725/football26/actions/runs/47274248852",
+   "match_refresh.yml 최근 실행 failure (2026-12-04T11:30) https://github.com/jl3725/football26/actions/runs/47325867160"
   ],
   "news": [],
   "tm_agent": [],
@@ -35,12 +35,13 @@
   "identity": [],
   "fair_price": [],
   "progress": [
+   "EPL FBref 선수 표(주간)(players) 늦음: 팀당 11경기분 · 일정 13경기(가운데 값 2경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 13경기(가운데 값 6경기 늦음)"
   ],
   "digest": [
-   "AI 주간 서술 낡음 2개 리그: Bundesliga(2026-11-29), SwissSuperLeague(2026-11-29) — src/ai_notes.py run_digest 검증·예산 확인"
+   "AI 주간 서술 낡음 1개 리그: SwissSuperLeague(2026-11-29) — src/ai_notes.py run_digest 검증·예산 확인"
   ],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_league`, `fotmob_squads`, `lite_players` 단계에서 반복적인 코드 1 오류가 발생하여 데이터 수집 스크립트의 실행 실패가 추정됩니다. (match_refresh, daily_data)\n- `understat_live` 단계의 코드 75 오류를 확인하여 외부 API 연결 또는 데이터 처리 중단 여부를 먼저 점검해야 합니다. (match_refresh)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `lite_league` 등 주요 데이터 수집 단계가 지속적으로 실패하여 통계 업데이트가 지연되고 있을 가능성이 큽니다. (match_refresh, daily_data)\n- `understat_live`의 코드 75 오류가 데이터 누락의 직접적인 원인일 수 있으므로 해당 단계의 로그를 우선 확인하십시오. (match_refresh)\n**digest**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)"
+ "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1(일반 오류)이 반복 발생하므로 데이터 소스 연결 상태나 API 응답 형식을 먼저 확인하십시오. (daily_data, match_refresh 단계들)\n- `understat_live` 단계의 코드 75(임시 오류/네트워크 타임아웃 추정) 발생 시 재시도 로직이 정상 작동하는지 점검하십시오. (match_refresh.yml)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `lite_players`, `lite_league`, `fotmob_squads` 등 데이터 수집 단계의 반복적인 코드 1 오류로 인해 최신 경기 데이터가 반영되지 않았을 가능성이 큽니다. (match_refresh, daily_data 단계들)\n- `understat_live`의 코드 75 오류가 데이터 누락의 원인일 수 있으므로 해당 단계의 실행 로그를 우선 확인하십시오. (match_refresh 단계)\n**digest**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)"
 }
