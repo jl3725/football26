@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-04T16:29:03+00:00",
+ "checked": "2026-12-05T16:39:04+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-04T05:29) https://github.com/jl3725/football26/actions/runs/47274248852",
-   "match_refresh.yml 최근 실행 failure (2026-12-04T11:30) https://github.com/jl3725/football26/actions/runs/47325867160"
+   "daily_data.yml 최근 실행 failure (2026-12-05T13:39) https://github.com/jl3725/football26/actions/runs/47526177129",
+   "match_refresh.yml 최근 실행 failure (2026-12-05T04:16) https://github.com/jl3725/football26/actions/runs/47477767717"
   ],
   "news": [],
   "tm_agent": [],
@@ -19,17 +19,19 @@
   ],
   "names": [],
   "xg": [],
-  "agents": [],
+  "agents": [
+   "ANALYST · 팬 투표 — 마지막 성공 42시간 전(허용 24시간, local-fanvote)"
+  ],
   "expectations": [],
   "screen": [
    "season_log Liverpool: Alisson 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A",
    "season_log Liverpool: Virgil van Dijk 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A",
    "season_log Brighton: Bart Verbruggen 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A",
    "season_log Bournemouth: António Silva 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A",
+   "season_log Alavés: Antonio Sivera 헤더 1260′ 0G 1A ≠ SEASON LOG 1350′ 0G 1A",
    "season_log Atlético Madrid: Jan Oblak 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A",
-   "season_log Charlotte FC: Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A",
-   "season_log New England Revolution: Matt Turner 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A",
-   "season_log Real Salt Lake: Rafael Cabral 헤더 3240′ 0G 0A ≠ SEASON LOG 2970′ 0G 0A"
+   "season_log SC Paderborn: Santiago Castaneda 헤더 990′ 1G 0A ≠ SEASON LOG 1080′ 1G 0A",
+   "season_log PSG: Matvei Safonov 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
   ],
   "squads": [],
   "identity": [],
@@ -38,10 +40,8 @@
    "EPL FBref 선수 표(주간)(players) 늦음: 팀당 11경기분 · 일정 13경기(가운데 값 2경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 13경기(가운데 값 6경기 늦음)"
   ],
-  "digest": [
-   "AI 주간 서술 낡음 1개 리그: SwissSuperLeague(2026-11-29) — src/ai_notes.py run_digest 검증·예산 확인"
-  ],
+  "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1(일반 오류)이 반복 발생하므로 데이터 소스 연결 상태나 API 응답 형식을 먼저 확인하십시오. (daily_data, match_refresh 단계들)\n- `understat_live` 단계의 코드 75(임시 오류/네트워크 타임아웃 추정) 발생 시 재시도 로직이 정상 작동하는지 점검하십시오. (match_refresh.yml)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `lite_players`, `lite_league`, `fotmob_squads` 등 데이터 수집 단계의 반복적인 코드 1 오류로 인해 최신 경기 데이터가 반영되지 않았을 가능성이 큽니다. (match_refresh, daily_data 단계들)\n- `understat_live`의 코드 75 오류가 데이터 누락의 원인일 수 있으므로 해당 단계의 실행 로그를 우선 확인하십시오. (match_refresh 단계)\n**digest**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)"
+ "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1(일반 오류)이 반복 발생하여 데이터 수집 스크립트의 실행 실패가 의심됩니다. (match_refresh, daily_data 단계별 실패 기록)\n- `understat_live` 단계의 코드 75(임시 네트워크/리소스 오류 추정)를 포함하여, 외부 데이터 소스 연결 상태를 먼저 확인해야 합니다. (match_refresh: understat_live)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `lite_players`, `lite_league` 등 데이터 수집 단계의 반복적인 코드 1 오류로 인해 팬 투표 에이전트가 최신 데이터를 반영하지 못했을 가능성이 큽니다. (match_refresh, daily_data 단계별 실패 기록)\n- 데이터 수집 워크플로우의 정상화 여부를 먼저 확인하십시오. (match_refresh, daily_data 단계별 실패 기록)\n**screen**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `lite_players`, `lite_league` 등 데이터 수집 단계의 코드 1 오류가 지속되어 선수 및 팀 통계 데이터가 최신화되지 않고 지연되고 있습니다. (match_refresh, daily_data 단계별 실패 기록)\n- 수집 스크립트의 오류 로그를 분석하여 데이터 누락 원인을 먼저 해결해야 합니다. (match_refresh, daily_data 단계별 실패 기록)"
 }
