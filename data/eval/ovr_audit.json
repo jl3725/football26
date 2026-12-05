@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-05",
+ "model": "v3.18",
+ "checked": 53404,
+ "mismatches": [],
+ "leagues": {
+  "EPL": {
+   "teams": 20,
+   "checked": 3688,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "AustrianBundesliga": {
+   "teams": 12,
+   "checked": 2602,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "BelgianProLeague": {
+   "teams": 18,
+   "checked": 3475,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Bundesliga": {
+   "teams": 18,
+   "checked": 3374,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Championship": {
+   "teams": 24,
+   "checked": 5106,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "DanishSuperliga": {
+   "teams": 12,
+   "checked": 2624,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Eredivisie": {
+   "teams": 18,
+   "checked": 3494,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "LaLiga": {
+   "teams": 20,
+   "checked": 3891,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "LigaPortugal": {
+   "teams": 18,
+   "checked": 3538,
+   "mismatches": 0,
+   "changed": 1,
+   "model_changed": 0,
+   "changes_top": [
+    {
+     "team": "Santa Clara",
+     "player": "Henrique Silva",
+     "from": 50,
+     "to": 53,
+     "d": 3,
+     "since": "2026-12-05",
+     "model_change": false
+    }
+   ]
+  },
+  "Ligue1": {
+   "teams": 18,
+   "checked": 3412,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "MLS": {
+   "teams": 30,
+   "checked": 7223,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "SerieA": {
+   "teams": 20,
+   "checked": 3907,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "SuperLig": {
+   "teams": 18,
+   "checked": 3716,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "SwissSuperLeague": {
+   "teams": 12,
+   "checked": 2794,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  }
+ }
+}
