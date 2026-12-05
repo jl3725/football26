@@ -9,8 +9,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 555,
-   "exact": 506,
+   "total": 557,
+   "exact": 508,
    "rule": 13,
    "ambiguous": 0,
    "orphan": 36,
@@ -277,8 +277,8 @@
    ]
   },
   "espn_subs": {
-   "total": 424,
-   "exact": 424,
+   "total": 427,
+   "exact": 427,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 402,
-   "exact": 402,
+   "total": 405,
+   "exact": 405,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -641,8 +641,8 @@
    ]
   },
   "match_events": {
-   "total": 431,
-   "exact": 431,
+   "total": 432,
+   "exact": 432,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -664,7 +664,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 3
   }
  },
  "Bundesliga 2026_2027": {
@@ -677,11 +677,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 493,
+   "total": 494,
    "exact": 448,
    "rule": 19,
    "ambiguous": 0,
-   "orphan": 26,
+   "orphan": 27,
    "orphans": [
     {
      "squad": "Stuttgart",
@@ -915,8 +915,8 @@
    ]
   },
   "espn_subs": {
-   "total": 388,
-   "exact": 386,
+   "total": 390,
+   "exact": 388,
    "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
@@ -931,8 +931,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 332,
-   "exact": 332,
+   "total": 336,
+   "exact": 336,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -974,13 +974,13 @@
    "orphan": 94,
    "orphans": [
     {
-     "squad": "Fiorentina",
-     "name": "Joao Victor",
-     "starts": 3
-    },
-    {
      "squad": "Como",
      "name": "Tasos Douvikas",
+     "starts": 4
+    },
+    {
+     "squad": "Fiorentina",
+     "name": "Joao Victor",
      "starts": 3
     },
     {
@@ -1230,8 +1230,8 @@
    ]
   },
   "espn_subs": {
-   "total": 480,
-   "exact": 476,
+   "total": 481,
+   "exact": 477,
    "rule": 1,
    "ambiguous": 1,
    "orphan": 3,
@@ -1304,8 +1304,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 508,
-   "exact": 456,
+   "total": 510,
+   "exact": 458,
    "rule": 15,
    "ambiguous": 0,
    "orphan": 37,
@@ -1502,8 +1502,8 @@
    ]
   },
   "espn_subs": {
-   "total": 392,
-   "exact": 387,
+   "total": 393,
+   "exact": 388,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 1,
@@ -1524,8 +1524,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 321,
-   "exact": 321,
+   "total": 323,
+   "exact": 323,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1541,8 +1541,8 @@
    "minutes": 7
   },
   "s365_ratings": {
-   "total": 431,
-   "exact": 423,
+   "total": 432,
+   "exact": 424,
    "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
@@ -1560,16 +1560,16 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 570,
+   "total": 571,
    "exact": 501,
-   "rule": 25,
+   "rule": 26,
    "ambiguous": 2,
    "orphan": 44,
    "orphans": [
     {
      "squad": "Nacional",
      "name": "Song Min-Kyu",
-     "starts": 6
+     "starts": 7
     },
     {
      "squad": "Gil Vicente FC",
@@ -1695,8 +1695,8 @@
   },
   "espn_lineups_cups": {
    "total": 445,
-   "exact": 423,
-   "rule": 13,
+   "exact": 424,
+   "rule": 12,
    "ambiguous": 1,
    "orphan": 9,
    "orphans": [
@@ -1748,8 +1748,8 @@
    ]
   },
   "espn_subs": {
-   "total": 423,
-   "exact": 415,
+   "total": 424,
+   "exact": 416,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 3,
@@ -1780,8 +1780,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 334,
-   "exact": 334,
+   "total": 336,
+   "exact": 336,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1797,13 +1797,13 @@
    "minutes": 9
   },
   "s365_ratings": {
-   "total": 446,
-   "exact": 440,
+   "total": 445,
+   "exact": 439,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 10
+   "minutes": 8
   }
  },
  "Eredivisie 2026_2027": {
@@ -1825,7 +1825,7 @@
     {
      "squad": "Feyenoord",
      "name": "Oussama Targhaline",
-     "starts": 9
+     "starts": 10
     },
     {
      "squad": "Cambuur",
@@ -1994,8 +1994,8 @@
    ]
   },
   "espn_subs": {
-   "total": 433,
-   "exact": 422,
+   "total": 434,
+   "exact": 423,
    "rule": 11,
    "ambiguous": 0,
    "orphan": 0,
@@ -2027,8 +2027,8 @@
    "minutes": 1
   },
   "s365_ratings": {
-   "total": 433,
-   "exact": 401,
+   "total": 435,
+   "exact": 403,
    "rule": 3,
    "ambiguous": 0,
    "orphan": 0,
@@ -2277,9 +2277,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 439,
+   "total": 437,
    "exact": 386,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2589,13 +2589,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 596,
-   "exact": 559,
+   "total": 598,
+   "exact": 560,
    "rule": 15,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 3
   }
  },
  "SuperLig 2026_2027": {
@@ -3250,8 +3250,8 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 299,
-   "exact": 208,
+   "total": 301,
+   "exact": 209,
    "rule": 12,
    "ambiguous": 0,
    "orphan": 0,
@@ -3573,13 +3573,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {

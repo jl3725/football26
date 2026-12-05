@@ -317,10 +317,10 @@ Nacional,tm685887,Matchoi Djaló,685887,Matchoi Djaló,players_full,100
 Nacional,tm1220180,Mateus Iseppe,1220180,Mateus Iseppe,players_full,100
 Nacional,tm815384,Matheus Dias,815384,Matheus Dias,players_full,100
 Nacional,tm523977,Miguel Baeza,523977,Miguel Baeza,players_full,100
-Nacional,pf:Nacional:njoya kader,Njoya Kader,1236397,Njoya Kader,players_full,100
+Nacional,pf:Nacional:njoya kader,Njoya Kader,,Njoya Kader,players_full,100
 Nacional,pf:Nacional:pablo,Pablo,,Pablo,players_full,100
 Nacional,tm1041614,Renato Marin,1041614,Renato Marin,players_full,100
-Nacional,pf:Nacional:song minkyu,Song Minkyu,581977,Song Minkyu,players_full,100
+Nacional,pf:Nacional:song minkyu,Song Minkyu,,Song Minkyu,players_full,100
 Nacional,tm613983,Stavros Gavriel,613983,Stavros Gavriel,players_full,100
 Nacional,tm371967,Wesley Gasolina,371967,Wesley Gasolina,players_full,100
 Nacional,pf:Nacional:williams kokolo,Williams Kokolo,,Williams Kokolo,players_full,100
@@ -655,9 +655,9 @@ Nacional,pf:Nacional:jordan dongmo,Jordan Dongmo,929612,Danel Dongmo,transfermar
 Nacional,tm1084815,Josué Souza,1084815,Josué Souza,transfermarkt_contracts,100
 Nacional,pf:Nacional:williams kokolo,Williams Kokolo,,William Kokolo,transfermarkt_contracts,80
 Nacional,tm746358,Daniel Jr,746358,Daniel Jr,transfermarkt_contracts,100
-Nacional,pf:Nacional:song minkyu,Song Minkyu,581977,Min-kyu Song,transfermarkt_contracts,100
+Nacional,tm581977,Min-kyu Song,581977,Min-kyu Song,transfermarkt_contracts,100
 Nacional,pf:Nacional:pablo,Pablo,,Pablo Ruan,transfermarkt_contracts,60
-Nacional,pf:Nacional:njoya kader,Njoya Kader,1236397,Njoya Abdel,transfermarkt_contracts,100
+Nacional,tm1236397,Njoya Abdel,1236397,Njoya Abdel,transfermarkt_contracts,100
 Académico de Viseu,tm251892,Juan Soriano,251892,Juan Soriano,transfermarkt_contracts,100
 Académico de Viseu,tm282409,Marcos Lavín,282409,Marcos Lavín,transfermarkt_contracts,100
 Académico de Viseu,tm980036,Matheus Sampaio,980036,Matheus Sampaio,transfermarkt_contracts,100
@@ -805,6 +805,7 @@ Benfica,esp:Benfica:tiago dias freitas,Tiago Dias Freitas,,Tiago Freitas,espn_li
 Moreirense,esp:Moreirense:rafael lima,Rafael Lima,,Rafael Lima,espn_lineups,100
 Santa Clara,esp:Santa Clara:rodrigo tomas dias,Rodrigo Tomás Dias,,Rodrigo Tomás Dias,espn_lineups,100
 Vit. Guimarães,pf:Vit. Guimarães:tomas rodrigues,Tomás Rodrigues,,Tomás Ferreira Rodrigues,espn_lineups,85
+Nacional,tm815384,Matheus Dias,815384,Matheus Dias Moreira Salgado,espn_lineups,85
 Arouca,tm609361,José Fontán,609361,Jose Fontán,espn_lineups_cups,100
 Famalicão,tm420189,Tom van de Looi,420189,Tommie van de Looi,espn_lineups_cups,80
 Famalicão,tm933240,Tamás Szűcs,933240,Tamás Szucs,espn_lineups_cups,100
@@ -838,7 +839,6 @@ Braga,pf:Braga:adrian leon barisic,Adrian Leon Barišić,,Adrian Barišić,espn_
 Braga,tm875337,Demir Ege Tıknaz,875337,Demir Tıknaz,espn_lineups_cups,100
 Estoril,tm613964,Stelios Andreou,613964,Stélios Andreou,espn_lineups_cups,100
 Porto,esp:Porto:joao teixeira,João Teixeira,,João Teixeira,espn_lineups_cups,100
-Nacional,tm815384,Matheus Dias,815384,Matheus Dias Moreira Salgado,espn_lineups_cups,85
 Nacional,esp:Nacional:wesley andrade,Wesley Andrade,,Wesley Andrade,espn_subs,100
 Nacional,esp:Nacional:chiheb laabidi,Chiheb Laabidi,,Chiheb Laabidi,espn_subs,100
 Moreirense,tm811432,Alexandre Parsemain,811432,Alexandre Duville-Parsemain,espn_subs,85
@@ -848,9 +848,9 @@ Porto,pf:Porto:stephen eustaquio,Stephen Eustáquio,,Stephen Eustaquio,espn_subs
 Benfica,tm238055,Rafa Silva,238055,Rafa,espn_subs,60
 Famalicão,pf:Famalicão:patricio salas,Patricio Salas,,Pato Salas,espn_subs,80
 Estoril,tm570721,Roko Jurišić,570721,Roko Jurisic,espn_subs,100
-Nacional,pf:Nacional:njoya kader,Njoya Kader,1236397,Abdel Njoya,espn_subs,95
+Nacional,tm1236397,Njoya Abdel,1236397,Abdel Njoya,espn_subs,95
 Nacional,tm794592,Markus Jensen,794592,Markus Gustav Jensen,fotmob_ratings,85
-Nacional,pf:Nacional:song minkyu,Song Minkyu,581977,Min-Kyu Song,fotmob_ratings,100
+Nacional,tm581977,Min-kyu Song,581977,Min-Kyu Song,fotmob_ratings,100
 Académico de Viseu,pf:Académico de Viseu:luis manuel costa silva,Luís Manuel Costa Silva,,Luis Silva,s365_ratings,100
 Académico de Viseu,pf:Académico de Viseu:brau,Brau,,Miguel Brau,s365_ratings,85
 Académico de Viseu,tm731899,Álvaro Zamora,731899,Alvaro Zamora,s365_ratings,100
