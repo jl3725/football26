@@ -1,5 +1,12 @@
 {
  "accounts": {
+  "david-ornstein.bsky.social": {
+   "name": "David Ornstein",
+   "followers": 146519,
+   "official": true,
+   "via": "name",
+   "checked": "2026-12-05"
+  },
   "fabriziorom.bsky.social": {
    "name": "Fabrizio Romano",
    "followers": 76985,
@@ -55,13 +62,6 @@
    "official": true,
    "via": "name",
    "checked": "2026-12-02"
-  },
-  "david-ornstein.bsky.social": {
-   "name": "David Ornstein",
-   "followers": 140245,
-   "official": true,
-   "via": "follows:jacobsteinberg1.bsky.social",
-   "checked": "2026-10-30"
   },
   "dannybkelly.bsky.social": {
    "name": "Danny Kelly",
@@ -536,6 +536,10 @@
   },
   "Bryan King": {
    "handle": null,
+   "checked": "2026-12-05"
+  },
+  "David Ornstein": {
+   "handle": "david-ornstein.bsky.social",
    "checked": "2026-12-05"
   }
  },
