@@ -1,34 +1,44 @@
 {
- "date": "2026-12-05",
+ "date": "2026-12-06",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
   "transfers": 56,
-  "opponents": 154,
+  "opponents": 153,
   "leaders": 168,
-  "heatmap_side": 106,
-  "injury_return": 254
+  "heatmap_side": 105,
+  "injury_return": 246
  },
  "issues": [
   {
    "kind": "season_log",
    "team": "Liverpool",
-   "detail": "Alisson 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+   "detail": "Alisson 헤더 1080′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "season_log",
    "team": "Liverpool",
-   "detail": "Virgil van Dijk 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+   "detail": "Virgil van Dijk 헤더 1080′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "season_log",
    "team": "Brighton",
-   "detail": "Bart Verbruggen 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+   "detail": "Bart Verbruggen 헤더 1080′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "season_log",
    "team": "Bournemouth",
-   "detail": "António Silva 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+   "detail": "António Silva 헤더 1080′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Manchester City",
+   "detail": "Overview 1.74 ≠ Analytics 2.18"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Crystal Palace",
+   "detail": "Overview 1.27 ≠ Analytics 1.48"
   },
   {
    "kind": "season_log",
@@ -41,14 +51,54 @@
    "detail": "Jan Oblak 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
   },
   {
+   "kind": "team_xg",
+   "team": "Barcelona",
+   "detail": "Overview 3.03 ≠ Analytics 3.51"
+  },
+  {
    "kind": "season_log",
    "team": "SC Paderborn",
    "detail": "Santiago Castaneda 헤더 990′ 1G 0A ≠ SEASON LOG 1080′ 1G 0A"
   },
   {
    "kind": "season_log",
+   "team": "Lecce",
+   "detail": "Wladimiro Falcone 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Frosinone",
+   "detail": "Lorenzo Palmisani 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Strasbourg",
+   "detail": "Filip Jørgensen 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
    "team": "PSG",
    "detail": "Matvei Safonov 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Lens",
+   "detail": "Robin Risser 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Braga",
+   "detail": "Bernardo Fontes 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "AZ Alkmaar",
+   "detail": "Jari De Busser 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "PSV",
+   "detail": "Matej Kovar 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
   },
   {
    "kind": "season_log",
