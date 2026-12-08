@@ -1,5 +1,6 @@
 target_club,player,pos_detail,age,current_club,market_value_eur,probability,date
 Alavés,Santiago Núñez,Centre-Back,26,Club Estudiantes de La Plata,2000000.0,,04/12/2026
+Atlético Madrid,Germán Valera,Left Winger,24,Elche CF,6000000.0,,08/12/2026
 Atlético Madrid,Johan Vásquez,Centre-Back,28,Genoa CFC,14000000.0,,06/12/2026
 Atlético Madrid,Jorge de Frutos,Right Winger,29,Rayo Vallecano,12000000.0,,04/12/2026
 Atlético Madrid,Ángel Fortuño,Goalkeeper,25,RCD Espanyol Barcelona,300000.0,,02/12/2026
@@ -19,6 +20,9 @@ Atlético Madrid,Vit Skrkon,Centre-Forward,18,FC Banik Ostrava,1200000.0,,13/10/
 Atlético Madrid,Raúl Jiménez,Centre-Forward,35,Wolverhampton Wanderers,1500000.0,,05/10/2026
 Atlético Madrid,Sergio Camello,Centre-Forward,25,Rayo Vallecano,10000000.0,,26/09/2026
 Atlético Madrid,Arthur Dias,Centre-Back,19,Club Athletico Paranaense,15000000.0,,16/09/2026
+Barcelona,Pio Esposito,Centre-Forward,21,Inter Milan,50000000.0,,07/12/2026
+Barcelona,Rayan Aït-Nouri,Left-Back,25,Manchester City,35000000.0,,07/12/2026
+Barcelona,Arthur Dias,Centre-Back,19,Club Athletico Paranaense,15000000.0,,07/12/2026
 Barcelona,Ryan Augusto,Right-Back,19,Red Bull Bragantino,1000000.0,,03/12/2026
 Barcelona,Brajan Gruda,Attacking Midfield,22,RB Leipzig,28000000.0,,02/12/2026
 Barcelona,Nico Schlotterbeck,Centre-Back,27,Borussia Dortmund,55000000.0,43,01/12/2026
@@ -34,7 +38,6 @@ Barcelona,Yassir Zabiri,Centre-Forward,21,Racing Santander,20000000.0,64,23/11/2
 Barcelona,Holmes Júnior,Centre-Back,17,Girona FC,5000000.0,,22/11/2026
 Barcelona,Juan Rodríguez,Centre-Back,21,Cagliari Calcio,14000000.0,,18/11/2026
 Barcelona,Vitão,Centre-Back,18,Clube Atlético Mineiro,1500000.0,,14/11/2026
-Barcelona,Rayan Aït-Nouri,Left-Back,25,Manchester City,35000000.0,,12/11/2026
 Barcelona,Fikayo Tomori,Centre-Back,28,AC Milan,10000000.0,,10/11/2026
 Barcelona,Jonathan Tah,Centre-Back,30,FC Bayern Munich,28000000.0,,09/11/2026
 Barcelona,Levi Colwill,Centre-Back,23,Chelsea FC,50000000.0,,08/11/2026
@@ -42,8 +45,6 @@ Barcelona,Pablo Barrios,Central Midfield,23,Atlético de Madrid,70000000.0,,08/1
 Barcelona,Gustavo Varela,Centre-Forward,21,AC Monza,5000000.0,,06/11/2026
 Barcelona,JJ Gabriel,Attacking Midfield,16,Manchester United U21,,,04/11/2026
 Barcelona,Jordan Arnolin,Centre-Back,18,GD Estoril Praia,300000.0,,03/11/2026
-Barcelona,Aleksey Batrakov,Attacking Midfield,21,Galatasaray,28000000.0,,01/11/2026
-Barcelona,Lisandro Martínez,Centre-Back,28,Manchester United,45000000.0,,30/10/2026
 Celta Vigo,Sergio Camello,Centre-Forward,25,Rayo Vallecano,10000000.0,,15/11/2026
 Celta Vigo,Ousmane Camara,Centre-Forward,25,CD Castellón,2500000.0,,18/10/2026
 Elche,Elseid Hysaj,Right-Back,32,Without ClubWithout Club,800000.0,,13/10/2026
@@ -64,6 +65,7 @@ Levante,Dimitrios Kaloskamis,Attacking Midfield,21,AEK Athens,1800000.0,,15/09/2
 Málaga,Robbie Ure,Centre-Forward,22,Sevilla FC,7000000.0,,28/11/2026
 Málaga,Wilfried Zaha,Left Winger,34,Without ClubWithout Club,2500000.0,,11/09/2026
 Málaga,Anthony Martial,Centre-Forward,31,Without ClubWithout Club,3000000.0,,09/09/2026
+Racing Santander,Ruben Loftus-Cheek,Central Midfield,30,AC Milan,8500000.0,,08/12/2026
 Rayo Vallecano,Jadon Sancho,Left Winger,26,Without ClubWithout Club,10000000.0,,21/09/2026
 Real Betis,Emmanuel Godwin,Right Midfield,21,FK Pardubice,1000000.0,,30/11/2026
 Real Betis,Enzo Pérez,Attacking Midfield,18,Real Oviedo,500000.0,,18/11/2026
@@ -76,14 +78,14 @@ Real Madrid,Wael Mohya,Attacking Midfield,17,Borussia Mönchengladbach,17000000.
 Real Madrid,JJ Gabriel,Attacking Midfield,16,Manchester United U21,,92,18/11/2026
 Real Madrid,Chema Andrés,Defensive Midfield,21,Brighton & Hove Albion,24000000.0,,17/11/2026
 Real Madrid,Vitão,Centre-Back,18,Clube Atlético Mineiro,1500000.0,,12/11/2026
-Real Madrid,Michael Olise,Right Winger,24,FC Bayern Munich,180000000.0,24,12/11/2026
+Real Madrid,Michael Olise,Right Winger,24,FC Bayern Munich,180000000.0,32,12/11/2026
 Real Madrid,Zion Suzuki,Goalkeeper,24,Aston Villa,30000000.0,,08/11/2026
 Real Madrid,Jacobo Ramón,Centre-Back,21,Como 1907,45000000.0,,30/10/2026
 Real Madrid,Luka Vušković,Centre-Back,19,Brighton & Hove Albion,65000000.0,,25/10/2026
 Real Madrid,Johan Manzambi,Attacking Midfield,21,Aston Villa,65000000.0,,22/10/2026
 Real Madrid,Rio Ngumoha,Left Winger,18,Liverpool FC,50000000.0,,22/10/2026
 Real Madrid,Finn Jeltsch,Centre-Back,20,VfB Stuttgart,35000000.0,,19/10/2026
-Real Madrid,Scott McTominay,Central Midfield,29,SSC Napoli,40000000.0,,19/10/2026
+Real Madrid,Scott McTominay,Central Midfield,30,SSC Napoli,40000000.0,,19/10/2026
 Real Madrid,Niko Ilicevic,Attacking Midfield,16,Eintracht Frankfurt,5000000.0,,06/10/2026
 Real Madrid,Jarell Quansah,Centre-Back,23,Bayer 04 Leverkusen,50000000.0,,06/10/2026
 Real Madrid,Lennart Karl,Attacking Midfield,18,FC Bayern Munich,60000000.0,,23/09/2026
