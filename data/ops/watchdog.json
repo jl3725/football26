@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-07T21:05:26+00:00",
+ "checked": "2026-12-08T19:51:01+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-07T16:02) https://github.com/jl3725/football26/actions/runs/47861432054",
-   "match_refresh.yml 최근 실행 failure (2026-12-07T04:13) https://github.com/jl3725/football26/actions/runs/47747725504"
+   "daily_data.yml 최근 실행 failure (2026-12-08T15:49) https://github.com/jl3725/football26/actions/runs/48098242234",
+   "match_refresh.yml 최근 실행 failure (2026-12-08T08:09) https://github.com/jl3725/football26/actions/runs/48017005853"
   ],
   "news": [],
   "tm_agent": [],
@@ -40,5 +40,5 @@
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1번 오류가 반복되어 데이터 수집 스크립트의 실행 실패가 의심됩니다. (match_refresh, daily_data)\n- `understat_live` 단계의 코드 75 오류를 확인하여 외부 API 연결 또는 일시적인 네트워크 타임아웃 문제를 먼저 점검하십시오. (match_refresh)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- `lite_players`, `lite_league`, `fotmob_squads` 등 데이터 업데이트 단계의 반복적인 실패로 인해 최신 기록이 반영되지 않아 데이터 불일치가 발생한 것으로 추정됩니다. (match_refresh, daily_data)\n- `understat_live`의 코드 75 오류를 해결하여 xG 데이터의 최신화 여부를 먼저 확인하십시오. (match_refresh)\n**progress**\n- `lite_league` 및 `lite_players` 등 주요 데이터 수집 단계가 코드 1번으로 지속 실패하여 통계 데이터가 누락된 것으로 보입니다. (match_refresh, daily_data)\n- 데이터 수집 워크플로우의 정상 작동 여부를 먼저 확인하고, 누락된 경기 통계가 반영되도록 재실행하십시오. (match_refresh, daily_data)"
+ "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1(일반 오류)이 반복 발생하여 데이터 수집 스크립트의 실행 실패가 의심됩니다. (match_refresh, daily_data)\n- `understat_live` 단계의 코드 75(임시 네트워크 오류 추정)를 포함해 외부 데이터 연동이 불안정하므로, 각 단계의 API 응답 및 스크립트 로그를 먼저 확인하십시오. (match_refresh)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- `lite_players`, `lite_league`, `fotmob_squads` 등 데이터 갱신 단계가 코드 1로 실패하여, 시즌 로그 및 xG 데이터 간의 불일치가 발생한 것으로 보입니다. (match_refresh, daily_data)\n- 데이터 동기화 오류가 누적되어 수치 차이가 발생했을 가능성이 크므로, 실패한 워크플로우를 재실행하여 최신 데이터로 갱신하십시오. (추정)\n**progress**\n- `lite_league` 및 `lite_players` 등 주요 데이터 수집 단계가 코드 1로 반복 실패하여, StatBunker 통계 업데이트가 지연되고 있습니다. (match_refresh, daily_data)\n- 데이터 수집 파이프라인의 정상화가 우선이며, 이후 통계 데이터가 최신 상태로 반영되는지 확인하십시오. (추정)"
 }
