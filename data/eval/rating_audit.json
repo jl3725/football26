@@ -1,7 +1,7 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "model": "v3.18",
- "players": 7019,
+ "players": 7020,
  "golden": [],
  "scout": [
   {
@@ -83,6 +83,14 @@
    "lo": 83,
    "hi": 87,
    "off": -1
+  },
+  {
+   "player": "Marquinhos",
+   "league": "Ligue1",
+   "ovr": 84,
+   "lo": 85,
+   "hi": 88,
+   "off": -1
   }
  ],
  "scout_far": [
@@ -97,18 +105,18 @@
  ],
  "audit": {
   "rise": {
-   "n": 8,
+   "n": 11,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
+    "Luis Milla(Como, 32) 78 ← 72",
     "Nobel Mendy(Hull City, 22) 75 ← 68",
+    "Adama Camara(Paris FC, 30) 71 ← 65",
+    "Edan Diop(Monaco, 22) 70 ← 63",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
-    "Abraham Marcus(Estrela, 26) 66 ← 59",
-    "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54",
-    "Barbero(Arouca, 28) 63 ← 57",
-    "Ianis Stoica(Estrela, 23) 63 ← 57",
-    "Jerry Afriyie(Genk, 19) 59 ← 53"
+    "Abraham Marcus(Estrela, 26) 66 ← 60",
+    "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54"
    ]
   },
   "fall": {
@@ -122,7 +130,7 @@
    "limit": 10,
    "desc": "OVR 86+ 인데 리그 보정 평점이 포지션 평균보다 0.1 넘게 낮음(900분+)",
    "examples": [
-    "João Neves(PSG, 22) 88 ← 88"
+    "João Neves(PSG, 22) 88 ← 89"
    ]
   },
   "young_elite": {
@@ -132,7 +140,7 @@
    "examples": [
     "Lamine Yamal(Barcelona, 19) 91 ← 91",
     "Arda Güler(Real Madrid, 21) 88 ← 87",
-    "Désiré Doué(PSG, 21) 88 ← 88"
+    "Désiré Doué(PSG, 21) 88 ← 87"
    ]
   },
   "no_value_high": {
