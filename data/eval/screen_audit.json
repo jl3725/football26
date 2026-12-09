@@ -1,5 +1,5 @@
 {
- "date": "2026-12-08",
+ "date": "2026-12-09",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
@@ -7,7 +7,7 @@
   "opponents": 157,
   "leaders": 168,
   "heatmap_side": 108,
-  "injury_return": 150
+  "injury_return": 172
  },
  "issues": [
   {
@@ -62,18 +62,23 @@
   },
   {
    "kind": "season_log",
+   "team": "Paris FC",
+   "detail": "Diego Coppola 헤더 1170′ 0G 0A ≠ SEASON LOG 1170′ 1G 1A"
+  },
+  {
+   "kind": "season_log",
    "team": "Telstar",
    "detail": "Ronald Koeman Jr. 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 2G 0A"
   },
   {
    "kind": "season_log",
-   "team": "Charlotte FC",
-   "detail": "Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "team": "Columbus Crew",
+   "detail": "Sean Zawadzki 헤더 3240′ 1G 1A ≠ SEASON LOG 3060′ 1G 1A"
   },
   {
    "kind": "season_log",
-   "team": "New England Revolution",
-   "detail": "Matt Turner 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "team": "Columbus Crew",
+   "detail": "Patrick Schulte 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
   },
   {
    "kind": "season_log",
@@ -82,8 +87,8 @@
   },
   {
    "kind": "season_log",
-   "team": "Portland Timbers",
-   "detail": "James Pantemis 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "team": "Charlotte FC",
+   "detail": "Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
   }
  ]
 }
