@@ -1,6 +1,6 @@
 # Manager Change Report
 
-- Checked: 2026-12-09 18:18 UTC
+- Checked: 2026-12-10 20:03 UTC
 - Source: https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League
 - Teams tracked: 20
 - Source teams matched: 20
