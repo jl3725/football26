@@ -1,23 +1,23 @@
 {
- "mu_h": 1.697,
- "mu_a": 1.25,
- "dk": 0.808,
- "dk_raw": 0.766,
- "n": 275,
- "draw_actual": 0.16,
- "draw_pred_dk1": 0.199,
+ "mu_h": 1.701,
+ "mu_a": 1.246,
+ "dk": 0.832,
+ "dk_raw": 0.795,
+ "n": 279,
+ "draw_actual": 0.165,
+ "draw_pred_dk1": 0.198,
  "goals_actual": [
   1.8,
-  1.38
+  1.37
  ],
- "asof": "2026-12-10",
+ "asof": "2026-12-11",
  "seasons": [
   "2025_2026",
   "2026_2027"
  ],
  "max_match_date": "2026-12-10",
- "logloss": 0.8888,
- "logloss_old_params": 0.9153,
+ "logloss": 0.8948,
+ "logloss_old_params": 0.92,
  "ovr_scale": "절대 전력(베스트 XI 선수 OVR, 폼·팀 실적 제외) — api._club_abs",
  "note": "scripts/backtest_cross.py --write — 리그 간 유럽 경기 기본 득점·무승부 배수"
 }
