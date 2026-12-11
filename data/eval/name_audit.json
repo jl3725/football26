@@ -143,11 +143,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 555,
+   "total": 559,
    "exact": 511,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 44,
+   "orphan": 48,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -157,6 +157,11 @@
     {
      "squad": "Arsenal",
      "name": "Ceadach O’Neill",
+     "starts": 1
+    },
+    {
+     "squad": "Bournemouth",
+     "name": "Harold Ikenna William",
      "starts": 1
     },
     {
@@ -268,11 +273,6 @@
      "squad": "Crystal Palace",
      "name": "Charlie Walker-Smith",
      "starts": 0
-    },
-    {
-     "squad": "Sunderland",
-     "name": "Joseph Cowan",
-     "starts": 0
     }
    ]
   },
@@ -285,9 +285,9 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 373,
-   "exact": 370,
-   "rule": 1,
+   "total": 375,
+   "exact": 371,
+   "rule": 2,
    "ambiguous": 0,
    "orphan": 2,
    "orphans": [
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 407,
-   "exact": 407,
+   "total": 408,
+   "exact": 408,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -627,8 +627,8 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 351,
-   "exact": 328,
+   "total": 354,
+   "exact": 331,
    "rule": 22,
    "ambiguous": 0,
    "orphan": 1,
@@ -858,6 +858,11 @@
      "starts": 0
     },
     {
+     "squad": "Hoffenheim",
+     "name": "Tristan Spranger",
+     "starts": 0
+    },
+    {
      "squad": "Freiburg",
      "name": "Mateo Zelic",
      "starts": 0
@@ -885,11 +890,6 @@
     {
      "squad": "Leverkusen",
      "name": "Exequiel Palacios",
-     "starts": 0
-    },
-    {
-     "squad": "Hoffenheim",
-     "name": "Tristan Spranger",
      "starts": 0
     },
     {
@@ -928,8 +928,8 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 133,
-   "exact": 133,
+   "total": 134,
+   "exact": 134,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1106,8 +1106,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 563,
-   "exact": 538,
+   "total": 565,
+   "exact": 540,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 24,
@@ -1259,8 +1259,8 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 333,
-   "exact": 331,
+   "total": 337,
+   "exact": 335,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 1,
@@ -1273,8 +1273,8 @@
    ]
   },
   "match_events": {
-   "total": 389,
-   "exact": 389,
+   "total": 390,
+   "exact": 390,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1443,11 +1443,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 195,
+   "total": 198,
    "exact": 182,
    "rule": 2,
    "ambiguous": 0,
-   "orphan": 11,
+   "orphan": 14,
    "orphans": [
     {
      "squad": "Lille",
@@ -1495,6 +1495,21 @@
      "starts": 0
     },
     {
+     "squad": "Rennes",
+     "name": "Florian Truffert",
+     "starts": 0
+    },
+    {
+     "squad": "Rennes",
+     "name": "Noé Le Page",
+     "starts": 0
+    },
+    {
+     "squad": "Rennes",
+     "name": "Ruben Cédric Maurice Lomet",
+     "starts": 0
+    },
+    {
      "squad": "Monaco",
      "name": "Loïc Tiamuna Lubaki",
      "starts": 0
@@ -1521,16 +1536,16 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 135,
-   "exact": 135,
-   "rule": 0,
+   "total": 140,
+   "exact": 139,
+   "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 331,
-   "exact": 331,
+   "total": 333,
+   "exact": 333,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1699,11 +1714,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 445,
-   "exact": 424,
+   "total": 447,
+   "exact": 425,
    "rule": 12,
    "ambiguous": 1,
-   "orphan": 9,
+   "orphan": 10,
    "orphans": [
     {
      "squad": "Braga",
@@ -1749,6 +1764,11 @@
      "squad": "Porto",
      "name": "João Teixeira",
      "starts": 0
+    },
+    {
+     "squad": "Benfica",
+     "name": "João Fonseca",
+     "starts": 0
     }
    ]
   },
@@ -1777,16 +1797,16 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 81,
-   "exact": 81,
+   "total": 82,
+   "exact": 82,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 347,
-   "exact": 347,
+   "total": 348,
+   "exact": 348,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1802,8 +1822,8 @@
    "minutes": 7
   },
   "s365_ratings": {
-   "total": 448,
-   "exact": 442,
+   "total": 447,
+   "exact": 441,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
@@ -1955,12 +1975,22 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 456,
-   "exact": 449,
+   "total": 460,
+   "exact": 450,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 7,
+   "orphan": 10,
    "orphans": [
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Tycho De Wit",
+     "starts": 0
+    },
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Enoch Mastoras",
+     "starts": 0
+    },
     {
      "squad": "Ajax",
      "name": "Aymean El Hani",
@@ -1969,6 +1999,11 @@
     {
      "squad": "Ajax",
      "name": "Jano Monserrate",
+     "starts": 0
+    },
+    {
+     "squad": "Twente",
+     "name": "Bjorn Titulaer",
      "starts": 0
     },
     {
@@ -2007,16 +2042,16 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 116,
-   "exact": 116,
+   "total": 121,
+   "exact": 121,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 341,
-   "exact": 341,
+   "total": 343,
+   "exact": 343,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2185,11 +2220,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 419,
+   "total": 420,
    "exact": 402,
    "rule": 6,
    "ambiguous": 1,
-   "orphan": 11,
+   "orphan": 12,
    "orphans": [
     {
      "squad": "Beveren",
@@ -2232,6 +2267,11 @@
      "starts": 0
     },
     {
+     "squad": "Union SG",
+     "name": "Mathis Johan Roete",
+     "starts": 0
+    },
+    {
      "squad": "Gent",
      "name": "Noa Vandenabeele",
      "starts": 0
@@ -2257,16 +2297,16 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 104,
-   "exact": 104,
+   "total": 108,
+   "exact": 108,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 307,
-   "exact": 307,
+   "total": 309,
+   "exact": 309,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2282,9 +2322,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 439,
+   "total": 437,
    "exact": 386,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -3578,13 +3618,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {
@@ -6010,7 +6050,7 @@
   }
  },
  "_meta": {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "season": "2026_2027"
  }
 }
