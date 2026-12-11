@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-09T22:50:32+00:00",
+ "checked": "2026-12-11T00:47:29+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,19 +7,23 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-09T18:17) https://github.com/jl3725/football26/actions/runs/48372041899",
-   "match_refresh.yml 최근 실행 failure (2026-12-09T07:39) https://github.com/jl3725/football26/actions/runs/48253793300"
+   "daily_data.yml 최근 실행 failure (2026-12-10T20:03) https://github.com/jl3725/football26/actions/runs/48635336893",
+   "match_refresh.yml 최근 실행 failure (2026-12-10T11:15) https://github.com/jl3725/football26/actions/runs/48533508090"
   ],
   "news": [],
   "tm_agent": [],
   "coverage": [],
   "rating_history": [],
   "ratings": [
+   "사용자 기준 위반: [범위] Myles Lewis-Skelly ovr=80 (기대 81~84) — 사용자 기준 2026-10-15 — 82~83 예상(80 낮음)",
    "스카우트 기준 이탈: Jeremy Doku 89 (기대 82~86)"
   ],
   "names": [],
   "xg": [],
-  "agents": [],
+  "agents": [
+   "STATS · Sofascore 평점 — 마지막 성공 73시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "ANALYST · 팬 투표 — 마지막 성공 50시간 전(허용 24시간, local-fanvote)"
+  ],
   "expectations": [],
   "screen": [
    "season_log Bournemouth: James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1260′ 0G 1A",
@@ -35,10 +39,11 @@
   "identity": [],
   "fair_price": [],
   "progress": [
+   "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 12경기분 · 일정 15경기(가운데 값 3경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 14경기(가운데 값 7경기 늦음)"
   ],
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 코드 1(일반 오류)이 반복 발생하므로, 데이터 소스 연결이나 스크립트 실행 권한 문제를 먼저 확인하십시오. (match_refresh, daily_data 단계 추정)\n- `understat_live` 단계에서 코드 75(임시 오류/네트워크 타임아웃 가능성)가 발생했으므로, 외부 API 응답 지연 여부를 점검하십시오. (match_refresh 단계 추정)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- `lite_players`와 `lite_league` 등 데이터 갱신 단계가 반복적으로 실패하여 최신 정보가 반영되지 않았을 가능성이 큽니다. (match_refresh, daily_data 단계 추정)\n- 데이터 동기화 오류로 인해 `season_log` 및 `team_xg`의 수치 불일치가 발생한 것으로 보이므로, 데이터 파이프라인 정상화 후 재실행하십시오. (match_refresh, daily_data 단계 추정)\n**progress**\n- `lite_league` 및 `lite_players` 등 주요 데이터 수집 단계가 코드 1로 실패하고 있어, 통계 데이터가 최신화되지 못하고 지연되는 것으로 보입니다. (match_refresh, daily_data 단계 추정)\n- 데이터 수집 파이프라인의 오류를 먼저 해결하여 통계 데이터가 누락 없이 업데이트되도록 조치하십시오. (match_refresh, daily_data 단계 추정)"
+ "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 반복적인 코드 1(일반 오류)이 발생하고 있어 데이터 수집 스크립트의 API 연동이나 데이터 파싱 로직을 먼저 점검해야 합니다.\n- `understat_live` 단계의 코드 75(임시 네트워크 오류 추정)를 포함해 전반적인 데이터 파이프라인의 연결 안정성을 확인하십시오. (workflows)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 데이터 최신화가 지연되어 에이전트의 마지막 성공 시간이 허용 범위를 초과했습니다.\n- 워크플로우의 `lite_players`와 `lite_league` 단계 오류를 우선 해결하여 데이터 동기화를 정상화해야 합니다. (agents)\n**screen**\n- 데이터 수집 단계인 `lite_players`와 `lite_league`의 지속적인 실패로 인해 소스 간 데이터 불일치가 발생한 것으로 보입니다.\n- 워크플로우 오류 해결 후 `season_log` 및 `team_xg` 데이터가 최신 상태로 갱신되는지 재확인하십시오. (screen)\n**progress**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복 실패로 인해 StatBunker 팀 통계 데이터가 최신 일정에 맞춰 업데이트되지 못하고 있습니다.\n- 워크플로우의 `lite_league` 및 `fotmob_squads` 단계 오류를 먼저 해결하여 통계 데이터의 지연 문제를 해소하십시오. (progress)"
 }
