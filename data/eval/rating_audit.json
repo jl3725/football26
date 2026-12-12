@@ -1,5 +1,5 @@
 {
- "date": "2026-12-11",
+ "date": "2026-12-12",
  "model": "v3.18",
  "players": 7019,
  "golden": [
@@ -112,7 +112,7 @@
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
     "Nobel Mendy(Hull City, 22) 75 ← 68",
-    "Adama Camara(Paris FC, 30) 72 ← 65",
+    "Adama Camara(Paris FC, 30) 72 ← 66",
     "Edan Diop(Monaco, 22) 70 ← 63",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
@@ -128,11 +128,12 @@
    "examples": []
   },
   "underperf_high": {
-   "n": 1,
+   "n": 2,
    "limit": 10,
    "desc": "OVR 86+ 인데 리그 보정 평점이 포지션 평균보다 0.1 넘게 낮음(900분+)",
    "examples": [
-    "João Neves(PSG, 22) 88 ← 88"
+    "João Neves(PSG, 22) 88 ← 88",
+    "Willian Pacho(PSG, 25) 86 ← 86"
    ]
   },
   "young_elite": {
