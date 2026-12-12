@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-11T00:47:29+00:00",
+ "checked": "2026-12-12T00:54:29+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,10 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-10T20:03) https://github.com/jl3725/football26/actions/runs/48635336893",
-   "match_refresh.yml 최근 실행 failure (2026-12-10T11:15) https://github.com/jl3725/football26/actions/runs/48533508090"
+   "daily_data.yml 최근 실행 failure (2026-12-11T21:17) https://github.com/jl3725/football26/actions/runs/48877584499",
+   "match_refresh.yml 최근 실행 failure (2026-12-11T11:59) https://github.com/jl3725/football26/actions/runs/48778191519",
+   "tm_data.yml 최근 실행 failure (2026-12-11T16:36) https://github.com/jl3725/football26/actions/runs/48826857541",
+   "news_relay.yml 최근 실행 failure (2026-12-11T17:06) https://github.com/jl3725/football26/actions/runs/48832555653"
   ],
   "news": [],
   "tm_agent": [],
@@ -21,8 +23,8 @@
   "names": [],
   "xg": [],
   "agents": [
-   "STATS · Sofascore 평점 — 마지막 성공 73시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
-   "ANALYST · 팬 투표 — 마지막 성공 50시간 전(허용 24시간, local-fanvote)"
+   "STATS · Sofascore 평점 — 마지막 성공 97시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "ANALYST · 팬 투표 — 마지막 성공 74시간 전(허용 24시간, local-fanvote)"
   ],
   "expectations": [],
   "screen": [
@@ -45,5 +47,5 @@
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 반복적인 코드 1(일반 오류)이 발생하고 있어 데이터 수집 스크립트의 API 연동이나 데이터 파싱 로직을 먼저 점검해야 합니다.\n- `understat_live` 단계의 코드 75(임시 네트워크 오류 추정)를 포함해 전반적인 데이터 파이프라인의 연결 안정성을 확인하십시오. (workflows)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 데이터 최신화가 지연되어 에이전트의 마지막 성공 시간이 허용 범위를 초과했습니다.\n- 워크플로우의 `lite_players`와 `lite_league` 단계 오류를 우선 해결하여 데이터 동기화를 정상화해야 합니다. (agents)\n**screen**\n- 데이터 수집 단계인 `lite_players`와 `lite_league`의 지속적인 실패로 인해 소스 간 데이터 불일치가 발생한 것으로 보입니다.\n- 워크플로우 오류 해결 후 `season_log` 및 `team_xg` 데이터가 최신 상태로 갱신되는지 재확인하십시오. (screen)\n**progress**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복 실패로 인해 StatBunker 팀 통계 데이터가 최신 일정에 맞춰 업데이트되지 못하고 있습니다.\n- 워크플로우의 `lite_league` 및 `fotmob_squads` 단계 오류를 먼저 해결하여 통계 데이터의 지연 문제를 해소하십시오. (progress)"
+ "ai_cause": "**workflows**\n- `lite_league`, `lite_players`, `fotmob_squads` 등 주요 데이터 수집 단계에서 반복적인 코드 1 오류가 발생하고 있어 데이터 소스 연결 또는 스크립트 실행 환경을 점검해야 합니다. (match_refresh, daily_data 단계 추정)\n- `understat_live` 단계에서 발생한 코드 75 오류는 일시적인 네트워크 타임아웃일 가능성이 높으므로 재시도를 수행하십시오. (match_refresh 단계 추정)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 데이터 업데이트가 중단되어 최신 평점 및 투표 정보를 가져오지 못하고 있습니다. (match_refresh, daily_data 단계 추정)\n- 워크플로우 실패를 먼저 해결하여 데이터 파이프라인을 정상화한 후 에이전트의 마지막 성공 시간을 확인하십시오. (match_refresh, daily_data 단계 추정)\n**screen**\n- 데이터 수집 단계(`lite_players`, `fotmob_squads` 등)의 오류로 인해 최신 경기 기록이 반영되지 않아 시즌 로그 및 기대 득점(xG) 데이터 간 불일치가 발생하고 있습니다. (match_refresh, daily_data 단계 추정)\n- 워크플로우 정상화 후 데이터가 최신화되면 각 지표 간의 수치 차이가 해소되는지 재확인하십시오. (match_refresh, daily_data 단계 추정)\n**progress**\n- `lite_league` 및 `lite_players` 등 데이터 수집 단계의 실패가 누적되어 StatBunker 팀 통계 업데이트가 지연되고 있습니다. (match_refresh, daily_data 단계 추정)\n- 워크플로우의 실패 원인을 제거하여 통계 데이터가 최신 경기 일정까지 반영되도록 조치하십시오. (match_refresh, daily_data 단계 추정)"
 }
