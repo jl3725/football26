@@ -1,0 +1,94 @@
+{
+ "date": "2026-12-11",
+ "checked": {
+  "season_log": 56,
+  "team_xg": 56,
+  "transfers": 56,
+  "opponents": 157,
+  "leaders": 168,
+  "heatmap_side": 108,
+  "injury_return": 153
+ },
+ "issues": [
+  {
+   "kind": "season_log",
+   "team": "Bournemouth",
+   "detail": "James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1260′ 0G 1A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Arsenal",
+   "detail": "Overview 1.68 ≠ Analytics 1.7"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Manchester City",
+   "detail": "Overview 1.91 ≠ Analytics 2.18"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Manchester Utd",
+   "detail": "Overview 1.76 ≠ Analytics 1.78"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Crystal Palace",
+   "detail": "Overview 1.32 ≠ Analytics 1.48"
+  },
+  {
+   "kind": "season_log",
+   "team": "Atlético Madrid",
+   "detail": "Jan Oblak 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Barcelona",
+   "detail": "Overview 3.26 ≠ Analytics 3.51"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Real Madrid",
+   "detail": "Overview 2.39 ≠ Analytics 2.6"
+  },
+  {
+   "kind": "season_log",
+   "team": "Hamburger SV",
+   "detail": "Daniel Heuer Fernandes 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Como",
+   "detail": "Jacobo Ramón 헤더 1202′ 2G 0A ≠ SEASON LOG 1201′ 3G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Toulouse",
+   "detail": "Cristian Cásseres Jr. 헤더 1170′ 0G 5A ≠ SEASON LOG 1170′ 0G 6A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Telstar",
+   "detail": "Ronald Koeman Jr. 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 2G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Charlotte FC",
+   "detail": "Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "New England Revolution",
+   "detail": "Matt Turner 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Real Salt Lake",
+   "detail": "Rafael Cabral 헤더 3240′ 0G 0A ≠ SEASON LOG 2970′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Portland Timbers",
+   "detail": "James Pantemis 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+  }
+ ]
+}
