@@ -1,19 +1,29 @@
 {
- "date": "2026-12-12",
+ "date": "2026-12-13",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
   "transfers": 56,
   "opponents": 157,
   "leaders": 168,
-  "heatmap_side": 106,
-  "injury_return": 155
+  "heatmap_side": 108,
+  "injury_return": 133
  },
  "issues": [
   {
    "kind": "season_log",
    "team": "Bournemouth",
-   "detail": "James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1260′ 0G 1A"
+   "detail": "James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Nottingham Forest",
+   "detail": "Matz Sels 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Bournemouth",
+   "detail": "António Silva 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
   },
   {
    "kind": "season_log",
@@ -23,7 +33,7 @@
   {
    "kind": "team_xg",
    "team": "Arsenal",
-   "detail": "Overview 1.68 ≠ Analytics 1.7"
+   "detail": "Overview 1.57 ≠ Analytics 1.7"
   },
   {
    "kind": "team_xg",
@@ -47,8 +57,18 @@
   },
   {
    "kind": "season_log",
+   "team": "Real Sociedad",
+   "detail": "Álex Remiro 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
    "team": "Atlético Madrid",
-   "detail": "Jan Oblak 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+   "detail": "Jan Oblak 헤더 1350′ 0G 0A ≠ SEASON LOG 1530′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Deportivo A Coruña",
+   "detail": "Leo Román 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
   },
   {
    "kind": "team_xg",
@@ -86,14 +106,29 @@
    "detail": "Jahmai Simpson-Pusey 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
   },
   {
+   "kind": "season_log",
+   "team": "Hoffenheim",
+   "detail": "Oliver Baumann 헤더 1080′ 0G 0A ≠ SEASON LOG 1170′ 0G 0A"
+  },
+  {
    "kind": "team_xg",
    "team": "Dortmund",
    "detail": "Overview 1.44 ≠ Analytics 1.7"
   },
   {
    "kind": "team_xg",
+   "team": "Freiburg",
+   "detail": "Overview 1.64 ≠ Analytics 1.73"
+  },
+  {
+   "kind": "team_xg",
    "team": "Gladbach",
    "detail": "Overview 1.51 ≠ Analytics 1.72"
+  },
+  {
+   "kind": "season_log",
+   "team": "Bologna",
+   "detail": "Lewis Ferguson 헤더 1260′ 0G 0A ≠ SEASON LOG 1342′ 1G 0A"
   },
   {
    "kind": "season_log",
@@ -108,7 +143,22 @@
   {
    "kind": "season_log",
    "team": "Como",
-   "detail": "Jacobo Ramón 헤더 1202′ 2G 0A ≠ SEASON LOG 1201′ 3G 0A"
+   "detail": "Jacobo Ramón 헤더 1202′ 2G 0A ≠ SEASON LOG 1291′ 4G 0A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Lazio",
+   "detail": "Overview 1.5 ≠ Analytics 1.78"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Inter",
+   "detail": "Overview 2.51 ≠ Analytics 2.83"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Venezia",
+   "detail": "Overview 1.47 ≠ Analytics 1.49"
   },
   {
    "kind": "team_xg",
@@ -117,18 +167,43 @@
   },
   {
    "kind": "season_log",
+   "team": "Strasbourg",
+   "detail": "Filip Jørgensen 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
    "team": "PSG",
    "detail": "Matvei Safonov 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "season_log",
-   "team": "Toulouse",
-   "detail": "Cristian Cásseres Jr. 헤더 1170′ 0G 5A ≠ SEASON LOG 1260′ 0G 6A"
+   "team": "Paris FC",
+   "detail": "Diego Coppola 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 1G 1A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Lorient",
+   "detail": "Yvon Mvogo 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "team_xg",
    "team": "PSG",
    "detail": "Overview 2.31 ≠ Analytics 2.43"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Angers",
+   "detail": "Overview 1.13 ≠ Analytics 1.21"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Le Havre",
+   "detail": "Overview 1.26 ≠ Analytics 1.31"
+  },
+  {
+   "kind": "season_log",
+   "team": "Nacional",
+   "detail": "Renato Marin 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "team_xg",
@@ -138,7 +213,22 @@
   {
    "kind": "season_log",
    "team": "Telstar",
-   "detail": "Ronald Koeman Jr. 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 2G 0A"
+   "detail": "Ronald Koeman Jr. 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 2G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Telstar",
+   "detail": "Abdelnour Soualhia 헤더 1350′ 3G 2A ≠ SEASON LOG 1440′ 3G 2A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Zwolle",
+   "detail": "Nick Viergever 헤더 1350′ 1G 0A ≠ SEASON LOG 1440′ 1G 0A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "PSV",
+   "detail": "Overview 2.31 ≠ Analytics 2.51"
   },
   {
    "kind": "team_xg",
@@ -146,9 +236,29 @@
    "detail": "Overview 1.56 ≠ Analytics 1.68"
   },
   {
+   "kind": "team_xg",
+   "team": "Willem II",
+   "detail": "Overview 1.06 ≠ Analytics 1.12"
+  },
+  {
+   "kind": "season_log",
+   "team": "Anderlecht",
+   "detail": "Colin Coosemans 헤더 1170′ 0G 1A ≠ SEASON LOG 1260′ 0G 1A"
+  },
+  {
    "kind": "season_log",
    "team": "Lommel",
    "detail": "Matthias Pieklak 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Mechelen",
+   "detail": "Myron van Brederode 헤더 1170′ 5G 1A ≠ SEASON LOG 1260′ 5G 1A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Cercle Brugge",
+   "detail": "Gaëtan Coucke 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
   },
   {
    "kind": "season_log",
