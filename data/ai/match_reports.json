@@ -1,14 +1,5 @@
 {
  "reports": {
-  "401928487": {
-   "text": "Celta Vigo가 Salamanca UDS를 상대로 5-0 승리를 거뒀다. 전반에 Ferran Jutglà가 15'과 23'에 연속 골을 넣었고, 39'에 Andrés Antañón이 득점했으며, 후반에는 Williot Swedberg가 80'과 82'에 연속 득점을 기록했다. 61'에 Salamanca UDS의 Máximo Levrand가 퇴장당했고, 슈팅 18-3과 유효 슈팅 8-1 등 경기 내용에서도 Celta Vigo가 압도했다. 이 경기에서 Celta Vigo는 Miguel Román과 Ilaix Moriba가 결장했다.",
-   "date": "2026-11-13",
-   "home": "Salamanca UDS",
-   "away": "Celta Vigo",
-   "at": "2026-11-13T22:33:19+00:00",
-   "model": "gemini-flash-lite-latest",
-   "v": 2
-  },
   "6580833": {
    "text": "FC Cincinnati가 Orlando City를 상대로 3-1 역전승을 거두며 플레이오프에서 승리했다. 26' Martín Ojeda의 선제골 이후 43' Evander Ferreira의 페널티킥 동점골을 시작으로 50'와 85'에 추가 득점이 터지며 승부가 갈렸다. Orlando City는 점유율 58%와 슈팅 27개를 기록하며 xG 2.91로 경기 내용을 주도했으나 유효 슈팅 8-8로 효율성에서 밀렸다. 이날 2골 1도움을 기록한 Evander Ferreira는 평점 9.4를 받으며 경기 최우수 선수로 선정되었다.",
    "date": "2026-11-20",
@@ -4472,9 +4463,288 @@
    "at": "2026-12-13T00:06:53+00:00",
    "model": "gemini-3.1-flash-lite",
    "v": 2
+  },
+  "401885369": {
+   "text": "Porto가 Estrela를 상대로 3-2 역전승을 거두며 리그 1위의 위용을 과시했다. 전반 30' Kevin Höög Jansson에게 선제골을 내줬으나 39'와 48'에 터진 Victor Froholdt의 멀티 골로 경기를 뒤집었고, 67' Ianis Stoica에게 동점골을 허용한 뒤 85' Samu Aghehowa가 결승골을 기록했다. Porto는 점유율 64.8%와 슈팅 20개, 유효 슈팅 7개를 기록하며 경기 내용 면에서 Estrela를 압도했다. 이번 승리로 Porto는 10경기 무패 행진을 이어갔으며, 경기 최우수 선수로는 2골을 기록한 Victor Froholdt가 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Porto",
+   "away": "Estrela",
+   "at": "2026-12-14T02:31:45+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401882769": {
+   "text": "Real Madrid가 Osasuna를 상대로 5-0 대승을 거두며 압도적인 경기력을 증명했다. 23' Kylian Mbappé의 페널티킥 선제골을 시작으로 51' Bernardo Silva, 69' Arda Güler, 77' Vinícius Júnior, 87' Carlos Espí가 차례로 득점에 성공했다. Real Madrid는 점유율 63.7%와 슈팅 29개를 기록하며 슈팅 7개에 그친 Osasuna를 몰아붙였고, 유효 슈팅 10-0이라는 기록에서 나타나듯 경기 내용 면에서도 완벽한 우위를 점했다. 이번 경기에서 1골 1도움을 기록한 Arda Güler가 최고 평점을 받았으며, Osasuna는 Moi Gómez가 결장한 가운데 패배를 기록했다.",
+   "date": "2026-12-13",
+   "home": "Real Madrid",
+   "away": "Osasuna",
+   "at": "2026-12-14T02:31:49+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401876368": {
+   "text": "Marseille가 Lyon을 상대로 2-1 승리를 거두며 리그 2위의 위용을 과시했다. 전반 18' Amine Gouiri의 선제골 이후 27' Zachary Athekame가 동점골을 넣었으나, 35' Amine Gouiri가 페널티킥으로 결승골을 기록하며 승부를 갈랐다. Lyon은 점유율 60.9%와 슈팅 27개를 기록하며 Marseille보다 압도적인 공격 지표를 보였으나, Marseille는 6개의 선방을 앞세워 효율적인 경기를 펼쳤다. 이번 승리로 Marseille는 5경기 무패 행진을 이어갔으며, 경기에서는 Tyler Morton과 Mads Bidstrup이 결장한 Lyon보다 Amine Gouiri가 2골을 몰아친 Marseille가 웃었다.",
+   "date": "2026-12-13",
+   "home": "Lyon",
+   "away": "Marseille",
+   "at": "2026-12-14T02:31:53+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401875028": {
+   "text": "Napoli와 Milan의 경기는 1-1 무승부로 종료되었다. 후반 46' Christian Pulisic이 선제골을 넣었으나, 52' Scott McTominay가 동점골을 기록하며 승부를 원점으로 돌렸다. 양 팀은 슈팅 13개와 패스 성공률 90%를 기록하며 대등한 경기력을 보였고, 경기 최우수 선수로는 1골을 기록한 Milan의 Christian Pulisic이 선정되었다. 현재 3위인 Milan은 이번 무승부로 7경기 무패 행진을 이어갔으며, 양 팀 모두 다수의 결장자가 발생한 가운데 경기를 치렀다.",
+   "date": "2026-12-13",
+   "home": "Napoli",
+   "away": "Milan",
+   "at": "2026-12-14T02:31:56+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401879207": {
+   "text": "Crystal Palace가 Manchester Utd를 상대로 2-1 승리를 거두며 이변을 연출했다. 35'와 59'에 Darío Osorio의 도움을 받아 연속 득점한 Jean-Philippe Mateta가 승리를 이끌었고, Manchester Utd는 81'에 Bryan Mbeumo가 한 골을 만회하는 데 그쳤다. Manchester Utd가 점유율 64%와 슈팅 25개를 기록하며 경기를 주도했으나 Crystal Palace는 7개의 선방을 기록하며 효율적인 경기를 펼쳤다. Tyrick Mitchell이 결장한 가운데 경기 최우수 선수로 선정된 Jean-Philippe Mateta가 2골을 기록하며 팀의 승리를 견인했다.",
+   "date": "2026-12-13",
+   "home": "Crystal Palace",
+   "away": "Manchester Utd",
+   "at": "2026-12-14T02:32:01+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401875520": {
+   "text": "Ajax가 Cambuur를 상대로 2-1 승리를 거두며 리그 경기를 마무리했다. 14' Julian Brandt의 선제골로 앞서간 Ajax는 47' Morgan Costarelli에게 동점골을 허용했으나, 79' Oliver Edvardsen의 결승골과 84' Ismaël Baouf의 퇴장 상황을 묶어 승리를 확정 지었다. Ajax는 점유율 58.1%와 슈팅 21개를 기록하며 경기를 주도했고, 경기 최우수 선수로는 1골을 기록한 Julian Brandt가 선정되었다. 이번 경기에서 Ajax는 Marc-André ter Stegen, Caio Henrique, Jorthy Mokio가, Cambuur는 Ilyes Hamache, Nicky Souren이 결장했다.",
+   "date": "2026-12-13",
+   "home": "Ajax",
+   "away": "Cambuur",
+   "at": "2026-12-14T02:32:05+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401884702": {
+   "text": "Leverkusen이 Werder Bremen을 3-0으로 완파하며 리그 2위 자리를 지켰다. 26' Christian Kofane의 선제골을 시작으로 51' Afonso Moreira, 88' Malik Tillman이 차례로 득점했고, 74'에는 Werder Bremen의 Marco Friedl이 퇴장당하며 수적 열세까지 겹쳤다. Leverkusen은 점유율 60.6%와 슈팅 18개를 기록하며 39.4% 점유율과 슈팅 10개에 그친 Werder Bremen을 압도했다. 이번 승리로 Leverkusen은 3연승을 달렸으며, Werder Bremen은 Marco Grüll이 결장한 가운데 경기를 치렀다.",
+   "date": "2026-12-13",
+   "home": "Werder Bremen",
+   "away": "Leverkusen",
+   "at": "2026-12-14T02:32:09+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878917": {
+   "text": "Gent와 Sint-Truiden이 2-2 무승부를 거두며 승점 1점씩을 나눠 가졌다. Sint-Truiden은 28' 자책골로 앞서 나갔으나 Gent의 Aime Omgba가 53'와 59'에 연속 골을 터뜨리며 역전했고, 이후 73' Samed Bazdar의 득점과 90'+1' Visar Musliu의 퇴장이 이어지며 경기가 종료되었다. Sint-Truiden은 슈팅 수 18-8, 유효 슈팅 10-4로 경기를 주도했으나 Gent의 골키퍼가 9개의 선방을 기록하며 승부를 가리지 못했다. 리그 13위인 Sint-Truiden은 이번 무승부로 7경기 무패를 이어갔으며, Gent는 Christian Burgess, Tibe De Vlieger, Mouhamed El Bachir Ngom이 결장한 가운데 Aime Omgba가 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Gent",
+   "away": "Sint-Truiden",
+   "at": "2026-12-14T02:32:13+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401885367": {
+   "text": "Vit. Guimarães가 Alverca를 상대로 2-1 승리를 거두었다. 10' Gonçalo Nogueira의 선제골과 37' Samu의 득점으로 앞서 나간 Vit. Guimarães는 52' Dawda Camara에게 실점했으나 리드를 지켰고, 90'+7'에는 Matija Mitrovic이 퇴장당했다. Alverca가 점유율 55.7%와 슈팅 12개로 경기를 주도했으나 유효 슈팅은 4개로 양 팀이 동일했다. João Mendes가 결장한 가운데 1골 1도움을 기록한 Gonçalo Nogueira가 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Vit. Guimarães",
+   "away": "Alverca",
+   "at": "2026-12-14T02:32:17+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878916": {
+   "text": "Union SG가 Mechelen을 상대로 4-0 대승을 거두며 리그 1위의 위용을 과시했다. 전반 32' Besfort Zeneli와 35' Raul Florucz의 연속골로 기선을 제압한 Union SG는 후반 73' Kevin Rodríguez의 페널티킥 득점과 86' Ondrej Kricfalusi의 추가골까지 더해 승리를 확정 지었다. Union SG는 점유율 61.6%와 슈팅 17개를 기록하며 7개에 그친 Mechelen을 압도했다. 이번 결과로 20경기 무패를 달리는 리그 1위 Union SG와 달리, José Marsà, Mike Eerdhuijzen, Benito Raman이 결장한 Mechelen은 4연패에 빠지며 리그 16위에 머물렀다.",
+   "date": "2026-12-13",
+   "home": "Mechelen",
+   "away": "Union SG",
+   "at": "2026-12-14T02:32:21+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401882768": {
+   "text": "Real Sociedad가 Getafe를 상대로 2-0 승리를 거두었다. 36' Carlos Soler의 선제골과 63' Mikel Oyarzabal의 페널티킥 득점이 터졌으며, 88'에는 Getafe의 Davinchi가 퇴장당했다. Real Sociedad는 71.5%의 점유율과 90%의 패스 성공률을 기록하며 경기를 주도했고, 경기 최고 평점을 받은 Carlos Soler가 맹활약했다. Ander Barrenetxea는 결장했다.",
+   "date": "2026-12-13",
+   "home": "Real Sociedad",
+   "away": "Getafe",
+   "at": "2026-12-14T02:32:24+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401874761": {
+   "text": "Parma가 경기 전 승리 확률 23%라는 예상을 뒤엎고 Fiorentina를 상대로 1-0 승리를 거두며 이변을 만들어냈다. 38' Emanuele Valeri의 도움을 받은 Nesta Elphege가 헤더로 결승골을 기록했고, 77'에는 Fiorentina의 Franco Mastantuono가 페널티킥을 실축하며 기회를 살리지 못했다. Fiorentina가 점유율 55.5%와 슈팅 21개로 경기를 주도했으나, Parma는 단 2개의 유효 슈팅을 득점으로 연결하는 효율적인 경기 운영을 선보였다. 이번 경기에서 Parma는 Sascha Britschgi가, Fiorentina는 David de Gea가 결장한 가운데 Nesta Elphege가 최고 평점을 기록하며 팀의 승리를 이끌었다.",
+   "date": "2026-12-13",
+   "home": "Parma",
+   "away": "Fiorentina",
+   "at": "2026-12-14T02:32:29+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401879208": {
+   "text": "Aston Villa가 Coventry City를 상대로 6-0 대승을 거두며 5경기 무패 행진을 이어가고 리그 8위에 올랐다. Nicolas Jackson이 13', 49', 89'에 득점하며 해트트릭을 기록했고, Johan Manzambi가 18', Alysson이 78'와 80'에 추가 골을 터뜨리며 승리를 이끌었다. Coventry City는 Taiwo Awoniyi가 결장한 가운데 유효 슈팅을 하나도 기록하지 못하며 17개의 슈팅을 시도한 Aston Villa에 압도당했다.",
+   "date": "2026-12-13",
+   "home": "Coventry City",
+   "away": "Aston Villa",
+   "at": "2026-12-14T02:32:33+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401884707": {
+   "text": "Hoffenheim이 Bayern Munich을 상대로 3-1 승리를 거두며 경기 전 승리 확률 11%를 뒤집는 이변을 연출했다. 19' Adam Hlozek의 페널티킥 선제골 이후 29' Nathaniel Brown에게 실점했으나, 65' Adam Hlozek의 결승골과 85' Fisnik Asllani의 추가골이 터지며 승부를 결정지었다. Hoffenheim은 슈팅 수 19-8, 유효 슈팅 9-2로 기록 면에서 Bayern Munich을 압도했다. 경기 최우수 선수로 선정된 Adam Hlozek이 2골을 기록하며 활약했고, Bayern Munich은 Harry Kane, Michael Olise, Alphonso Davies가 결장한 가운데 패배를 기록했다.",
+   "date": "2026-12-13",
+   "home": "Hoffenheim",
+   "away": "Bayern Munich",
+   "at": "2026-12-14T02:32:37+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401876369": {
+   "text": "Rennes가 Monaco를 상대로 4-2 승리를 거두며 리그 3연승과 함께 6위 자리를 지켰다. 25' Eliezer Mayenda의 선제골 이후 29' Folarin Balogun이 동점골을 넣었으나, 45'+3' Esteban Lepaul, 73' Arnaud Nordin, 78' Boulaye Dia가 연달아 득점하며 승부를 결정지었다. Monaco는 67' Folarin Balogun이 페널티킥을 실축하는 등 고전했으며, 경기 전체 슈팅 수에서 30-8로 앞선 Rennes가 압도적인 경기력을 보였다. 이번 경기에서 Rennes는 Brice Samba가, Monaco는 Aleksandr Golovin과 Paris Brunner가 결장했으며, 3개의 도움을 기록한 Mahamadou Nagida가 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Rennes",
+   "away": "Monaco",
+   "at": "2026-12-14T02:32:42+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401875519": {
+   "text": "NEC Nijmegen이 원정에서 AZ Alkmaar를 1-0으로 꺾으며 3연승을 질주하고 리그 9위에 올랐다. 32'에 Ahmetcan Kaplan의 도움을 받은 Bryan Linssen이 결승골을 터뜨리며 승리를 이끌었다. NEC Nijmegen은 슈팅 수에서 15-8로 AZ Alkmaar를 압도하며 경기 주도권을 잡았다. AZ Alkmaar는 Weslley Pinto와 Lewis Schouten이, NEC Nijmegen은 Tjaronn Chery가 결장한 가운데 경기가 진행되었다.",
+   "date": "2026-12-13",
+   "home": "AZ Alkmaar",
+   "away": "NEC Nijmegen",
+   "at": "2026-12-14T02:32:44+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401885374": {
+   "text": "Nacional이 원정에서 Casa Pia를 1-0으로 꺾으며 승리를 거뒀다. 전반 45'에 William Kokolo의 도움을 받은 Markus Jensen이 결승골을 터뜨리며 승부를 결정지었다. Casa Pia는 점유율 58.9%와 슈팅 11개를 기록하며 경기를 주도했으나 유효 슈팅 2개에 그치며 득점에 실패했다. 이번 패배로 Casa Pia는 6경기 무승의 부진에 빠지며 리그 16위에 머물렀다.",
+   "date": "2026-12-13",
+   "home": "Casa Pia",
+   "away": "Nacional",
+   "at": "2026-12-14T02:32:48+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401885370": {
+   "text": "Moreirense와 Famalicão의 경기는 2-2 무승부로 종료되었다. 9' Songa Chipyoka의 선제골로 앞서간 Moreirense가 11' Georgios Koutsias의 헤더골로 동점을 허용했으나, 45'+2' Leonardo Vonic의 득점으로 다시 리드를 잡았고, 59' Víctor Rofino가 헤더로 다시 균형을 맞췄다. 경기 기록상 점유율은 45.2% 대 54.8%, 슈팅 수는 6 대 9로 Famalicão이 우세했다. Kiko가 결장한 Moreirense는 이번 무승부로 4경기 무승을 기록하며 리그 12위에 머물렀고, 이날 1골을 기록한 Songa Chipyoka가 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Moreirense",
+   "away": "Famalicão",
+   "at": "2026-12-14T02:32:53+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401882774": {
+   "text": "Deportivo A Coruña와 Athletic Club의 경기는 1-1 무승부로 끝났다. 19'에 Miguel Loureiro의 도움을 받은 Bil Nsongo가 선제골을 기록했으나, 85'에 Diego Villares의 자책골이 나오며 승점 1점씩을 나눠 가졌다. Athletic Club은 점유율 70.6%와 슈팅 25개를 기록하며 경기를 주도했으나 Deportivo A Coruña의 수비와 선방 4개에 막혔다. 리그 7위를 기록 중인 Athletic Club은 이번 무승부로 5경기 무패 행진을 이어갔으며, Deportivo A Coruña는 Bright Ede가 결장한 가운데 경기를 치렀다.",
+   "date": "2026-12-13",
+   "home": "Deportivo A Coruña",
+   "away": "Athletic Club",
+   "at": "2026-12-14T02:32:57+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878918": {
+   "text": "Club Brugge가 Westerlo를 상대로 2-1 승리를 거두었다. 26' Hans Vanaken의 선제골과 35' Carlos Forbs의 추가골로 앞서 나간 Club Brugge는 55' Norman Bassette에게 한 골을 내주었으나 리드를 지켜냈다. 점유율 68.8% 대 31.2%, 유효 슈팅 5개 대 3개로 경기를 주도한 Club Brugge는 Hans Vanaken이 경기 최우수 선수로 선정되었다. Dago Ourega가 결장한 Westerlo는 이번 패배로 5연패를 기록하며 리그 14위에 머물렀다.",
+   "date": "2026-12-13",
+   "home": "Club Brugge",
+   "away": "Westerlo",
+   "at": "2026-12-14T02:33:01+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401884706": {
+   "text": "Freiburg가 Mainz 05를 상대로 4-1 역전승을 거두며 리그 3위의 저력을 증명했다. Mainz 05는 1' Ransford-Yeboah Königsdörffer의 선제골로 앞서갔으나, Freiburg는 8'와 35'에 터진 Igor Matanovic의 멀티골을 시작으로 79' Niklas Beste, 86' Yuito Suzuki의 연속골을 묶어 승부를 뒤집었다. Freiburg는 점유율 55.2%와 유효 슈팅 9개를 기록하며 Mainz 05보다 우세한 경기력을 보였고, 이번 승리로 11경기 무패 행진을 이어갔다. 경기 중 Mainz 05는 Kacper Potulski가, Freiburg는 Derry Scherhant와 Jordy Makengo가 결장했다.",
+   "date": "2026-12-13",
+   "home": "Mainz 05",
+   "away": "Freiburg",
+   "at": "2026-12-14T02:33:05+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878746": {
+   "text": "Arsenal이 Bournemouth를 상대로 4-1 대승을 거두며 승점 3점을 획득했다. 9' Kai Havertz의 페널티킥 선제골 이후 32' James Hill에게 동점골을 허용했으나, 52' Martin Ødegaard의 페널티킥과 56' Bruno Guimarães, 75' Martin Ødegaard의 추가골이 터지며 승부를 결정지었다. Arsenal은 슈팅 수에서 13-18로 밀렸으나 유효 슈팅 8-3의 높은 효율을 보이며 경기를 주도했고, Bukayo Saka가 결장한 가운데 Martin Ødegaard가 2골을 기록하며 최고 평점을 받았다. 이번 패배로 Bournemouth는 3연패에 빠지며 리그 10위를 기록했다.",
+   "date": "2026-12-13",
+   "home": "Arsenal",
+   "away": "Bournemouth",
+   "at": "2026-12-14T02:33:09+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878745": {
+   "text": "Brighton이 Everton을 2-1로 꺾으며 승리를 거뒀다. 21' Pascal Gross의 선제골과 61' Charalambos Kostoulas의 추가골로 앞서 나간 Brighton은 72' Tyler Dibling이 한 골을 만회한 Everton의 추격을 뿌리쳤다. Brighton은 슈팅 18개와 유효 슈팅 6개를 기록하며 슈팅 13개와 유효 슈팅 3개에 그친 Everton보다 공격적인 경기력을 보였다. 이번 패배로 Everton은 5경기 무승의 부진에 빠지며 리그 13위에 머물렀다.",
+   "date": "2026-12-13",
+   "home": "Brighton",
+   "away": "Everton",
+   "at": "2026-12-14T02:33:13+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401878741": {
+   "text": "Sunderland와 Nottingham Forest가 2-2 무승부를 거두며 승점 1점씩을 나눠 가졌다. 경기는 4' Wilson Isidor의 선제골로 Sunderland가 앞서갔으나, 45'+2' Dan Ndoye와 52' Liam Delap의 연속골로 Nottingham Forest가 역전했고, 61' Luke O'Nien이 동점골을 기록하며 마무리되었다. 양 팀은 슈팅 수 13개로 대등한 공격을 펼쳤으나 점유율은 56.7%를 기록한 Nottingham Forest가 우세했다. Sunderland는 Granit Xhaka, Enzo Le Fée, Daniel Ballard, Brian Brobbey가, Nottingham Forest는 James Mcatee가 결장한 가운데, 1골 1도움을 기록한 Dan Ndoye가 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Sunderland",
+   "away": "Nottingham Forest",
+   "at": "2026-12-14T02:33:19+00:00",
+   "model": "gemini-3.1-flash-lite",
+   "v": 2
+  },
+  "401876372": {
+   "text": "Lorient가 Lille을 상대로 2-0 승리를 거뒀다. 경기에서는 18' Lille의 Ngal'ayel Mukau가 퇴장당했고, 84' Noah Mbamba가 Tosin Aiyegun의 도움으로 결승골을 넣은 데 이어 90' Gabin Bernardeau가 페널티킥 득점을 성공시켰다. 슈팅 수 34-7과 유효 슈팅 수 10-2에서 보듯 Lorient가 내용에서 압도했다. Lille은 Tiago Santos가 결장했고, Noah Mbamba가 양팀 통틀어 최고 평점을 기록했다.",
+   "date": "2026-12-13",
+   "home": "Lorient",
+   "away": "Lille",
+   "at": "2026-12-14T02:33:24+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401874766": {
+   "text": "Inter와 Torino의 경기는 3-3 무승부로 끝났다. 전반 8' Ché Adams의 득점으로 시작해 14' Nicolò Barella, 29' Rolando Mandragora, 50' Lautaro Martínez, 60' Giovanni Simeone, 89' Lautaro Martínez의 골이 터졌고, 84' Torino의 Pietro Comuzzo가 퇴장당했다. Inter는 슈팅 24-12, 유효 슈팅 7-5, 점유율 66.8%-33.2%로 경기를 주도했으나 승부를 가리지 못했다. Torino는 7경기 무승으로 리그 13위에 자리하고 있으며, Inter에는 Hakan Çalhanoğlu, Alessandro Bastoni, Carlos Augusto가, Torino에는 Ardian Ismajli, Rafik Belghali, Alessio Cacciamani가 결장했다.",
+   "date": "2026-12-13",
+   "home": "Inter",
+   "away": "Torino",
+   "at": "2026-12-14T02:33:29+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401875512": {
+   "text": "Willem II와 ADO Den Haag의 경기는 0대0 무승부로 끝났다. ADO Den Haag가 슈팅 15대6으로 상대를 몰아붙였으나 승부를 내지 못했고, 양 팀 모두 경고를 2장씩 받았다. 점유율은 Willem II가 52.9%, ADO Den Haag가 47.1%를 기록했다. Willem II에서는 Uriel van Aalst가 결장했다.",
+   "date": "2026-12-13",
+   "home": "Willem II",
+   "away": "ADO Den Haag",
+   "at": "2026-12-14T02:33:33+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401875518": {
+   "text": "경기 전 승리 확률 14%의 Groningen이 Feyenoord를 상대로 거둔 승리는 이변이었다. 양 팀은 3', 25', 31', 40', 45'+2', 47', 58', 84', 87', 90', 90'+4'에 골이 터지는 공방전을 벌였고, 87'에 터진 Brynjólfur Willumsson의 득점이 결승골이 되었다. Feyenoord가 점유율 60.3% 대 39.7%, 슈팅 21대 14, 유효 슈팅 12대 9로 앞섰으나 Groningen이 승리했다. Feyenoord는 이 경기 패배로 3연패와 함께 리그 6위를 기록했고 Jerry St. Juste가 결장했으며, Groningen의 Jacob Ondrejka가 경기 최우수 선수에 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Groningen",
+   "away": "Feyenoord",
+   "at": "2026-12-14T02:33:37+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401882776": {
+   "text": "Atlético Madrid와 Valencia의 경기는 2대2 무승부로 끝났다. 전반 18' Copete의 자책골을 시작으로 29' Umar Sadiq, 34' Alejandro Grimaldo, 44' Arnaut Danjuma가 득점했고, 87'에는 Valencia의 Hugo Duro가 퇴장당했다. 점유율 63대37, 슈팅 12대4로 Atlético Madrid가 경기를 주도했으나 승부를 가리지 못했다. 리그 3위의 Atlético Madrid는 4경기 무승을 기록했고, 리그 15위의 Valencia는 6경기 무패를 이어갔으며 Atlético Madrid에서는 Álex Baena와 Ademola Lookman이 결장했다.",
+   "date": "2026-12-13",
+   "home": "Atlético Madrid",
+   "away": "Valencia",
+   "at": "2026-12-14T02:33:41+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401875007": {
+   "text": "Lazio가 Roma를 2-1로 꺾으며 15경기 무패 행진과 함께 리그 1위 자리를 지켰다. 전반 4' Tijjani Noslin의 선제골로 Lazio가 앞서갔으나, 전반 31' Donyell Malen의 헤더 동점골로 균형이 맞춰졌고, 후반 73' Mattia Zaccagni의 페널티킥 결승골이 터졌다. 경기 통계에서 Roma가 점유율 53.7%와 슈팅 18개로 공세적이었으나 유효 슈팅은 2-2로 동일했다. Lazio는 Nuno Tavares, Kenneth Taylor, Josip Šutalo가, Roma는 Donyell Malen, Gianluca Mancini가 결장한 가운데, Lazio의 Tijjani Noslin이 경기 최우수 선수로 선정되었다.",
+   "date": "2026-12-13",
+   "home": "Lazio",
+   "away": "Roma",
+   "at": "2026-12-14T02:33:53+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
+  },
+  "401875514": {
+   "text": "PSV가 Telstar를 상대로 4-1 승리를 거두었다. 결정적 장면에선 26' Guus Til의 득점을 시작으로 29', 82', 90'+3'(페널티킥)에 해트트릭을 기록한 Ricardo Pepi의 활약이 빛났으며, Telstar는 90' Rui Mendes가 한 골을 만회했다. 경기 내용에서 점유율 74.2대 25.8, 슈팅 22-5, 유효 슈팅 12-2로 PSV가 크게 앞섰다. 흐름 측면에서 Telstar는 5경기 무승과 함께 리그 16위에 위치해 있었고, PSV는 Mauro Júnior가 결장했다.",
+   "date": "2026-12-13",
+   "home": "PSV",
+   "away": "Telstar",
+   "at": "2026-12-14T02:33:57+00:00",
+   "model": "gemini-flash-lite-latest",
+   "v": 2
   }
  },
  "fails": {
-  "401915736": 1
+  "401878919": 1
  }
 }
