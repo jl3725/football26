@@ -1,7 +1,7 @@
 {
- "date": "2026-12-13",
+ "date": "2026-12-14",
  "model": "v3.18",
- "players": 7020,
+ "players": 7021,
  "golden": [
   "[범위] Myles Lewis-Skelly ovr=80 (기대 81~84) — 사용자 기준 2026-10-15 — 82~83 예상(80 낮음)"
  ],
@@ -44,6 +44,14 @@
    "ovr": 88,
    "lo": 84,
    "hi": 87,
+   "off": 1
+  },
+  {
+   "player": "Raphinha",
+   "league": "LaLiga",
+   "ovr": 91,
+   "lo": 87,
+   "hi": 90,
    "off": 1
   },
   {
@@ -107,7 +115,7 @@
  ],
  "audit": {
   "rise": {
-   "n": 11,
+   "n": 12,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
@@ -116,16 +124,18 @@
     "Edan Diop(Monaco, 22) 70 ← 63",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
-    "Abraham Marcus(Estrela, 26) 66 ← 59",
+    "Abraham Marcus(Estrela, 26) 66 ← 60",
     "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54",
-    "Jorg Schreuders(Groningen, 22) 64 ← 58"
+    "Ianis Stoica(Estrela, 24) 65 ← 58"
    ]
   },
   "fall": {
-   "n": 0,
+   "n": 1,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 −8 이하 — 급락(부상·이적·데이터 오류?)",
-   "examples": []
+   "examples": [
+    "Joel Robles(Estoril, 36) 51 ← 60"
+   ]
   },
   "underperf_high": {
    "n": 2,

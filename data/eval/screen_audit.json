@@ -1,19 +1,19 @@
 {
- "date": "2026-12-13",
+ "date": "2026-12-14",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
   "transfers": 56,
-  "opponents": 157,
+  "opponents": 159,
   "leaders": 168,
-  "heatmap_side": 108,
-  "injury_return": 133
+  "heatmap_side": 109,
+  "injury_return": 147
  },
  "issues": [
   {
    "kind": "season_log",
    "team": "Bournemouth",
-   "detail": "James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A"
+   "detail": "James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 1G 1A"
   },
   {
    "kind": "season_log",
@@ -43,12 +43,12 @@
   {
    "kind": "team_xg",
    "team": "Manchester Utd",
-   "detail": "Overview 1.76 ≠ Analytics 1.78"
+   "detail": "Overview 1.64 ≠ Analytics 1.78"
   },
   {
    "kind": "team_xg",
    "team": "Crystal Palace",
-   "detail": "Overview 1.32 ≠ Analytics 1.48"
+   "detail": "Overview 1.23 ≠ Analytics 1.48"
   },
   {
    "kind": "season_log",
@@ -78,7 +78,7 @@
   {
    "kind": "team_xg",
    "team": "Real Madrid",
-   "detail": "Overview 2.39 ≠ Analytics 2.6"
+   "detail": "Overview 2.25 ≠ Analytics 2.6"
   },
   {
    "kind": "team_xg",
@@ -117,8 +117,8 @@
   },
   {
    "kind": "team_xg",
-   "team": "Freiburg",
-   "detail": "Overview 1.64 ≠ Analytics 1.73"
+   "team": "Leverkusen",
+   "detail": "Overview 2.29 ≠ Analytics 2.34"
   },
   {
    "kind": "team_xg",
@@ -192,6 +192,11 @@
   },
   {
    "kind": "team_xg",
+   "team": "Marseille",
+   "detail": "Overview 1.65 ≠ Analytics 1.82"
+  },
+  {
+   "kind": "team_xg",
    "team": "Angers",
    "detail": "Overview 1.13 ≠ Analytics 1.21"
   },
@@ -204,6 +209,26 @@
    "kind": "season_log",
    "team": "Nacional",
    "detail": "Renato Marin 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Arouca",
+   "detail": "Ignacio De Arruabarrena 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Porto",
+   "detail": "Jakub Kiwior 헤더 1170′ 1G 1A ≠ SEASON LOG 1260′ 1G 1A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Porto",
+   "detail": "Diogo Costa 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Porto",
+   "detail": "Overview 2.02 ≠ Analytics 2.19"
   },
   {
    "kind": "team_xg",
@@ -232,8 +257,8 @@
   },
   {
    "kind": "team_xg",
-   "team": "Heerenveen",
-   "detail": "Overview 1.56 ≠ Analytics 1.68"
+   "team": "Ajax",
+   "detail": "Overview 1.98 ≠ Analytics 2.04"
   },
   {
    "kind": "team_xg",

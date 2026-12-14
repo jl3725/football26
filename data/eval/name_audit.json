@@ -955,11 +955,11 @@
   "s365_ratings": {
    "total": 417,
    "exact": 414,
-   "rule": 2,
-   "ambiguous": 0,
+   "rule": 1,
+   "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 0
+   "minutes": 1
   }
  },
  "SerieA 2026_2027": {
@@ -1296,8 +1296,8 @@
  },
  "Ligue1 2026_2027": {
   "wiki_squads": {
-   "total": 567,
-   "exact": 477,
+   "total": 566,
+   "exact": 476,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -1807,8 +1807,8 @@
    "minutes": 7
   },
   "s365_ratings": {
-   "total": 451,
-   "exact": 445,
+   "total": 452,
+   "exact": 446,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
@@ -2292,9 +2292,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 442,
+   "total": 444,
    "exact": 391,
-   "rule": 2,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2303,7 +2303,7 @@
  },
  "Championship 2026_2027": {
   "wiki_squads": {
-   "total": 903,
+   "total": 904,
    "exact": 670,
    "rule": 5,
    "ambiguous": 0,
@@ -2851,8 +2851,8 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 426,
-   "exact": 413,
+   "total": 427,
+   "exact": 414,
    "rule": 11,
    "ambiguous": 2,
    "orphan": 0,
@@ -3413,9 +3413,9 @@
  },
  "MLS 2026_2027": {
   "wiki_squads": {
-   "total": 927,
-   "exact": 853,
-   "rule": 24,
+   "total": 930,
+   "exact": 857,
+   "rule": 23,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
@@ -3588,13 +3588,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 859,
+   "total": 863,
    "exact": 806,
-   "rule": 21,
+   "rule": 25,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   }
  },
  "EPL 2025_2026": {
