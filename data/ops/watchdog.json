@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-13T23:16:26+00:00",
+ "checked": "2026-12-15T04:09:05+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-13T19:25) https://github.com/jl3725/football26/actions/runs/49153122910",
-   "match_refresh.yml 최근 실행 failure (2026-12-13T09:58) https://github.com/jl3725/football26/actions/runs/49095609591"
+   "daily_data.yml 최근 실행 failure (2026-12-14T21:27) https://github.com/jl3725/football26/actions/runs/49396999059",
+   "match_refresh.yml 최근 실행 failure (2026-12-14T10:41) https://github.com/jl3725/football26/actions/runs/49267535051"
   ],
   "news": [],
   "tm_agent": [],
@@ -21,29 +21,40 @@
   "names": [],
   "xg": [],
   "agents": [
-   "STATS · Sofascore 평점 — 마지막 성공 144시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
-   "ANALYST · 팬 투표 — 마지막 성공 120시간 전(허용 24시간, local-fanvote)"
+   "STATS · Sofascore 평점 — 마지막 성공 172시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "STATS · xG 계열(Understat) — 성공 기록 없음(허용 36시간, match_refresh)",
+   "STATS · FBref·Understat·히트맵 — 마지막 성공 193시간 전(허용 192시간, local-season-weekly)",
+   "VALUE · TM 선수 정보 — 마지막 성공 194시간 전(허용 192시간, local-season-weekly)",
+   "ANALYST · 팬 투표 — 마지막 성공 149시간 전(허용 24시간, local-fanvote)"
   ],
   "expectations": [],
   "screen": [
-   "season_log Bournemouth: James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A",
+   "season_log Bournemouth: James Hill 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 1G 1A",
    "season_log Nottingham Forest: Matz Sels 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A",
    "season_log Bournemouth: António Silva 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A",
    "season_log Brentford: Caoimhín Kelleher 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A",
    "team_xg Arsenal: Overview 1.57 ≠ Analytics 1.7",
    "team_xg Manchester City: Overview 1.78 ≠ Analytics 2.18",
-   "team_xg Manchester Utd: Overview 1.76 ≠ Analytics 1.78",
-   "team_xg Crystal Palace: Overview 1.32 ≠ Analytics 1.48"
+   "team_xg Manchester Utd: Overview 1.64 ≠ Analytics 1.78",
+   "team_xg Crystal Palace: Overview 1.23 ≠ Analytics 1.48"
   ],
   "squads": [],
   "identity": [],
   "fair_price": [],
   "progress": [
-   "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 12경기분 · 일정 16경기(가운데 값 3경기 늦음)",
-   "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 15경기(가운데 값 8경기 늦음)"
+   "EPL Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 15경기(가운데 값 6경기 늦음)",
+   "LaLiga FBref 선수 표(주간)(players) 늦음: 팀당 15경기분 · 일정 16경기(가운데 값 2경기 늦음)",
+   "LaLiga Understat xG(understat_players) 늦음: 팀당 11경기분 · 일정 16경기(가운데 값 5경기 늦음)",
+   "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 12경기분 · 일정 16경기(가운데 값 4경기 늦음)",
+   "Bundesliga Understat xG(understat_players) 늦음: 팀당 8경기분 · 일정 13경기(가운데 값 5경기 늦음)",
+   "SerieA FBref 선수 표(주간)(players) 늦음: 팀당 13경기분 · 일정 15경기(가운데 값 2경기 늦음)",
+   "SerieA Understat xG(understat_players) 늦음: 팀당 10경기분 · 일정 15경기(가운데 값 5경기 늦음)",
+   "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 15경기(가운데 값 8경기 늦음)",
+   "Ligue1 Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 14경기(가운데 값 5경기 늦음)",
+   "LigaPortugal FBref 선수 표(주간)(players) 늦음: 팀당 12경기분 · 일정 14경기(가운데 값 2경기 늦음)"
   ],
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_league`, `fotmob_squads`, `lite_players` 단계에서 코드 1(일반 오류)이 반복 발생하므로, 데이터 소스 연결 상태나 API 응답 형식을 먼저 확인하십시오.\n- `understat_live`와 `uefa_coefficients`에서 코드 75(일시적 네트워크/타임아웃 추정)가 발생했으므로, 외부 서버의 응답 지연 여부를 점검하십시오.\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `match_refresh`와 `daily_data` 워크플로우의 반복적인 단계 실패로 인해 데이터 업데이트가 중단되어 최신 정보 반영이 지연되고 있습니다.\n- 코드 1 및 75 오류가 발생하는 `lite_league`, `fotmob_squads`, `lite_players` 등의 단계가 정상화되는지 먼저 확인하십시오.\n**screen**\n- 데이터 업데이트를 담당하는 `match_refresh`와 `daily_data` 워크플로우가 실패하여 최신 경기 기록이 동기화되지 않았을 가능성이 큽니다.\n- 워크플로우 내 `lite_league` 및 `lite_players` 단계의 오류를 해결하여 데이터 일관성을 먼저 확보하십시오.\n**progress**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 StatBunker 데이터 수집 단계가 정상적으로 수행되지 않고 있습니다.\n- 코드 1 오류가 발생한 `lite_league` 등 주요 데이터 수집 단계의 로그를 확인하여 데이터 누락 원인을 파악하십시오."
+ "ai_cause": "### workflows\n- `match_refresh` 및 `daily_data` 워크플로우의 주요 단계(`lite_players`, `lite_league`, `fotmob_squads` 등)에서 코드 1번 오류가 반복 발생하고 있습니다.\n- 데이터 수집 스크립트의 실행 권한이나 API 연결 상태를 먼저 점검하십시오. (workflows: match_refresh, daily_data)\n### ratings\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n### agents\n- `tm_data` 러너의 `injury_history` 단계에서 코드 75번 오류가 발생하며 데이터 업데이트가 중단되었습니다.\n- `daily_data` 워크플로우의 실패와 함께 데이터 파이프라인 전반의 연결 오류를 먼저 확인하십시오. (agents: tm_data, daily_data)\n### screen\n- `match_refresh`와 `daily_data`의 주요 단계들이 실패하여 최신 데이터가 반영되지 않아 불일치가 발생한 것으로 추정됩니다.\n- 워크플로우 실패 문제를 먼저 해결하여 데이터 동기화를 복구하십시오. (screen: match_refresh, daily_data)\n### progress\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 리그별 데이터 수집이 지연되고 있습니다.\n- 실패한 워크플로우의 로그를 확인하여 데이터 수집 단계의 오류를 먼저 수정하십시오. (progress: match_refresh, daily_data)"
 }
