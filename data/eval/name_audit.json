@@ -1955,11 +1955,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 460,
+   "total": 464,
    "exact": 453,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 7,
+   "orphan": 11,
    "orphans": [
     {
      "squad": "Ajax",
@@ -1995,6 +1995,26 @@
      "squad": "Cambuur",
      "name": "Tjalling Van Keimpema",
      "starts": 0
+    },
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Julian Sijbrands",
+     "starts": 0
+    },
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Saviola Saffoe",
+     "starts": 0
+    },
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Yoël Van Den Ban",
+     "starts": 0
+    },
+    {
+     "squad": "AZ Alkmaar",
+     "name": "Kevin Van Ouytsel",
+     "starts": 0
     }
    ]
   },
@@ -2015,8 +2035,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 347,
-   "exact": 347,
+   "total": 348,
+   "exact": 348,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
