@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-15T04:09:05+00:00",
+ "checked": "2026-12-16T03:16:44+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,9 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-14T21:27) https://github.com/jl3725/football26/actions/runs/49396999059",
-   "match_refresh.yml 최근 실행 failure (2026-12-14T10:41) https://github.com/jl3725/football26/actions/runs/49267535051"
+   "daily_data.yml 최근 실행 failure (2026-12-16T00:39) https://github.com/jl3725/football26/actions/runs/49685434777",
+   "match_refresh.yml 최근 실행 failure (2026-12-15T16:44) https://github.com/jl3725/football26/actions/runs/49593153782",
+   "tm_data.yml 최근 실행 failure (2026-12-15T20:27) https://github.com/jl3725/football26/actions/runs/49639613074"
   ],
   "news": [],
   "tm_agent": [],
@@ -21,11 +22,11 @@
   "names": [],
   "xg": [],
   "agents": [
-   "STATS · Sofascore 평점 — 마지막 성공 172시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
-   "STATS · xG 계열(Understat) — 성공 기록 없음(허용 36시간, match_refresh)",
-   "STATS · FBref·Understat·히트맵 — 마지막 성공 193시간 전(허용 192시간, local-season-weekly)",
-   "VALUE · TM 선수 정보 — 마지막 성공 194시간 전(허용 192시간, local-season-weekly)",
-   "ANALYST · 팬 투표 — 마지막 성공 149시간 전(허용 24시간, local-fanvote)"
+   "STATS · Sofascore 평점 — 마지막 성공 196시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "STATS · FBref·Understat·히트맵 — 마지막 성공 216시간 전(허용 192시간, local-season-weekly)",
+   "TRANSFER · 이적·루머 — 마지막 성공 35시간 전(허용 24시간, tm_data, transfer_watch)",
+   "TRANSFER · 빅5로 보낸 선수(리그 지도 TIER 3) — 마지막 성공 83시간 전(허용 36시간, tm_data)",
+   "VALUE · TM 선수 정보 — 마지막 성공 217시간 전(허용 192시간, local-season-weekly)"
   ],
   "expectations": [],
   "screen": [
@@ -42,19 +43,14 @@
   "identity": [],
   "fair_price": [],
   "progress": [
-   "EPL Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 15경기(가운데 값 6경기 늦음)",
    "LaLiga FBref 선수 표(주간)(players) 늦음: 팀당 15경기분 · 일정 16경기(가운데 값 2경기 늦음)",
-   "LaLiga Understat xG(understat_players) 늦음: 팀당 11경기분 · 일정 16경기(가운데 값 5경기 늦음)",
    "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 12경기분 · 일정 16경기(가운데 값 4경기 늦음)",
-   "Bundesliga Understat xG(understat_players) 늦음: 팀당 8경기분 · 일정 13경기(가운데 값 5경기 늦음)",
    "SerieA FBref 선수 표(주간)(players) 늦음: 팀당 13경기분 · 일정 15경기(가운데 값 2경기 늦음)",
-   "SerieA Understat xG(understat_players) 늦음: 팀당 10경기분 · 일정 15경기(가운데 값 5경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 15경기(가운데 값 8경기 늦음)",
-   "Ligue1 Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 14경기(가운데 값 5경기 늦음)",
    "LigaPortugal FBref 선수 표(주간)(players) 늦음: 팀당 12경기분 · 일정 14경기(가운데 값 2경기 늦음)"
   ],
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "### workflows\n- `match_refresh` 및 `daily_data` 워크플로우의 주요 단계(`lite_players`, `lite_league`, `fotmob_squads` 등)에서 코드 1번 오류가 반복 발생하고 있습니다.\n- 데이터 수집 스크립트의 실행 권한이나 API 연결 상태를 먼저 점검하십시오. (workflows: match_refresh, daily_data)\n### ratings\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n### agents\n- `tm_data` 러너의 `injury_history` 단계에서 코드 75번 오류가 발생하며 데이터 업데이트가 중단되었습니다.\n- `daily_data` 워크플로우의 실패와 함께 데이터 파이프라인 전반의 연결 오류를 먼저 확인하십시오. (agents: tm_data, daily_data)\n### screen\n- `match_refresh`와 `daily_data`의 주요 단계들이 실패하여 최신 데이터가 반영되지 않아 불일치가 발생한 것으로 추정됩니다.\n- 워크플로우 실패 문제를 먼저 해결하여 데이터 동기화를 복구하십시오. (screen: match_refresh, daily_data)\n### progress\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 리그별 데이터 수집이 지연되고 있습니다.\n- 실패한 워크플로우의 로그를 확인하여 데이터 수집 단계의 오류를 먼저 수정하십시오. (progress: match_refresh, daily_data)"
+ "ai_cause": "**workflows**\n- `match_refresh`와 `daily_data` 워크플로우에서 `lite_league`, `fotmob_squads`, `lite_players` 단계가 반복적으로 실패하고 있습니다.\n- 외부 데이터 소스 연결 문제나 API 응답 오류(code 1, 75) 가능성이 높으므로, 해당 단계들의 실행 로그를 확인하여 네트워크 오류인지 데이터 구조 변경인지 먼저 파악하십시오. (workflows 추정)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `tm_data` 워크플로우의 `transfers`, `injuries`, `rumors` 단계가 실패하며 이적 정보 업데이트가 지연되고 있습니다.\n- `daily_data` 워크플로우의 실패와 겹치므로, 데이터 수집 스크립트의 공통 모듈 오류 여부를 먼저 점검하십시오. (agents 추정)\n**screen**\n- `match_refresh`와 `daily_data`의 데이터 수집 실패로 인해 최신 경기 기록이 반영되지 않아 불일치가 발생한 것으로 보입니다.\n- 워크플로우 실패 문제를 먼저 해결하여 데이터 동기화를 정상화한 후, 통계 수치의 정합성을 다시 확인하십시오. (screen 추정)\n**progress**\n- `match_refresh` 및 `daily_data` 워크플로우의 반복적인 실패로 인해 리그별 선수 및 팀 통계 업데이트가 중단되었습니다.\n- 데이터 수집 단계(lite_league 등)의 오류를 해결하여 누락된 경기 데이터를 최신화하는 것이 우선입니다. (progress 추정)"
 }
