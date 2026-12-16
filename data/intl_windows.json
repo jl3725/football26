@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T22:34:48+00:00",
+ "generated": "2026-12-16T01:47:45+00:00",
  "windows": [
   {
    "start": "2026-09-21",
@@ -48,15 +48,29 @@
    "start": "2027-03-21",
    "first_match": "2027-03-24",
    "end": "2027-03-30",
-   "matches": 78,
+   "matches": 104,
    "club_matches": 14,
    "kind": "break",
    "comps": [
     "caf.nations_qual",
     "concacaf.nations.league",
+    "fifa.friendly",
+    "uefa.euroq",
     "uefa.nations"
    ],
    "label": "3월 A매치 기간"
+  },
+  {
+   "start": "2027-06-08",
+   "first_match": "2027-06-11",
+   "end": "2027-06-15",
+   "matches": 24,
+   "club_matches": 0,
+   "kind": "break",
+   "comps": [
+    "uefa.euroq"
+   ],
+   "label": "6월 A매치 기간"
   }
  ]
 }

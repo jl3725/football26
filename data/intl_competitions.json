@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T22:35:30+00:00",
+ "generated": "2026-12-16T01:48:26+00:00",
  "competitions": [
   {
    "code": "fifa.world",
@@ -145,8 +145,8 @@
     {
      "season": "2027",
      "start": "2027-01-02",
-     "end": "2027-01-31",
-     "matches": 2,
+     "end": "2027-03-30",
+     "matches": 5,
      "played": 0,
      "status": "upcoming",
      "champion": null,
@@ -197,6 +197,25 @@
      "matches": 180,
      "played": 156,
      "status": "live",
+     "champion": null,
+     "runner_up": null
+    }
+   ]
+  },
+  {
+   "code": "uefa.euroq",
+   "name": "UEFA European Championship Qualifying",
+   "conf": "UEFA",
+   "kind": "qualifier",
+   "name_ko": "UEFA 유럽 축구 선수권 대회 예선",
+   "editions": [
+    {
+     "season": "2027",
+     "start": "2027-03-26",
+     "end": "2027-11-16",
+     "matches": 192,
+     "played": 0,
+     "status": "upcoming",
      "champion": null,
      "runner_up": null
     }
@@ -306,10 +325,10 @@
    "editions": [
     {
      "season": "2024",
-     "start": "2024-06-27",
+     "start": "2024-06-29",
      "end": "2024-07-07",
-     "matches": 20,
-     "played": 20,
+     "matches": 16,
+     "played": 16,
      "status": "finished",
      "champion": "Angola",
      "runner_up": "Namibia"
@@ -354,10 +373,10 @@
    "editions": [
     {
      "season": "2024",
-     "start": "2024-06-27",
+     "start": "2024-06-29",
      "end": "2024-07-15",
-     "matches": 21,
-     "played": 21,
+     "matches": 17,
+     "played": 17,
      "status": "finished",
      "champion": "Argentina",
      "runner_up": "Colombia"

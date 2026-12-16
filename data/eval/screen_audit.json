@@ -1,13 +1,13 @@
 {
- "date": "2026-12-14",
+ "date": "2026-12-16",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
   "transfers": 56,
-  "opponents": 159,
+  "opponents": 162,
   "leaders": 168,
-  "heatmap_side": 109,
-  "injury_return": 147
+  "heatmap_side": 110,
+  "injury_return": 133
  },
  "issues": [
   {
@@ -57,18 +57,18 @@
   },
   {
    "kind": "season_log",
-   "team": "Real Sociedad",
-   "detail": "Álex Remiro 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
    "team": "Atlético Madrid",
    "detail": "Jan Oblak 헤더 1350′ 0G 0A ≠ SEASON LOG 1530′ 0G 0A"
   },
   {
    "kind": "season_log",
-   "team": "Deportivo A Coruña",
-   "detail": "Leo Román 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+   "team": "Real Sociedad",
+   "detail": "Álex Remiro 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Racing Santander",
+   "detail": "Julen Agirrezabala 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
   },
   {
    "kind": "team_xg",
@@ -229,6 +229,11 @@
    "kind": "team_xg",
    "team": "Porto",
    "detail": "Overview 2.02 ≠ Analytics 2.19"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Benfica",
+   "detail": "Overview 2.09 ≠ Analytics 2.32"
   },
   {
    "kind": "team_xg",
