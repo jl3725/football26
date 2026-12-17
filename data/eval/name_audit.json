@@ -10,10 +10,10 @@
   },
   "espn_lineups": {
    "total": 564,
-   "exact": 510,
+   "exact": 511,
    "rule": 13,
    "ambiguous": 0,
-   "orphan": 41,
+   "orphan": 40,
    "orphans": [
     {
      "squad": "Sunderland",
@@ -116,11 +116,6 @@
      "starts": 0
     },
     {
-     "squad": "Fulham",
-     "name": "Macauley Zepa",
-     "starts": 0
-    },
-    {
      "squad": "Manchester City",
      "name": "Floyd Samba",
      "starts": 0
@@ -138,6 +133,11 @@
     {
      "squad": "Newcastle United",
      "name": "Miodrag Pivas",
+     "starts": 0
+    },
+    {
+     "squad": "Newcastle United",
+     "name": "Vakho Salia",
      "starts": 0
     }
    ]
@@ -318,16 +318,16 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 2
+   "minutes": 1
   },
   "s365_ratings": {
    "total": 454,
    "exact": 447,
-   "rule": 6,
-   "ambiguous": 0,
+   "rule": 5,
+   "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 2
+   "minutes": 4
   }
  },
  "LaLiga 2026_2027": {
@@ -341,10 +341,10 @@
   },
   "espn_lineups": {
    "total": 635,
-   "exact": 499,
+   "exact": 500,
    "rule": 35,
    "ambiguous": 1,
-   "orphan": 101,
+   "orphan": 100,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -374,11 +374,6 @@
     {
      "squad": "Málaga",
      "name": "Eneko Jauregui",
-     "starts": 1
-    },
-    {
-     "squad": "Málaga",
-     "name": "Óscar González",
      "starts": 1
     },
     {
@@ -469,6 +464,11 @@
     {
      "squad": "Levante",
      "name": "Alberto Calatrava Ragull",
+     "starts": 0
+    },
+    {
+     "squad": "Levante",
+     "name": "Manel Usedo Domingo",
      "starts": 0
     }
    ]
@@ -655,7 +655,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 6
   },
   "s365_ratings": {
    "total": 487,
@@ -664,13 +664,13 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 3
+   "minutes": 4
   }
  },
  "Bundesliga 2026_2027": {
   "wiki_squads": {
    "total": 668,
-   "exact": 513,
+   "exact": 514,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
@@ -678,10 +678,10 @@
   },
   "espn_lineups": {
    "total": 502,
-   "exact": 452,
+   "exact": 454,
    "rule": 19,
    "ambiguous": 0,
-   "orphan": 31,
+   "orphan": 29,
    "orphans": [
     {
      "squad": "Stuttgart",
@@ -794,11 +794,6 @@
      "starts": 0
     },
     {
-     "squad": "Hamburger SV",
-     "name": "Jannes Von Diczelski",
-     "starts": 0
-    },
-    {
      "squad": "Bayern Munich",
      "name": "Maycon Cardozo",
      "starts": 0
@@ -806,6 +801,11 @@
     {
      "squad": "Bayern Munich",
      "name": "Bastian Assomo",
+     "starts": 0
+    },
+    {
+     "squad": "Bayern Munich",
+     "name": "David Podar-Stiube",
      "starts": 0
     }
    ]
@@ -950,7 +950,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 7
+   "minutes": 6
   },
   "s365_ratings": {
    "total": 417,
@@ -959,7 +959,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 1
+   "minutes": 3
   }
  },
  "SerieA 2026_2027": {
@@ -1282,7 +1282,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 7
+   "minutes": 8
   },
   "s365_ratings": {
    "total": 499,
@@ -1291,7 +1291,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 5
+   "minutes": 4
   }
  },
  "Ligue1 2026_2027": {
@@ -1552,7 +1552,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 2
+   "minutes": 3
   }
  },
  "LigaPortugal 2026_2027": {
@@ -1799,7 +1799,7 @@
    "ambiguous": 3,
    "orphan": 0,
    "orphans": [],
-   "minutes": 7
+   "minutes": 4
   },
   "s365_ratings": {
    "total": 451,
@@ -1808,7 +1808,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 12
   }
  },
  "Eredivisie 2026_2027": {
@@ -1822,10 +1822,10 @@
   },
   "espn_lineups": {
    "total": 573,
-   "exact": 509,
+   "exact": 510,
    "rule": 15,
    "ambiguous": 0,
-   "orphan": 49,
+   "orphan": 48,
    "orphans": [
     {
      "squad": "Feyenoord",
@@ -2064,18 +2064,18 @@
  "BelgianProLeague 2026_2027": {
   "wiki_squads": {
    "total": 715,
-   "exact": 525,
+   "exact": 526,
    "rule": 6,
-   "ambiguous": 1,
+   "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "espn_lineups": {
    "total": 540,
-   "exact": 456,
+   "exact": 457,
    "rule": 46,
-   "ambiguous": 1,
-   "orphan": 38,
+   "ambiguous": 0,
+   "orphan": 37,
    "orphans": [
     {
      "squad": "Charleroi",
@@ -2183,11 +2183,6 @@
      "starts": 0
     },
     {
-     "squad": "Westerlo",
-     "name": "Yang Min-Hyeok",
-     "starts": 0
-    },
-    {
      "squad": "Beveren",
      "name": "Noah Kinsiona",
      "starts": 0
@@ -2200,6 +2195,11 @@
     {
      "squad": "Cercle Brugge",
      "name": "Sam Behaeghe",
+     "starts": 0
+    },
+    {
+     "squad": "Cercle Brugge",
+     "name": "Lukas Rocha Torres",
      "starts": 0
     }
    ]
@@ -2313,7 +2313,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 3
+   "minutes": 4
   }
  },
  "Championship 2026_2027": {
@@ -6035,7 +6035,7 @@
   }
  },
  "_meta": {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "season": "2026_2027"
  }
 }
