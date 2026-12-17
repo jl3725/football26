@@ -10,8 +10,8 @@
   },
   "espn_lineups": {
    "total": 564,
-   "exact": 511,
-   "rule": 13,
+   "exact": 510,
+   "rule": 14,
    "ambiguous": 0,
    "orphan": 40,
    "orphans": [
@@ -333,7 +333,7 @@
  "LaLiga 2026_2027": {
   "wiki_squads": {
    "total": 589,
-   "exact": 510,
+   "exact": 509,
    "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
@@ -1802,8 +1802,8 @@
    "minutes": 4
   },
   "s365_ratings": {
-   "total": 451,
-   "exact": 445,
+   "total": 452,
+   "exact": 446,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
@@ -2307,9 +2307,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 442,
+   "total": 444,
    "exact": 391,
-   "rule": 2,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2318,7 +2318,7 @@
  },
  "Championship 2026_2027": {
   "wiki_squads": {
-   "total": 904,
+   "total": 905,
    "exact": 670,
    "rule": 5,
    "ambiguous": 0,
@@ -2639,20 +2639,15 @@
   },
   "espn_lineups": {
    "total": 627,
-   "exact": 597,
+   "exact": 598,
    "rule": 5,
    "ambiguous": 0,
-   "orphan": 25,
+   "orphan": 24,
    "orphans": [
     {
      "squad": "Erzurumspor FK",
      "name": "Fernando Santos",
      "starts": 1
-    },
-    {
-     "squad": "Trabzonspor",
-     "name": "Kuzey Akçay",
-     "starts": 0
     },
     {
      "squad": "Kocaelispor",
@@ -3437,10 +3432,10 @@
   },
   "espn_lineups": {
    "total": 1147,
-   "exact": 1053,
+   "exact": 1055,
    "rule": 42,
    "ambiguous": 0,
-   "orphan": 52,
+   "orphan": 50,
    "orphans": [
     {
      "squad": "Red Bull New York",
@@ -3528,11 +3523,6 @@
      "starts": 0
     },
     {
-     "squad": "FC Cincinnati",
-     "name": "Félix Samson",
-     "starts": 0
-    },
-    {
      "squad": "Chicago Fire FC",
      "name": "Brody Williams",
      "starts": 0
@@ -3564,7 +3554,12 @@
     },
     {
      "squad": "LA Galaxy",
-     "name": "Sebastian Conlon",
+     "name": "Mason Vanney",
+     "starts": 0
+    },
+    {
+     "squad": "Colorado Rapids",
+     "name": "Nathan Tchoumba",
      "starts": 0
     }
    ]
@@ -3603,13 +3598,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 859,
+   "total": 863,
    "exact": 806,
-   "rule": 21,
+   "rule": 25,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   }
  },
  "EPL 2025_2026": {

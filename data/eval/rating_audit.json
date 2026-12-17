@@ -1,7 +1,7 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "model": "v3.18",
- "players": 7022,
+ "players": 7046,
  "golden": [
   "[범위] Myles Lewis-Skelly ovr=80 (기대 81~84) — 사용자 기준 2026-10-15 — 82~83 예상(80 낮음)"
  ],
@@ -21,6 +21,14 @@
    "lo": 83,
    "hi": 87,
    "off": 2
+  },
+  {
+   "player": "Cristian Romero",
+   "league": "LaLiga",
+   "ovr": 83,
+   "lo": 85,
+   "hi": 88,
+   "off": -2
   },
   {
    "player": "Scott McTominay",
@@ -93,14 +101,6 @@
    "lo": 83,
    "hi": 87,
    "off": -1
-  },
-  {
-   "player": "Marquinhos",
-   "league": "Ligue1",
-   "ovr": 84,
-   "lo": 85,
-   "hi": 88,
-   "off": -1
   }
  ],
  "scout_far": [
@@ -115,18 +115,18 @@
  ],
  "audit": {
   "rise": {
-   "n": 12,
+   "n": 13,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
-    "Nobel Mendy(Hull City, 22) 75 ← 68",
+    "Nobel Mendy(Hull City, 22) 75 ← 67",
     "Adama Camara(Paris FC, 30) 72 ← 66",
     "Edan Diop(Monaco, 22) 70 ← 63",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
     "Abraham Marcus(Estrela, 26) 66 ← 60",
-    "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54",
-    "Ianis Stoica(Estrela, 24) 65 ← 58"
+    "Ianis Stoica(Estrela, 24) 65 ← 57",
+    "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54"
    ]
   },
   "fall": {
