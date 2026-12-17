@@ -143,11 +143,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 560,
+   "total": 561,
    "exact": 513,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 47,
+   "orphan": 48,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -474,11 +474,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 565,
-   "exact": 533,
+   "total": 571,
+   "exact": 536,
    "rule": 1,
    "ambiguous": 0,
-   "orphan": 31,
+   "orphan": 34,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -503,6 +503,11 @@
     {
      "squad": "Getafe",
      "name": "Marcos Pachón Sánchez",
+     "starts": 0
+    },
+    {
+     "squad": "Getafe",
+     "name": "Adrián Riquelme",
      "starts": 0
     },
     {
@@ -599,11 +604,6 @@
      "squad": "Celta Vigo",
      "name": "Marcos González",
      "starts": 0
-    },
-    {
-     "squad": "Levante",
-     "name": "Aldiyar Nurgali",
-     "starts": 0
     }
    ]
   },
@@ -627,9 +627,9 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 387,
-   "exact": 365,
-   "rule": 21,
+   "total": 398,
+   "exact": 375,
+   "rule": 22,
    "ambiguous": 0,
    "orphan": 1,
    "orphans": [
@@ -641,8 +641,8 @@
    ]
   },
   "match_events": {
-   "total": 448,
-   "exact": 448,
+   "total": 450,
+   "exact": 450,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -936,8 +936,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 344,
-   "exact": 344,
+   "total": 345,
+   "exact": 345,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1521,16 +1521,16 @@
    ]
   },
   "espn_subs_cups": {
-   "total": 140,
-   "exact": 139,
-   "rule": 1,
+   "total": 143,
+   "exact": 141,
+   "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 341,
-   "exact": 341,
+   "total": 343,
+   "exact": 343,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1699,11 +1699,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 447,
+   "total": 448,
    "exact": 426,
    "rule": 12,
    "ambiguous": 1,
-   "orphan": 9,
+   "orphan": 10,
    "orphans": [
     {
      "squad": "Braga",
@@ -1748,6 +1748,11 @@
     {
      "squad": "Porto",
      "name": "João Teixeira",
+     "starts": 0
+    },
+    {
+     "squad": "Braga",
+     "name": "Afonso Sousa",
      "starts": 0
     }
    ]
@@ -1955,8 +1960,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 470,
-   "exact": 456,
+   "total": 471,
+   "exact": 457,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 14,
@@ -2042,16 +2047,16 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 121,
-   "exact": 121,
+   "total": 123,
+   "exact": 123,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "match_events": {
-   "total": 349,
-   "exact": 349,
+   "total": 350,
+   "exact": 350,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2220,11 +2225,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 420,
+   "total": 422,
    "exact": 402,
    "rule": 6,
    "ambiguous": 1,
-   "orphan": 12,
+   "orphan": 14,
    "orphans": [
     {
      "squad": "Beveren",
@@ -2285,6 +2290,16 @@
      "squad": "Gent",
      "name": "Ali Donny Sylla",
      "starts": 0
+    },
+    {
+     "squad": "Sint-Truiden",
+     "name": "Matice Vandegaer",
+     "starts": 0
+    },
+    {
+     "squad": "Gent",
+     "name": "Preben Blondeel",
+     "starts": 0
     }
    ]
   },
@@ -2297,8 +2312,8 @@
    "orphans": []
   },
   "espn_subs_cups": {
-   "total": 108,
-   "exact": 108,
+   "total": 110,
+   "exact": 110,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
