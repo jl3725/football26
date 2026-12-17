@@ -1,10 +1,11 @@
 squad,player,position,injury,until,market_value_eur,tm_player_id,tm_photo,last_checked,active
+Augsburg,Chrislain Matsima,Centre-Back,Dental surgery,21/12/2026,25000000,569383,https://img.a.transfermarkt.technology/portrait/medium/569383-1787056707.jpg?lm=4711,2026-12-17,true
 Augsburg,Steve Mounié,Centre-Forward,unknown injury,,700000,238639,https://img.a.transfermarkt.technology/portrait/medium/238639-1787056849.jpg?lm=4711,2026-12-17,true
 Bayern Munich,Harry Kane,Centre-Forward,Syndesmotic ligament tear,,60000000,132098,https://img.a.transfermarkt.technology/portrait/medium/132098-1700211169.jpg?lm=4711,2026-12-17,true
 Bayern Munich,Ismael Saibari,Attacking Midfield,Syndesmotic ligament tear,,55000000,702869,https://img.a.transfermarkt.technology/portrait/medium/702869-1796207516.jpg?lm=4711,2026-12-17,true
 Bayern Munich,Jamal Musiala,Attacking Midfield,Muscle injury,,50000000,580195,https://img.a.transfermarkt.technology/portrait/medium/580195-1781163507.jpg?lm=4711,2026-12-17,true
 Bayern Munich,Konrad Laimer,Right-Back,Ankle injury,,32000000,223967,https://img.a.transfermarkt.technology/portrait/medium/223967-1700659266.jpg?lm=4711,2026-12-17,true
-Bayern Munich,Manuel Neuer,Goalkeeper,Foot injury,02/01/2027,4000000,17259,https://img.a.transfermarkt.technology/portrait/medium/17259-1762943283.jpg?lm=4711,2026-12-17,true
+Bayern Munich,Manuel Neuer,Goalkeeper,Foot injury,,4000000,17259,https://img.a.transfermarkt.technology/portrait/medium/17259-1762943283.jpg?lm=4711,2026-12-17,true
 Bayern Munich,Michael Olise,Right Winger,Foot bruise,,200000000,566723,https://img.a.transfermarkt.technology/portrait/medium/566723-1762944477.jpg?lm=4711,2026-12-17,true
 Dortmund,Daniel Svensson,Left-Back,Hip bruise,,22000000,579287,https://img.a.transfermarkt.technology/portrait/medium/579287-1790593569.jpg?lm=4711,2026-12-17,true
 Dortmund,Emre Can,Centre-Back,Cruciate ligament tear,,2500000,119296,https://img.a.transfermarkt.technology/portrait/medium/119296-1790592166.jpg?lm=4711,2026-12-17,true
@@ -21,6 +22,7 @@ FC Schalke 04,Maximilian Wöber,Centre-Back,Hamstring injury,31/12/2026,2000000,
 Frankfurt,Robin Koch,Centre-Back,Hamstring injury,,8000000,328784,https://img.a.transfermarkt.technology/portrait/medium/328784-1753984898.jpg?lm=4711,2026-12-17,true
 Freiburg,Derry Scherhant,Left Winger,Toe injury,,30000000,820957,https://img.a.transfermarkt.technology/portrait/medium/820957-1794904339.jpg?lm=4711,2026-12-17,true
 Freiburg,Florent Muslija,Left Winger,Cruciate ligament tear,,800000,337036,https://img.a.transfermarkt.technology/portrait/medium/337036-1723189853.jpg?lm=4711,2026-12-17,true
+Freiburg,Igor Matanović,Centre-Forward,Foot bruise,19/12/2026,40000000,605268,https://img.a.transfermarkt.technology/portrait/medium/605268-1753984387.jpg?lm=4711,2026-12-17,true
 Gladbach,Daiki Hashioka,Right-Back,muscular problems,,1500000,387191,https://img.a.transfermarkt.technology/portrait/medium/387191-1786965955.jpg?lm=4711,2026-12-17,true
 Gladbach,Enzo Leopold,Central Midfield,Cruciate ligament tear,,3500000,383362,https://img.a.transfermarkt.technology/portrait/medium/383362-1786966772.jpg?lm=4711,2026-12-17,true
 Gladbach,Lukas Ullrich,Left-Back,Broken collarbone,,6000000,787151,https://img.a.transfermarkt.technology/portrait/medium/787151-1691248738.jpg?lm=4711,2026-12-17,true
@@ -49,9 +51,7 @@ Leverkusen,Victor Boniface,Centre-Forward,Ill,,5000000,656681,https://img.a.tran
 Mainz 05,Kacper Potulski,Centre-Back,Hamstring injury,,20000000,1073748,https://img.a.transfermarkt.technology/portrait/medium/1073748-1788793651.jpg?lm=4711,2026-12-17,true
 Mainz 05,Silas,Right Winger,Fitness,,2000000,612826,https://img.a.transfermarkt.technology/portrait/medium/612826-1786963404.jpg?lm=4711,2026-12-17,true
 RB Leipzig,Assan Ouédraogo,Central Midfield,Shoulder injury,,18000000,897424,https://img.a.transfermarkt.technology/portrait/medium/897424-1759779834.jpg?lm=4711,2026-12-17,true
-RB Leipzig,Castello Lukeba,Centre-Back,Muscle injury,,50000000,618472,https://img.a.transfermarkt.technology/portrait/medium/618472-1713897532.jpg?lm=4711,2026-12-17,true
 RB Leipzig,Marc Guiu,Centre-Forward,Fitness,31/12/2026,12000000,938158,https://img.a.transfermarkt.technology/portrait/medium/938158-1789718016.jpg?lm=4711,2026-12-17,true
-RB Leipzig,Maxime Estève,Centre-Back,Head injury,,28000000,842341,https://img.a.transfermarkt.technology/portrait/medium/842341-1767956558.jpg?lm=4711,2026-12-17,true
 RB Leipzig,Nicolas Seiwald,Defensive Midfield,Calf injury,,22000000,404950,https://img.a.transfermarkt.technology/portrait/medium/404950-1716315232.jpg?lm=4711,2026-12-17,true
 RB Leipzig,Samba Konaté,Centre-Forward,Adductor pain,,5000000,1380977,https://img.a.transfermarkt.technology/portrait/medium/1380977-1764846026.jpg?lm=4711,2026-12-17,true
 SC Paderborn 07,Laurin Curda,Right Midfield,Femoral fracture,,6000000,516978,https://img.a.transfermarkt.technology/portrait/medium/516978-1786978771.jpg?lm=4711,2026-12-17,true
@@ -66,11 +66,12 @@ Union Berlin,Josip Juranović,Right-Back,Ill,,1800000,362977,https://img.a.trans
 Union Berlin,Rani Khedira,Defensive Midfield,Knock,,1500000,124410,https://img.a.transfermarkt.technology/portrait/medium/124410-1789549735.jpg?lm=4711,2026-12-17,true
 Union Berlin,Robert Skov,Left Midfield,Knock,,1000000,270393,https://img.a.transfermarkt.technology/portrait/medium/270393-1726350741.jpg?lm=4711,2026-12-17,true
 Union Berlin,Stanley Nsoki,Centre-Back,Muscle injury,,2000000,371141,https://img.a.transfermarkt.technology/portrait/medium/371141-1755624516.jpg?lm=4711,2026-12-17,true
-Werder Bremen,Felix Agu,Left-Back,Fitness,,3000000,393512,https://img.a.transfermarkt.technology/portrait/medium/393512-1722887707.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Jens Stage,Central Midfield,Tendon rupture,,8000000,289835,https://img.a.transfermarkt.technology/portrait/medium/289835-1786958387.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Keke Topp,Centre-Forward,Fitness,,2000000,701757,https://img.a.transfermarkt.technology/portrait/medium/701757-1722887176.jpg?lm=4711,2026-12-17,true
-Werder Bremen,Mitchell Weiser,Right Midfield,Muscle injury,31/12/2026,2500000,119211,https://img.a.transfermarkt.technology/portrait/medium/119211-1787081055.jpg?lm=4711,2026-12-17,true
+Werder Bremen,Kenny Quetant,Centre-Forward,Ill,21/12/2026,1500000,1178695,https://img.a.transfermarkt.technology/portrait/medium/1178695-1786958728.jpg?lm=4711,2026-12-17,true
+Werder Bremen,Mitchell Weiser,Right Midfield,Muscle injury,,2500000,119211,https://img.a.transfermarkt.technology/portrait/medium/119211-1787081055.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Moussa Ndiaye,Left-Back,Groin problems,,3000000,649022,https://img.a.transfermarkt.technology/portrait/medium/649022-1770026706.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Olivier Deman,Left-Back,Tendon irritation,,5000000,621802,https://img.a.transfermarkt.technology/portrait/medium/621802-1787081075.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Salim Musah,Centre-Forward,Hamstring injury,,2000000,1042472,https://img.a.transfermarkt.technology/portrait/medium/1042472-1756028237.jpg?lm=4711,2026-12-17,true
+Werder Bremen,Skelly Alvero,Defensive Midfield,Ill,21/12/2026,1000000,855134,https://img.a.transfermarkt.technology/portrait/medium/855134-1756027874.jpg?lm=4711,2026-12-17,true
 Werder Bremen,Youri Regeer,Defensive Midfield,concussion,21/12/2026,9000000,559324,https://img.a.transfermarkt.technology/portrait/medium/559324-1723819538.jpg?lm=4711,2026-12-17,true
