@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-17T14:42:04+00:00",
+ "checked": "2026-12-18T14:28:54+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-17T11:11) https://github.com/jl3725/football26/actions/runs/50039338638",
-   "match_refresh.yml 최근 실행 failure (2026-12-17T03:13) https://github.com/jl3725/football26/actions/runs/49965748074"
+   "daily_data.yml 최근 실행 failure (2026-12-18T10:44) https://github.com/jl3725/football26/actions/runs/50278826431",
+   "match_refresh.yml 최근 실행 failure (2026-12-18T02:13) https://github.com/jl3725/football26/actions/runs/50207663296"
   ],
   "news": [],
   "tm_agent": [],
@@ -23,7 +23,7 @@
   "agents": [],
   "expectations": [],
   "screen": [
-   "season_log Leeds United: Ethan Ampadu 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A",
+   "season_log Bournemouth: James Hill 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 1G 1A",
    "team_xg Arsenal: Overview 1.81 ≠ Analytics 1.7",
    "team_xg Manchester City: Overview 1.99 ≠ Analytics 2.18",
    "team_xg Manchester Utd: Overview 1.83 ≠ Analytics 1.78",
@@ -36,11 +36,10 @@
   "identity": [],
   "fair_price": [],
   "progress": [
-   "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 14경기분 · 일정 16경기(가운데 값 3경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 15경기(가운데 값 8경기 늦음)"
   ],
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- `lite_league`, `fotmob_squads`, `lite_players` 단계에서 반복적인 코드 1 오류가 발생하므로, 외부 데이터 소스 연결 상태나 API 응답 형식을 먼저 확인하십시오. (match_refresh, daily_data)\n- `statbunker` 단계에서 LaLiga 데이터 파싱 오류(No rows parsed)가 확인되므로, 해당 CSV 파일의 데이터 존재 여부와 스크립트의 파싱 로직을 점검하십시오. (local-season-weekly)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- `lite_league`, `fotmob_squads`, `lite_players` 등 데이터 수집 단계의 실패로 인해 최신 정보가 반영되지 않아 통계 불일치가 발생했을 가능성이 큽니다. (match_refresh, daily_data)\n- `statbunker` 단계의 데이터 파싱 실패가 특정 리그의 통계 누락으로 이어졌는지 확인하십시오. (local-season-weekly)\n**progress**\n- `statbunker` 단계에서 LaLiga 데이터 파싱 오류가 발생하여 팀 통계 업데이트가 중단된 것으로 추정됩니다. (local-season-weekly)\n- `match_refresh` 및 `daily_data`의 주요 단계들이 실패함에 따라 전체적인 리그 데이터 갱신이 지연되고 있습니다. (match_refresh, daily_data)"
+ "ai_cause": "**workflows**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)에서 코드 1번 오류가 반복되므로, 외부 API 응답 실패나 데이터 파싱 오류를 먼저 확인해야 합니다. (match_refresh 및 daily_data의 각 단계)\n- understat_live 단계의 코드 75는 임시 파일 시스템 오류나 디스크 공간 부족일 가능성이 있으므로 서버 환경을 점검하십시오. (match_refresh: understat_live)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)의 반복적인 코드 1번 오류로 인해 최신 데이터가 반영되지 않아 통계 불일치가 발생했을 가능성이 큽니다. (match_refresh 및 daily_data의 각 단계)\n- understat_live 단계의 코드 75 오류로 인해 xG 데이터 업데이트가 누락되었는지 확인하십시오. (match_refresh: understat_live)\n**progress**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)의 지속적인 실패로 인해 통계 업데이트가 지연되고 있습니다. (match_refresh 및 daily_data의 각 단계)\n- 수집 단계의 코드 1번 오류를 먼저 해결하여 데이터 동기화가 정상화되는지 확인하십시오. (추정: match_refresh 및 daily_data의 각 단계)"
 }
