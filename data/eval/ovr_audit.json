@@ -1,7 +1,7 @@
 {
- "date": "2026-12-17",
+ "date": "2026-12-18",
  "model": "v3.18",
- "checked": 53697,
+ "checked": 53699,
  "mismatches": [],
  "leagues": {
   "EPL": {
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3933,
+   "checked": 3934,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -77,18 +77,18 @@
    "changes_top": [
     {
      "team": "Santa Clara",
-     "player": "Frederico Silva",
-     "from": 53,
-     "to": 50,
-     "d": -3,
-     "since": "2026-12-17",
+     "player": "Henrique Silva",
+     "from": 50,
+     "to": 53,
+     "d": 3,
+     "since": "2026-12-18",
      "model_change": false
     }
    ]
   },
   "Ligue1": {
    "teams": 18,
-   "checked": 3439,
+   "checked": 3440,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

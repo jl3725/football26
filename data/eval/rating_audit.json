@@ -1,5 +1,5 @@
 {
- "date": "2026-12-17",
+ "date": "2026-12-18",
  "model": "v3.18",
  "players": 7046,
  "golden": [
@@ -53,6 +53,14 @@
    "lo": 84,
    "hi": 87,
    "off": 1
+  },
+  {
+   "player": "Jordan Pickford",
+   "league": "EPL",
+   "ovr": 82,
+   "lo": 83,
+   "hi": 87,
+   "off": -1
   },
   {
    "player": "Raphinha",
@@ -119,7 +127,7 @@
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
-    "Nobel Mendy(Hull City, 22) 75 ← 67",
+    "Nobel Mendy(Hull City, 22) 76 ← 68",
     "Adama Camara(Paris FC, 30) 72 ← 66",
     "Edan Diop(Monaco, 22) 70 ← 63",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
