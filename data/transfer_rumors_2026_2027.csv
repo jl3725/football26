@@ -1,4 +1,5 @@
 target_club,player,pos_detail,age,current_club,market_value_eur,probability,date
+Arsenal,Antonio Nusa,Left Winger,21,RB Leipzig,70000000.0,75,17/12/2026
 Arsenal,Donyell Malen,Centre-Forward,27,AS Roma,55000000.0,,16/12/2026
 Arsenal,Yanis Messaoudi,Centre-Back,17,AC Milan Primavera,,,15/12/2026
 Arsenal,Alex Freeman,Right-Back,22,Villarreal CF,30000000.0,,15/12/2026
@@ -6,10 +7,9 @@ Arsenal,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,15/12/2026
 Arsenal,Mo Missanga,Left Winger,18,Oxford United,200000.0,,15/12/2026
 Arsenal,Zé Lucas,Defensive Midfield,18,Cruzeiro Esporte Clube,12000000.0,,15/12/2026
 Arsenal,Leon Scarlett,Left Winger,17,Queens Park Rangers,500000.0,,14/12/2026
-Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,35,13/12/2026
+Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,28,13/12/2026
 Arsenal,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,12/12/2026
 Arsenal,Abde Ezzalzouli,Left Winger,25,Real Betis Balompié,50000000.0,,11/12/2026
-Arsenal,Antonio Nusa,Left Winger,21,RB Leipzig,70000000.0,74,11/12/2026
 Arsenal,Alisson,Right Winger,21,Shakhtar Donetsk,22000000.0,,09/12/2026
 Arsenal,Breno Sales,Centre-Back,17,CR Vasco da Gama U17,,,09/12/2026
 Arsenal,Alphadjo Cisse,Attacking Midfield,20,AC Milan,20000000.0,,07/12/2026
@@ -20,7 +20,7 @@ Arsenal,Ryan Augusto,Right-Back,19,Red Bull Bragantino,3000000.0,,03/12/2026
 Arsenal,Joane Gadou,Centre-Back,19,Borussia Dortmund,45000000.0,,27/11/2026
 Arsenal,Carlos Forbs,Right Winger,22,Club Brugge KV,23000000.0,,26/11/2026
 Arsenal,Kevin Schade,Left Winger,25,Brentford FC,55000000.0,,25/11/2026
-Arsenal,Jamal Musiala,Attacking Midfield,23,FC Bayern Munich,50000000.0,17,23/11/2026
+Arsenal,Jamal Musiala,Attacking Midfield,23,FC Bayern Munich,50000000.0,,23/11/2026
 Arsenal,Finn Jeltsch,Centre-Back,20,VfB Stuttgart,35000000.0,,20/11/2026
 Arsenal,Gabriel Rajković,Left Winger,15,Vålerenga Fotball Elite,,,17/11/2026
 Arsenal,Leonard Prescott,Goalkeeper,17,FC Bayern Munich II,,,16/11/2026
@@ -191,7 +191,7 @@ Manchester City,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,15000000.0,,14/10
 Manchester City,Jules Koundé,Right-Back,28,FC Barcelona,50000000.0,,06/10/2026
 Manchester City,Niko Ilicevic,Attacking Midfield,16,Eintracht Frankfurt,10000000.0,,06/10/2026
 Manchester Utd,Mohamed Simakan,Centre-Back,26,Al-Nassr FC,20000000.0,,17/12/2026
-Manchester Utd,Nico Schlotterbeck,Centre-Back,27,Borussia Dortmund,55000000.0,,17/12/2026
+Manchester Utd,Nico Schlotterbeck,Centre-Back,27,Borussia Dortmund,55000000.0,28,17/12/2026
 Manchester Utd,Thom van Bergen,Attacking Midfield,22,FC Groningen,9000000.0,,16/12/2026
 Manchester Utd,Donyell Malen,Centre-Forward,27,AS Roma,55000000.0,,16/12/2026
 Manchester Utd,Ardon Jashari,Defensive Midfield,24,AC Milan,22000000.0,,15/12/2026
@@ -199,7 +199,7 @@ Manchester Utd,Jarell Quansah,Centre-Back,23,Bayer 04 Leverkusen,60000000.0,,14/
 Manchester Utd,Amar Memić,Right Midfield,25,FC Viktoria Plzen,7000000.0,,14/12/2026
 Manchester Utd,Ezechiel Banzuzi,Central Midfield,21,RB Leipzig,30000000.0,,14/12/2026
 Manchester Utd,Kyriani Sabbe,Right-Back,21,Club Brugge KV,13000000.0,,14/12/2026
-Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,65000000.0,64,14/12/2026
+Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,65000000.0,65,14/12/2026
 Manchester Utd,Bart Verbruggen,Goalkeeper,24,Brighton & Hove Albion,45000000.0,,13/12/2026
 Manchester Utd,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,12/12/2026
 Manchester Utd,Destiny Udogie,Left-Back,24,Tottenham Hotspur,23000000.0,,09/12/2026
@@ -276,4 +276,3 @@ Tottenham Hotspur,Xavi Espart,Right-Back,19,FC Barcelona,45000000.0,,19/10/2026
 Tottenham Hotspur,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,15000000.0,,14/10/2026
 Tottenham Hotspur,Vangelis Pavlidis,Centre-Forward,28,SL Benfica,38000000.0,,12/10/2026
 Tottenham Hotspur,Min-jae Kim,Centre-Back,30,FC Bayern Munich,18000000.0,,30/09/2026
-Tottenham Hotspur,Mauro Icardi,Centre-Forward,33,Without ClubWithout Club,3000000.0,,17/09/2026
