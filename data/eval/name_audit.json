@@ -1438,11 +1438,11 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 198,
-   "exact": 184,
+   "total": 238,
+   "exact": 222,
    "rule": 2,
    "ambiguous": 0,
-   "orphan": 12,
+   "orphan": 14,
    "orphans": [
     {
      "squad": "Lille",
@@ -1503,6 +1503,16 @@
      "squad": "Monaco",
      "name": "Loïc Tiamuna Lubaki",
      "starts": 0
+    },
+    {
+     "squad": "Nice",
+     "name": "Abdelhak Ben Idder",
+     "starts": 0
+    },
+    {
+     "squad": "Toulouse",
+     "name": "Michael Akinjogunla",
+     "starts": 0
     }
    ]
   },
@@ -1529,8 +1539,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 343,
-   "exact": 343,
+   "total": 344,
+   "exact": 344,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1807,8 +1817,8 @@
    "minutes": 4
   },
   "s365_ratings": {
-   "total": 452,
-   "exact": 446,
+   "total": 451,
+   "exact": 445,
    "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
@@ -2337,9 +2347,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 444,
+   "total": 442,
    "exact": 391,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -3628,13 +3638,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {
