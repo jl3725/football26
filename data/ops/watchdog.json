@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-18T14:28:54+00:00",
+ "checked": "2026-12-19T13:40:05+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,8 +7,8 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-18T10:44) https://github.com/jl3725/football26/actions/runs/50278826431",
-   "match_refresh.yml 최근 실행 failure (2026-12-18T02:13) https://github.com/jl3725/football26/actions/runs/50207663296"
+   "daily_data.yml 최근 실행 failure (2026-12-19T10:15) https://github.com/jl3725/football26/actions/runs/50475092929",
+   "match_refresh.yml 최근 실행 failure (2026-12-19T02:04) https://github.com/jl3725/football26/actions/runs/50429224331"
   ],
   "news": [],
   "tm_agent": [],
@@ -20,7 +20,9 @@
   ],
   "names": [],
   "xg": [],
-  "agents": [],
+  "agents": [
+   "ANALYST · 팬 투표 — 마지막 성공 39시간 전(허용 24시간, local-fanvote)"
+  ],
   "expectations": [],
   "screen": [
    "season_log Bournemouth: James Hill 헤더 1350′ 0G 0A ≠ SEASON LOG 1350′ 1G 1A",
@@ -41,5 +43,5 @@
   "digest": [],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)에서 코드 1번 오류가 반복되므로, 외부 API 응답 실패나 데이터 파싱 오류를 먼저 확인해야 합니다. (match_refresh 및 daily_data의 각 단계)\n- understat_live 단계의 코드 75는 임시 파일 시스템 오류나 디스크 공간 부족일 가능성이 있으므로 서버 환경을 점검하십시오. (match_refresh: understat_live)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**screen**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)의 반복적인 코드 1번 오류로 인해 최신 데이터가 반영되지 않아 통계 불일치가 발생했을 가능성이 큽니다. (match_refresh 및 daily_data의 각 단계)\n- understat_live 단계의 코드 75 오류로 인해 xG 데이터 업데이트가 누락되었는지 확인하십시오. (match_refresh: understat_live)\n**progress**\n- 데이터 수집 단계(lite_players, lite_league, fotmob_squads)의 지속적인 실패로 인해 통계 업데이트가 지연되고 있습니다. (match_refresh 및 daily_data의 각 단계)\n- 수집 단계의 코드 1번 오류를 먼저 해결하여 데이터 동기화가 정상화되는지 확인하십시오. (추정: match_refresh 및 daily_data의 각 단계)"
+ "ai_cause": "**workflows**\n- `lite_players`, `lite_league`, `fotmob_squads` 단계에서 반복적인 코드 1 오류가 발생하여 데이터 수집 파이프라인이 중단되었습니다. (match_refresh, daily_data)\n- `understat_live` 단계의 코드 75 오류를 포함해 외부 데이터 소스 연동 실패 가능성이 높으므로, 각 단계의 API 응답 상태와 네트워크 연결을 먼저 확인하십시오. (match_refresh)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- 데이터 수집 단계(`lite_players`, `lite_league` 등)의 반복적인 실패로 인해 팬 투표 데이터가 최신화되지 못하고 있습니다. (match_refresh, daily_data)\n- 파이프라인 오류가 해결되지 않으면 에이전트의 데이터 지연이 지속되므로, 먼저 워크플로우의 실패 원인을 제거하십시오. (match_refresh, daily_data)\n**screen**\n- 데이터 수집 단계(`lite_players`, `lite_league` 등)의 오류로 인해 최신 경기 기록이 반영되지 않아 데이터 불일치가 발생한 것으로 추정됩니다. (match_refresh, daily_data)\n- 수집 파이프라인이 정상화된 후, 데이터가 올바르게 동기화되는지 재확인하십시오. (match_refresh, daily_data)\n**progress**\n- `lite_players` 및 `lite_league` 등 주요 수집 단계의 실패로 인해 통계 데이터 업데이트가 지연되고 있습니다. (match_refresh, daily_data)\n- 수집 단계의 코드 1 오류를 해결하여 누락된 경기 통계가 정상적으로 반영되도록 조치하십시오. (match_refresh, daily_data)"
 }
