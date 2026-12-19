@@ -340,8 +340,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 636,
-   "exact": 500,
+   "total": 637,
+   "exact": 501,
    "rule": 36,
    "ambiguous": 1,
    "orphan": 100,
@@ -641,8 +641,8 @@
    ]
   },
   "match_events": {
-   "total": 452,
-   "exact": 452,
+   "total": 454,
+   "exact": 454,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -658,8 +658,8 @@
    "minutes": 6
   },
   "s365_ratings": {
-   "total": 488,
-   "exact": 456,
+   "total": 489,
+   "exact": 457,
    "rule": 6,
    "ambiguous": 1,
    "orphan": 0,
@@ -976,7 +976,7 @@
     {
      "squad": "Como",
      "name": "Tasos Douvikas",
-     "starts": 5
+     "starts": 6
     },
     {
      "squad": "Fiorentina",
@@ -1428,12 +1428,17 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 298,
-   "exact": 279,
+   "total": 398,
+   "exact": 373,
    "rule": 2,
    "ambiguous": 0,
-   "orphan": 17,
+   "orphan": 23,
    "orphans": [
+    {
+     "squad": "Le Mans",
+     "name": "Mathis Gaudin",
+     "starts": 1
+    },
     {
      "squad": "Lille",
      "name": "Thomas Sajous",
@@ -1518,6 +1523,31 @@
      "squad": "Lorient",
      "name": "Lucas Leaudais",
      "starts": 0
+    },
+    {
+     "squad": "Brest",
+     "name": "Samba Hane Diop",
+     "starts": 0
+    },
+    {
+     "squad": "Le Mans",
+     "name": "Enzo Kost",
+     "starts": 0
+    },
+    {
+     "squad": "Le Mans",
+     "name": "Mohamed Ediman",
+     "starts": 0
+    },
+    {
+     "squad": "Troyes",
+     "name": "Naël-Badice Betka",
+     "starts": 0
+    },
+    {
+     "squad": "Auxerre",
+     "name": "Rayann Amedivlo",
+     "starts": 0
     }
    ]
   },
@@ -1544,8 +1574,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 345,
-   "exact": 345,
+   "total": 351,
+   "exact": 351,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2319,8 +2349,8 @@
    ]
   },
   "espn_subs": {
-   "total": 340,
-   "exact": 340,
+   "total": 342,
+   "exact": 342,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2335,8 +2365,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 313,
-   "exact": 313,
+   "total": 316,
+   "exact": 316,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
