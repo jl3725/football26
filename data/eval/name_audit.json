@@ -9,11 +9,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 567,
+   "total": 568,
    "exact": 512,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 41,
+   "orphan": 42,
    "orphans": [
     {
      "squad": "Sunderland",
@@ -144,10 +144,10 @@
   },
   "espn_lineups_cups": {
    "total": 561,
-   "exact": 515,
+   "exact": 516,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 46,
+   "orphan": 45,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -211,11 +211,6 @@
     },
     {
      "squad": "Manchester Utd",
-     "name": "Reece Munro",
-     "starts": 0
-    },
-    {
-     "squad": "Manchester Utd",
      "name": "Jim Thwaites",
      "starts": 0
     },
@@ -273,6 +268,11 @@
      "squad": "Bournemouth",
      "name": "Malcom Dacosta",
      "starts": 0
+    },
+    {
+     "squad": "Bournemouth",
+     "name": "Charlie Stevens",
+     "starts": 0
     }
    ]
   },
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 419,
-   "exact": 419,
+   "total": 420,
+   "exact": 420,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -672,8 +672,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 506,
-   "exact": 457,
+   "total": 507,
+   "exact": 458,
    "rule": 19,
    "ambiguous": 0,
    "orphan": 30,
@@ -910,8 +910,8 @@
    ]
   },
   "espn_subs": {
-   "total": 400,
-   "exact": 397,
+   "total": 401,
+   "exact": 398,
    "rule": 3,
    "ambiguous": 0,
    "orphan": 0,
@@ -926,8 +926,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 348,
-   "exact": 348,
+   "total": 350,
+   "exact": 350,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -943,8 +943,8 @@
    "minutes": 6
   },
   "s365_ratings": {
-   "total": 420,
-   "exact": 417,
+   "total": 421,
+   "exact": 418,
    "rule": 1,
    "ambiguous": 1,
    "orphan": 0,
