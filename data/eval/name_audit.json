@@ -9,16 +9,16 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 564,
-   "exact": 511,
+   "total": 567,
+   "exact": 512,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 39,
+   "orphan": 41,
    "orphans": [
     {
      "squad": "Sunderland",
      "name": "Tymur Tutierov",
-     "starts": 1
+     "starts": 2
     },
     {
      "squad": "Arsenal",
@@ -144,10 +144,10 @@
   },
   "espn_lineups_cups": {
    "total": 561,
-   "exact": 513,
+   "exact": 515,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 48,
+   "orphan": 46,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -221,11 +221,6 @@
     },
     {
      "squad": "Crystal Palace",
-     "name": "Lucca Benetton",
-     "starts": 0
-    },
-    {
-     "squad": "Crystal Palace",
      "name": "Sebastian Williams",
      "starts": 0
     },
@@ -237,11 +232,6 @@
     {
      "squad": "Crystal Palace",
      "name": "Dean Benamar",
-     "starts": 0
-    },
-    {
-     "squad": "Sunderland",
-     "name": "Jack Whittaker",
      "starts": 0
     },
     {
@@ -273,12 +263,22 @@
      "squad": "Sunderland",
      "name": "Joseph Cowan",
      "starts": 0
+    },
+    {
+     "squad": "Sunderland",
+     "name": "Archie Lightfoot",
+     "starts": 0
+    },
+    {
+     "squad": "Bournemouth",
+     "name": "Malcom Dacosta",
+     "starts": 0
     }
    ]
   },
   "espn_subs": {
-   "total": 435,
-   "exact": 434,
+   "total": 436,
+   "exact": 435,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 417,
-   "exact": 417,
+   "total": 419,
+   "exact": 419,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -321,8 +321,8 @@
    "minutes": 1
   },
   "s365_ratings": {
-   "total": 455,
-   "exact": 447,
+   "total": 456,
+   "exact": 448,
    "rule": 6,
    "ambiguous": 1,
    "orphan": 0,
@@ -333,7 +333,7 @@
  "LaLiga 2026_2027": {
   "wiki_squads": {
    "total": 589,
-   "exact": 508,
+   "exact": 509,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -609,19 +609,14 @@
   },
   "espn_subs": {
    "total": 475,
-   "exact": 469,
+   "exact": 470,
    "rule": 4,
    "ambiguous": 0,
-   "orphan": 2,
+   "orphan": 1,
    "orphans": [
     {
      "squad": "Deportivo A Coruña",
      "name": "Adrià Alti",
-     "starts": 0
-    },
-    {
-     "squad": "Athletic Club",
-     "name": "Txus Vizcay",
      "starts": 0
     }
    ]
@@ -915,8 +910,8 @@
    ]
   },
   "espn_subs": {
-   "total": 399,
-   "exact": 396,
+   "total": 400,
+   "exact": 397,
    "rule": 3,
    "ambiguous": 0,
    "orphan": 0,
@@ -948,8 +943,8 @@
    "minutes": 6
   },
   "s365_ratings": {
-   "total": 419,
-   "exact": 416,
+   "total": 420,
+   "exact": 417,
    "rule": 1,
    "ambiguous": 1,
    "orphan": 0,
@@ -1220,8 +1215,8 @@
    ]
   },
   "espn_subs": {
-   "total": 486,
-   "exact": 482,
+   "total": 487,
+   "exact": 483,
    "rule": 1,
    "ambiguous": 1,
    "orphan": 3,
@@ -1258,8 +1253,8 @@
    ]
   },
   "match_events": {
-   "total": 399,
-   "exact": 399,
+   "total": 402,
+   "exact": 402,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1428,8 +1423,8 @@
    ]
   },
   "espn_lineups_cups": {
-   "total": 401,
-   "exact": 374,
+   "total": 421,
+   "exact": 394,
    "rule": 2,
    "ambiguous": 0,
    "orphan": 25,
@@ -1584,8 +1579,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 352,
-   "exact": 352,
+   "total": 355,
+   "exact": 355,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
