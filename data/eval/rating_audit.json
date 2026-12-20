@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "model": "v3.18",
  "players": 7046,
  "golden": [
@@ -123,18 +123,18 @@
  ],
  "audit": {
   "rise": {
-   "n": 13,
+   "n": 12,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
     "Nobel Mendy(Hull City, 22) 76 ← 68",
     "Adama Camara(Paris FC, 30) 72 ← 66",
     "Edan Diop(Monaco, 22) 70 ← 63",
-    "Tibe De Vlieger(Gent, 21) 70 ← 63",
+    "Tibe De Vlieger(Gent, 21) 70 ← 62",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
+    "Ibrahim Karamoko(Standard Liège, 25) 67 ← 61",
     "Abraham Marcus(Estrela, 26) 66 ← 60",
-    "Ianis Stoica(Estrela, 24) 65 ← 57",
-    "Luc De Fougerolles(Real Salt Lake, 21) 65 ← 54"
+    "Ianis Stoica(Estrela, 24) 65 ← 57"
    ]
   },
   "fall": {
