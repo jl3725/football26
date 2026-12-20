@@ -413,7 +413,7 @@ Rizespor,tm966488,Efe Doğan,966488,Efe Doğan,players_full,100
 Rizespor,tm581429,Khusniddin Alikulov,581429,Khusniddin Alikulov,players_full,100
 Rizespor,tm951697,Emirhan Yilmaz,951697,Emirhan Yilmaz,players_full,100
 Samsunspor,tm472873,Logi Tómasson,472873,Logi Tómasson,players_full,100
-Samsunspor,pf:Samsunspor:josafat mendes,Josafat Mendes,579284,Josafat Mendes,players_full,100
+Samsunspor,pf:Samsunspor:josafat mendes,Josafat Mendes,,Josafat Mendes,players_full,100
 Samsunspor,tm403574,Elliot Watt,403574,Elliot Watt,players_full,100
 Samsunspor,tm204189,Okan Kocuk,204189,Okan Kocuk,players_full,100
 Samsunspor,tm594991,Mohamed Bayo,594991,Mohamed Bayo,players_full,100
@@ -491,7 +491,7 @@ Trabzonspor,tm743376,Cihan Çanak,743376,Cihan Çanak,players_full,100
 Çorum FK,tm519882,Markus Seehusen Karlsbakk,519882,Markus Seehusen Karlsbakk,players_full,100
 Çorum FK,tm467720,Youssoufa Moukoko,467720,Youssoufa Moukoko,players_full,100
 Çorum FK,pf:Çorum FK:serdar gurler,Serdar Gürler,,Serdar Gürler,players_full,100
-Çorum FK,pf:Çorum FK:feyttullah gurluk,Feyttullah Gürlük,858259,Feyttullah Gürlük,players_full,100
+Çorum FK,pf:Çorum FK:feyttullah gurluk,Feyttullah Gürlük,,Feyttullah Gürlük,players_full,100
 Çorum FK,tm353863,Arda Şengül,353863,Arda Şengül,players_full,100
 Çorum FK,tm655912,Göktan Gürpüz,655912,Göktan Gürpüz,players_full,100
 Çorum FK,tm163053,Mame Baba Thiam,163053,Mame Baba Thiam,players_full,100
@@ -546,13 +546,13 @@ Göztepe,tm500972,Bekir Böke,500972,Bekir Turaç Böke,transfermarkt_contracts,
 Çorum FK,tm257785,Gökhan Sazdagi,257785,Gökhan Sazdağı,transfermarkt_contracts,99
 Çorum FK,tm519882,Markus Seehusen Karlsbakk,519882,Markus Karlsbakk,transfermarkt_contracts,99
 Çorum FK,tm1476544,Furkan Çetinkaya,1476544,Furkan Çetinkaya,transfermarkt_contracts,100
-Çorum FK,pf:Çorum FK:feyttullah gurluk,Feyttullah Gürlük,858259,Emircan Gürlük,transfermarkt_contracts,100
+Çorum FK,tm858259,Emircan Gürlük,858259,Emircan Gürlük,transfermarkt_contracts,100
 Çorum FK,tm163053,Mame Baba Thiam,163053,Mame Thiam,transfermarkt_contracts,99
 Çorum FK,tm1197994,Hasanege Akdogan,1197994,Hasanege Akdoğan,transfermarkt_contracts,99
 Samsunspor,tm1237420,Efe Yiğit Üstün,1237420,Efe Yiğit Üstün,transfermarkt_contracts,100
 Samsunspor,tm1070009,Efe Töruz,1070009,Efe Berat Töruz,transfermarkt_contracts,99
 Samsunspor,tm1173403,Kerem Fidan,1173403,Kerem Fidan,transfermarkt_contracts,100
-Samsunspor,pf:Samsunspor:josafat mendes,Josafat Mendes,579284,Joe Mendes,transfermarkt_contracts,100
+Samsunspor,tm579284,Joe Mendes,579284,Joe Mendes,transfermarkt_contracts,100
 Samsunspor,tm1161013,Haluk Mustafa Tan,1161013,Mustafa Tan,transfermarkt_contracts,99
 Samsunspor,tm1178476,Anto Sekongo,1178476,Antoine Sekongo,transfermarkt_contracts,99
 Samsunspor,tm926953,Oskar Öhlenschlaeger,926953,Oskar Øhlenschlæger,transfermarkt_contracts,99
@@ -819,8 +819,8 @@ Galatasaray,tm616894,Eren Elmalı,616894,Eren  Elmalı,s365_ratings,100
 Galatasaray,tm53622,İlkay Gündoğan,53622,Ilkay Gündoğan,s365_ratings,100
 Gençlerbirliği,tm364405,Adama Traoré,364405,Adama Traore,s365_ratings,100
 Gençlerbirliği,tm323876,Thalisson,323876,Thalisson Kelven,s365_ratings,60
-Gençlerbirliği,tm637803,Rafael Luís,637803,Rafael Luis,s365_ratings,100
 Gençlerbirliği,tm402010,Sékou Koïta,402010,Sekou Koita,s365_ratings,100
+Gençlerbirliği,tm637803,Rafael Luís,637803,Rafael Luis,s365_ratings,100
 Gençlerbirliği,tm170838,Salih Uçan,170838,Salih Ucan,s365_ratings,100
 Gençlerbirliği,tm1078111,Arda Çelik,1078111,Arda Celik,s365_ratings,100
 Gençlerbirliği,tm1417530,Hamza Aydar,1417530,Yigit Hamza Aydar,s365_ratings,85
@@ -847,4 +847,5 @@ Trabzonspor,tm248271,Mehmet Umut Nayir,248271,Umut Nayır,s365_ratings,100
 Çorum FK,tm419936,Jesús Ramírez,419936,Jesus Ramirez,s365_ratings,100
 Çorum FK,tm341647,Cengiz Ünder,341647,Cengiz Under,s365_ratings,100
 Çorum FK,tm483063,Berat Özdemir,483063,Berat Ozdemir,s365_ratings,100
-Çorum FK,pf:Çorum FK:feyttullah gurluk,Feyttullah Gürlük,858259,Emircan Gurluk,s365_ratings,100
+Çorum FK,tm858259,Emircan Gürlük,858259,Emircan Gurluk,s365_ratings,100
+Çorum FK,tm342971,Hüseyin Bulut,342971,Huseyin Bulut,s365_ratings,100
