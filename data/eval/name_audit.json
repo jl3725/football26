@@ -340,16 +340,16 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 638,
+   "total": 639,
    "exact": 501,
    "rule": 36,
    "ambiguous": 1,
-   "orphan": 101,
+   "orphan": 102,
    "orphans": [
     {
      "squad": "Celta Vigo",
      "name": "Andrei Radu",
-     "starts": 16
+     "starts": 17
     },
     {
      "squad": "Alavés",
@@ -374,6 +374,11 @@
     {
      "squad": "Málaga",
      "name": "Eneko Jauregui",
+     "starts": 1
+    },
+    {
+     "squad": "Celta Vigo",
+     "name": "Ángel Arcos",
      "starts": 1
     },
     {
@@ -464,11 +469,6 @@
     {
      "squad": "Levante",
      "name": "Alberto Calatrava Ragull",
-     "starts": 0
-    },
-    {
-     "squad": "Levante",
-     "name": "Manel Usedo Domingo",
      "starts": 0
     }
    ]
@@ -653,8 +653,8 @@
    "minutes": 6
   },
   "s365_ratings": {
-   "total": 489,
-   "exact": 457,
+   "total": 490,
+   "exact": 458,
    "rule": 6,
    "ambiguous": 1,
    "orphan": 0,
@@ -1624,7 +1624,7 @@
     {
      "squad": "Nacional",
      "name": "Song Min-Kyu",
-     "starts": 8
+     "starts": 9
     },
     {
      "squad": "Arouca",
@@ -1637,13 +1637,13 @@
      "starts": 5
     },
     {
-     "squad": "Estoril",
-     "name": "Fabrício Andrade",
-     "starts": 2
-    },
-    {
      "squad": "Nacional",
      "name": "Matchoi Djoló",
+     "starts": 3
+    },
+    {
+     "squad": "Estoril",
+     "name": "Fabrício Andrade",
      "starts": 2
     },
     {
@@ -1840,8 +1840,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 355,
-   "exact": 355,
+   "total": 357,
+   "exact": 357,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1863,7 +1863,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 12
+   "minutes": 9
   }
  },
  "Eredivisie 2026_2027": {
@@ -2131,11 +2131,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 540,
+   "total": 541,
    "exact": 456,
    "rule": 47,
    "ambiguous": 0,
-   "orphan": 37,
+   "orphan": 38,
    "orphans": [
     {
      "squad": "Charleroi",
@@ -2266,10 +2266,10 @@
   },
   "espn_lineups_cups": {
    "total": 422,
-   "exact": 402,
+   "exact": 403,
    "rule": 6,
    "ambiguous": 1,
-   "orphan": 14,
+   "orphan": 13,
    "orphans": [
     {
      "squad": "Beveren",
@@ -2332,11 +2332,6 @@
      "starts": 0
     },
     {
-     "squad": "Sint-Truiden",
-     "name": "Matice Vandegaer",
-     "starts": 0
-    },
-    {
      "squad": "Gent",
      "name": "Preben Blondeel",
      "starts": 0
@@ -2344,8 +2339,8 @@
    ]
   },
   "espn_subs": {
-   "total": 344,
-   "exact": 344,
+   "total": 345,
+   "exact": 345,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2360,8 +2355,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 317,
-   "exact": 317,
+   "total": 318,
+   "exact": 318,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2377,8 +2372,8 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 442,
-   "exact": 391,
+   "total": 443,
+   "exact": 392,
    "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
