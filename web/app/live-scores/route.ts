@@ -14,6 +14,9 @@ const CODES = [
   // A매치(2026-11-12) — 국가대표 화면 경기 결과가 하루 한 번 수집(daily_data intl)에만 기대 경기 다음 날 오후에야 보였다.
   // 경기가 없는 날은 빈 응답(30초 캐시)이라 부담 작음. 대회 코드는 data/intl_windows.json 의 comps 와 같은 ESPN 표기
   "fifa.friendly", "uefa.nations", "caf.nations_qual", "concacaf.nations.league", "afc.asian.cup",
+  // 라이트 리그(eng.2·tur.1·aut.1·den.1·usa.1 …) — 2026-12 FotMob API 가 막혀 일정이 ESPN 대체(경기 id = ESPN)로 바뀌었다.
+  // ESPN 에 없는 리그(스위스)는 아래 FotMob 날짜별 경기가 맡는다(막혀 있으면 빈 응답)
+  ...LEAGUES_ACTIVE.filter((l) => l.lite && l.espn).map((l) => l.espn),
 ];
 
 type Side = { name: string; score: string | null; logo: string; winner: boolean; color: string };

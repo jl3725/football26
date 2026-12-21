@@ -466,4 +466,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from fetch_fotmob_ratings import exit_code  # 막히면 원천 중단(75) — 예전엔 요청이 다 실패해도 0
+    sys.exit(exit_code(main()))

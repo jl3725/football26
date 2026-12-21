@@ -260,4 +260,5 @@ def save(new: list[dict], have: dict) -> None:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from fetch_fotmob_ratings import exit_code  # 막히면 원천 중단(75)
+    raise SystemExit(exit_code(main()))

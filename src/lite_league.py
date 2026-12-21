@@ -217,23 +217,26 @@ def espn_squad(team: dict | None, league: str) -> str | None:
     return (m.get("espn_names") or {}).get(name)
 
 
-def espn_event_for(league: str, date: str, home: str, away: str) -> str | None:
-    """라이트 리그 경기(일정은 FotMob 경기 id) → 같은 경기의 ESPN 경기 id — 같은 날(±1일) 두 팀의 ESPN 팀 id 가 모두 맞는 것.
-    경기 리뷰가 ESPN 경기 상세를 쓰기 때문(2026-10-22 홈 결과 띠에서 덴마크 경기 리뷰가 502). ESPN 이 없는 리그(스위스)는 None."""
+def espn_event_for(league: str, date: str, home: str, away: str, code: str | None = None) -> str | None:
+    """라이트 리그 경기(일정의 경기 id 는 FotMob 또는 ESPN) → 같은 경기의 ESPN 경기 id — 대회 `code`(기본 리그)에서 같은 날(±1일)
+    우리 쪽 팀의 ESPN 팀 id 가 맞는 것(두 팀 다 대조표에 있으면 둘 다). 경기 리뷰가 ESPN 경기 상세를 쓰기 때문
+    (2026-10-22 홈 결과 띠에서 덴마크 경기 리뷰가 502). 유럽·컵 경기는 상대가 대조표 밖이라 우리 팀 하나로 찾는다.
+    ESPN 이 없는 리그(스위스)는 None."""
     from espn_common import scoreboard_events  # noqa: PLC0415
-    code = LEAGUES[league].espn if league in LEAGUES else ""
+    code = code or (LEAGUES[league].espn if league in LEAGUES else "")
     if not code or not date:
         return None
     ids: dict[str, set[str]] = {}
     for eid, sq in (team_map(league).get("espn") or {}).items():
         ids.setdefault(sq, set()).add(str(eid))
-    if not ids.get(home) or not ids.get(away):
+    need = [ids[s] for s in (home, away) if ids.get(s)]
+    if not need:
         return None
     d = dt.date.fromisoformat(date[:10])
     events = scoreboard_events(code, (d - dt.timedelta(days=1)).isoformat(), (d + dt.timedelta(days=1)).isoformat()) or []
     for e in events:
         teams = {str((c.get("team") or {}).get("id")) for c in ((e.get("competitions") or [{}])[0].get("competitors") or [])}
-        if ids[home] & teams and ids[away] & teams:
+        if all(s & teams for s in need):
             return str(e.get("id"))
     return None
 
@@ -400,6 +403,82 @@ def prev_standings(league: str, get) -> int:
     return len(st)
 
 
+def build_espn(league: str, collect=None) -> dict | None:
+    """FotMob API 가 막혔을 때(2026-12 초 401 인증 요구 → 12/20 부터 403 봇 확인) 순위표·일정만 ESPN 으로 — 명단·감독·팀 대조표는
+    지난 값 그대로. 3주 동안 라이트 리그 순위·결과가 11/29~30 에 멈춰 있었다(수집기는 실패해도 '정상').
+    - 팀 표기 = 대조표(lite_teams)의 ESPN 팀 id → 우리 표기(espn_squad). ESPN 이 없거나(스위스 sui.1 이벤트 0) 대조표가 모자라면 None.
+    - 대회 = 리그 + 지난 일정 파일에 있던 ESPN 코드 대회(유럽·컵). 'fm.*'(FotMob 에만 있는 대회)는 지난 행을 그대로 둔다.
+    - 정규 라운드(games_per_team) 뒤 리그 경기는 플레이오프 — FotMob 은 대회를 나눠 줬고 11/09 부터 리그 밖으로 센다(ESPN 은 같은 코드).
+    - 경기 id 는 ESPN 것이 된다. 경기 리뷰는 날짜·팀으로 ESPN 경기를 찾고(espn_event_for), 홈 경기 목록은 날짜·대회·두 팀으로 묶어
+      id 종류와 상관없다.
+    - 순위표는 끝난 리그 경기로 계산(standings_from_schedule — 승점·득실·다득점 순). 그룹·컨퍼런스 표(MLS 동·서부, 스플릿 뒤)는
+      한 표로 못 만들어 지난 값을 둔다."""
+    from espn_common import season_bounds  # noqa: PLC0415
+    import standings_from_schedule as sfs  # noqa: PLC0415
+    if collect is None:
+        from fetch_schedule import collect_comp as collect  # noqa: PLC0415
+    cfg = LEAGUES[league]
+    teams = set((team_map(league).get("espn") or {}).values())
+    if not cfg.espn or len(teams) < cfg.teams - 2:
+        print(f"[{league}] ESPN 대체 불가 — {'ESPN 리그 없음' if not cfg.espn else f'대조표 ESPN 팀 {len(teams)}'}")
+        return None
+    bounds = season_bounds(SEASON_START, league)
+    sp = data_path("schedule_full", league)
+    old = pd.read_csv(sp, dtype={"event_id": str}, low_memory=False) if sp.exists() else None
+    comps = {cfg.espn: "리그"}
+    if old is not None and not old.empty:
+        for code, label in old[["comp_code", "comp"]].drop_duplicates().astype(str).itertuples(index=False):
+            if code and not code.startswith("fm.") and not code.endswith(".playoffs") and code not in comps:
+                comps[code] = label
+    ours = lambda t: espn_squad(t, league)  # noqa: E731
+    rows, got = [], set()
+    for code, label in comps.items():
+        r = collect(code, label, SEASON_START, league, ours, bounds=bounds, name_of=ours)
+        if r is None:
+            if code == cfg.espn:
+                print(f"[{league}] ESPN 리그 일정 조회 실패 — 기존 파일 유지")
+                return None
+            print(f"  [{league}] ESPN {code} 조회 실패 — 지난 행 유지")
+            continue
+        rows += r
+        got.add(code)
+        time.sleep(0.2)
+    new = pd.DataFrame(rows, columns=SCHED_COLS).drop_duplicates(["squad", "event_id"])
+    if new[new["comp_code"] == cfg.espn].empty:
+        print(f"[{league}] ESPN 리그 경기 0 — 기존 파일 유지")
+        return None
+    if cfg.games_per_team:
+        lg = new[new["comp_code"] == cfg.espn].sort_values(["squad", "date", "event_id"])
+        extra = lg.index[(lg.groupby("squad").cumcount() >= cfg.games_per_team).to_numpy()]
+        new.loc[extra, "comp_code"], new.loc[extra, "comp"] = f"{cfg.espn}.playoffs", "플레이오프"
+    covered = got | {f"{cfg.espn}.playoffs"}
+    lo, hi = bounds
+    keep = pd.DataFrame(columns=SCHED_COLS)
+    if old is not None and not old.empty:
+        o = old[[c for c in SCHED_COLS if c in old.columns]].copy()
+        keep = o[~o["comp_code"].astype(str).isin(covered) & o["squad"].isin(teams)
+                 & (o["date"].astype(str) >= lo) & (o["date"].astype(str) <= hi)]
+    sdf = pd.concat([keep, new], ignore_index=True) if not keep.empty else new
+    sdf = sdf.sort_values(["squad", "date"])
+    sdf.to_csv(sp, index=False, encoding="utf-8", lineterminator="\n")
+
+    st_path = data_path("standings", league)
+    old_st = pd.read_csv(st_path) if st_path.exists() else None
+    n_st = 0
+    if old_st is not None and "group" in old_st.columns:
+        print(f"[{league}] 그룹·컨퍼런스 순위표 — ESPN 결과로 한 표를 만들지 않고 지난 값 유지")
+    else:
+        st, _ = sfs.build(sdf, cfg.espn, cfg.games_per_team)
+        if len(st) >= cfg.teams - 2:
+            st[STAND_COLS].to_csv(st_path, index=False, encoding="utf-8", lineterminator="\n")
+            n_st = len(st)
+    done = int((new["status"] == "completed").sum())
+    last = new.loc[new["status"] == "completed", "date"].astype(str).max()
+    print(f"[{league}] ESPN 대체 — 순위표 {n_st or '유지'} · 일정 {len(sdf)}행(ESPN {len(new)}, 끝난 경기 {done}, 마지막 {last}) · "
+          f"대회 {sorted(got)} · FotMob 행 유지 {len(keep)} · 명단·감독은 지난 값")
+    return {"league": league, "source": "espn", "standings": n_st, "schedule": len(sdf)}
+
+
 def build(league: str, get=None) -> dict:
     import fotmob_squads as fsq  # noqa: PLC0415
     from espn_common import scoreboard_events, season_bounds  # noqa: PLC0415
@@ -409,7 +488,11 @@ def build(league: str, get=None) -> dict:
     d = get(f"https://www.fotmob.com/api/data/leagues?id={cfg.fotmob_id}") or {}
     rows = standings_rows(d)
     if len(rows) < cfg.teams - 2:
-        raise RuntimeError(f"{league}: FotMob 리그 표 {len(rows)}팀 — 건너뜀")
+        # FotMob 이 막혔거나 표가 비었다 — 순위·일정만이라도 ESPN 으로(명단·감독은 지난 값)
+        out = build_espn(league)
+        if out is not None:
+            return out
+        raise RuntimeError(f"{league}: FotMob 리그 표 {len(rows)}팀 · ESPN 대체도 불가 — 건너뜀")
     rename = adopt_names([r["squad"] for r in rows])
     for r in rows:
         r["squad"] = rename[r["squad"]]
@@ -552,7 +635,11 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001 — 한 리그 실패가 다른 리그를 멈추지 않게
             print(f"[{lg}] 실패 {type(e).__name__}: {e}")
             bad += 1
-    return 1 if bad else 0
+    if a.managers:
+        return 1 if bad else 0
+    # FotMob 이 막혔으면 ESPN 으로 순위·일정을 채웠어도 원천 중단(75) — 명단·감독은 멈춰 있다(DATA STATUS 'FALLBACK')
+    from fetch_fotmob_ratings import exit_code  # noqa: PLC0415
+    return exit_code(1 if bad else 0)
 
 
 if __name__ == "__main__":
