@@ -564,3 +564,7 @@
 {"t": "2026-12-21T14:37:08+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 9.0, "run": "50821018017"}
 {"t": "2026-12-21T14:37:10+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "50821018017"}
 {"t": "2026-12-21T14:37:13+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 3.0, "run": "50821018017"}
+{"t": "2026-12-21T15:00:20+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 508.0, "run": "50826819925"}
+{"t": "2026-12-21T15:00:30+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 10.0, "run": "50826819925"}
+{"t": "2026-12-21T15:04:06+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 216.0, "run": "50826819925"}
+{"t": "2026-12-21T15:04:11+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "50826819925"}
