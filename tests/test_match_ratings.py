@@ -1,0 +1,223 @@
+"""경기별 평점 원천 평균(src/match_ratings.py) · 스위스 365Scores 대체(src/lite_league.build_365) · 최근 폼 빈 골 값."""
+from __future__ import annotations
+
+import random
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "src")]
+
+import lite_league as L  # noqa: E402
+import match_ratings as M  # noqa: E402
+import recent_form as rf  # noqa: E402
+
+
+def _files(monkeypatch, tmp_path, tables: dict[str, pd.DataFrame]):
+    paths = {}
+    for stem, df in tables.items():
+        p = tmp_path / f"{stem}.csv"
+        df.to_csv(p, index=False)
+        paths[stem] = p
+    monkeypatch.setattr(M, "data_path", lambda stem, lg=None, **kw: paths.get(stem, tmp_path / f"missing_{stem}.csv"))
+    return paths
+
+
+def test_fotmob_and_365_are_averaged_and_december_365_fills_in(monkeypatch, tmp_path) -> None:
+    rnd = random.Random(1)
+    fm, s365 = [], []
+    for i in range(70):                                   # 8~12월 초 겹치는 경기 70 — 척도 맞추기 표본
+        d = (pd.Timestamp("2026-08-01") + pd.Timedelta(days=2 * i)).strftime("%Y-%m-%d")   # 이틀 간격, 12/17 까지
+        x = 6.4 + rnd.random()
+        fm.append({"match_id": str(i), "date": d, "comp_code": "eng.1", "squad": "Arsenal", "opponent": "X", "home_away": "home",
+                   "fotmob_id": 7, "player": "Piero Hincapié", "minutes": 90, "rating": x, "goals": 0, "assists": 0, "xg": 0.1})
+        s365.append({"match_id": f"g{i}", "date": d, "squad": "Arsenal", "opponent": "X", "home_away": "home", "athlete_id": "1",
+                     "player": "Piero Hincapie", "minutes": 90, "rating": x - 0.3})
+    s365.append({"match_id": "g99", "date": "2026-12-20", "squad": "Arsenal", "opponent": "Manchester Utd", "home_away": "home",
+                 "athlete_id": "1", "player": "Piero Hincapie", "minutes": 90, "rating": 8.6})
+    ev = pd.DataFrame([{"event_id": 1, "date": "2026-12-20", "comp_code": "eng.1", "squad": "Arsenal", "minute": 30, "type": "goal",
+                        "player": "Piero Hincapié"}])
+    pf = pd.DataFrame([{"squad": "Arsenal", "player": "Piero Hincapié", "pos": "DF", "tm_position": "Left-Back"}])
+    _files(monkeypatch, tmp_path, {"fotmob_match_ratings": pd.DataFrame(fm), "s365_match_ratings": pd.DataFrame(s365),
+                                   "match_events": ev, "players_full": pf})
+    df = M.build("EPL")
+    both = df[df["n_src"] == 2]
+    assert len(both) == 70 and set(both["srcs"]) == {"fm|s365"}
+    dec = df[df["date"] == "2026-12-20"].iloc[0]
+    assert dec["srcs"] == "s365" and str(dec["fotmob_id"]).startswith("7")          # FotMob 번호를 이어받아 최근 폼이 묶인다
+    assert dec["player"] == "Piero Hincapié" and dec["goals"] == 1                   # 이름은 FotMob 표기, 골은 ESPN 이벤트
+    assert 3.0 <= dec["rating"] <= 10.0 and dec["rating"] > 8.0
+
+
+def test_source_without_overlap_is_skipped(monkeypatch, tmp_path) -> None:
+    fpl = pd.DataFrame([{"date": "2026-12-20", "squad": "Arsenal", "player": "A", "rating": 24}])
+    _files(monkeypatch, tmp_path, {"fpl_match_bps": fpl})
+    assert M.build("EPL").empty                                                         # 맞출 짝도 기본값도 없으면 뺀다
+
+
+def test_one_key_per_team_match() -> None:
+    df = pd.DataFrame([{"match_id": "sofa:1", "date": "2026-12-20", "squad": "Arsenal", "player": f"P{i}", "n_src": 2} for i in range(11)]
+                      + [{"match_id": "s365:9", "date": "2026-12-21", "squad": "Arsenal", "player": "Late Sub", "n_src": 1},
+                         {"match_id": "sofa:2", "date": "2026-12-14", "squad": "Arsenal", "player": "P1", "n_src": 2}])
+    out = M._one_key_per_match(df)
+    late = out[out["player"] == "Late Sub"].iloc[0]
+    assert late["date"] == "2026-12-20" and late["match_id"] == "sofa:1"             # 자정 넘긴 원천의 교체 선수 줄이 같은 경기로
+    assert out.groupby(["squad", "date"])["match_id"].nunique().max() == 1 and len(out) == 13
+
+
+def test_recent_form_rows_without_fotmob_id_stay_per_player() -> None:
+    rr = pd.DataFrame([{"date": "2026-12-20", "match_id": "1", "squad": "Luzern", "player": p, "fotmob_id": "nan", "rating": 7.0}
+                       for p in ("Bung Hua Freimann", "Bung Meng Freimann")]
+                      + [{"date": "2026-12-20", "match_id": "1", "squad": "Luzern", "player": "Kemal Ademi", "fotmob_id": "123",
+                          "rating": 6.5}])
+    bp = rf.by_player(rr)
+    assert len(rf.lookup(bp, None, "Luzern", "Bung Meng Freimann")) == 1          # 번호 없는 두 선수가 한 묶음이 아니다
+    assert rf.lookup(bp, 123, "Luzern", "Kemal Ademi")["player"].iloc[0] == "Kemal Ademi"
+    assert ("id", "nan") not in bp
+
+
+def test_recent_form_tolerates_missing_goals() -> None:
+    g = pd.DataFrame([{"date": "2026-12-20", "comp_code": "eng.1", "opponent": "X", "home_away": "home", "minutes": 90,
+                       "rating": 8.1, "goals": float("nan"), "assists": None}])
+    assert rf.match_list(g)[0]["goals"] == 0
+
+
+def test_swiss_schedule_and_standings_from_365(monkeypatch, tmp_path) -> None:
+    teams = ["Basel", "Young Boys", "Servette", "Lugano"]
+    monkeypatch.setitem(L.LEAGUES, "Fake", SimpleNamespace(espn="sui.1", teams=4, games_per_team=6, s365_id=95))
+    paths = {k: tmp_path / f"{k}.csv" for k in ("schedule_full", "standings")}
+    monkeypatch.setattr(L, "data_path", lambda kind, lg=None, **kw: paths[kind])
+    monkeypatch.setattr(L, "season_window", lambda lg=None, y=None: ("2026-07-01", "2027-06-30"))
+    pd.DataFrame([{"rank": i + 1, "squad": t, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "gd": 0, "points": 0}
+                  for i, t in enumerate(teams)]).to_csv(paths["standings"], index=False)
+    pd.DataFrame([{"squad": "Basel", "comp": "Cup", "comp_code": "sui.cup", "date": "2026-09-01", "kickoff": "", "home_away": "H",
+                   "opponent": "X", "gf": 1, "ga": 0, "score": "1-0", "result": "W", "status": "completed", "event_id": "900",
+                   "opponent_logo": ""}]).to_csv(paths["schedule_full"], index=False)
+    g = lambda i, h, a, hs, as_, st=4, d="2026-12-20": {"id": i, "statusGroup": st, "startTime": f"{d}T15:30:00+00:00",  # noqa: E731
+                                                        "homeCompetitor": {"name": h, "score": hs}, "awayCompetitor": {"name": a, "score": as_}}
+    games = [g(1, "FC Basel 1893", "Young Boys", 2, 0), g(2, "Servette FC", "FC Lugano", 1, 1),
+             g(3, "Young Boys", "Servette FC", -1, -1, st=2, d="2027-01-16"), g(4, "Basel", "Lugano", 0, 0, st=5)]
+    import squads
+    monkeypatch.setattr(squads, "to_ours", lambda n, lg, ours: {"FC Basel 1893": "Basel", "Servette FC": "Servette",
+                                                                 "FC Lugano": "Lugano"}.get(n, n if n in ours else None))
+    out = L.build_365("Fake", fetch=lambda cid, lo, hi: games)
+    assert out and out["source"] == "s365"
+    s = pd.read_csv(paths["schedule_full"], dtype={"event_id": str})
+    assert set(s["event_id"]) == {"s365:1", "s365:2", "s365:3", "900"}               # 연기(5)는 빼고 컵 행은 유지
+    st = pd.read_csv(paths["standings"]).set_index("squad")
+    assert st.loc["Basel", "points"] == 3 and st.loc["Servette", "points"] == 1 and st.loc["Basel", "played"] == 1
+
+
+# ── 2026-12-21 Sofascore(전 리그)·FPL BPS·판타칼초 원천 ──
+
+def test_name_rules_initials_translit_and_brothers() -> None:
+    assert M._name_compat("H. Freimann", "Bung Hua Freimann")
+    assert not M._name_compat("H. Freimann", "Bung Meng Freimann")                 # 형제 — 머리글이 다르다
+    assert M._name_compat("Yegor Yarmolyuk", "Yehor Yarmoliuk")                    # 음역
+    assert not M._name_compat("Gonçalo Nogueira", "João Nogueira")                 # 같은 성 다른 사람
+    assert M._by_initial("Jo. Martinez", ["Lautaro Martínez", "Josep Martínez"]) == "Josep Martínez"
+    assert M._by_initial("Martinez", ["Lautaro Martínez", "Josep Martínez"]) is None
+
+
+def test_sofascore_is_native_and_fingerprint_joins_abbreviated_names(monkeypatch, tmp_path) -> None:
+    base = {"date": "2026-12-19", "squad": "Luzern", "opponent": "Thun", "home_away": "home"}
+    sofa = pd.DataFrame([{**base, "match_id": "1", "comp_code": "sui.1", "player": "Bung Hua Freimann", "minutes": 77, "rating": 7.2,
+                          "goals": 1, "assists": 0},
+                         {**base, "match_id": "1", "comp_code": "sui.1", "player": "Bung Meng Freimann", "minutes": 90, "rating": 6.6,
+                          "goals": 0, "assists": 0},
+                         {**base, "date": "2026-12-17", "match_id": "2", "comp_code": "uefa.europa.conf", "player": "Bung Meng Freimann",
+                          "minutes": 90, "rating": 7.0, "goals": 0, "assists": 1}])
+    s365 = pd.DataFrame([{**base, "match_id": "g1", "athlete_id": "1", "player": "H. Freimann", "minutes": 76, "rating": 7.0},
+                         {**base, "match_id": "g1", "athlete_id": "2", "player": "Bung Meng Freimann", "minutes": 90, "rating": 6.4}])
+    _files(monkeypatch, tmp_path, {"sofa_match_ratings": sofa, "s365_match_ratings": s365})
+    df = M.build("SwissSuperLeague", quiet=True).set_index(["date", "player"])
+    hua = df.loc[("2026-12-19", "Bung Hua Freimann")]
+    assert hua["srcs"] == "s365|sofa" and hua["goals"] == 1                          # 약자 이름이 출전 시간으로 붙는다, 골은 Sofascore
+    assert ("2026-12-19", "H. Freimann") not in df.index
+    assert df.loc[("2026-12-19", "Bung Meng Freimann"), "srcs"] == "s365|sofa"
+    euro = df.loc[("2026-12-17", "Bung Meng Freimann")]
+    assert euro["comp_code"] == "uefa.europa.conf" and euro["srcs"] == "sofa"         # 유럽 대회 코드는 원천 그대로
+    assert abs(euro["rating_ss"] - 7.0) < 1e-9                                        # Sofascore = 기준 척도, 그대로
+
+
+def test_fantacalcio_needs_a_known_name(monkeypatch, tmp_path) -> None:
+    rnd = random.Random(2)
+    fm, fanta = [], []
+    for i in range(70):
+        d = (pd.Timestamp("2026-08-20") + pd.Timedelta(days=2 * i)).strftime("%Y-%m-%d")
+        x = 6.2 + rnd.random()
+        fm.append({"match_id": str(i), "date": d, "comp_code": "ita.1", "squad": "Inter", "opponent": "X", "home_away": "home",
+                   "fotmob_id": 9, "player": "Josep Martínez", "minutes": 90, "rating": x, "goals": 0, "assists": 0})
+        fanta.append({"match_id": f"{i}:Inter-X", "date": d, "squad": "Inter", "player": "Jo. Martinez", "rating": 5 + (x - 6.2)})
+    fanta.append({"match_id": "x", "date": "2026-12-20", "squad": "Inter", "player": "Sconosciuto", "rating": 6.5})
+    pf = pd.DataFrame([{"squad": "Inter", "player": n, "pos": "GK" if n.startswith("Josep") else "FW"}
+                       for n in ("Josep Martínez", "Lautaro Martínez")])
+    _files(monkeypatch, tmp_path, {"fotmob_match_ratings": pd.DataFrame(fm), "fanta_votes": pd.DataFrame(fanta), "players_full": pf})
+    df = M.build("SerieA", quiet=True)
+    assert set(df["player"]) == {"Josep Martínez"} and set(df["srcs"]) == {"fanta|fm"}   # 모르는 이름은 버린다(출전 시간 지문 없음)
+
+
+def test_sofascore_collector_helpers() -> None:
+    import fetch_sofa_match_ratings as S
+    assert S.season_years("EPL") == ["26/27"]
+    assert S.season_years("MLS")[0] == "2026"                                         # 달력 연도 시즌
+    sched = {("2026-12-10", "Arsenal"): "uefa.champions"}
+    assert S.comp_of("2026-12-11", "Arsenal", sched, 7, 17, "eng.1") == "uefa.champions"   # 우리 일정(±1일)에서
+    assert S.comp_of("2026-12-20", "Arsenal", sched, 17, 17, "eng.1") == "eng.1"
+    assert S.comp_of("2026-12-20", "Arsenal", sched, 19, 17, "eng.1") == "sofa.19"
+    lu = {"home": {"players": [{"player": {"name": "David Raya", "id": 1}, "position": "G",
+                                "statistics": {"rating": 7.1, "minutesPlayed": 90, "goals": 0}},
+                               {"player": {"name": "Unused Sub", "id": 2}, "substitute": True, "statistics": {}}]}}
+    rows = S.side_rows(lu, "home", {"match_id": "9"})
+    assert [r["player"] for r in rows] == ["David Raya"] and rows[0]["rating"] == 7.1 and rows[0]["assists"] == 0
+
+
+def test_fpl_bps_rows(monkeypatch) -> None:
+    import fetch_fpl_bps as F
+    import squads
+    monkeypatch.setattr(squads, "to_ours", lambda n, lg, ours: n)
+    boot = {"teams": [{"id": 1, "name": "Arsenal"}, {"id": 2, "name": "Chelsea"}],
+            "elements": [{"id": 10, "first_name": "David", "second_name": "Raya Martín", "web_name": "Raya", "team": 1, "element_type": 1},
+                         {"id": 11, "first_name": "Cole", "second_name": "Palmer", "web_name": "Palmer", "team": 2, "element_type": 3},
+                         {"id": 12, "first_name": "Sub", "second_name": "Player", "web_name": "Player", "team": 2, "element_type": 4}]}
+    fx = [{"id": 5, "event": 16, "finished": False, "finished_provisional": True, "kickoff_time": "2026-12-20T16:30:00Z",
+           "team_h": 1, "team_a": 2,
+           "stats": [{"identifier": "bps", "h": [{"element": 10, "value": 30}],
+                      "a": [{"element": 11, "value": 25}, {"element": 12, "value": 3}]},
+                     {"identifier": "goals_scored", "h": [], "a": [{"element": 11, "value": 1}]},
+                     {"identifier": "assists", "h": [], "a": []}]}]
+    live = {"elements": [{"id": i, "explain": [{"fixture": 5, "stats": [{"identifier": "minutes", "value": m}]}]}
+                         for i, m in ((10, 90), (11, 90), (12, 12))]}
+    df = F.build(lambda p: {"bootstrap-static/": boot, "fixtures/": fx}.get(p) or live)
+    assert list(df["player"]) == ["David Raya", "Cole Palmer"]                       # 45분 미만 교체는 뺀다
+    assert df.set_index("player").loc["Cole Palmer", "goals"] == 1 and set(df["home_away"]) == {"home", "away"}
+
+
+def _fanta_row(role: str, name: str, grades: list[str], goals: int = 0) -> str:
+    return (f'<tr><td><span class="role" data-value="{role}"></span><a class="player-name player-link" href="x">'
+            f'<span>{name}</span></a></td>'
+            + "".join(f'<span class="player-grade " data-value="{v}"></span>' for v in grades)
+            + f'<span class="player-bonus cell bonus" data-value="{goals}" title="Gol segnati"></span>'
+            + '<span class="player-bonus cell bonus" data-value="0" title="Assist"></span></tr>')
+
+
+def _fanta_head(cur_home: bool) -> str:
+    a, b = ("current", "") if cur_home else ("", "current")
+    return (f'<header><div class="match-score"><span class="{a}">Inter</span><span class="{a}">2</span><span>-</span>'
+            f'<span class="{b}">1</span><span class="{b}">Torino</span></div>'
+            '<div class="match-date ml-auto">13/12/2026 - 20:45</div></header>')
+
+
+def test_fantacalcio_parse() -> None:
+    import fetch_fanta_votes as V
+    page = (_fanta_head(True) + '<table class="grades-table"><tbody>'
+            + _fanta_row("a", "Martinez L.", ["7,5", "7", "8"], 2) + _fanta_row("c", "Barella", ["55", "55", "55"])
+            + "</tbody></table>" + _fanta_head(False) + '<table class="grades-table"><tbody>'
+            + _fanta_row("p", "Milinkovic-Savic V.", ["6", "6", "6,5"]) + "</tbody></table>")
+    rows = V.parse(page, 15)
+    assert [(r["player"], r["home_away"], r["_team"], r["_opp"]) for r in rows] == [
+        ("L. Martinez", "home", "Inter", "Torino"), ("V. Milinkovic-Savic", "away", "Torino", "Inter")]   # s.v.(55) 빠짐
+    assert rows[0]["rating"] == 7.5 and rows[0]["goals"] == 2 and rows[0]["date"] == "2026-12-13"

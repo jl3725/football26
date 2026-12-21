@@ -44,6 +44,11 @@ $env:LEDGER_RUNNER = "local-season-weekly"
 & $Python scripts\build_season.py
 $BuildCode = $LASTEXITCODE
 
+# 경기별 평점(Sofascore, 14개 리그 + 컵·유럽) — 수요일은 일일 agent 가 쉬어 여기서(src/fetch_sofa_match_ratings.py)
+$t0 = Get-Date
+& $Python src\fetch_sofa_match_ratings.py
+& $Python src\run_ledger.py add $env:LEDGER_RUNNER "sofa_match_ratings" $LASTEXITCODE ([int]((Get-Date) - $t0).TotalSeconds)
+
 # 품질 게이트 → 홈 스냅샷 재생성
 & $Python scripts\build_db.py | Out-Null
 & $Python scripts\validate_data.py --no-optional

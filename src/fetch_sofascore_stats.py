@@ -29,7 +29,7 @@ import pandas as pd
 from unidecode import unidecode
 
 import sofascore_client
-from leagues import ACTIVE_LEAGUE, SEASON_START, data_path, league_config
+from leagues import ACTIVE_LEAGUE, LEAGUES, SEASON_START, data_path, league_config
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 OUT = data_path("players_sofascore_stats")
@@ -41,16 +41,8 @@ H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 BASE = "https://api.sofascore.com/api/v1"
 SEASON_YEAR = f"{SEASON_START % 100:02d}/{(SEASON_START + 1) % 100:02d}"   # Sofascore 시즌 표기(예 "26/27")
 PL_UT_ID = 17
-SOFASCORE_UT_IDS = {
-    "EPL": 17,
-    "LaLiga": 8,
-    "Bundesliga": 35,
-    "SerieA": 23,
-    "Ligue1": 34,
-    "LigaPortugal": 238,
-    "Eredivisie": 37,
-    "BelgianProLeague": 38,
-}
+# Sofascore 리그 번호 — leagues.py sofascore_id 한 곳(경기별 평점 수집기 src/fetch_sofa_match_ratings.py 와 같이 쓴다)
+SOFASCORE_UT_IDS = {k: c.sofascore_id for k, c in LEAGUES.items() if c.sofascore_id}
 UT_ID = SOFASCORE_UT_IDS.get(ACTIVE_LEAGUE, PL_UT_ID)
 
 TEAM_ALIASES = {

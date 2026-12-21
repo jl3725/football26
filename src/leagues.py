@@ -69,6 +69,7 @@ class LeagueConfig:
     fotmob_id: int = 0       # FotMob 리그 id(시즌 통계·경기 상세·명단)
     espn: str = ""           # ESPN 리그 코드(eng.2 …) — 일정·라인업·교체
     division: int = 1        # 그 나라 몇 부 리그 — 2부는 UEFA 협회 계수를 1부와 나눠 쓸 수 없어 리그 수준을 따로 낸다(league_level)
+    sofascore_id: int = 0    # Sofascore unique-tournament id — 시즌 평점(풀 리그)·경기별 평점(전 리그, src/fetch_sofa_match_ratings.py)
     s365_id: int = 0         # 365Scores 대회 id — 세 번째 평점 원천(src/fetch_365_ratings.py, 2026-11-05)
     # 달력 연도 시즌(2~12월)의 마지막 해 — MLS 는 2026 시즌까지, 2027 2~5월 단축 시즌을 지나 2027-28 부터 7~5월(2025-11 리그 결정).
     # 이 해까지는 시즌 토큰 'Y_Y+1' = 그 해 시즌(Y 년 1~12월), 마지막 해 토큰은 다음 해 6월까지(단축 시즌 포함). 0 = 늘 7~6월.
@@ -83,50 +84,50 @@ LEAGUES: dict[str, LeagueConfig] = {
         key="EPL", name="Premier League", country="England",
         fbref_id="ENG-Premier League", tm_id="GB1", tm_slug="premier-league",
         api_football_id=39, default_team="Arsenal", espn="eng.1",
-        s365_id=7,
+        s365_id=7, sofascore_id=17,
     ),
     "LaLiga": LeagueConfig(
         key="LaLiga", name="La Liga", country="Spain",
         fbref_id="ESP-La Liga", tm_id="ES1", tm_slug="laliga",
         api_football_id=140, default_team="Real Madrid", espn="esp.1",
-        s365_id=11,
+        s365_id=11, sofascore_id=8,
     ),
     "Bundesliga": LeagueConfig(
         key="Bundesliga", name="Bundesliga", country="Germany",
         fbref_id="GER-Bundesliga", tm_id="L1", tm_slug="bundesliga",
         api_football_id=78, default_team="Bayern Munich", teams=18, games_per_team=34, espn="ger.1",
-        s365_id=25,
+        s365_id=25, sofascore_id=35,
     ),
     "SerieA": LeagueConfig(
         key="SerieA", name="Serie A", country="Italy",
         fbref_id="ITA-Serie A", tm_id="IT1", tm_slug="serie-a",
         api_football_id=135, default_team="Inter", espn="ita.1",
-        s365_id=17,
+        s365_id=17, sofascore_id=23,
     ),
     "Ligue1": LeagueConfig(
         key="Ligue1", name="Ligue 1", country="France",
         fbref_id="FRA-Ligue 1", tm_id="FR1", tm_slug="ligue-1",
         api_football_id=61, default_team="Paris Saint-Germain", espn="fra.1",
-        s365_id=35,
+        s365_id=35, sofascore_id=34,
     ),
     "LigaPortugal": LeagueConfig(
         key="LigaPortugal", name="Liga Portugal", country="Portugal",
         fbref_id="POR-Primeira Liga", tm_id="PO1", tm_slug="liga-portugal-betclic",
         api_football_id=94, default_team="Sporting CP", teams=18, games_per_team=34, espn="por.1",
-        s365_id=73,
+        s365_id=73, sofascore_id=238,
     ),
     "Eredivisie": LeagueConfig(
         key="Eredivisie", name="Eredivisie", country="Netherlands",
         fbref_id="NED-Eredivisie", tm_id="NL1", tm_slug="eredivisie",
         api_football_id=88, default_team="PSV", teams=18, games_per_team=34, espn="ned.1",
-        s365_id=57,
+        s365_id=57, sofascore_id=37,
     ),
     "BelgianProLeague": LeagueConfig(
         key="BelgianProLeague", name="Belgian Pro League", country="Belgium",
         fbref_id="BEL-Belgian Pro League", tm_id="BE1", tm_slug="jupiler-pro-league",
         # 26/27 부터 18팀(ESPN·TM 리그 페이지 기준) — 정규 34라운드 + 플레이오프
         api_football_id=144, default_team="Club Brugge", teams=18, games_per_team=34, espn="bel.1",
-        s365_id=98,
+        s365_id=98, sofascore_id=38,
     ),
     # ── 라이트 리그(클라우드 수집만) — 팀 표기는 FotMob 리그 표 기준(src/lite_league.py) ──
     "Championship": LeagueConfig(
@@ -134,14 +135,14 @@ LEAGUES: dict[str, LeagueConfig] = {
         fbref_id="", tm_id="GB2", tm_slug="championship", api_football_id=40,
         default_team="West Ham United", teams=24, games_per_team=46,
         lite=True, fotmob_id=48, espn="eng.2", division=2,
-        s365_id=1,
+        s365_id=1, sofascore_id=18,
     ),
     "SuperLig": LeagueConfig(
         key="SuperLig", name="Süper Lig", country="Türkiye",
         fbref_id="", tm_id="TR1", tm_slug="super-lig", api_football_id=203,
         default_team="Galatasaray", teams=18, games_per_team=34,
         lite=True, fotmob_id=71, espn="tur.1",
-        s365_id=78,
+        s365_id=78, sofascore_id=52,
     ),
     # 오스트리아·덴마크·스위스는 정규 라운드 뒤 상·하위 그룹 라운드(스플릿) — 경기 수는 스플릿 포함
     "AustrianBundesliga": LeagueConfig(
@@ -149,21 +150,21 @@ LEAGUES: dict[str, LeagueConfig] = {
         fbref_id="", tm_id="A1", tm_slug="bundesliga", api_football_id=218,
         default_team="Salzburg", teams=12, games_per_team=32,
         lite=True, fotmob_id=38, espn="aut.1",
-        s365_id=111,
+        s365_id=111, sofascore_id=45,
     ),
     "DanishSuperliga": LeagueConfig(
         key="DanishSuperliga", name="Danish Superliga", country="Denmark",
         fbref_id="", tm_id="DK1", tm_slug="superligaen", api_football_id=119,
         default_team="FC København", teams=12, games_per_team=32,
         lite=True, fotmob_id=46, espn="den.1",
-        s365_id=119,
+        s365_id=119, sofascore_id=39,
     ),
     "SwissSuperLeague": LeagueConfig(
         key="SwissSuperLeague", name="Swiss Super League", country="Switzerland",
         fbref_id="", tm_id="C1", tm_slug="super-league", api_football_id=207,
         default_team="Young Boys", teams=12, games_per_team=38,
         lite=True, fotmob_id=69, espn="sui.1",
-        s365_id=95,
+        s365_id=95, sofascore_id=215,
     ),
     # 2026-11-09 사용자 '손흥민 같은 선수도 보고 싶다' — 라이트 리그(FotMob·TM 클라우드). 동·서부 컨퍼런스 표 두 개 + 플레이오프.
     "MLS": LeagueConfig(
@@ -171,7 +172,7 @@ LEAGUES: dict[str, LeagueConfig] = {
         fbref_id="", tm_id="MLS1", tm_slug="major-league-soccer", api_football_id=253,
         default_team="Los Angeles FC", teams=30, games_per_team=34,
         lite=True, fotmob_id=130, espn="usa.1",
-        s365_id=104, calendar_until=2026, confed="CONCACAF",
+        s365_id=104, sofascore_id=242, calendar_until=2026, confed="CONCACAF",
     ),
 }
 

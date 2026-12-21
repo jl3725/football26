@@ -85,6 +85,18 @@ jobs:
       - name: 365Scores ratings (세 번째 평점 원천)
         run: bash scripts/ci_try.sh "s365_ratings" python src/fetch_365_ratings.py --max 120
 
+      # 경기별 평점 추가 원천 — FPL BPS(EPL, Opta 기반 경기력 점수, 공개 API)·판타칼초 평점(세리에A, 편집부·통계·Voto Italia)
+      # src/fetch_fpl_bps.py · src/fetch_fanta_votes.py — 막히면 75(원천 중단), 합본은 남은 원천으로
+      - name: FPL BPS (EPL 경기별 평점 원천)
+        run: bash scripts/ci_try.sh "fpl_bps" python src/fetch_fpl_bps.py
+      - name: Fantacalcio votes (세리에A 경기별 평점 원천)
+        run: bash scripts/ci_try.sh "fanta_votes" python src/fetch_fanta_votes.py
+
+      # 경기별 평점 합본 — FotMob·365Scores·Sofascore(이 PC)·FPL·판타칼초 평균 → match_ratings_*(src/match_ratings.py).
+      # LAST 5·SEASON LOG·TOP RATED·JUST PLAYED 가 읽는다(2026-12 FotMob 이 막혀 경기별 평점이 11/29 에서 멈췄던 것)
+      - name: Match ratings (경기별 평점 원천 평균)
+        run: bash scripts/ci_try.sh "match_ratings" python src/match_ratings.py
+
       - name: Refresh global home snapshot (home_all.json)
         run: |
           python scripts/build_db.py > /dev/null
