@@ -1,12 +1,12 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "model": "v3.18",
- "checked": 53712,
+ "checked": 53731,
  "mismatches": [],
  "leagues": {
   "EPL": {
    "teams": 20,
-   "checked": 3733,
+   "checked": 3735,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -22,7 +22,7 @@
   },
   "BelgianProLeague": {
    "teams": 18,
-   "checked": 3482,
+   "checked": 3483,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3534,
+   "checked": 3538,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3935,
+   "checked": 3936,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -70,18 +70,18 @@
   },
   "LigaPortugal": {
    "teams": 18,
-   "checked": 3599,
+   "checked": 3611,
    "mismatches": 0,
    "changed": 1,
    "model_changed": 0,
    "changes_top": [
     {
      "team": "Santa Clara",
-     "player": "Henrique Silva",
-     "from": 50,
-     "to": 53,
-     "d": 3,
-     "since": "2026-12-20",
+     "player": "Frederico Silva",
+     "from": 52,
+     "to": 50,
+     "d": -2,
+     "since": "2026-12-21",
      "model_change": false
     }
    ]
@@ -104,7 +104,7 @@
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3930,
+   "checked": 3929,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
