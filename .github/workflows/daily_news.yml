@@ -46,6 +46,19 @@ jobs:
         # ci_try — 실패도 실행 원장(data/ops/runs/daily_news.jsonl)에 남기고, 끝의 ci_report 가 빨간불로 알린다
         run: bash scripts/ci_try.sh "news" python scripts/fetch_news_daily.py --all   # 전 리그(라이트 리그 포함, src/leagues.py)
 
+      # 이적 그래프 증분 — 새 루머 주장·공식 이적 기록으로 LINKED_TO(증거 단계)·Claim 만 AuraDB 에 MERGE(scripts/kg_sync_transfers.py).
+      # 예전엔 하루 1번(build_kg --fast)이라 이적시장 중 그래프가 화면보다 늦었다(2026-12-21 사용자 '이적은 실시간성')
+      - name: Transfer graph (KG 이적 증분)
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_USER: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+        run: |
+          if [ -z "$NEO4J_URI" ]; then echo "NEO4J_URI 시크릿 없음 — 건너뜀"; exit 0; fi
+          pip install -q neo4j==5.28.1
+          bash scripts/ci_try.sh "kg_transfers" python scripts/kg_sync_transfers.py
+
       # 팀 뉴스 탭 맨 위 TODAY'S BRIEF — 최근 48시간 기사 1~3줄(새 기사가 생긴 팀만, 팀당 6시간에 한 번, 10팀씩 묶어 요청)
       - name: AI team news brief (팀 뉴스 요약)
         env:

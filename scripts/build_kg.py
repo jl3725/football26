@@ -12,7 +12,7 @@
        (Player)-[:CAPTAIN_OF {rank, role}]->(Club)      # 주장단(위키 스쿼드 표)
        (Player)-[:MENTIONED_WITH {articles, last}]-(Player)  # 최근 60일 같은 기사에 함께 나옴(뉴스 선수 태그)
        (Player)-[:CALLED_UP {squad_for, caps, goals}]->(Country)  # 대표팀 소집(위키 Current squad)
-       (Player)-[:LINKED_TO {heat, stage, tm_prob, news, outlets, last}]->(Club)  # 이적설(TM 루머 + 뉴스, src/rumor_map.py)
+       (Player)-[:LINKED_TO {heat, stage, tm_prob, news, outlets, last, official, support, n_outlets, moved_to}]->(Club)  # 이적설(TM 루머 + 뉴스 + 공식 기록, 증거 단계 src/rumor_map.py)
        (Claim {player, dest, window, stage, first, last, n, status})-[:ABOUT]->(Player) / -[:TO_CLUB]->(Club) / -[:FROM_CLUB]->(Club)
          (이적 기록의 TO·FROM 과 이름을 나눠 — 라벨 없이 쓴 질의가 주장과 실제 이적을 섞지 않게)
        (Outlet|Journalist)-[:REPORTED {first, last, n, stage}]->(Claim)   # 이적 루머 주장(뉴스 → data/news_claims.csv)
@@ -549,16 +549,28 @@ def _load_rumor_links(n2p_by_league: dict, base: tuple | None = None) -> list[di
     if rp.exists():
         r = pd.read_csv(rp)
         scores = {str(x.name): float(x.score) for x in r[(r["kind"] == "outlet") & (~r["few"].astype(bool))].itertuples()}
-    links = rm.collect(tm_rows, claims, canon, rm.outlet_factor(scores), dt.date.today())
+    # 공식 이적 기록(TM, 이번 창) — 화면(api._rumor_links)과 같은 증거 규칙(src/rumor_map.SUPPORT_MIN)
+    from season_context import current_window  # noqa: PLC0415
+    tables = {}
+    for lg in LEAGUE_META:
+        try:
+            tables[lg] = pd.read_csv(data_path("transfers", lg))
+        except (OSError, ValueError):
+            continue
+    official = rm.official_moves(tables, current_window(), canon)
+    links = rm.collect(tm_rows, claims, canon, rm.outlet_factor(scores), dt.date.today(), official=official)
     rows = []
     for lk in links.values():
         if lk["heat"] <= 0:
             continue
         k = _norm(lk["player"])
         pid = _pid_for(k, lk["from"], n2pc, n2p_by_league)
+        ev = lk.get("evidence") or {}
         rows.append({"pid": pid or f"rumor:{k}", "name": lk["player"], "to": lk["to"], "heat": lk["heat"],
                      "stage": lk["stage"], "prob": (lk["tm"] or {}).get("prob"), "news": len(lk["news"]),
-                     "outlets": lk["outlets"], "last": lk["last"]})
+                     "outlets": lk["outlets"], "last": lk["last"], "official": bool(lk.get("official")),
+                     "support": float(ev.get("support") or 0.0), "n_outlets": int(ev.get("outlets") or 0),
+                     "moved_to": lk.get("moved_to") or ""})
     return rows
 
 
@@ -660,6 +672,51 @@ def _recent_seasons() -> tuple[str, ...]:
     from leagues import SEASON_START  # noqa: PLC0415
     y = SEASON_START % 100
     return (f"{y - 1:02d}/{y:02d}", f"{y:02d}/{y + 1:02d}")
+
+
+def sync_transfers(s, n2p_by_league: dict, history: bool = True, run: str = RUN) -> dict:
+    """이적 그래프 — 이적설 연결(LINKED_TO: 열기·증거 단계·공식 기록 여부·옮긴 곳)·이적설 이력(WAS_LINKED)·루머 주장(Claim·REPORTED·
+    WRITES_FOR). 전체(kg_reload)·빠른(--fast 매일) 적재와 뉴스 수집마다(scripts/kg_sync_transfers.py, 2시간) 같은 함수를 쓴다.
+    history=False 면 이력 파일(data/rumor_history.csv)을 건드리지 않는다(뉴스 수집 작업은 그 파일을 커밋하지 않음)."""
+    base = _rumor_base()
+    rumors = _load_rumor_links(n2p_by_league, base)
+    _batched(s, "UNWIND $rows AS r MERGE (p:Player {id:r.pid}) "
+                "  ON CREATE SET p.name=r.name, p.external=true, p.active=false "
+                "MERGE (c:Club {name:r.to}) MERGE (p)-[l:LINKED_TO]->(c) "
+                "SET l.heat=r.heat, l.stage=r.stage, l.tm_prob=r.prob, l.news=r.news, l.outlets=r.outlets, "
+                "    l.last=r.last, l.official=r.official, l.support=r.support, l.n_outlets=r.n_outlets, "
+                "    l.moved_to=r.moved_to, l.seen=$run", rumors, run=run)
+    # 예전 이적설(식은 것 포함) — data/rumor_history.csv 누적 → WAS_LINKED(시장별, 지우지 않음). 2026-11-09
+    hist = _rumor_history(rumors) if history else []
+    _batched(s, "UNWIND $rows AS r MERGE (p:Player {id:r.pid}) "
+                "  ON CREATE SET p.name=r.name, p.external=true, p.active=false "
+                "MERGE (c:Club {name:r.to}) MERGE (p)-[w:WAS_LINKED {window:r.window}]->(c) "
+                "SET w.first=r.first, w.last=r.last, w.last_report=r.last_report, w.peak_heat=toInteger(r.peak_heat), "
+                "    w.max_stage=r.max_stage, w.tm_prob_max=r.tm_prob_max, w.news_max=toInteger(r.news_max), "
+                "    w.outlets=r.outlets, w.active=(r.active='1')",
+             [{**h, "outlets": [x for x in str(h.get("outlets") or "").split("|") if x]} for h in hist])
+    print(f"  이적설 {len(rumors)}건 · 이적설 이력 {len(hist)}건")
+    # 루머 주장 그래프 — 누가(매체·기자) 무엇을(선수→행선지, 시장) 언제 보도했고 맞았는지
+    g = _load_claims(n2p_by_league, base)
+    _batched(s, "UNWIND $rows AS r MERGE (k:Claim {id:r.id}) "
+                "SET k.player=r.player, k.dest=r.dest, k.origin=r.origin, k.window=r.window, k.stage=r.stage, "
+                "    k.first=r.first, k.last=r.last, k.n=r.n, k.status=r.status, k.seen=$run "
+                "MERGE (p:Player {id:r.pid}) ON CREATE SET p.name=r.player, p.external=true, p.active=false "
+                "MERGE (k)-[:ABOUT]->(p) "
+                "MERGE (to:Club {name:r.dest}) MERGE (k)-[:TO_CLUB]->(to) "
+                "FOREACH (_ IN CASE WHEN r.origin<>'' THEN [1] ELSE [] END | "
+                "  MERGE (fr:Club {name:r.origin}) MERGE (k)-[:FROM_CLUB]->(fr))", g["claims"], run=run)
+    for kind in ("Outlet", "Journalist"):
+        _batched(s, f"UNWIND $rows AS r MERGE (x:{kind} {{name:r.name}}) "
+                    "SET x.n=r.n, x.hits=r.hits, x.rate=r.rate, x.score=r.score, x.few=r.few, x.seen=$run",
+                 [x for x in g["nodes"] if x["kind"] == kind], run=run)
+        _batched(s, f"UNWIND $rows AS r MATCH (x:{kind} {{name:r.name}}) MATCH (k:Claim {{id:r.claim}}) "
+                    "MERGE (x)-[e:REPORTED]->(k) SET e.first=r.first, e.last=r.last, e.n=r.n, e.stage=r.stage, e.seen=$run",
+                 [x for x in g["reports"] if x["kind"] == kind], run=run)
+    _batched(s, "UNWIND $rows AS r MATCH (j:Journalist {name:r.j}) MATCH (o:Outlet {name:r.o}) "
+                "MERGE (j)-[w:WRITES_FOR]->(o) SET w.n=r.n, w.seen=$run", g["writes"], run=run)
+    print(f"  루머 주장 {len(g['claims'])}건 · 보도 {len(g['reports'])}건 · 매체·기자 {len(g['nodes'])}곳")
+    return {"rumors": len(rumors), "claims": len(g["claims"]), "reports": len(g["reports"])}
 
 
 FAST_CLEAN = ("PLAYS_FOR", "CAPTAIN_OF", "MENTIONED_WITH", "CALLED_UP", "LINKED_TO", "REPORTED", "WRITES_FOR")
@@ -784,44 +841,8 @@ def main(argv=None) -> int:
         _batched(s, "UNWIND $rows AS r MATCH (p:Player {id:r.pid}) MERGE (co:Country {name:r.nation}) "
                     "MERGE (p)-[c:CALLED_UP]->(co) SET c.squad_for=r.sf, c.caps=r.caps, c.goals=r.goals, c.seen=$run",
                  calls, run=RUN)
-        base = _rumor_base()
-        rumors = _load_rumor_links(n2p_by_league, base)
-        _batched(s, "UNWIND $rows AS r MERGE (p:Player {id:r.pid}) "
-                    "  ON CREATE SET p.name=r.name, p.external=true, p.active=false "
-                    "MERGE (c:Club {name:r.to}) MERGE (p)-[l:LINKED_TO]->(c) "
-                    "SET l.heat=r.heat, l.stage=r.stage, l.tm_prob=r.prob, l.news=r.news, l.outlets=r.outlets, "
-                    "    l.last=r.last, l.seen=$run", rumors, run=RUN)
-        # 예전 이적설(식은 것 포함) — data/rumor_history.csv 누적 → WAS_LINKED(시장별, 지우지 않음). 2026-11-09
-        hist = _rumor_history(rumors)
-        _batched(s, "UNWIND $rows AS r MERGE (p:Player {id:r.pid}) "
-                    "  ON CREATE SET p.name=r.name, p.external=true, p.active=false "
-                    "MERGE (c:Club {name:r.to}) MERGE (p)-[w:WAS_LINKED {window:r.window}]->(c) "
-                    "SET w.first=r.first, w.last=r.last, w.last_report=r.last_report, w.peak_heat=toInteger(r.peak_heat), "
-                    "    w.max_stage=r.max_stage, w.tm_prob_max=r.tm_prob_max, w.news_max=toInteger(r.news_max), "
-                    "    w.outlets=r.outlets, w.active=(r.active='1')",
-                 [{**h, "outlets": [x for x in str(h.get("outlets") or "").split("|") if x]} for h in hist])
-        print(f"  기사 동시 언급 {len(pairs)}쌍 · 대표팀 소집 {len(calls)}명 · 주장단 {tot['cap']}명 · 이적설 {len(rumors)}건"
-              f" · 이적설 이력 {len(hist)}건")
-        # 루머 주장 그래프 — 누가(매체·기자) 무엇을(선수→행선지, 시장) 언제 보도했고 맞았는지
-        g = _load_claims(n2p_by_league, base)
-        _batched(s, "UNWIND $rows AS r MERGE (k:Claim {id:r.id}) "
-                    "SET k.player=r.player, k.dest=r.dest, k.origin=r.origin, k.window=r.window, k.stage=r.stage, "
-                    "    k.first=r.first, k.last=r.last, k.n=r.n, k.status=r.status, k.seen=$run "
-                    "MERGE (p:Player {id:r.pid}) ON CREATE SET p.name=r.player, p.external=true, p.active=false "
-                    "MERGE (k)-[:ABOUT]->(p) "
-                    "MERGE (to:Club {name:r.dest}) MERGE (k)-[:TO_CLUB]->(to) "
-                    "FOREACH (_ IN CASE WHEN r.origin<>'' THEN [1] ELSE [] END | "
-                    "  MERGE (fr:Club {name:r.origin}) MERGE (k)-[:FROM_CLUB]->(fr))", g["claims"], run=RUN)
-        for kind in ("Outlet", "Journalist"):
-            _batched(s, f"UNWIND $rows AS r MERGE (x:{kind} {{name:r.name}}) "
-                        "SET x.n=r.n, x.hits=r.hits, x.rate=r.rate, x.score=r.score, x.few=r.few, x.seen=$run",
-                     [x for x in g["nodes"] if x["kind"] == kind], run=RUN)
-            _batched(s, f"UNWIND $rows AS r MATCH (x:{kind} {{name:r.name}}) MATCH (k:Claim {{id:r.claim}}) "
-                        "MERGE (x)-[e:REPORTED]->(k) SET e.first=r.first, e.last=r.last, e.n=r.n, e.stage=r.stage, e.seen=$run",
-                     [x for x in g["reports"] if x["kind"] == kind], run=RUN)
-        _batched(s, "UNWIND $rows AS r MATCH (j:Journalist {name:r.j}) MATCH (o:Outlet {name:r.o}) "
-                    "MERGE (j)-[w:WRITES_FOR]->(o) SET w.n=r.n, w.seen=$run", g["writes"], run=RUN)
-        print(f"  루머 주장 {len(g['claims'])}건 · 보도 {len(g['reports'])}건 · 매체·기자 {len(g['nodes'])}곳")
+        print(f"  기사 동시 언급 {len(pairs)}쌍 · 대표팀 소집 {len(calls)}명 · 주장단 {tot['cap']}명")
+        sync_transfers(s, n2p_by_league, history=True)
 
         # 이번 실행에서 다시 확인 안 된 관계 정리 — 떠난 선수의 소속·바뀐 감독·지난 주장·옛 소집·오래된 동시 언급
         for rel in (FAST_CLEAN if fast else FULL_CLEAN):

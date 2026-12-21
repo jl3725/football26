@@ -26,10 +26,10 @@ export default function WindowCard({ team, league, w, tin, tout, accent }: {
 
   const ins = tin.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
   const outs = tout.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
-  // 진행 중 이적설만 — '확정'은 IN 칸(TM 이적 기록)이 맡고, 뉴스 단계 분류가 '확정'으로 잘못 본 건(비니시우스 → 아스날 DONE)이
-  // 카드 맨 위에서 확정처럼 보이지 않게. 부인된 설도 뺀다
+  // 진행 중 이적설 — 공식 기록(TM)이 있는 확정은 IN 칸이 맡는다. 단계는 증거로 정한 것(src/rumor_map: 확정 = 공식 기록 또는
+  // 서로 다른 매체 둘 이상, 유보 표현 제목은 낮춤 — 예전엔 기사 하나가 '확정'이면 확정이라 비니시우스 → 아스날이 DONE 이었다). 부인된 설은 뺀다
   const links = rm && rm !== "err" && rm.available
-    ? rm.in.filter((l) => l.stage !== "done" && l.stage !== "denied").sort((a, b) => b.heat - a.heat).slice(0, 3) : [];
+    ? rm.in.filter((l) => l.stage !== "denied" && !l.official).sort((a, b) => b.heat - a.heat).slice(0, 3) : [];
   const roles = nd && nd !== "err" ? (nd.positions ?? []).filter((p) => p.level === "urgent" || p.level === "need").slice(0, 3) : [];
 
   return (
@@ -60,7 +60,7 @@ export default function WindowCard({ team, league, w, tin, tout, accent }: {
             return (
               <div className="wcd-rm" key={l.player}>
                 <span className="wcd-stage" style={{ ["--c" as string]: st.c }}>{st.en}</span>
-                <b>{l.player}</b><span>{l.from}</span>
+                <b>{l.player}</b><span>{l.from}{l.evidence?.outlets ? ` · 매체 ${l.evidence.outlets}곳` : ""}</span>
                 <i className="wcd-heat" title={`열기 ${l.heat}`}><i style={{ width: `${Math.max(6, l.heat)}%`, background: st.c }} /></i>
               </div>
             );
