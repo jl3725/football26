@@ -1,20 +1,21 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,337,271,0.804,0.804,2784,agreed:94/109 denied:7/9 done:103/111 interest:31/55 talks:36/53,False
-journalist,Fabrizio Romano,1,1,1.0,0.843,0,done:1/1,True
+all,ALL,338,272,0.805,0.805,2788,agreed:86/101 denied:7/9 done:99/107 interest:44/68 talks:36/53,False
+journalist,Fabrizio Romano,1,1,1.0,0.844,0,done:1/1,True
+journalist,The Athletic,2,0,0.0,0.536,0,interest:0/2,True
 outlet,Pasión Fútbol,4,4,1.0,0.902,14,agreed:1/1 done:1/1 interest:2/2,False
 outlet,MLSsoccer.com,3,3,1.0,0.888,1,done:2/2 talks:1/1,False
 outlet,Marca,34,30,0.882,0.874,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,False
-outlet,懂球帝,2,2,1.0,0.869,273,done:1/1 talks:1/1,True
-outlet,ESPN,62,54,0.871,0.867,15,agreed:14/14 denied:3/3 done:26/27 interest:5/10 talks:6/8,False
-outlet,Sport,8,7,0.875,0.851,0,agreed:1/1 done:6/7,False
-outlet,Burgundy Wave,1,1,1.0,0.843,0,done:1/1,True
-outlet,Foot-Africa.com,1,1,1.0,0.843,4,done:1/1,True
-outlet,Head Topics,1,1,1.0,0.843,20,done:1/1,True
-outlet,Minnesota United FC,1,1,1.0,0.843,0,done:1/1,True
-outlet,OneFootball,1,1,1.0,0.843,7,done:1/1,True
-outlet,Penticton Herald,1,1,1.0,0.843,0,done:1/1,True
-outlet,TechnoSports Media Group,1,1,1.0,0.843,0,agreed:1/1,True
-outlet,Wisevoter,1,1,1.0,0.843,20,done:1/1,True
-outlet,BBC Sport,104,83,0.798,0.798,5,agreed:31/34 denied:2/2 done:15/15 interest:15/25 talks:20/28,False
-outlet,The Guardian,67,49,0.731,0.735,4,agreed:22/25 denied:2/4 done:15/17 interest:6/12 talks:4/9,False
+outlet,懂球帝,2,2,1.0,0.87,273,done:1/1 talks:1/1,True
+outlet,ESPN,63,55,0.873,0.869,15,agreed:13/13 denied:3/3 done:27/28 interest:6/11 talks:6/8,False
+outlet,Sport,8,7,0.875,0.852,0,agreed:1/1 done:5/6 interest:1/1,False
+outlet,Burgundy Wave,1,1,1.0,0.844,0,done:1/1,True
+outlet,Foot-Africa.com,1,1,1.0,0.844,4,done:1/1,True
+outlet,Head Topics,1,1,1.0,0.844,20,done:1/1,True
+outlet,Minnesota United FC,1,1,1.0,0.844,0,done:1/1,True
+outlet,OneFootball,1,1,1.0,0.844,7,done:1/1,True
+outlet,Penticton Herald,1,1,1.0,0.844,0,done:1/1,True
+outlet,TechnoSports Media Group,1,1,1.0,0.844,0,agreed:1/1,True
+outlet,Wisevoter,1,1,1.0,0.844,20,done:1/1,True
+outlet,BBC Sport,104,83,0.798,0.798,6,agreed:28/31 denied:2/2 done:15/15 interest:18/28 talks:20/28,False
+outlet,The Guardian,67,49,0.731,0.735,4,agreed:18/21 denied:2/4 done:11/13 interest:14/20 talks:4/9,False
 outlet,Mundo Deportivo,45,31,0.689,0.698,10,agreed:9/14 done:19/23 interest:2/5 talks:1/3,False
