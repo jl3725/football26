@@ -47,7 +47,7 @@ export default function JustPlayedStrip({ d }: { d: PlayerDetail }) {
         <span>{live ? "실시간 평점" : playedWhen(m)}{m.comp ? ` · ${m.comp}` : ""}</span>
         <Info label="방금 경기 기준">
           {jp.source === "match_ratings" ? <>
-            <p><b>경기 평점</b> — Sofascore·365Scores 등 여러 원천 평균(포지션별 척도 맞춤). 경기 뒤 평점 수집(1시간 안팎) 다음 표시.</p>
+            <p><b>경기 평점</b> — Sofascore·365Scores 등 여러 원천 평균(포지션별 척도 맞춤). 경기 뒤 평점 수집(클라우드 정기 수집) 다음 표시.</p>
             <p>경기 중 실시간 평점 없음(FotMob 실시간 2026-12 중단).</p>
           </> : <>
             <p><b>FotMob 경기 평점</b> — 경기 중 30초마다, 끝난 뒤 2분마다 받는 값.</p>
