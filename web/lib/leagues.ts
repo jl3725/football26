@@ -2,7 +2,8 @@
 // 예전엔 사이드바·홈·검색·영입 풀·경기 카드가 리그 표를 저마다 들고 있어 리그 하나 추가에 파일 8개를 고쳤다(2026-10-22 1단계 확장).
 //   tier: 1·2·3 — 서버가 리그 수준(92·86 에서 자름)으로 계산해 /api/league-map 으로 준다. 여기 값은 받기 전 기본값.
 //   parent: 2부 리그가 붙는 같은 나라 1부 리그(챔피언십 → EPL) — 티어 칸 대신 부모 카드 아래
-//   lite: 클라우드 수집만(FotMob·TM) — 일정 event_id 가 FotMob id 라 라이브 스코어는 FotMob(fotmob = 리그 id, app/live-scores)
+//   lite: 클라우드 수집만(FotMob·TM) — 일정 event_id 는 FotMob id 였고, 2026-12 FotMob API 가 막힌 뒤로는 ESPN 대체(ESPN id).
+//         라이브 스코어는 ESPN 리그 코드 + FotMob 날짜별 경기(fotmob = 리그 id, ESPN 에 없는 스위스용) 둘 다(app/live-scores)
 export type LeagueInfo = {
   key: string;          // 백엔드 리그 키
   name: string;         // 'Premier League' — 사이드바 제목·출신 리그

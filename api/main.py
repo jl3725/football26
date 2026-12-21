@@ -3364,8 +3364,22 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
         # FotMob 선수 번호 — 화면이 방금 경기 실시간 평점(web/app/live-ratings, JUST PLAYED)에서 이 선수를 찾는다(2026-10-29)
         "fotmob_id": _fotmob_pid(row),
     }
+    _header_from_log(out)
     out["scout_take"] = _scout_take(out, league)
     return out
+
+
+def _header_from_log(out: dict) -> None:
+    """헤더(리그 분·골·도움)가 SEASON LOG 리그 줄보다 늦으면 그 값으로. 헤더는 FotMob 경기별 합(경기 20분 뒤)으로 최신화했는데
+    2026-12 FotMob API 가 막혀(src/fetch_fotmob_ratings) FBref 주간 값으로 돌아갔다 — SEASON LOG 는 ESPN 라인업·이벤트라 계속 최신
+    (라이스 헤더 1122′ 5A ≠ SEASON LOG 1216′ 6A). 분이 한 경기 이상 많을 때만 바꾸고, 골·도움은 둘 중 큰 값(ESPN 이벤트엔
+    벨기에 리그 도움이 빠진다 — FBref 쪽이 더 많으면 그대로). 선수 표(OVR·목록)는 주간 값 그대로."""
+    lig = next((b for b in (out.get("season_log") or {}).get("by_comp", []) if b.get("comp") == "리그"), None)
+    if not lig or lig.get("minutes", 0) - out.get("minutes", 0) <= 15:
+        return
+    out["minutes"] = int(lig["minutes"])
+    out["goals"] = max(int(out.get("goals") or 0), int(lig.get("goals") or 0))
+    out["assists"] = max(int(out.get("assists") or 0), int(lig.get("assists") or 0))
 
 
 def _fotmob_pid(row) -> int | None:
@@ -7764,17 +7778,22 @@ def match_review_api(event_id: str, comp: str = ""):
     if not comp:
         raise HTTPException(status_code=404, detail="unknown event")
     espn_id = event_id
+    espn_code = comp
     fotmob = False
     lite_lg = next((x for x in (lg_h, lg_a) if x and _LEAGUES_CFG.get(x) and _LEAGUES_CFG[x].lite), None)
     if lite_lg:
         # 라이트 리그 일정의 경기 id 는 FotMob — 같은 날 같은 두 팀의 ESPN 경기로 바꿔 상세를 받는다.
         # ESPN 이 없는 리그·경기(스위스)는 FotMob 경기 상세로 같은 꼴을 만든다(2026-11-02 — 예전엔 '리뷰 없음' 404)
+        # 2026-12 FotMob API 가 막혀 일정이 ESPN 대체(lite_league.build_espn — 경기 id 가 ESPN)로 바뀐다 — 리그만이 아니라
+        # ESPN 코드가 있는 대회(유럽·컵·플레이오프=리그 코드)는 날짜·우리 팀으로 ESPN 경기를 찾는다('fm.*' 만 FotMob 상세)
         import lite_league  # noqa: PLC0415
-        espn_id = (lite_league.espn_event_for(lite_lg, date or "", home or "", away or "")
-                   if comp == _LEAGUES_CFG[lite_lg].espn else None)
+        code = str(comp).removesuffix(".playoffs")
+        espn_id = (lite_league.espn_event_for(lite_lg, date or "", home or "", away or "", code=code)
+                   if code and not code.startswith("fm.") else None)
+        espn_code = code
         fotmob = not espn_id
     url = (f"https://www.fotmob.com/api/data/matchDetails?matchId={event_id}" if fotmob
-           else f"https://site.api.espn.com/apis/site/v2/sports/soccer/{comp}/summary?event={espn_id}")
+           else f"https://site.api.espn.com/apis/site/v2/sports/soccer/{espn_code}/summary?event={espn_id}")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (football26)"})
         with urllib.request.urlopen(req, timeout=15) as resp:

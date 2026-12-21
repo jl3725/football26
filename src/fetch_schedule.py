@@ -45,9 +45,13 @@ def _comps(league: str):
         + [(c, l) for c, l, _ in DOMESTIC_CUPS.get(league, [])]
 
 
-def collect_comp(code: str, label: str, start_year: int, league: str, ours) -> list[dict] | None:
-    """대회 하나의 시즌 경기 → 우리 팀 관점 행. 조회 실패 시 None."""
-    events = scoreboard_events(code, *season_bounds(start_year))
+def collect_comp(code: str, label: str, start_year: int, league: str, ours,
+                 bounds: tuple[str, str] | None = None, name_of=None) -> list[dict] | None:
+    """대회 하나의 시즌 경기 → 우리 팀 관점 행. 조회 실패 시 None.
+    bounds·name_of 는 라이트 리그 대체 수집용(src/lite_league.build_espn) — 달력 연도 시즌 경계, 상대 팀 우리 표기."""
+    events = scoreboard_events(code, *(bounds or season_bounds(start_year)))
+    if name_of is None:
+        name_of = lambda t: squad_of(t, league)  # noqa: E731
     if events is None:
         return None
     rows: list[dict] = []
@@ -81,7 +85,7 @@ def collect_comp(code: str, label: str, start_year: int, league: str, ours) -> l
             rows.append({
                 "squad": sq, "comp": label, "comp_code": code, "date": date, "kickoff": kickoff,
                 "home_away": "H" if side is home else "A",
-                "opponent": squad_of(opp.get("team", {}), league) or (opp.get("team", {}) or {}).get("displayName", ""),
+                "opponent": name_of(opp.get("team", {})) or (opp.get("team", {}) or {}).get("displayName", ""),
                 "gf": gf, "ga": ga,
                 "score": f"{gf}-{ga}" if (gf is not None and ga is not None) else "",
                 "result": result,

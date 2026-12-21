@@ -15,8 +15,10 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -33,16 +35,65 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) football26-r
 BACK = 2          # 직전 · 2시즌 전까지
 
 
+# FotMob API 막힘 — 2026-12 초부터 www.fotmob.com/api 가 401(인증 요구), 12/20 부터 403 {"code":"TURNSTILE_SILENT"}
+# (Cloudflare 봇 확인)를 준다. 수집기는 요청이 다 실패해도 exit 0 이라 3주 동안 '정상'으로 보였고, 실행마다 수백 번 재요청했다.
+# 막힘이 BLOCK_STREAK 번 이어지면 그 실행의 API 요청을 멈추고(봇 확인은 풀지 않는다) 표시 파일을 남긴다 — 같은 실행의 다음
+# 수집기(별도 프로세스)도 요청 없이 None 을 받고, 각 수집기는 exit_code() 로 원천 중단(75)을 적는다. 정적 통계 파일
+# (data.fotmob.com)은 막히지 않아 그대로 받는다.
+ROOT = Path(__file__).resolve().parent.parent
+STOP_FILE = Path(os.environ.get("FOTMOB_STOP_FILE") or ROOT / ".cache" / "fotmob_blocked")
+STOP_TTL_S = 3 * 3600          # 클라우드 러너는 실행마다 새로 시작, 집 PC 는 3시간 뒤 다시 시도
+API = "https://www.fotmob.com/api/"
+BLOCK_CODES = (401, 403)
+BLOCK_STREAK = 3               # 한두 번 튄 거부로 실행 전체를 멈추지 않게
+EX_SOURCE_DOWN = 75
+_block_streak = 0
+
+
+def blocked() -> bool:
+    """이 실행(또는 3시간 안의 앞 실행)에서 FotMob API 가 막혀 요청을 멈췄는가."""
+    try:
+        return time.time() - STOP_FILE.stat().st_mtime < STOP_TTL_S
+    except OSError:
+        return False
+
+
+def _stop(url: str, code: int, body: bytes) -> None:
+    try:
+        STOP_FILE.parent.mkdir(parents=True, exist_ok=True)
+        STOP_FILE.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {code} {body[:80]!r} {url}\n", encoding="utf-8")
+    except OSError:
+        pass
+    print(f"[fotmob] API 가 {code}({body[:40].decode('utf-8', 'replace')})로 막음 — 이 실행의 FotMob API 요청 멈춤(원천 중단)",
+          flush=True)
+
+
+def exit_code(code: int) -> int:
+    """수집기 종료 코드 — FotMob API 가 막혔으면 원천 중단(75). 대체 원천으로 다 채운 수집기는 이걸 쓰지 않는다."""
+    return EX_SOURCE_DOWN if blocked() else code
+
+
 def _get(url: str):
+    global _block_streak
+    api = url.startswith(API)
+    if api and blocked():
+        return None
     for i in range(3):
         try:
             r = requests.get(url, headers=HEADERS, timeout=30)
             if r.status_code == 200:
+                if api:
+                    _block_streak = 0
                 raw = r.content
                 if raw[:2] == b"\x1f\x8b":            # data.fotmob.com 은 gzip 본문을 그대로 줄 때가 있다
                     raw = gzip.decompress(raw)
                 return json.loads(raw)
             print(f"    [{r.status_code}] {url}")
+            if api and r.status_code in BLOCK_CODES:   # 인증·봇 확인 거부는 다시 물어도 같다 — 재시도 없이
+                _block_streak += 1
+                if _block_streak >= BLOCK_STREAK:
+                    _stop(url, r.status_code, r.content)
+                return None
         except (requests.RequestException, ValueError) as e:
             print(f"    [재시도 {i + 1}] {e}")
         time.sleep(2 + 2 * i)
@@ -152,4 +203,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(exit_code(main()))   # 막히면 원천 중단(75)
