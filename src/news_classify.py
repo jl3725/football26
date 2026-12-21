@@ -179,12 +179,31 @@ def rule_kind(headline: str, descr: str = "", source: str = "", teams: str = "")
     return k if k != "other" or not descr else _kind_of(f"{headline} {descr}", strong_only=True)
 
 
+# 유보·가정 — 확정·합의 낱말이 있어도 '영입하라는 촉구'·'계획 확정'·'결정'·'가능성'·'무산(blow)'·'다음 X' 같은 제목은 확정·합의가
+# 아니다. 2026-12-21 아스날 이적설이 확정으로 떴다: "Arsenal 'urged' to sign Erling Haaland" · "Vinicius Junior plan for Arsenal
+# January transfer confirmed" · "transfer blow as RB Leipzig chief confirms final decision" · "'next Julian Alvarez' … deal signed"
+HEDGE = _rx("urged", "urge ", "could", "would", "might", "ready to", "chance", "plan", "decision", "decide", "blow", "hijack",
+            "next ", "better than", "dream", "should", "can sign", "can land", "if ", "why ", "how ", "what ",
+            "potrebbe", "podria", "konnte", "pourrait", "zou kunnen", "poderia", "progett", "sogna", "sueña", "suena con")
+
+
+def stage_cap(headline: str, stage: str) -> str:
+    """확정·합의 단계를 제목의 유보 표현으로 낮춘다 — 협상 낱말이 있으면 협상, 아니면 관심. 물음표 제목도 유보.
+    규칙 분류·AI 분류·이적설 주장(src/rumor_map)·이적 속보 배지가 같은 함수를 쓴다(이미 쌓인 주장도 읽을 때 낮춘다)."""
+    if stage not in ("done", "agreed"):
+        return stage
+    f = _fold(headline)
+    if HEDGE.search(f) or "?" in str(headline or ""):
+        return "talks" if TALKS.search(f) else "interest"
+    return stage
+
+
 def rule_stage(text: str) -> str:
     f = _fold(text)
     for st, rx in (("denied", DENIED), ("done", DONE_STRONG), ("agreed", AGREED), ("done", DONE_WEAK),
                    ("talks", TALKS), ("interest", INTEREST)):
         if rx.search(f):
-            return st
+            return stage_cap(text, st)
     return ""
 
 
@@ -297,7 +316,7 @@ def ai_labels(rows: list[dict]) -> list[dict]:
         if kind not in KINDS or kind == "official":
             continue
         stage = str(o.get("stage") or "").lower() if kind == "transfer" else ""
-        stage = stage if stage in STAGES else ""
+        stage = stage_cap(str(r.get("headline") or ""), stage) if stage in STAGES else ""   # AI 도 같은 유보 검사
         text = f" {_fold(str(r.get('headline') or '') + ' ' + str(r.get('descr') or ''))} "
         js = [str(n).strip() for n in (o.get("journalists") or []) if isinstance(n, str)]
         # 기자 = 이적 기사에서 인용된 사람 이름만(경기 기사 필자·해설자 발언은 빼고), 글에 이름 전체가 있고 사람 이름 꼴
@@ -308,7 +327,7 @@ def ai_labels(rows: list[dict]) -> list[dict]:
     return res
 
 
-RULE_VER = "2026-10-23"   # 분류 규칙을 바꾸면 날짜를 올린다 — 다음 실행이 규칙 분류(by=rule)를 한 번 다시(AI 결과는 그대로)
+RULE_VER = "2026-12-21"   # 분류 규칙을 바꾸면 날짜를 올린다 — 다음 실행이 규칙 분류(by=rule)를 한 번 다시(AI 결과는 그대로)
 
 
 def _rule_ver_changed() -> bool:

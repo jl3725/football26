@@ -7,6 +7,7 @@
   뉴스 루머  data/news_claims.csv 의 열린 이적시장 건(status=pending) — 기사 단계(관심·협상·합의·확정·부인), 매체·기자
   매체 신뢰  data/news_reliability.csv — 지난 닫힌 시장 적중률(베타 사전분포 score). 모르는 매체는 평균
 연결 열기(heat 0~100) = 100·(1 − e^(−합/2)), 합 = Σ 원천 점수 × 최근성(반감기 뉴스 14일·TM 21일)
+연결 단계 = 증거(SUPPORT_MIN) — 공식 이적 기록(TM)이면 확정, 아니면 매체별 한 표의 신뢰 합(확정은 서로 다른 매체 둘)
   TM 1건 = 1 + 확률/100 · 기사 1건 = 단계 가중(관심 1 · 협상 1.6 · 합의 2.4 · 확정 3 · 부인 −0.8) × 매체 신뢰(평균 대비 0.6~1.5)
 한 선수에 여러 클럽이 엮이면 서로 '경쟁 구단'(같은 표적을 쫓는 클럽).
 """
@@ -24,6 +25,14 @@ STAGE_ORDER = ["denied", "rumour", "interest", "talks", "agreed", "done"]
 HALF_NEWS, HALF_TM = 14.0, 21.0
 MAX_AGE = 120                       # 이보다 오래된 원천은 버린다(지난 시장 얘기)
 REL_LO, REL_HI = 0.6, 1.5
+# 증거로 정하는 단계(2026-12-21 사용자 'KG 로 이적설·링크·done deal 을 — 이적은 실시간 핫이슈'). 예전엔 기사 하나가 말한 가장 높은
+# 단계가 곧 연결 단계라, 단계 분류가 '확정'으로 잘못 본 기사 한 건이 그대로 DONE 이었다(비니시우스 → 아스날 DONE).
+#   공식 기록(TM 이적 — 이번 창, 닫혀 있으면 지난 창)이 있으면 DONE(official)
+#   아니면 매체마다 그 매체가 말한 가장 높은 단계를 한 표로, '그 단계 이상'을 말한 매체들의 신뢰(평균 매체 = 1.0) 합이 문턱을 넘는
+#   가장 높은 단계 — 확정은 서로 다른 매체 둘(2.0), 합의 하나(1.0), 협상 0.6, 관심은 아무 매체
+#   공식 기록이 다른 클럽이면(이미 X 로 옮김) 이 연결은 끝난 얘기 — moved_to = X, 열기 ×0.25, 화면 진행 중 목록에서 뺀다
+SUPPORT_MIN = {"done": 2.0, "agreed": 1.0, "talks": 0.6, "interest": 0.0}
+MOVED_HEAT = 0.25
 
 
 def norm(n) -> str:
@@ -167,11 +176,55 @@ def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], t
     return canon
 
 
-def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date) -> dict[tuple[str, str], dict]:
+def official_moves(tables: dict, win: dict, canon=None) -> dict[str, dict[str, dict]]:
+    """TM 이적 기록 → {선수 norm: {클럽: {fee, from, league}}} — 이번 창(닫혀 있으면 지난 창, season_context.current_window).
+    IN 은 우리 클럽(squad)으로, OUT 은 행선지(club — 우리 리그 밖이면 TM 이름 → canon). 임대도 이적으로 보고 임대 복귀는 뺀다.
+    달력 연도 리그(MLS)의 겨울 창은 다음 해 시즌 행(api._window_filter 와 같은 규칙)."""
+    from leagues import is_calendar  # noqa: PLC0415
+    out: dict[str, dict[str, dict]] = {}
+    for lg, t in (tables or {}).items():
+        if t is None or getattr(t, "empty", True) or not {"season_id", "window", "direction", "player"} <= set(t.columns):
+            continue
+        sid = win["season_id"] + (1 if win.get("window") == "winter" and is_calendar(lg) else 0)
+        sub = t[(t["season_id"].astype(str).str.replace(r"\.0$", "", regex=True) == str(sid))
+                & (t["window"].astype(str) == str(win["window"]))]
+        for r in sub.to_dict("records"):
+            fee = _s(r.get("fee_text"))
+            if fee.lower().startswith("end of loan"):
+                continue
+            if str(r.get("direction")) == "in":
+                to, frm = _s(r.get("squad")), _s(r.get("club"))
+            elif str(r.get("direction")) == "out":
+                to, frm = _s(r.get("club")), _s(r.get("squad"))
+                to = ((canon(to) if canon else None) or to) if to else ""
+            else:
+                continue
+            k = norm(r.get("player"))
+            if k and to:
+                out.setdefault(k, {}).setdefault(to, {"fee": fee, "from": frm, "league": lg})
+    return out
+
+
+def stage_from_votes(votes: dict[str, tuple[str, float]]) -> tuple[str, float]:
+    """매체별 (가장 높은 단계, 신뢰) → (연결 단계, 그 단계의 신뢰 합). 부인만 있으면 denied, 아무것도 없으면 rumour."""
+    for st in ("done", "agreed", "talks", "interest"):
+        need = STAGE_ORDER.index(st)
+        sup = sum(w for s, w in votes.values() if s != "denied" and STAGE_ORDER.index(s) >= need)
+        if sup > 0 and sup >= SUPPORT_MIN[st]:
+            return st, round(sup, 2)
+    if votes and all(s == "denied" for s, _ in votes.values()):
+        return "denied", 0.0
+    return "rumour", 0.0
+
+
+def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
+            official: dict[str, dict[str, dict]] | None = None) -> dict[tuple[str, str], dict]:
     """원천 → {(선수 norm, 행선지 클럽): 연결}. canon(이름[, 리그]) = 우리 클럽 표기(8개 리그 밖이면 None → 원래 이름).
     tm_rows: {player, target_club, current_club, probability, date, age, pos, value, league(target_club 의 리그)}
-    claims : {player, origin, dest, stage, source, journalists, date, link, headline}"""
+    claims : {player, origin, dest, stage, source, journalists, date, link, headline}
+    official: official_moves() — 공식 이적 기록(있으면 단계를 증거로 정한다, SUPPORT_MIN)."""
     out: dict[tuple[str, str], dict] = {}
+    official = official or {}
 
     def club(n, hint=None) -> str:
         n = str(n or "").strip()
@@ -184,7 +237,7 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date)
         if not k or not to or club(frm) == to or own_reserve(frm, to):   # 같은 클럽이거나 자기 2군·유스 → 연결 아님
             return None
         lk = out.setdefault((k, to), {"player": str(player), "key": k, "from": club(frm), "to": to, "raw": 0.0,
-                                      "stage": "rumour", "tm": None, "news": [], "last": None, "info": {}})
+                                      "stage": "rumour", "tm": None, "news": [], "last": None, "info": {}, "_votes": {}})
         if not lk["from"] and frm:
             lk["from"] = club(frm)
         return lk
@@ -213,9 +266,13 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date)
             if r.get(f) is not None and r.get(f) == r.get(f):
                 lk["info"].setdefault(f, r.get(f))
         seen(lk, d)
+    try:
+        from news_classify import stage_cap  # noqa: PLC0415 — 이미 쌓인 주장도 제목의 유보 표현('urged'·'plan … confirmed')으로 낮춘다
+    except ImportError:
+        stage_cap = lambda h, st: st  # noqa: E731
     for c in claims:
         d = parse_date(c.get("date"))
-        st = str(c.get("stage") or "")
+        st = stage_cap(_s(c.get("headline")), str(c.get("stage") or ""))
         if d is None or st not in STAGE_W or (today - d).days > MAX_AGE:
             continue
         lk = link(c.get("player"), c.get("origin"), c.get("dest"))
@@ -225,13 +282,26 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date)
         lk["raw"] += STAGE_W[st] * rel(src) * decay((today - d).days, HALF_NEWS)
         lk["news"].append({"outlet": src, "journalists": _s(c.get("journalists")), "stage": st, "date": d.isoformat(),
                            "link": _s(c.get("link")) or None, "headline": _s(c.get("headline")), "trust": round(rel(src), 2)})
-        if st != "denied" and STAGE_ORDER.index(st) > STAGE_ORDER.index(lk["stage"]):
-            lk["stage"] = st
-        elif st == "denied" and lk["stage"] == "rumour" and not lk["tm"]:
-            lk["stage"] = "denied"
+        # 매체 한 곳 = 한 표(그 매체가 말한 가장 높은 단계 — 부인은 다른 단계가 없을 때만). 같은 매체 기사 여러 건은 한 표
+        vk = src or _s(c.get("link"))
+        prev = lk["_votes"].get(vk)
+        if prev is None or prev[0] == "denied" or (st != "denied" and STAGE_ORDER.index(st) > STAGE_ORDER.index(prev[0])):
+            lk["_votes"][vk] = (st, rel(src))
         seen(lk, d)
     for lk in out.values():
-        lk["heat"] = heat(lk["raw"])
+        votes = lk.pop("_votes", {})
+        st, sup = stage_from_votes(votes)
+        if st == "denied" and lk["tm"]:
+            st = "rumour"                                   # TM 이 아직 엮어 두면 부인 기사만으로 끝내지 않는다(예전과 같음)
+        moves = {c: m for c, m in (official.get(lk["key"]) or {}).items()
+                 if not (lk["from"] and m.get("from") and club(m["from"]) != lk["from"])}   # 동명이인(출발 클럽이 다름) 제외
+        lk["official"] = lk["to"] in moves
+        lk["moved_to"] = None if lk["official"] or not moves else sorted(moves)[0]
+        if lk["official"]:
+            st, sup = "done", max(sup, SUPPORT_MIN["done"])
+        lk["stage"] = st
+        lk["evidence"] = {"official": lk["official"], "outlets": len(votes), "support": sup}
+        lk["heat"] = heat(lk["raw"] * (MOVED_HEAT if lk["moved_to"] else 1.0))
         lk["news"].sort(key=lambda x: x["date"], reverse=True)
         lk["outlets"] = sorted({n["outlet"] for n in lk["news"] if n["outlet"]})
         lk["last"] = lk["last"].isoformat() if lk["last"] else None
@@ -243,7 +313,7 @@ def team_map(team: str, links: dict[tuple[str, str], dict], roster: set[str], li
     roster = 우리 선수 norm 이름(지금 스쿼드)."""
     by_player: dict[str, list[dict]] = {}
     for lk in links.values():
-        if lk["heat"] > 0:
+        if lk["heat"] > 0 and not lk.get("moved_to"):     # 이미 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기
             by_player.setdefault(lk["key"], []).append(lk)
     ins, outs = [], []
     for k, ls in by_player.items():
@@ -277,7 +347,9 @@ def team_map(team: str, links: dict[tuple[str, str], dict], roster: set[str], li
 def _pub(lk: dict) -> dict:
     return {"player": lk["player"], "from": lk["from"], "to": lk["to"], "heat": lk["heat"], "stage": lk["stage"],
             "tm": lk["tm"], "news": lk["news"][:4], "n_news": len(lk["news"]), "outlets": lk["outlets"],
-            "last": lk["last"], "info": lk["info"]}
+            "last": lk["last"], "info": lk["info"],
+            # 단계 근거 — official(TM 이적 기록) · outlets(보도 매체 수) · support(그 단계를 말한 매체 신뢰 합)
+            "official": bool(lk.get("official")), "evidence": lk.get("evidence")}
 
 
 # ── 이적설 이력(누적) ────────────────────────────────────────────────────────────

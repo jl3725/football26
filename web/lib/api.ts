@@ -512,7 +512,9 @@ export type RumorClub = { club: string; logo: string; league: string | null };
 export type RumorWhere = { name: string; club: string; league: string; photo: string; ovr: number; age: number | null; minutes: number };
 export type RumorLink = { player: string; from: string; to: string; heat: number; stage: RumorStage;
   tm: { prob: number | null; date: string } | null; news: RumorNews[]; n_news: number; outlets: string[]; last: string | null;
-  info: { age?: number; pos?: string; value?: number } };
+  info: { age?: number; pos?: string; value?: number };
+  // 단계 근거(src/rumor_map — 공식 이적 기록 · 보도 매체 수 · 그 단계를 말한 매체 신뢰 합)
+  official?: boolean; evidence?: { official: boolean; outlets: number; support: number } | null };
 export type RumorIn = RumorLink & { where: RumorWhere | null; from_meta: RumorClub | null;
   rivals: (RumorClub & { heat: number; stage: RumorStage })[] };
 export type RumorOut = { player: string; key: string; heat: number; where: RumorWhere | null; suitors: (RumorLink & { to_meta: RumorClub })[] };

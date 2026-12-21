@@ -2280,6 +2280,23 @@ _WIRE_TIER = {"done": "done", "agreed": "agreed", "talks": "talks", "interest": 
 _WIRE_RANK = {"done": 4, "agreed": 3, "talks": 2, "interest": 1}
 
 
+def _wire_stage_by_url() -> dict[str, str]:
+    """기사 주소 → 그 기사가 말한 연결(선수→행선지)의 증거 단계(src/rumor_map — 공식 이적 기록·서로 다른 매체 수). 이적 속보 배지가
+    기사 하나의 단계 분류를 그대로 믿지 않게 — '1월 이적 앞두고' 기사가 DONE 으로 홈 맨 위에 떴다(2026-12-21)."""
+    try:
+        links = _rumor_links()[0]
+    except Exception:  # noqa: BLE001 — 이적설 계산 실패가 속보를 막지 않게
+        return {}
+    out: dict[str, str] = {}
+    for lk in links.values():
+        st = lk["stage"] if lk["stage"] in _WIRE_RANK else "interest"     # 루머·부인 → 가장 낮은 칸
+        for n in lk["news"]:
+            u = n.get("link")
+            if u and _WIRE_RANK[st] > _WIRE_RANK.get(out.get(u, ""), 0):
+                out[u] = st
+    return out
+
+
 def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     """이적 속보 — 뉴스 수집(Google News 팀별·매체 RSS·블루스카이 기자, 매일 2시간마다)에서 '이적'으로 분류되고 단계가 있는
     기사(관심·협상·합의·완료). 같은 선수 이야기는 한 줄(가장 앞선 단계·최신, 매체 수). 예전엔 리그마다 RSS 1~2개만 읽어
@@ -2307,7 +2324,13 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     except sqlite3.Error:
         return []
     groups: dict = {}
+    proof = _wire_stage_by_url()
+    from news_classify import stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
     for link, team, src, title, title_en, pub, stage, players in rows:
+        stage = stage_cap(str(title_en or title or ""), stage)
+        cap = proof.get(link)
+        if cap and _WIRE_RANK[cap] < _WIRE_RANK[stage]:   # 증거가 못 받치는 단계는 내린다(공식 기록·여러 매체면 그대로)
+            stage = cap
         key = (str(players).split("|")[0] if players else "") or _re.sub(r"\W+", "", str(title).lower())[:40]
         g = groups.get(key)
         if g is None:
@@ -5820,7 +5843,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
         c = pd.read_csv(cp)
         claims = c[c["status"].astype(str) == "pending"].to_dict("records")
     trust = rm.outlet_factor({k: v["score"] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")})
-    links = rm.collect(tm_rows, claims, canon, trust, datetime.date.today())
+    # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
+    official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _current_window(), canon)
+    links = rm.collect(tm_rows, claims, canon, trust, datetime.date.today(), official=official)
     val = (links, where, club_league)
     _RUMOR_LINKS["v"] = (key, _t.time() + 3600, val)
     return val
