@@ -514,7 +514,9 @@ export type RumorLink = { player: string; from: string; to: string; heat: number
   tm: { prob: number | null; date: string } | null; news: RumorNews[]; n_news: number; outlets: string[]; last: string | null;
   info: { age?: number; pos?: string; value?: number };
   // 단계 근거(src/rumor_map — 공식 이적 기록 · 보도 매체 수 · 그 단계를 말한 매체 신뢰 합)
-  official?: boolean; evidence?: { official: boolean; outlets: number; support: number } | null };
+  official?: boolean; evidence?: { official: boolean; outlets: number; sources?: number; support: number } | null;
+  // 합의 종류(club 구단 간 · personal 개인 조건만) · 파는 쪽이 막는다는 보도(최근 10일)
+  agree?: "club" | "personal" | ""; blocked?: boolean };
 export type RumorIn = RumorLink & { where: RumorWhere | null; from_meta: RumorClub | null;
   rivals: (RumorClub & { heat: number; stage: RumorStage })[] };
 export type RumorOut = { player: string; key: string; heat: number; where: RumorWhere | null; suitors: (RumorLink & { to_meta: RumorClub })[] };

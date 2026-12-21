@@ -8,7 +8,8 @@ import { lgEn } from "@/lib/match";
 // 데이터는 /api/home/all 그대로(window·summary·buzz) — 새 요청 없음.
 type Wire = { title: string; source: string; tier: string; link: string; league: string; league_name: string };
 const TIER: Record<string, { en: string; cls: string }> = {
-  done: { en: "DONE", cls: "up" }, agreed: { en: "AGREED", cls: "up" }, talks: { en: "TALKS", cls: "neutral" },
+  done: { en: "DONE", cls: "up" }, agreed: { en: "AGREED", cls: "up" }, terms: { en: "TERMS", cls: "neutral" },   // 선수 개인 조건 합의
+  talks: { en: "TALKS", cls: "neutral" },
 };
 
 export default function WindowStrip({ w, spend, signings, wire, onDeals }: {

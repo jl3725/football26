@@ -184,6 +184,8 @@ def rule_kind(headline: str, descr: str = "", source: str = "", teams: str = "")
 # January transfer confirmed" · "transfer blow as RB Leipzig chief confirms final decision" · "'next Julian Alvarez' … deal signed"
 HEDGE = _rx("urged", "urge ", "could", "would", "might", "ready to", "chance", "plan", "decision", "decide", "blow", "hijack",
             "next ", "better than", "dream", "should", "can sign", "can land", "if ", "why ", "how ", "what ",
+            # 2026-12-21 누사: "Arsenal fans 'agree' on £66m transfer"(팬들이 동의) · "Nusa sends official transfer message"(메시지)
+            "fans", "message",
             "potrebbe", "podria", "konnte", "pourrait", "zou kunnen", "poderia", "progett", "sogna", "sueña", "suena con")
 
 
@@ -196,6 +198,28 @@ def stage_cap(headline: str, stage: str) -> str:
     if HEDGE.search(f) or "?" in str(headline or ""):
         return "talks" if TALKS.search(f) else "interest"
     return stage
+
+
+# 합의의 종류 — 선수와의 개인 조건 합의와 구단 간 합의(이적료)는 다르다. 2026-12-21 누사: "Arsenal agree terms in principle with
+# Antonio Nusa but Leipzig block January move" 가 그냥 '합의'로 보였다(구단은 막는 중). 막힘 표현은 따로 표시
+PERSONAL = _rx("personal terms", "terms in principle", "agree terms", "agreed terms", "agreement with the player", "player agreement",
+               "accordo con il giocatore", "accordo col giocatore", "acuerdo con el jugador", "einigung mit dem spieler",
+               "accord avec le joueur", "akkoord met de speler")
+CLUB_DEAL = _rx("fee agreed", "agree fee", "agree a fee", "agreed a fee", "agree deal with", "clubs agree", "club to club",
+                "bid accepted", "accept bid", "accepts bid", "accepted bid", "accept offer", "accepts offer", "accepted offer",
+                "accordo tra", "acuerdo entre", "einigung zwischen", "accord entre", "akkoord tussen")
+BLOCK = _rx("block", "refuse", "won t sell", "wont sell", "not for sale", "stand firm", "rebuff", "unwilling", "no january exit")
+
+
+def agree_kind(headline: str) -> str:
+    """합의 기사의 종류 — 'club'(구단 간·이적료) · 'personal'(선수 개인 조건) · ''(알 수 없음)."""
+    f = _fold(headline)
+    return "club" if CLUB_DEAL.search(f) else "personal" if PERSONAL.search(f) else ""
+
+
+def is_blocked(headline: str) -> bool:
+    """파는 쪽이 막는다는 표현('Leipzig block January move')."""
+    return bool(BLOCK.search(_fold(headline)))
 
 
 def rule_stage(text: str) -> str:

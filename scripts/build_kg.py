@@ -12,7 +12,7 @@
        (Player)-[:CAPTAIN_OF {rank, role}]->(Club)      # 주장단(위키 스쿼드 표)
        (Player)-[:MENTIONED_WITH {articles, last}]-(Player)  # 최근 60일 같은 기사에 함께 나옴(뉴스 선수 태그)
        (Player)-[:CALLED_UP {squad_for, caps, goals}]->(Country)  # 대표팀 소집(위키 Current squad)
-       (Player)-[:LINKED_TO {heat, stage, tm_prob, news, outlets, last, official, support, n_outlets, moved_to}]->(Club)  # 이적설(TM 루머 + 뉴스 + 공식 기록, 증거 단계 src/rumor_map.py)
+       (Player)-[:LINKED_TO {heat, stage, tm_prob, news, outlets, last, official, support, n_outlets, n_sources, agree, blocked, moved_to}]->(Club)  # 이적설(TM 루머 + 뉴스 + 공식 기록, 증거 단계 src/rumor_map.py)
        (Claim {player, dest, window, stage, first, last, n, status})-[:ABOUT]->(Player) / -[:TO_CLUB]->(Club) / -[:FROM_CLUB]->(Club)
          (이적 기록의 TO·FROM 과 이름을 나눠 — 라벨 없이 쓴 질의가 주장과 실제 이적을 섞지 않게)
        (Outlet|Journalist)-[:REPORTED {first, last, n, stage}]->(Claim)   # 이적 루머 주장(뉴스 → data/news_claims.csv)
@@ -570,7 +570,8 @@ def _load_rumor_links(n2p_by_league: dict, base: tuple | None = None) -> list[di
                      "stage": lk["stage"], "prob": (lk["tm"] or {}).get("prob"), "news": len(lk["news"]),
                      "outlets": lk["outlets"], "last": lk["last"], "official": bool(lk.get("official")),
                      "support": float(ev.get("support") or 0.0), "n_outlets": int(ev.get("outlets") or 0),
-                     "moved_to": lk.get("moved_to") or ""})
+                     "n_sources": int(ev.get("sources") or 0), "agree": lk.get("agree") or "",
+                     "blocked": bool(lk.get("blocked")), "moved_to": lk.get("moved_to") or ""})
     return rows
 
 
@@ -685,7 +686,8 @@ def sync_transfers(s, n2p_by_league: dict, history: bool = True, run: str = RUN)
                 "MERGE (c:Club {name:r.to}) MERGE (p)-[l:LINKED_TO]->(c) "
                 "SET l.heat=r.heat, l.stage=r.stage, l.tm_prob=r.prob, l.news=r.news, l.outlets=r.outlets, "
                 "    l.last=r.last, l.official=r.official, l.support=r.support, l.n_outlets=r.n_outlets, "
-                "    l.moved_to=r.moved_to, l.seen=$run", rumors, run=run)
+                "    l.n_sources=r.n_sources, l.agree=r.agree, l.blocked=r.blocked, l.moved_to=r.moved_to, l.seen=$run",
+             rumors, run=run)
     # 예전 이적설(식은 것 포함) — data/rumor_history.csv 누적 → WAS_LINKED(시장별, 지우지 않음). 2026-11-09
     hist = _rumor_history(rumors) if history else []
     _batched(s, "UNWIND $rows AS r MERGE (p:Player {id:r.pid}) "

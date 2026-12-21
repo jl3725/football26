@@ -33,6 +33,17 @@ REL_LO, REL_HI = 0.6, 1.5
 #   공식 기록이 다른 클럽이면(이미 X 로 옮김) 이 연결은 끝난 얘기 — moved_to = X, 열기 ×0.25, 화면 진행 중 목록에서 뺀다
 SUPPORT_MIN = {"done": 2.0, "agreed": 1.0, "talks": 0.6, "interest": 0.0}
 MOVED_HEAT = 0.25
+# 남의 보도를 옮긴 기사 — 제목에 인용부호로 묶은 말('reach agreement')이나 '보도에 따르면'·'소식통' 같은 출처 표현이 있으면
+# 같은 원 보도를 퍼 나른 것으로 보고, 한 연결에서 그런 기사는 모두 합쳐 한 표(2026-12-21 누사: 6개 매체 '합의'가 사실상 한 보도)
+QUOTED = re.compile(r"[‘'\"“«]\s*[^‘’'\"“”«»]{3,40}[’'\"”»]")
+CITES = re.compile(r"(?<![a-z])(per report|reports?|reportedly|according to|sources?|insider|journalist|claims?|per [a-z]+ [a-z]+|via)(?![a-z])")
+BLOCK_DAYS = 10                     # 막힘 표현은 최근 이만큼의 기사만 본다
+
+
+def cites_other(headline: str) -> bool:
+    """제목이 다른 매체·소식통의 말을 옮긴 꼴인가(인용부호로 묶은 말 · 출처 표현)."""
+    h = str(headline or "")
+    return bool(QUOTED.search(h) or CITES.search(norm(h)))
 
 
 def norm(n) -> str:
@@ -237,7 +248,8 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
         if not k or not to or club(frm) == to or own_reserve(frm, to):   # 같은 클럽이거나 자기 2군·유스 → 연결 아님
             return None
         lk = out.setdefault((k, to), {"player": str(player), "key": k, "from": club(frm), "to": to, "raw": 0.0,
-                                      "stage": "rumour", "tm": None, "news": [], "last": None, "info": {}, "_votes": {}})
+                                      "stage": "rumour", "tm": None, "news": [], "last": None, "info": {}, "_votes": {},
+                                      "_agree": set(), "_blocked": False})
         if not lk["from"] and frm:
             lk["from"] = club(frm)
         return lk
@@ -266,10 +278,12 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
             if r.get(f) is not None and r.get(f) == r.get(f):
                 lk["info"].setdefault(f, r.get(f))
         seen(lk, d)
-    try:
-        from news_classify import stage_cap  # noqa: PLC0415 — 이미 쌓인 주장도 제목의 유보 표현('urged'·'plan … confirmed')으로 낮춘다
+    try:   # 이미 쌓인 주장도 제목의 유보 표현('urged'·'plan … confirmed')으로 낮추고, 합의 종류·막힘을 본다
+        from news_classify import agree_kind, is_blocked, stage_cap  # noqa: PLC0415
     except ImportError:
         stage_cap = lambda h, st: st  # noqa: E731
+        agree_kind = lambda h: ""  # noqa: E731
+        is_blocked = lambda h: False  # noqa: E731
     for c in claims:
         d = parse_date(c.get("date"))
         st = stage_cap(_s(c.get("headline")), str(c.get("stage") or ""))
@@ -282,11 +296,22 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
         lk["raw"] += STAGE_W[st] * rel(src) * decay((today - d).days, HALF_NEWS)
         lk["news"].append({"outlet": src, "journalists": _s(c.get("journalists")), "stage": st, "date": d.isoformat(),
                            "link": _s(c.get("link")) or None, "headline": _s(c.get("headline")), "trust": round(rel(src), 2)})
-        # 매체 한 곳 = 한 표(그 매체가 말한 가장 높은 단계 — 부인은 다른 단계가 없을 때만). 같은 매체 기사 여러 건은 한 표
-        vk = src or _s(c.get("link"))
+        # 매체 한 곳 = 한 표(그 매체가 말한 가장 높은 단계 — 부인은 다른 단계가 없을 때만). 같은 매체 기사 여러 건은 한 표,
+        # 남의 보도를 옮긴 기사(인용부호·'보도에 따르면')는 매체와 상관없이 한 연결에서 모두 합쳐 한 표
+        head = _s(c.get("headline"))
+        vk = "cited" if st in ("talks", "agreed", "done") and cites_other(head) else (src or _s(c.get("link")))
+        if st in ("agreed", "done"):
+            k_ = agree_kind(head)
+            if k_:
+                lk["_agree"].add(k_)
+        if (today - d).days <= BLOCK_DAYS and is_blocked(head):
+            lk["_blocked"] = True
         prev = lk["_votes"].get(vk)
+        w = max(rel(src), prev[1]) if prev and vk == "cited" else rel(src)
         if prev is None or prev[0] == "denied" or (st != "denied" and STAGE_ORDER.index(st) > STAGE_ORDER.index(prev[0])):
-            lk["_votes"][vk] = (st, rel(src))
+            lk["_votes"][vk] = (st, w)
+        elif vk == "cited":
+            lk["_votes"][vk] = (prev[0], w)
         seen(lk, d)
     for lk in out.values():
         votes = lk.pop("_votes", {})
@@ -300,7 +325,12 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
         if lk["official"]:
             st, sup = "done", max(sup, SUPPORT_MIN["done"])
         lk["stage"] = st
-        lk["evidence"] = {"official": lk["official"], "outlets": len(votes), "support": sup}
+        kinds, blocked = lk.pop("_agree", set()), lk.pop("_blocked", False)
+        # 합의 종류: 구단 간(이적료) 보도가 하나라도 있으면 club, 개인 조건만이면 personal. 공식 확정이면 둘 다 필요 없음
+        lk["agree"] = "" if lk["official"] or st not in ("agreed", "done") else ("club" if "club" in kinds else "personal" if "personal" in kinds else "")
+        lk["blocked"] = bool(blocked and not lk["official"])
+        lk["evidence"] = {"official": lk["official"], "outlets": len({n["outlet"] for n in lk["news"] if n["outlet"]}),
+                          "sources": len(votes), "support": sup}
         lk["heat"] = heat(lk["raw"] * (MOVED_HEAT if lk["moved_to"] else 1.0))
         lk["news"].sort(key=lambda x: x["date"], reverse=True)
         lk["outlets"] = sorted({n["outlet"] for n in lk["news"] if n["outlet"]})
@@ -349,7 +379,9 @@ def _pub(lk: dict) -> dict:
             "tm": lk["tm"], "news": lk["news"][:4], "n_news": len(lk["news"]), "outlets": lk["outlets"],
             "last": lk["last"], "info": lk["info"],
             # 단계 근거 — official(TM 이적 기록) · outlets(보도 매체 수) · support(그 단계를 말한 매체 신뢰 합)
-            "official": bool(lk.get("official")), "evidence": lk.get("evidence")}
+            "official": bool(lk.get("official")), "evidence": lk.get("evidence"),
+            # 합의 종류(club 구단 간 · personal 개인 조건) · 파는 쪽이 막는다는 보도(최근 10일)
+            "agree": lk.get("agree") or "", "blocked": bool(lk.get("blocked"))}
 
 
 # ── 이적설 이력(누적) ────────────────────────────────────────────────────────────

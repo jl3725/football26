@@ -26,7 +26,7 @@ function Sec({ en, kr, right }: { en: string; kr: string; accent?: string; right
 
 type LeagueOpt = { key: string; label: string };
 // 이적 속보 단계(뉴스 이적 분류 — 관심 · 협상 · 합의 · 완료)
-const WIRE_KO: Record<string, string> = { done: "완료", agreed: "합의", talks: "협상", rumor: "루머" };
+const WIRE_KO: Record<string, string> = { done: "완료", agreed: "합의", terms: "개인 합의", talks: "협상", rumor: "루머" };
 
 // 결과 파일에 아직 없는 최근·오늘 리그 경기(lab.pending) → 방금 끝난(FT) 경기를 MATCH RECAP 에 바로 올리기 위한 Fixture
 function pendingFixtures(lab: LeagueLab, league: string): Fixture[] {

@@ -2325,7 +2325,7 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
         return []
     groups: dict = {}
     proof = _wire_stage_by_url()
-    from news_classify import stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
+    from news_classify import agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
     for link, team, src, title, title_en, pub, stage, players in rows:
         stage = stage_cap(str(title_en or title or ""), stage)
         cap = proof.get(link)
@@ -2344,8 +2344,11 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     out = []
     for g in sorted(groups.values(), key=lambda g: (g["pub"][:10], _WIRE_RANK[g["stage"]], len(g["sources"])), reverse=True)[:limit]:
         n = len(g["sources"])
+        tier = _WIRE_TIER[g["stage"]]
+        if g["stage"] == "agreed" and agree_kind(str(g["title_en"] or g["title"] or "")) == "personal":
+            tier = "terms"                                  # 선수 개인 조건 합의 — 구단 간 합의(이적료)와 다르다
         out.append({"title": _clean_title(g["title"]), "title_en": _clean_title(g["title_en"]),
-                    "source": g["src"] + (f" 외 {n - 1}곳" if n > 1 else ""), "tier": _WIRE_TIER[g["stage"]],
+                    "source": g["src"] + (f" 외 {n - 1}곳" if n > 1 else ""), "tier": tier,
                     "link": g["link"], "published": g["pub"].replace("T", " "), "team": g["team"]})
     return out
 

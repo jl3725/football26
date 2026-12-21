@@ -30,7 +30,7 @@ def test_one_outlet_done_is_agreed_two_outlets_done() -> None:
     assert one[("a player", "Arsenal")]["stage"] == "agreed"
     two = _links([_claim("A Player", "Arsenal", "done", "Outlet1"), _claim("A Player", "Arsenal", "done", "Outlet2")])
     lk = two[("a player", "Arsenal")]
-    assert lk["stage"] == "done" and lk["evidence"] == {"official": False, "outlets": 2, "support": 2.0}
+    assert lk["stage"] == "done" and lk["evidence"] == {"official": False, "outlets": 2, "sources": 2, "support": 2.0}
     same = _links([_claim("A Player", "Arsenal", "done", "Outlet1"), _claim("A Player", "Arsenal", "done", "Outlet1")])
     assert same[("a player", "Arsenal")]["stage"] == "agreed"          # 같은 매체 기사 여러 건은 한 표
 
@@ -111,3 +111,28 @@ def test_kg_sync_transfers_writes_evidence_without_history(monkeypatch) -> None:
     linked = [q for q in s.q if "LINKED_TO" in q[0]]
     assert n["rumors"] == 1 and not called
     assert linked and "l.official=r.official" in linked[0][0] and linked[0][1]["run"] == "R1"
+
+
+def test_syndicated_reports_count_once() -> None:
+    # 같은 원 보도를 옮긴 기사(인용부호 · '보도에 따르면')는 매체가 달라도 한 표 — 확정 두 표가 안 된다
+    cl = [_claim("N", "Arsenal", "done", f"Outlet{i}", headline=h) for i, h in enumerate([
+        "Arsenal 'complete' Nusa deal", "Arsenal ‘complete’ Nusa move – top source", "Nusa joins Arsenal per report"])]
+    lk = _links(cl)[("n", "Arsenal")]
+    assert lk["stage"] == "agreed" and lk["evidence"]["outlets"] == 3 and lk["evidence"]["sources"] == 1
+    lk2 = _links(cl + [_claim("N", "Arsenal", "done", "Independent", headline="Nusa signs for Arsenal")])[("n", "Arsenal")]
+    assert lk2["stage"] == "done"                                       # 직접 보도 하나 + 옮긴 보도 한 표 = 둘
+
+
+def test_personal_terms_and_block() -> None:
+    cl = [_claim("N", "Arsenal", "agreed", "Dave", headline="Arsenal agree terms in principle with Antonio Nusa but Leipzig block January move"),
+          _claim("N", "Arsenal", "agreed", "Mirror", headline="Arsenal and Antonio Nusa 'reach agreement' as RB Leipzig chief speaks out")]
+    lk = _links(cl)[("n", "Arsenal")]
+    assert lk["stage"] == "agreed" and lk["agree"] == "personal" and lk["blocked"] is True
+    club = _links([_claim("M", "Chelsea", "agreed", "BBC", headline="Chelsea and Brighton agree fee for winger")])[("m", "Chelsea")]
+    assert club["agree"] == "club" and club["blocked"] is False
+    assert nc.agree_kind("Arsenal agree personal terms with striker") == "personal"
+
+
+def test_fans_and_message_hedges() -> None:
+    assert nc.stage_cap("Arsenal fans ‘agree’ on £66m January transfer", "agreed") == "interest"
+    assert nc.stage_cap("Antonio Nusa sends official transfer message to Arsenal", "done") == "interest"

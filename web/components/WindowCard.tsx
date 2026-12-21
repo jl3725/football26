@@ -57,10 +57,14 @@ export default function WindowCard({ team, league, w, tin, tout, accent }: {
           {rm !== null && links.length === 0 && <p className="wcd-empty">진행 중 영입설 없음</p>}
           {links.map((l) => {
             const st = STAGE[l.stage];
+            // 합의는 종류를 나눠 — 선수 개인 조건만이면 TERMS(구단 간 이적료 합의는 아직), 구단 간이면 AGREED
+            const label = l.stage === "agreed" && l.agree === "personal" ? "TERMS" : st.en;
+            const tip = l.stage === "agreed" ? (l.agree === "personal" ? "선수 개인 조건 합의 보도 — 구단 간 합의는 아직" : l.agree === "club" ? "구단 간 합의(이적료) 보도" : "합의 보도") : st.ko;
             return (
               <div className="wcd-rm" key={l.player}>
-                <span className="wcd-stage" style={{ ["--c" as string]: st.c }}>{st.en}</span>
-                <b>{l.player}</b><span>{l.from}{l.evidence?.outlets ? ` · 매체 ${l.evidence.outlets}곳` : ""}</span>
+                <span className="wcd-stage" style={{ ["--c" as string]: st.c }} title={tip}>{label}</span>
+                <b>{l.player}{l.blocked && <em className="wcd-block" title="파는 구단이 막는다는 보도(최근 10일)">BLOCKED</em>}</b>
+                <span>{l.from}{l.evidence?.outlets ? ` · 매체 ${l.evidence.outlets}곳` : ""}{l.evidence?.sources && l.evidence.sources < (l.evidence.outlets ?? 0) ? ` · 독립 ${l.evidence.sources}` : ""}</span>
                 <i className="wcd-heat" title={`열기 ${l.heat}`}><i style={{ width: `${Math.max(6, l.heat)}%`, background: st.c }} /></i>
               </div>
             );
