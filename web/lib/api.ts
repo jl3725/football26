@@ -29,6 +29,8 @@ export type Injury = { player: string; injury: string; until: string; pos: strin
 export type Window = {
   season_id: number; window: string; label: string; state: string; is_open: boolean; kr: string | null;
   phase?: "in_season" | "offseason" | "stale"; data_season_id?: number;
+  // 열려 있으면 이번 창 여는 날·마감일, 닫혀 있으면 다음 창 여는 날(closes null) — lib/window.ts
+  opens?: string; closes?: string | null; next_kr?: string | null;
 };
 
 export type Overview = {

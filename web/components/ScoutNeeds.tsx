@@ -11,7 +11,7 @@ import { surname } from "@/lib/names";
 // 스카우트 데스크 — 포지션 니즈 v2(api _position_needs)를 그림으로: 피치 위 포지션마다 시급도 점(색·크기),
 // 누르면 그 포지션 근거를 아이콘 칩으로(뎁스 칸 · 이번 창 나감→영입 사진 · 부상 주 수 · 폼 · 나이·계약).
 // 2026-10-19 사용자: '글이 너무 많다 — 시각적으로 직관적으로'. 문장은 툴팁(reasons)으로만 남긴다.
-const LEVEL: Record<PositionNeed["level"], { ko: string; tone: keyof typeof TONE }> = {
+export const LEVEL: Record<PositionNeed["level"], { ko: string; tone: keyof typeof TONE }> = {
   urgent: { ko: "시급", tone: "bad" }, need: { ko: "보강 필요", tone: "weak" }, watch: { ko: "관찰", tone: "avg" }, ok: { ko: "충분", tone: "good" },
 };
 // 피치 위 자리(%, 위 = 상대 골문)

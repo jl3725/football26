@@ -44,3 +44,24 @@ def test_invalid_season_start(value: str) -> None:
 )
 def test_season_phase(calendar: int, state: str, data: int, phase: str) -> None:
     assert season_phase(calendar, state, data) == phase
+
+
+@pytest.mark.parametrize(
+    ("date", "opens", "closes", "next_kr"),
+    [
+        (dt.date(2026, 12, 21), "2027-01-01", None, "겨울"),        # 닫힘 — 다음 창 여는 날(화면 'D-11 개장')
+        (dt.date(2027, 1, 1), "2027-01-01", "2027-02-03", None),
+        (dt.date(2027, 2, 4), "2027-06-14", None, "여름"),
+        (dt.date(2027, 9, 1), "2027-06-14", "2027-09-01", None),
+    ],
+)
+def test_window_dates(date: dt.date, opens: str, closes: str | None, next_kr: str | None) -> None:
+    w = current_window(date)
+    assert (w["opens"], w["closes"], w["next_kr"]) == (opens, closes, next_kr)
+
+
+def test_qa_date_override(monkeypatch) -> None:
+    monkeypatch.setenv("FB_WINDOW_TODAY", "2027-01-15")
+    assert current_window()["state"] == "winter"
+    monkeypatch.setenv("FB_WINDOW_TODAY", "not-a-date")
+    assert current_window()["state"] in ("summer", "winter", "closed")   # 잘못된 값이면 오늘

@@ -1,0 +1,87 @@
+"use client";
+import { useEffect, useState } from "react";
+import { feeLabel, getNeeds, getRumorMap, type Needs, type RumorMap, type Transfer, type Window } from "@/lib/api";
+import { windowInfo, mmdd, dLabel } from "@/lib/window";
+import { TONE } from "@/lib/meaning";
+import SectionHead from "./SectionHead";
+import { STAGE } from "./NetRumors";
+import { LEVEL } from "./ScoutNeeds";
+
+// 팀 Overview 맨 위 WINDOW 카드 — 이적시장이 열려 있는 동안 이적 티커 자리를 대신한다(2026-12-21).
+// 팬이 가장 먼저 묻는 세 가지: 누가 왔고 갔나(IN·OUT, 이번 창) · 누구와 엮였나(이적설 열기 상위) · 어디를 메워야 하나(포지션 니즈).
+// 이적설·니즈는 창이 열렸을 때만 받는다(평소 Overview 첫 화면 요청을 늘리지 않게). 니즈 시급도는 이번 창 영입을 이미 반영(api _position_needs).
+export default function WindowCard({ team, league, w, tin, tout, accent }: {
+  team: string; league: string; w: Window; tin: Transfer[]; tout: Transfer[]; accent: string;
+}) {
+  const info = windowInfo(w);
+  const [rm, setRm] = useState<RumorMap | null | "err">(null);
+  const [nd, setNd] = useState<Needs | null | "err">(null);
+  useEffect(() => {
+    let live = true;
+    getRumorMap(team, league).then((r) => live && setRm(r)).catch(() => live && setRm("err"));
+    getNeeds(team, league).then((r) => live && setNd(r)).catch(() => live && setNd("err"));
+    return () => { live = false; };
+  }, [team, league]);
+  if (!info) return null;
+
+  const ins = tin.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
+  const outs = tout.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
+  // 진행 중 이적설만 — '확정'은 IN 칸(TM 이적 기록)이 맡고, 뉴스 단계 분류가 '확정'으로 잘못 본 건(비니시우스 → 아스날 DONE)이
+  // 카드 맨 위에서 확정처럼 보이지 않게. 부인된 설도 뺀다
+  const links = rm && rm !== "err" && rm.available
+    ? rm.in.filter((l) => l.stage !== "done" && l.stage !== "denied").sort((a, b) => b.heat - a.heat).slice(0, 3) : [];
+  const roles = nd && nd !== "err" ? (nd.positions ?? []).filter((p) => p.level === "urgent" || p.level === "need").slice(0, 3) : [];
+
+  return (
+    <section className="card wcd" style={{ ["--wc" as string]: accent }}>
+      <SectionHead title={`${info.en} WINDOW`} kr={`이 팀 ${info.kr} 이적 · ${w.label}`}
+        right={<span className="wcd-clock"><b>{dLabel(info.days)}</b> 마감 {mmdd(info.date)}</span>} />
+      <div className="wcd-grid">
+        <div className="wcd-col">
+          <h3 className="wcd-h">IN <span>영입 {ins.length}</span></h3>
+          {ins.length === 0 && <p className="wcd-empty">아직 확정 영입 없음</p>}
+          {ins.map((x) => (
+            <div className="wcd-mv in" key={x.player}><b>{x.player}</b><span>← {x.club}</span><em>{feeLabel(x.fee_eur, x.fee_text)}</em></div>
+          ))}
+        </div>
+        <div className="wcd-col">
+          <h3 className="wcd-h">OUT <span>방출 {outs.length}</span></h3>
+          {outs.length === 0 && <p className="wcd-empty">아직 확정 방출 없음</p>}
+          {outs.map((x) => (
+            <div className="wcd-mv out" key={x.player}><b>{x.player}</b><span>→ {x.club}</span><em>{feeLabel(x.fee_eur, x.fee_text)}</em></div>
+          ))}
+        </div>
+        <div className="wcd-col wide">
+          <h3 className="wcd-h">LINKED <span>진행 중 이적설 · 열기 순</span></h3>
+          {rm === null && <p className="wcd-empty">불러오는 중</p>}
+          {rm !== null && links.length === 0 && <p className="wcd-empty">진행 중 영입설 없음</p>}
+          {links.map((l) => {
+            const st = STAGE[l.stage];
+            return (
+              <div className="wcd-rm" key={l.player}>
+                <span className="wcd-stage" style={{ ["--c" as string]: st.c }}>{st.en}</span>
+                <b>{l.player}</b><span>{l.from}</span>
+                <i className="wcd-heat" title={`열기 ${l.heat}`}><i style={{ width: `${Math.max(6, l.heat)}%`, background: st.c }} /></i>
+              </div>
+            );
+          })}
+        </div>
+        <div className="wcd-col wide">
+          <h3 className="wcd-h">NEEDS <span>보강 필요 자리</span></h3>
+          {nd === null && <p className="wcd-empty">불러오는 중</p>}
+          {nd !== null && roles.length === 0 && <p className="wcd-empty">시급한 자리 없음</p>}
+          {roles.map((p) => {
+            const t = TONE[LEVEL[p.level].tone];
+            return (
+              <div className="wcd-need" key={p.role} title={p.reasons.join(" · ")}>
+                <span className="wcd-role" style={{ ["--c" as string]: t.c }}>{p.role}</span>
+                <span>{p.label}</span>
+                <em style={{ color: t.c }}>{LEVEL[p.level].ko}</em>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

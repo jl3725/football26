@@ -10,7 +10,7 @@ import Info from "./Info";
 // RUMOURS — 이적설 지도. 경쟁 구단 → 표적 → 우리 클럽 ← 우리 선수 → 관심 구단 흐름으로, 선 굵기 = 열기(0~100), 색 = 단계.
 // 원천: Transfermarkt 루머(8개 리그) + 열린 이적시장 뉴스 루머(매체 적중률 가중) — /api/rumor-map, src/rumor_map.py.
 // 2026-10-21 사용자: "KG 에 뉴스·가십 루머를 넣어 관계도를 넓히자" → "이적설 지도 넣고".
-const STAGE: Record<RumorStage, { en: string; ko: string; c: string; dash?: string }> = {
+export const STAGE: Record<RumorStage, { en: string; ko: string; c: string; dash?: string }> = {
   rumour: { en: "RUMOUR", ko: "루머(TM)", c: "#8d9ab0", dash: "5 4" },
   interest: { en: "INTEREST", ko: "관심", c: "#f4cf5e" },
   talks: { en: "TALKS", ko: "협상", c: "#e8a25c" },

@@ -10,6 +10,7 @@ import { tier, hexA, roleClass, futTier } from "@/lib/ui";
 import Radar from "./Radar";
 import RatingsBoard from "./RatingsBoard";
 import TransferTicker from "./TransferTicker";
+import WindowCard from "./WindowCard";
 import LineupBoard from "./LineupBoard";
 import CaptainBoard from "./CaptainBoard";
 import OvrGuide from "./OvrGuide";
@@ -17,7 +18,6 @@ import OverviewSignals from "./OverviewSignals";
 import IdentityCard from "./IdentityCard";
 import { usePeek } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
-import { phaseOf } from "@/lib/season";
 import { useEffect, useState } from "react";
 import { TrendArrow } from "./Trend";
 import ThisWeek from "./ThisWeek";
@@ -124,18 +124,10 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
 
   return (
     <div className="fade">
-      <TransferTicker tin={ov.transfers.in} tout={ov.transfers.out} accent={accent}
-        label={ov.window?.is_open ? `${ov.window.label} ${ov.window.kr ?? ""} 이적` : `${ov.data_season} 이적`} />
-      {/* 이적시장이 열렸을 때만 한 줄 — 시즌 진행 상태는 상단 상태 줄(StatusBar)에 이미 있다 */}
-      {ov.window?.is_open && (
-        <div className="season-note">
-          <b style={{ color: accent }}>{ov.window.label} {ov.window.kr ?? ""} 이적시장 진행 중</b>
-          <Info label="이적 정보 기준">
-            <p>아래 이적 정보(티커·TRANSFERS·전력의 이적 반영 ▲▼)는 이번 이적 창(window) 기준입니다.</p>
-            <p className="muted">{ov.data_season} 시즌 {phaseOf(ov.window) === "in_season" ? "진행 중" : "종료"}</p>
-          </Info>
-        </div>
-      )}
+      {/* 이적시장이 열려 있으면 WINDOW 카드(IN·OUT · 이적설 · 보강 필요 자리), 닫혀 있으면 지난 창 이적 티커 */}
+      {ov.window?.is_open
+        ? <WindowCard team={ov.team} league={ov.league} w={ov.window} tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} />
+        : <TransferTicker tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} label={`${ov.data_season} 이적`} />}
 
       {/* HERO */}
       <div className="hero" style={{ background: `linear-gradient(120deg, ${hexA(ov.color, 0.30)}, ${hexA(ov.color, 0.03)} 55%, transparent)` }}>

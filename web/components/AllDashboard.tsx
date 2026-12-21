@@ -14,6 +14,7 @@ import { TrendArrow } from "./Trend";
 import { usePeek } from "./PlayerPeek";
 import { usePins } from "@/lib/pins";
 import { HomeTracking } from "./Tracking";
+import WindowStrip from "./WindowStrip";
 import { lgEn } from "@/lib/match";
 import { seasonLongLabel, seasonStatusText } from "@/lib/season";
 import SeasonOpener from "./SeasonOpener";
@@ -243,6 +244,9 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const shownIds = new Set([hero, ...rest].map((m) => m?.event_id).filter(Boolean) as string[]);
   const watchRest = (pulse?.watch ?? []).filter((w) => !w.event_id || !shownIds.has(w.event_id));
   const s = d.summary;
+  // 이적 칸 이름 — 지금(또는 마지막) 창: 겨울 창이면 WINTER·겨울(예전엔 'SUMMER SPEND · 여름 빅딜' 고정)
+  const winEn = d.window?.window === "winter" ? "WINTER" : "SUMMER";
+  const winKr = d.window?.window === "winter" ? "겨울" : "여름";
   const mvRows = curMv ? curMv.rows.slice(0, mvMore ? 12 : 6) : [];
 
   return (
@@ -250,7 +254,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       {opener && (
         <SeasonOpener season={d.window?.label || seasonLongLabel(d.window?.data_season_id)} seasonLong={seasonLongLabel(d.window?.data_season_id)}
           crests={d.snapshots.filter((x) => x.table[0]?.logo).map((x) => ({ logo: x.table[0].logo, team: x.table[0].team, league: x.league }))}
-          stats={s} match={hero} onDone={closeOpener} />
+          stats={s} match={hero} onDone={closeOpener} spendLabel={`${winEn} SPEND`} />
       )}
       <header className="h5-head">
         <div>
@@ -263,6 +267,10 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
         </div>
         {switcher}
       </header>
+
+      {/* 이적시장 기간 — 맨 위 TRANSFER WINDOW 띠(열리기 2주 전엔 한 줄 예고) */}
+      <WindowStrip w={d.window} spend={s?.spend_eur ?? 0} signings={s?.signings ?? 0} wire={d.buzz}
+        onDeals={() => document.getElementById("top-transfers")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
 
       {leagueMap}
 
@@ -292,7 +300,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
                 ["SHOCKS", pulse.results.filter((r) => r.upset).length, undefined, "이변 · 최근 3일",
                   <p key="u">경기 전 이길 확률이 25% 아래였던 팀이 이긴 경기 수(최근 3일). 확률은 경기 전에 기록한 자체 모델 값(없으면 Elo 기준).</p>],
               ] : [
-                ["SUMMER SPEND", s.spend_eur, (v: number) => (v < 1e6 ? "€0" : fmtEur(v)), `여름 이적료 · ${d.leagues.length}개 리그`],
+                [`${winEn} SPEND`, s.spend_eur, (v: number) => (v < 1e6 ? "€0" : fmtEur(v)), `${winKr} 이적료 · ${d.leagues.length}개 리그`],
                 ["SIGNINGS", s.signings, undefined, "영입 · 임대 제외"],
               ]),
               ["MANAGER CHANGES", s.manager_changes, undefined, `이번 시즌 감독 교체 · 시즌 중 ${s.manager_changes_inseason ?? 0}`],
@@ -381,8 +389,8 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       )}
       {(d.window?.is_open || xferOpen) && <>
       <div className="h5-row">
-        <section className="card h5-card">
-          <SectionHead title="TOP TRANSFERS" kr="여름 빅딜" meta="이적료 순" />
+        <section className="card h5-card" id="top-transfers">
+          <SectionHead title="TOP TRANSFERS" kr={`${winKr} 빅딜`} meta="이적료 순" />
           <div className="dl5-list">
             {d.top_deals.slice(0, dealsMore ? 12 : 6).map((x, i) => (
               <button className="dl5" key={x.player + i} onClick={() => onPick(x.to, x.league)}>
@@ -396,7 +404,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
                 <b className="dl5-fee">{feeLabel(x.fee_eur, x.fee_text)}</b>
               </button>
             ))}
-            {d.top_deals.length === 0 && <p className="empty5">이번 창 영구 이적 없음</p>}
+            {d.top_deals.length === 0 && <p className="empty5">{d.window?.is_open ? `${winKr} 창 — 아직 확정된 영구 이적 없음` : "이번 창 영구 이적 없음"}</p>}
           </div>
           {d.top_deals.length > 6 && <button className="more5" onClick={() => setDealsMore((v) => !v)}>{dealsMore ? "SHOW LESS" : `SHOW ${d.top_deals.length - 6} MORE`}</button>}
         </section>

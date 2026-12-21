@@ -182,14 +182,22 @@ def _team_row(table: str, team: str, league: str, key: str = "squad"):
     return hit.iloc[0] if not hit.empty else None
 
 
-def _window_filter(tt, win):
-    """이적 DF 를 활성 윈도우로 필터. 해당 윈도우 데이터 없으면 (원본, False)."""
+def _window_filter(tt, win, league: str | None = None):
+    """이적 DF 를 활성 윈도우로 필터. 해당 윈도우 데이터가 없으면 — 창이 열려 있으면 빈 표(막 열린 겨울 창에 지난 여름 거래가
+    '이번 창'으로 보이지 않게, 2026-12-21), 닫혀 있으면 (원본, False)(지난 창 기록이 없는 리그).
+    달력 연도 리그(MLS)의 겨울 창은 다음 해 시즌 몫이다 — (2026, winter) 행은 지난 1월(2026 시즌 개막 전) 거래 777건이라
+    1월 창 '빅딜'이 전부 MLS 지난 거래로 채워졌다(2026-12-21 점검)."""
     if tt is None or "season_id" not in tt.columns or "window" not in tt.columns:
         return tt, False
-    f = tt[(pd.to_numeric(tt["season_id"], errors="coerce") == win["season_id"])
+    sid = win["season_id"]
+    if league and win.get("window") == "winter":
+        from leagues import is_calendar  # noqa: PLC0415
+        if is_calendar(league):
+            sid += 1
+    f = tt[(pd.to_numeric(tt["season_id"], errors="coerce") == sid)
            & (tt["window"].astype(str) == win["window"])]
     if f.empty:
-        return tt, False
+        return (f, False) if win.get("is_open") else (tt, False)
     return f, True
 
 
@@ -415,7 +423,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
     tin, tout = [], []
     if tr is not None and "squad" in tr.columns:
         tt = tr[tr["squad"] == team].copy()
-        tt, _wf = _window_filter(tt, win)
+        tt, _wf = _window_filter(tt, win, league)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         for direction, bucket in (("in", tin), ("out", tout)):
@@ -3494,7 +3502,7 @@ def transfers(team: str, league: str = ACTIVE_LEAGUE, window: str = "current"):
     win = _current_window()
     filtered = False
     if window == "current":
-        tt, filtered = _window_filter(tt, win)
+        tt, filtered = _window_filter(tt, win, league)
     tin, tout = _tf_list(tt, "in", team), _tf_list(tt, "out", team)
     spend = sum(x["fee_eur"] for x in tin)
     income = sum(x["fee_eur"] for x in tout)
@@ -4941,7 +4949,7 @@ def _compute_needs(team: str, league: str) -> dict:
     tr = ds.read_table("transfers", league=league)
     ins_line, outs_line, signings, departures = {}, {}, [], []
     if tr is not None and "squad" in tr.columns:
-        tt, _wf = _window_filter(tr[tr["squad"] == team].copy(), win)
+        tt, _wf = _window_filter(tr[tr["squad"] == team].copy(), win, league)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
         for _, r in tt.iterrows():
             ln = _pos_to_line(r.get("pos"))
@@ -5099,7 +5107,7 @@ def _position_needs(team: str, league: str) -> dict:
     trt = ds.read_table("transfers", league=league)
     prev = _prev_frame(league)
     if trt is not None and "squad" in trt.columns:
-        tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), _current_window())
+        tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), _current_window(), league)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
         for _, r in tt.iterrows():
             b = _pos_bucket({"tm_position": r.get("pos")})
@@ -6474,7 +6482,7 @@ def home(league: str = ACTIVE_LEAGUE):
     top_deals, net = [], []
     spend_total, deals_in = 0.0, 0
     if tr is not None and "squad" in tr.columns:
-        tt, _wf = _window_filter(tr.copy(), win)
+        tt, _wf = _window_filter(tr.copy(), win, league)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         _in = tt[tt["direction"] == "in"]
@@ -6909,24 +6917,9 @@ def _compute_hub_body() -> bytes:
     golden_boot, tots, injury_impact = {}, {}, []    # 리그별 득점왕 레이스 · 시즌 베스트 XI · 부상으로 잃은 전력
     tots_meta: dict = {}                             # 리그별 베스트 XI 포메이션 · 교체 명단
     squad2league: dict[str, str] = {}                # 시장가치 급등의 리그 매핑용
+    deals, summary["spend_eur"], summary["signings"] = _hub_deals(leagues, win, _lname)
     for lg in leagues:
         lname = _lname(lg)
-        tr = ds.read_table("transfers", league=lg)
-        if tr is not None and "squad" in tr.columns:
-            tt, _wf = _window_filter(tr.copy(), win)
-            tt = tt[(tt["direction"] == "in")
-                    & ~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
-            tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
-            summary["spend_eur"] += float(tt["_fee"].sum())
-            summary["signings"] += int(len(tt))
-            # 리그당 6건으로 먼저 자르면 EPL 7~9위(€87~95M, 기마랑이스 등)가 빠지고 타 리그 €50M 이 들어갔다
-            # → 리그 구분 없이 이적료 순 상위 12건(아래 deals.sort 후 [:12])이 되게 넉넉히 담는다
-            for _, r in tt.sort_values("_fee", ascending=False).head(12).iterrows():
-                sq, ph = str(r.get("squad") or ""), str(r.get("photo") or "")
-                deals.append({"player": str(r.get("player") or ""), "to": sq, "to_logo": tm.team_logo(sq),
-                              "from": str(r.get("club") or ""), "pos": str(r.get("pos") or ""),
-                              "fee_eur": _num(r.get("fee_eur"), 0.0), "fee_text": str(r.get("fee_text") or ""),
-                              "photo": ph if ph.startswith("http") else "", "league": lg, "league_name": lname})
         bz = ds.read_table("transfer_buzz", league=lg)
         rss = [] if bz is None else [
             {"title": _clean_title(r.get("title_ko") or r.get("title_en")), "source": str(r.get("source") or ""),
@@ -7130,16 +7123,64 @@ def _compute_hub_body() -> bytes:
     return json.dumps(result, ensure_ascii=False).encode("utf-8")
 
 
+def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], float, int]:
+    """전체 홈 이적 칸 — (이번 창 영입 상위, 지출 합 €, 영입 수). 영구 이적만(임대 제외)."""
+    deals: list[dict] = []
+    spend, n = 0.0, 0
+    for lg in leagues:
+        tr = ds.read_table("transfers", league=lg)
+        if tr is None or "squad" not in tr.columns:
+            continue
+        tt, _wf = _window_filter(tr.copy(), win, lg)
+        tt = tt[(tt["direction"] == "in")
+                & ~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
+        tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
+        spend += float(tt["_fee"].sum())
+        n += int(len(tt))
+        # 리그당 6건으로 먼저 자르면 EPL 7~9위(€87~95M, 기마랑이스 등)가 빠지고 타 리그 €50M 이 들어갔다
+        # → 리그 구분 없이 이적료 순 상위 12건(아래 deals.sort 후 [:12])이 되게 넉넉히 담는다
+        for _, r in tt.sort_values("_fee", ascending=False).head(12).iterrows():
+            sq, ph = str(r.get("squad") or ""), str(r.get("photo") or "")
+            deals.append({"player": str(r.get("player") or ""), "to": sq, "to_logo": tm.team_logo(sq),
+                          "from": str(r.get("club") or ""), "pos": str(r.get("pos") or ""),
+                          "fee_eur": _num(r.get("fee_eur"), 0.0), "fee_text": str(r.get("fee_text") or ""),
+                          "photo": ph if ph.startswith("http") else "", "league": lg,
+                          "league_name": lname(lg) if lname else lg})
+    deals.sort(key=lambda d: -d["fee_eur"])
+    return deals, spend, n
+
+
+def _hub_fresh_window(body: bytes) -> bytes:
+    """미리 만든 전체 홈(home_all.json)은 만든 시각의 이적시장 상태다 — 창이 열리고 닫히는 날(1/1 · 2/3 · 6/14 · 9/1) 다음
+    재계산(하루 두 번)까지 '마감'으로 보였다. 창 상태가 다르면 창에 따른 칸(window · top_deals · 지출 · 영입 수)만 지금 기준으로."""
+    win = _current_window()
+    try:
+        d = json.loads(body)
+    except ValueError:
+        return body
+    w = d.get("window") or {}
+    if w == win:
+        return body
+    d["window"] = win                       # 날짜 칸(opens·closes — 화면 D-n)은 늘 지금 값으로
+    if (w.get("state"), w.get("season_id")) != (win["state"], win["season_id"]):
+        names = {x.get("key"): x.get("name") for x in d.get("leagues") or []}
+        deals, spend, n = _hub_deals(_hub_leagues(), win, lambda lg: names.get(lg) or lg)
+        d["top_deals"] = deals[:12]
+        d.setdefault("summary", {}).update(spend_eur=spend, signings=n)
+    return json.dumps(d, ensure_ascii=False).encode("utf-8")
+
+
 def _hub_body() -> bytes:
-    """메모리(DB-mtime) 캐시 → 디스크 프리컴퓨트(배포본) → 즉석 계산 순."""
-    key = _db_mtime()
+    """메모리(DB-mtime·창 상태) 캐시 → 디스크 프리컴퓨트(배포본) → 즉석 계산 순."""
+    w = _current_window()
+    key = (_db_mtime(), w["state"], w["season_id"])
     if _HUB_CACHE["body"] is not None and _HUB_CACHE["key"] == key:
         return _HUB_CACHE["body"]
     try:
         # 디스크 프리컴퓨트(배포본)가 있으면 서빙. 시작 시 build_db 로 db mtime 이 갱신돼
         # 캐시가 '오래됨'으로 보여도 즉석계산(OOM/타임아웃) 대신 커밋된 스냅샷을 우선.
         if _HUB_FILE.exists():
-            body = _HUB_FILE.read_bytes()
+            body = _hub_fresh_window(_HUB_FILE.read_bytes())
             _HUB_CACHE.update(key=key, body=body)
             return body
     except OSError:
@@ -8524,7 +8565,7 @@ def _departures(team: str, league: str, win: dict) -> dict:
     dep: dict[str, dict] = {}
     tr = ds.read_table("transfers", league=league)
     if tr is not None and "squad" in tr.columns:
-        tw, _wf = _window_filter(tr[tr["squad"] == team].copy(), win)
+        tw, _wf = _window_filter(tr[tr["squad"] == team].copy(), win, league)
         # 같은 창에서 다시 영입된 선수는 이탈이 아니다 — 임대 종료(out) 후 완전 영입(in)이 함께 기록된다
         # (예: Hincapié 'End of loan → Leverkusen' + '€40m ← Leverkusen' 이 '떠난 선수'와 벤치에 동시에 나왔다)
         # 단, 임대 복귀(in, End of loan) 뒤 완전 이적(out)한 선수(Kiwior → Porto)는 실제로 떠난 것이라 남긴다.
@@ -8573,7 +8614,7 @@ def projection(team: str, league: str = ACTIVE_LEAGUE):
     # 영입: 이적 IN(현재창, 임대제외 — 임대영입·복귀는 투기적이라 XI 반영 안 함)
     signings = []
     if tr is not None:
-        ins, _wf = _window_filter(tr[tr["squad"] == team].copy(), win)
+        ins, _wf = _window_filter(tr[tr["squad"] == team].copy(), win, league)
         ins = ins[(ins["direction"] == "in") & ~ins["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
         for _, r in ins.iterrows():
             signings.append({"player": str(r.get("player") or ""), "pos": str(r.get("pos") or ""),

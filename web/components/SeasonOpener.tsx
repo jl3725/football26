@@ -34,8 +34,9 @@ function useCount(target: number, delay: number, dur = 900) {
   return v;
 }
 
-export default function SeasonOpener({ season, seasonLong, crests, stats, match, onDone }: {
+export default function SeasonOpener({ season, seasonLong, crests, stats, match, onDone, spendLabel = "SUMMER SPEND" }: {
   season: string; seasonLong: string; crests: OpenerCrest[]; stats?: OpenerStats; match?: Fixture | null; onDone: () => void;
+  spendLabel?: string;   // 지금(또는 마지막) 이적 창 — 겨울 창이면 'WINTER SPEND'
 }) {
   const [leaving, setLeaving] = useState(false);
   const spend = useCount(stats?.spend_eur ?? 0, 2000);
@@ -89,7 +90,7 @@ export default function SeasonOpener({ season, seasonLong, crests, stats, match,
 
         {stats && (
           <div className="op-stats">
-            <div className="op-stat"><b>{spend < 1e6 ? "€0" : fmtEur(spend)}</b><span>SUMMER SPEND</span></div>
+            <div className="op-stat"><b>{spend < 1e6 ? "€0" : fmtEur(spend)}</b><span>{spendLabel}</span></div>
             <div className="op-stat"><b>{Math.round(sign).toLocaleString()}</b><span>SIGNINGS</span></div>
             <div className="op-stat"><b>{Math.round(mgr)}</b><span>NEW MANAGERS</span></div>
           </div>
