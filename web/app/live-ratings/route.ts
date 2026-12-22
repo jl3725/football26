@@ -38,12 +38,13 @@ function flat(p: any): Record<string, number | null> {
 }
 
 // FotMob 이 막혔거나(2026-12 — 401 서명 요구 · 403 봇 확인) 못 찾으면 백엔드의 경기 후 평점(/api/just-played — 경기별 평점 합본,
-// 365Scores 등 평균, 경기 뒤 1시간 안팎)으로. 경기 중 실시간은 없다(FotMob 실시간이 유일했다)
+// Sofascore·365Scores 등 평균, 클라우드 정기 수집 뒤)으로. 경기 중 실시간은 없다(FotMob 실시간이 유일했다).
+// Render 가 잠들어 있으면 깨우는 데 수십 초 — 8초 넘으면 포기(Vercel 함수 시간 초과로 504 가 나지 않게)
 const API = process.env.API_BASE || "";
 async function fromBackend(team: string): Promise<JustPlayed | null> {
   if (!API || API.includes("127.0.0.1")) return null;
   try {
-    const r = await fetch(`${API}/api/just-played/${encodeURIComponent(team)}`, { next: { revalidate: 300 } });
+    const r = await fetch(`${API}/api/just-played/${encodeURIComponent(team)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const j = await r.json();
     return j?.match ? (j as JustPlayed) : null;

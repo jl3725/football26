@@ -108,8 +108,8 @@ def side_rows(lineup: dict, side: str, base: dict) -> list[dict]:
     return out
 
 
-def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -> dict[str, pd.DataFrame]:
-    """리그별 새 행(기존 파일에 덧붙일 것)."""
+def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -> tuple[dict[str, pd.DataFrame], list[str]]:
+    """(리그별 기존 + 새 행, Sofascore 에 닿은 리그 — 순위표로 팀을 찾은 리그)."""
     import json  # noqa: PLC0415
     from season_totals import league_code  # noqa: PLC0415
     from fetch_sofascore_stats import SEASON_IDS  # noqa: PLC0415
@@ -194,7 +194,7 @@ def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -
         out[lg] = both
         if not add.empty:
             print(f"  [{lg}] 새 경기별 평점 {len(add)}줄({add['match_id'].nunique()}경기) · 합 {len(both)}", flush=True)
-    return out
+    return out, [lg for lg in ctx if ctx[lg]["teams"]]
 
 
 def main(argv=None) -> int:
@@ -206,7 +206,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     leagues = a.league or [k for k, c in LEAGUES.items() if c.sofascore_id]
     try:
-        out = collect(leagues, a.max_events)
+        out, reached = collect(leagues, a.max_events)
     finally:
         try:
             import sofascore_client  # noqa: PLC0415
@@ -220,7 +220,12 @@ def main(argv=None) -> int:
         df = df.drop_duplicates(["match_id", "squad", "player"], keep="last").sort_values(["date", "squad", "player"])
         df.to_csv(data_path("sofa_match_ratings", lg), index=False, encoding="utf-8", lineterminator="\n")
         n += 1
-    return 0 if n else 75             # 한 리그도 못 받음 = Sofascore 가 막힌 날(원천 중단)
+    missed = [lg for lg in leagues if lg not in reached]
+    if missed:
+        print(f"  [sofascore] 팀을 못 찾은 리그 {len(missed)}: {missed}")
+    # 한 리그도 닿지 못함 = Sofascore 가 막힌 날(원천 중단 75) — 옛 파일이 있어도 '성공'으로 적지 않는다
+    # (FotMob 이 막힌 3주 동안 수집기가 0 으로 끝나 아무도 몰랐다, 2026-12)
+    return 0 if reached and n else 75
 
 
 if __name__ == "__main__":

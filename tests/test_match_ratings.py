@@ -175,6 +175,16 @@ def test_sofascore_collector_helpers() -> None:
     assert [r["player"] for r in rows] == ["David Raya"] and rows[0]["rating"] == 7.1 and rows[0]["assists"] == 0
 
 
+def test_sofascore_blocked_is_source_down_even_with_old_files(monkeypatch, tmp_path) -> None:
+    import fetch_sofa_match_ratings as S
+    old = pd.DataFrame([{c: 1 for c in S.COLS}])
+    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, []))       # 순위표 못 받음 = 어느 리그에도 못 닿음
+    monkeypatch.setattr(S, "data_path", lambda stem, lg=None, **kw: tmp_path / f"{stem}_{lg}.csv")
+    assert S.main(["--league", "EPL"]) == 75                                         # 옛 파일이 있어도 '성공' 아님
+    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, ["EPL"]))
+    assert S.main(["--league", "EPL"]) == 0
+
+
 def test_fpl_bps_rows(monkeypatch) -> None:
     import fetch_fpl_bps as F
     import squads

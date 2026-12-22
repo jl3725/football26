@@ -6194,7 +6194,7 @@ JUST_PLAYED_H = 30          # 킥오프 뒤 이만큼 '방금 경기'(web/app/li
 def just_played(team: str, league: str = ""):
     """방금 끝난 경기 평점(JUST PLAYED) — 경기별 평점 합본(src/match_ratings.py: 365Scores·Sofascore… 평균)으로.
     FotMob 실시간(web/app/live-ratings)이 2026-12 막혀 비었다 — 그 라우트가 FotMob 에서 못 찾으면 여기를 부른다.
-    경기 뒤 평점 수집(365Scores 경기 뒤 1시간 안팎)이 끝나야 보인다. 모양은 web/lib/justPlayed.ts(JustPlayed)와 같다:
+    경기 뒤 평점 수집(클라우드 정기 수집 · Sofascore 는 이 PC 일일)이 끝나야 보인다. 모양은 web/lib/justPlayed.ts(JustPlayed)와 같다:
     팀 번호는 이 응답 안에서만 쓰는 1(이 팀)·2(상대), 선수 번호는 FotMob 번호(있으면 — 선수 화면이 그 번호로 찾는다)."""
     import positions as ps  # noqa: PLC0415
     none = {"team": team, "team_id": 1, "match": None, "players": []}
@@ -6239,6 +6239,9 @@ def just_played(team: str, league: str = ""):
         fid = str(r.get("fotmob_id") or "").replace(".0", "")
         n = ps.norm_name(str(r["player"]))
         gl, asst = ga.get(("", n), [0, 0])
+        g_, a_ = (pd.to_numeric(r.get(c), errors="coerce") for c in ("goals", "assists"))
+        if g_ == g_:                                   # 합본에 골·도움이 있으면 그것(FotMob·Sofascore — ESPN 이벤트가 없는 스위스 등)
+            gl, asst = int(g_), int(a_) if a_ == a_ else 0
         players.append({"id": int(fid) if fid.isdigit() else -(i + 1), "name": str(r["player"]),
                         "team": 1 if str(r["squad"]) == team else 2, "rating": round(float(r["rating"]), 2),
                         "minutes": int(_num(r.get("minutes"))) or None, "goals": int(gl), "assists": int(asst), "gk": n in gk,
@@ -6249,7 +6252,7 @@ def just_played(team: str, league: str = ""):
     me = {"id": 1, "name": team, "score": gf, "ours": team}
     them = {"id": 2, "name": opp, "score": ga_, "ours": opp}
     return {"team": team, "team_id": 1, "players": players, "source": "match_ratings",
-            "match": {"id": int(_num(g.get("event_id"))), "kickoff": g["_k"].isoformat().replace("+00:00", "Z"), "state": "post",
+            "match": {"id": int("".join(ch for ch in str(g.get("event_id") or "").split(":")[-1].split(".")[0] if ch.isdigit()) or 0), "kickoff": g["_k"].isoformat().replace("+00:00", "Z"), "state": "post",
                       "clock": "FT", "comp": str(g.get("comp") or ""), "home": me if home else them, "away": them if home else me}}
 
 
