@@ -62,17 +62,33 @@ def season_ids(league: str, ut: int, cache: dict) -> list[int]:
 
 
 def league_teams(league: str, ut: int, sids: list[int], ours: list[str]) -> dict[int, str]:
-    """Sofascore 팀 번호 → 우리 표기(순위표 — 컨퍼런스·스플릿 표가 여럿이면 다 모은다)."""
-    from squads import to_ours  # noqa: PLC0415
-    out: dict[int, str] = {}
+    """Sofascore 팀 번호 → 우리 표기(순위표 — 컨퍼런스·스플릿 표가 여럿이면 다 모은다).
+    정식 이름 → 짧은 이름(shortName — 'Stade Rennais' 의 'Rennes') 순으로 맞추고, 그래도 남은 팀이 양쪽에 하나씩이면 그 둘
+    (Vitória SC ↔ Vit. Guimarães, Royale Union Saint-Gilloise ↔ Union SG — 2026-12-22 첫 백필에서 4팀이 빠졌다)."""
+    teams: dict[int, dict] = {}
     for sid in sids:
         d = _get(f"/unique-tournament/{ut}/season/{sid}/standings/total") or {}
         for st in d.get("standings", []):
             for r in st.get("rows", []):
                 t = r.get("team") or {}
-                name = to_ours(t.get("name"), league, ours) if t.get("id") else None
-                if name:
-                    out[int(t["id"])] = name
+                if t.get("id"):
+                    teams[int(t["id"])] = t
+    return match_teams(league, teams, ours)
+
+
+def match_teams(league: str, teams: dict[int, dict], ours: list[str]) -> dict[int, str]:
+    from squads import to_ours  # noqa: PLC0415
+    out: dict[int, str] = {}
+    for tid, t in teams.items():
+        for key in ("name", "shortName"):
+            name = to_ours(t.get(key), league, ours) if t.get(key) else None
+            if name and name not in out.values():
+                out[tid] = name
+                break
+    left_sofa = [tid for tid in teams if tid not in out]
+    left_ours = sorted(set(ours) - set(out.values()))
+    if len(left_sofa) == 1 and len(left_ours) == 1:
+        out[left_sofa[0]] = left_ours[0]
     return out
 
 

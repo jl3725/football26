@@ -175,6 +175,16 @@ def test_sofascore_collector_helpers() -> None:
     assert [r["player"] for r in rows] == ["David Raya"] and rows[0]["rating"] == 7.1 and rows[0]["assists"] == 0
 
 
+def test_sofascore_team_names_short_name_and_last_one_left() -> None:
+    import fetch_sofa_match_ratings as S
+    teams = {1: {"name": "Stade Rennais", "shortName": "Rennes"}, 2: {"name": "Stade Brestois", "shortName": "Brest"},
+             3: {"name": "Paris Saint-Germain", "shortName": "PSG"}}
+    assert S.match_teams("Ligue1", teams, ["Rennes", "Brest", "Paris Saint-Germain"]) == {
+        1: "Rennes", 2: "Brest", 3: "Paris Saint-Germain"}
+    pt = {1: {"name": "Vitória SC", "shortName": "Vitória"}, 2: {"name": "Sporting CP", "shortName": "Sporting"}}
+    assert S.match_teams("LigaPortugal", pt, ["Vit. Guimarães", "Sporting CP"])[1] == "Vit. Guimarães"   # 양쪽에 하나씩 남음
+
+
 def test_sofascore_blocked_is_source_down_even_with_old_files(monkeypatch, tmp_path) -> None:
     import fetch_sofa_match_ratings as S
     old = pd.DataFrame([{c: 1 for c in S.COLS}])
