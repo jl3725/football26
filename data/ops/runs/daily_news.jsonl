@@ -1,6 +1,3 @@
-{"t": "2026-12-08T14:29:08+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 1030.0, "run": "48078514569"}
-{"t": "2026-12-08T14:29:09+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "48078514569"}
-{"t": "2026-12-08T14:29:14+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "48078514569"}
 {"t": "2026-12-08T16:17:36+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 926.0, "run": "48100777848"}
 {"t": "2026-12-08T16:23:24+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 348.0, "run": "48100777848"}
 {"t": "2026-12-08T16:23:28+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 4.0, "run": "48100777848"}
@@ -581,3 +578,7 @@
 {"t": "2026-12-22T14:01:11+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "51074895794"}
 {"t": "2026-12-22T14:01:12+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "51074895794"}
 {"t": "2026-12-22T14:01:17+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "51074895794"}
+{"t": "2026-12-22T15:52:39+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 519.0, "run": "51099440824"}
+{"t": "2026-12-22T15:52:51+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "51099440824"}
+{"t": "2026-12-22T15:58:39+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 348.0, "run": "51099440824"}
+{"t": "2026-12-22T15:58:45+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "51099440824"}
