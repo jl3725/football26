@@ -1,7 +1,7 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "model": "v3.18",
- "checked": 53731,
+ "checked": 53730,
  "mismatches": [],
  "leagues": {
   "EPL": {
@@ -14,7 +14,7 @@
   },
   "AustrianBundesliga": {
    "teams": 12,
-   "checked": 2602,
+   "checked": 2599,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -30,7 +30,7 @@
   },
   "Bundesliga": {
    "teams": 18,
-   "checked": 3427,
+   "checked": 3428,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -70,18 +70,18 @@
   },
   "LigaPortugal": {
    "teams": 18,
-   "checked": 3611,
+   "checked": 3610,
    "mismatches": 0,
    "changed": 1,
    "model_changed": 0,
    "changes_top": [
     {
      "team": "Santa Clara",
-     "player": "Frederico Silva",
-     "from": 52,
-     "to": 50,
-     "d": -2,
-     "since": "2026-12-21",
+     "player": "Henrique Silva",
+     "from": 50,
+     "to": 52,
+     "d": 2,
+     "since": "2026-12-22",
      "model_change": false
     }
    ]
@@ -104,7 +104,7 @@
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3929,
+   "checked": 3931,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

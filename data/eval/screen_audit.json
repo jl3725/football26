@@ -1,13 +1,13 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
   "transfers": 56,
-  "opponents": 162,
+  "opponents": 166,
   "leaders": 168,
-  "heatmap_side": 108,
-  "injury_return": 186
+  "heatmap_side": 109,
+  "injury_return": 234
  },
  "issues": [
   {
@@ -28,7 +28,7 @@
   {
    "kind": "team_xg",
    "team": "Manchester Utd",
-   "detail": "Overview 1.87 ≠ Analytics 1.78"
+   "detail": "Overview 1.89 ≠ Analytics 1.78"
   },
   {
    "kind": "team_xg",
@@ -38,12 +38,12 @@
   {
    "kind": "team_xg",
    "team": "Real Madrid",
-   "detail": "Overview 2.51 ≠ Analytics 2.6"
+   "detail": "Overview 2.53 ≠ Analytics 2.6"
   },
   {
    "kind": "team_xg",
    "team": "Elche",
-   "detail": "Overview 1.06 ≠ Analytics 1.2"
+   "detail": "Overview 1.07 ≠ Analytics 1.2"
   },
   {
    "kind": "team_xg",
@@ -68,7 +68,7 @@
   {
    "kind": "team_xg",
    "team": "Lazio",
-   "detail": "Overview 1.72 ≠ Analytics 1.78"
+   "detail": "Overview 1.74 ≠ Analytics 1.78"
   },
   {
    "kind": "team_xg",
@@ -79,6 +79,11 @@
    "kind": "team_xg",
    "team": "Parma",
    "detail": "Overview 0.88 ≠ Analytics 0.95"
+  },
+  {
+   "kind": "season_log",
+   "team": "Toulouse",
+   "detail": "Cristian Cásseres Jr. 헤더 1260′ 0G 5A ≠ SEASON LOG 1260′ 0G 6A"
   },
   {
    "kind": "team_xg",
@@ -102,8 +107,13 @@
   },
   {
    "kind": "team_xg",
+   "team": "Porto",
+   "detail": "Overview 2.23 ≠ Analytics 2.19"
+  },
+  {
+   "kind": "team_xg",
    "team": "Benfica",
-   "detail": "Overview 2.4 ≠ Analytics 2.32"
+   "detail": "Overview 2.51 ≠ Analytics 2.32"
   },
   {
    "kind": "team_xg",
@@ -123,12 +133,12 @@
   {
    "kind": "team_xg",
    "team": "ADO Den Haag",
-   "detail": "Overview 1.17 ≠ Analytics 1.11"
+   "detail": "Overview 1.16 ≠ Analytics 1.11"
   },
   {
    "kind": "season_log",
-   "team": "Genk",
-   "detail": "Josué Kongolo 헤더 1260′ 2G 0A ≠ SEASON LOG 1170′ 2G 0A"
+   "team": "Mechelen",
+   "detail": "Myron van Brederode 헤더 1260′ 3G 1A ≠ SEASON LOG 1260′ 5G 1A"
   },
   {
    "kind": "team_xg",
@@ -138,7 +148,7 @@
   {
    "kind": "team_xg",
    "team": "Club Brugge",
-   "detail": "Overview 2.4 ≠ Analytics 2.56"
+   "detail": "Overview 2.41 ≠ Analytics 2.56"
   },
   {
    "kind": "team_xg",
@@ -148,7 +158,7 @@
   {
    "kind": "team_xg",
    "team": "Kortrijk",
-   "detail": "Overview 1.14 ≠ Analytics 1.09"
+   "detail": "Overview 1.15 ≠ Analytics 1.09"
   },
   {
    "kind": "team_xg",
@@ -211,14 +221,34 @@
    "detail": "Overview 0.87 ≠ Analytics 0.98"
   },
   {
-   "kind": "season_log",
-   "team": "Charlotte FC",
-   "detail": "Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "kind": "team_xg",
+   "team": "Young Boys",
+   "detail": "Overview 1.82 ≠ Analytics 2.17"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Lugano",
+   "detail": "Overview 1.44 ≠ Analytics 1.72"
+  },
+  {
+   "kind": "team_xg",
+   "team": "FC Vaduz",
+   "detail": "Overview 1.54 ≠ Analytics 1.83"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Lausanne",
+   "detail": "Overview 0.89 ≠ Analytics 1.07"
   },
   {
    "kind": "season_log",
-   "team": "New England Revolution",
-   "detail": "Matt Turner 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "team": "Columbus Crew",
+   "detail": "Sean Zawadzki 헤더 3240′ 1G 1A ≠ SEASON LOG 3060′ 1G 1A"
+  },
+  {
+   "kind": "season_log",
+   "team": "Columbus Crew",
+   "detail": "Patrick Schulte 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
   },
   {
    "kind": "season_log",
@@ -227,8 +257,8 @@
   },
   {
    "kind": "season_log",
-   "team": "Portland Timbers",
-   "detail": "James Pantemis 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
+   "team": "Charlotte FC",
+   "detail": "Kristijan Kahlina 헤더 3240′ 0G 0A ≠ SEASON LOG 3060′ 0G 0A"
   }
  ]
 }
