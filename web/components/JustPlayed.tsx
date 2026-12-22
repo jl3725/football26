@@ -5,7 +5,7 @@
 // (점수·평점·골·도움·출전 분·팀 내 순위), 해석은 반영 뒤 SCOUT TAKE. 원천: web/app/live-ratings(Vercel → FotMob, Render 무관).
 import type { Fixture, PlayerDetail } from "@/lib/api";
 import type { LiveEvent } from "@/lib/live";
-import { useJustPlayed, findPlayer, reflected, teamRank, sideName, playedWhen, type JustPlayed, type JPPlayer } from "@/lib/justPlayed";
+import { useJustPlayed, findPlayer, reflected, teamRank, sideName, playedWhen, jpSource, type JustPlayed, type JPPlayer } from "@/lib/justPlayed";
 import { ssMeaning } from "@/lib/meaning";
 import { fmToSs } from "./FormPair";
 import type { PeekReq } from "./PlayerPeek";
@@ -46,14 +46,19 @@ export default function JustPlayedStrip({ d }: { d: PlayerDetail }) {
         <b>{live ? "LIVE" : "JUST PLAYED"}</b>
         <span>{live ? "실시간 평점" : playedWhen(m)}{m.comp ? ` · ${m.comp}` : ""}</span>
         <Info label="방금 경기 기준">
-          <p><b>FotMob 경기 평점</b> — 경기 중 30초마다, 끝난 뒤 2분마다 받는 값.</p>
-          <p>OVR·LAST 5·SEASON LOG 에는 경기 약 30분 뒤 반영되고, 이 줄은 경기 끝나고 약 하루 동안 남습니다.</p>
+          {jp.source === "match_ratings" ? <>
+            <p><b>경기 평점</b> — Sofascore·365Scores 등 여러 원천 평균(포지션별 척도 맞춤). 경기 뒤 평점 수집(클라우드 정기 수집) 다음 표시.</p>
+            <p>경기 중 실시간 평점 없음(FotMob 실시간 2026-12 중단).</p>
+          </> : <>
+            <p><b>FotMob 경기 평점</b> — 경기 중 30초마다, 끝난 뒤 2분마다 받는 값.</p>
+            <p>OVR·LAST 5·SEASON LOG 에는 경기 약 30분 뒤 반영되고, 이 줄은 경기 끝나고 약 하루 동안 남습니다.</p>
+          </>}
         </Info>
       </div>
       <div className="jp5-m">
         <Score jp={jp} />
         {p.rating != null && (
-          <span className="jp5-rt" title={`FotMob ${p.rating.toFixed(1)} · ${t.label}`}>
+          <span className="jp5-rt" title={`${jpSource(jp)} ${p.rating.toFixed(1)} · ${t.label}`}>
             <small>평점</small><b style={{ color: t.c, background: t.bg }}>{p.rating.toFixed(1)}</b>
           </span>
         )}
@@ -107,7 +112,7 @@ export function TopRated({ jp, top, onPeek }: { jp: JustPlayed; top: JPPlayer[];
   const sideOf = (tid: number) => (tid === m.home.id ? m.home : m.away);
   return (
     <div className="tr5" onClick={(e) => e.stopPropagation()}>
-      <div className="tr5-h"><b>TOP RATED</b><span>{m.state === "in" ? "실시간 평점" : "경기 평점"} · FotMob</span></div>
+      <div className="tr5-h"><b>TOP RATED</b><span>{m.state === "in" ? "실시간 평점" : "경기 평점"} · {jpSource(jp)}</span></div>
       {top.map((p, i) => {
         const s = sideOf(p.team);
         const t = tone(p.rating);

@@ -479,6 +479,89 @@ def build_espn(league: str, collect=None) -> dict | None:
     return {"league": league, "source": "espn", "standings": n_st, "schedule": len(sdf)}
 
 
+def build_365(league: str, fetch=None) -> dict | None:
+    """ESPN 에도 없는 리그(스위스 — ESPN sui.1 이벤트 0)의 순위·일정 — 365Scores 리그 경기(끝난 경기 + 예정 경기, 공개 JSON,
+    src/fetch_365_ratings 와 같은 주소). 2026-12-21 사용자: 365Scores 에 스위스가 있으니 멈춘 순위·일정을 채우자.
+    팀 표기는 지난 순위표 이름으로(squads.to_ours — 'FC Basel 1893' → Basel). 컵·유럽 대회 행은 지난 일정 그대로(FotMob 시절).
+    fetch(competition_id, since, until) → 365 경기 목록(시험에서 바꿔 끼운다)."""
+    import standings_from_schedule as sfs  # noqa: PLC0415
+    from squads import to_ours  # noqa: PLC0415
+    cfg = LEAGUES[league]
+    cid = getattr(cfg, "s365_id", 0)
+    if not cid:
+        return None
+    lo, hi = season_window(league)
+    fetch = fetch or _games_365
+    games = fetch(cid, lo, hi)
+    st_path, sp = data_path("standings", league), data_path("schedule_full", league)
+    old_st = pd.read_csv(st_path) if st_path.exists() else None
+    ours = list(old_st["squad"].astype(str)) if old_st is not None else []
+    if not games or len(ours) < cfg.teams - 2:
+        print(f"[{league}] 365Scores 대체 불가 — 경기 {len(games or [])} · 지난 순위표 팀 {len(ours)}")
+        return None
+    rows = []
+    for g in games:
+        sgrp = int(g.get("statusGroup") or 0)
+        if sgrp not in (2, 3, 4):                         # 2 예정 · 3 진행 중 · 4 끝 — 연기·취소는 뺀다
+            continue
+        h, a = g.get("homeCompetitor") or {}, g.get("awayCompetitor") or {}
+        hn, an = (to_ours(x.get("name"), league, ours) or str(x.get("name") or "") for x in (h, a))
+        if hn not in ours or an not in ours:
+            continue
+        utc = str(g.get("startTime") or "")
+        done = sgrp == 4
+        for side, me, them, mine, theirs in (("H", hn, an, h, a), ("A", an, hn, a, h)):
+            gf, ga = (int(mine.get("score")), int(theirs.get("score"))) if done else (None, None)
+            rows.append({"squad": me, "comp": "리그", "comp_code": cfg.espn, "date": utc[:10],
+                         "kickoff": utc[:16] + "Z" if len(utc) >= 16 else utc, "home_away": side, "opponent": them,
+                         "gf": gf, "ga": ga, "score": f"{gf}-{ga}" if done else "",
+                         "result": ("W" if gf > ga else "L" if gf < ga else "D") if done else "",
+                         "status": "completed" if done else "scheduled", "event_id": f"s365:{g.get('id')}", "opponent_logo": ""})
+    new = pd.DataFrame(rows, columns=SCHED_COLS).drop_duplicates(["squad", "event_id"])
+    if new[new["status"] == "completed"].empty:
+        return None
+    old = pd.read_csv(sp, dtype={"event_id": str}, low_memory=False) if sp.exists() else None
+    keep = pd.DataFrame(columns=SCHED_COLS)
+    if old is not None and not old.empty:
+        o = old[[c for c in SCHED_COLS if c in old.columns]].copy()
+        keep = o[(o["comp_code"].astype(str) != cfg.espn) & o["squad"].isin(ours)
+                 & (o["date"].astype(str) >= lo) & (o["date"].astype(str) <= hi)]
+    sdf = (pd.concat([keep, new], ignore_index=True) if not keep.empty else new).sort_values(["squad", "date"])
+    sdf.to_csv(sp, index=False, encoding="utf-8", lineterminator="\n")
+    n_st = 0
+    if old_st is not None and "group" in old_st.columns:
+        print(f"[{league}] 그룹 순위표 — 365Scores 결과로 한 표를 만들지 않고 지난 값 유지")
+    else:
+        st, _ = sfs.build(sdf, cfg.espn, cfg.games_per_team)
+        if len(st) >= cfg.teams - 2:
+            st[STAND_COLS].to_csv(st_path, index=False, encoding="utf-8", lineterminator="\n")
+            n_st = len(st)
+    done = int((new["status"] == "completed").sum())
+    print(f"[{league}] 365Scores 대체 — 순위표 {n_st or '유지'} · 일정 {len(sdf)}행(365 {len(new)}, 끝난 경기 {done}, "
+          f"마지막 {new.loc[new['status'] == 'completed', 'date'].max()}) · FotMob 행 유지 {len(keep)} · 명단·감독은 지난 값")
+    return {"league": league, "source": "s365", "standings": n_st, "schedule": len(sdf)}
+
+
+def _games_365(cid: int, lo: str, hi: str) -> list[dict]:
+    """365Scores 리그 경기 — 끝난 경기(시즌 시작부터) + 예정 경기(fixtures 를 다음 쪽으로 시즌 끝까지)."""
+    import fetch_365_ratings as f365  # noqa: PLC0415
+    games = {int(g["id"]): g for g in f365.season_games(cid, lo)}
+    d = f365._get(f"/web/games/fixtures/?{f365.Q}&competitions={cid}")
+    pages = 0
+    while d and pages < f365.MAX_PAGES:
+        pages += 1
+        gs = d.get("games") or []
+        for g in gs:
+            if lo <= str(g.get("startTime") or "")[:10] <= hi:
+                games.setdefault(int(g["id"]), g)
+        nxt = (d.get("paging") or {}).get("nextPage")
+        if not nxt or not gs or max(str(g.get("startTime") or "")[:10] for g in gs) > hi:
+            break
+        time.sleep(f365.PAUSE)
+        d = f365._get(nxt)
+    return list(games.values())
+
+
 def build(league: str, get=None) -> dict:
     import fotmob_squads as fsq  # noqa: PLC0415
     from espn_common import scoreboard_events, season_bounds  # noqa: PLC0415
@@ -488,11 +571,11 @@ def build(league: str, get=None) -> dict:
     d = get(f"https://www.fotmob.com/api/data/leagues?id={cfg.fotmob_id}") or {}
     rows = standings_rows(d)
     if len(rows) < cfg.teams - 2:
-        # FotMob 이 막혔거나 표가 비었다 — 순위·일정만이라도 ESPN 으로(명단·감독은 지난 값)
-        out = build_espn(league)
+        # FotMob 이 막혔거나 표가 비었다 — 순위·일정만이라도 ESPN 으로, ESPN 에도 없으면(스위스) 365Scores 로(명단·감독은 지난 값)
+        out = build_espn(league) or build_365(league)
         if out is not None:
             return out
-        raise RuntimeError(f"{league}: FotMob 리그 표 {len(rows)}팀 · ESPN 대체도 불가 — 건너뜀")
+        raise RuntimeError(f"{league}: FotMob 리그 표 {len(rows)}팀 · ESPN·365Scores 대체도 불가 — 건너뜀")
     rename = adopt_names([r["squad"] for r in rows])
     for r in rows:
         r["squad"] = rename[r["squad"]]

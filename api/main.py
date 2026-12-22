@@ -987,7 +987,7 @@ def tracking(team: str, players: str = "", league: str = ACTIVE_LEAGUE, days: in
                 add("injury" if e["event"] == "new" else "return", e["date"],
                     e["injury"] if e["event"] == "new" else "부상 복귀", e["until"] if e["event"] == "new" else f"{e['injury']} 회복")
         # 4) 경기 — 활약(평점 8.0+ 또는 공격포인트 2+) · 부상 아닌 결장 2경기+
-        mr = ds.read_table("fotmob_match_ratings", league=cur_lg)
+        mr = _match_rows(cur_lg)
         if mr is not None and not mr.empty and "player" in mr.columns:
             recent = mr[mr["date"].astype(str) >= since]
             me = recent[recent["player"].astype(str).map(ps.norm_name) == key]
@@ -2130,7 +2130,7 @@ def _news_injury_rows(league: str, days: int = 3, min_sources: int = 2) -> list[
         if day and day < a["first"]:
             a["first"], a["head"] = day, h
         a["last"] = max(str(a["last"] or ""), str(day or ""))
-    played = ds.read_table("fotmob_match_ratings", league=league)
+    played = _match_rows(league)
     after: dict = {}
     if played is not None and not played.empty:
         for sq, pl, d, mn in zip(played["squad"].astype(str), played["player"].astype(str), played["date"].astype(str),
@@ -2246,7 +2246,7 @@ def _settle_by_appearances(league: str, events: list[dict], sig) -> list[dict]:
     """부상 신호를 실제 출전으로 정리 — '부상 발생' 뒤 7일 안에 뛰었으면 결장 신호가 아니었다(출전 불투명·가벼운 타박)고 보고 뺀다.
     그보다 늦게 뛰었으면 '복귀'를 그 출전일로 더한다(TM 목록은 며칠 늦게 빠진다). 출전 = FotMob 경기별 기록(전 대회).
     2026-11-02 사용자: 아스날 브리핑에 칼라피오리·마두에케 '부상'이 계속 — 결장 목록만 고치고(_fm_played_since) 신호는 그대로였다."""
-    t = ds.read_table("fotmob_match_ratings", league=league)
+    t = _match_rows(league)
     if t is None or t.empty or not {"squad", "player", "date", "minutes"} <= set(t.columns):
         return events
     played: dict = {}
@@ -3086,12 +3086,20 @@ def _espn_name(ours: str, names) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def _match_rows(league: str):
+    """경기별 평점·출전 — 원천 평균 합본(src/match_ratings.py: FotMob·365Scores·Sofascore·FPL·판타칼초), 없으면 FotMob 경기별 표.
+    FotMob 이 2026-12 초 막혀 경기별 평점(LAST 5·SEASON LOG·TOP RATED)·출전 부담·부상 복귀 판정이 11/29 에서 멈췄다(2026-12-21).
+    슈팅·xG 같은 FotMob 세부 기록이 필요한 곳은 그대로 fotmob_match_ratings 를 읽는다."""
+    t = ds.read_table("match_ratings", league=league)
+    return t if t is not None and not t.empty else ds.read_table("fotmob_match_ratings", league=league)
+
+
 @_memo(ttl=21600)
 def _fm_match_dates(league: str) -> dict:
     """{('id', fotmob_id) | ('nm', 'squad|player'): {날짜: {r 평점, m 분, g 골, a 도움}}} — SEASON LOG 경기별 기록.
     FotMob 경기별 기록은 선수 헤더의 리그 골·도움·분(season_totals.apply_live_totals)과 같은 원천이라, 두 숫자를
     맞추려고 경기별 분·골·도움도 이걸 우선한다(ESPN 이벤트엔 벨기에 리그·DFB-Pokal 도움이 0건, 2026-10-20 점검)."""
-    t = ds.read_table("fotmob_match_ratings", league=league)
+    t = _match_rows(league)
     out: dict = {}
     if t is None or t.empty:
         return out
@@ -3101,7 +3109,9 @@ def _fm_match_dates(league: str) -> dict:
                                           num("goals"), num("assists")):
         v = _FmGame((None if r != r else round(float(r), 2), None if m != m else int(m),
                      None if g != g else int(g), None if a != a else int(a)))
-        ki, kn = ("id", fid), ("nm", f"{sq}|{pl}")
+        # FotMob 번호가 없는 줄(다른 원천에만 있는 선수)은 이름 열쇠만 — 'nan' 열쇠 하나를 같이 쓰면 첫 선수 묶음에 남의 경기가 섞였다
+        ki = ("id", fid) if fid.isdigit() and fid != "0" else ("nm-only", f"{sq}|{pl}")
+        kn = ("nm", f"{sq}|{pl}")
         gi, gn = out.get(ki), out.get(kn)
         if gi is None and gn is None:                      # 두 열쇠가 같은 날짜 묶음을 함께 쓴다(메모리 절반)
             out[ki] = out[kn] = gi = gn = {}
@@ -3440,7 +3450,7 @@ def _scout_take(payload: dict, league: str) -> dict | None:
 def _recent_index(league: str) -> dict:
     """선수별 최근 5경기(FotMob 경기별 평점, 전 대회) 색인 — src/recent_form.py."""
     import recent_form as rf  # noqa: PLC0415
-    return rf.by_player(rf.recent_rows(ds.read_table("fotmob_match_ratings", league=league)))
+    return rf.by_player(rf.recent_rows(_match_rows(league)))
 
 
 def _recent_of(row, league: str) -> dict | None:
@@ -6165,7 +6175,7 @@ def _signals_league(league: str) -> list[dict]:
 
 def _recent_load(team: str, league: str, today, days: int = 14) -> list[tuple[str, int]]:
     """최근 days 일 출전 분 합(FotMob 경기별 기록, 전 대회) 상위 — 270′ 이상만. [(선수, 분)]"""
-    t = ds.read_table("fotmob_match_ratings", league=league)
+    t = _match_rows(league)
     if t is None or t.empty:
         return []
     since = (today - datetime.timedelta(days=days)).isoformat()
@@ -6174,6 +6184,76 @@ def _recent_load(team: str, league: str, today, days: int = 14) -> list[tuple[st
         return []
     tot = pd.to_numeric(m["minutes"], errors="coerce").fillna(0).groupby(m["player"].astype(str)).sum().sort_values(ascending=False)
     return [(str(n), int(v)) for n, v in tot.items() if v >= 270]
+
+
+JUST_PLAYED_H = 30          # 킥오프 뒤 이만큼 '방금 경기'(web/app/live-ratings 의 26시간 + 수집 지연)
+
+
+@app.get("/api/just-played/{team}")
+@_memo(ttl=600)
+def just_played(team: str, league: str = ""):
+    """방금 끝난 경기 평점(JUST PLAYED) — 경기별 평점 합본(src/match_ratings.py: 365Scores·Sofascore… 평균)으로.
+    FotMob 실시간(web/app/live-ratings)이 2026-12 막혀 비었다 — 그 라우트가 FotMob 에서 못 찾으면 여기를 부른다.
+    경기 뒤 평점 수집(클라우드 정기 수집 · Sofascore 는 이 PC 일일)이 끝나야 보인다. 모양은 web/lib/justPlayed.ts(JustPlayed)와 같다:
+    팀 번호는 이 응답 안에서만 쓰는 1(이 팀)·2(상대), 선수 번호는 FotMob 번호(있으면 — 선수 화면이 그 번호로 찾는다)."""
+    import positions as ps  # noqa: PLC0415
+    none = {"team": team, "team_id": 1, "match": None, "players": []}
+    if not league:                                  # 웹 라우트는 팀 이름만 넘긴다 — 순위표에서 그 팀의 리그
+        league = next((lg for lg in ds.available_leagues()
+                       if (st := ds.read_table("standings", league=lg)) is not None and team in set(st["squad"].astype(str))), "")
+        if not league:
+            return none
+    sch = ds.read_table("schedule_full", league=league)
+    if sch is None or sch.empty or "kickoff" not in sch.columns:
+        return none
+    now = pd.Timestamp.now(tz="UTC")
+    s = sch[(sch["squad"].astype(str) == team) & (sch["status"].astype(str) == "completed")].copy()
+    s["_k"] = pd.to_datetime(s["kickoff"], utc=True, errors="coerce")
+    s = s[s["_k"].notna() & (s["_k"] <= now) & (now - s["_k"] <= pd.Timedelta(hours=JUST_PLAYED_H))]
+    if s.empty:
+        return none
+    g = s.sort_values("_k").iloc[-1]
+    opp, d0 = str(g["opponent"]), datetime.date.fromisoformat(str(g["date"])[:10])
+    days = {(d0 + datetime.timedelta(days=k)).isoformat() for k in (-1, 0, 1)}
+    mr = _match_rows(league)
+    if mr is None or mr.empty:
+        return none
+    sub = mr[mr["date"].astype(str).str[:10].isin(days) & mr["squad"].astype(str).isin([team, opp])]
+    sub = sub[pd.to_numeric(sub["rating"], errors="coerce").notna()]
+    if sub.empty or team not in set(sub["squad"].astype(str)):
+        return none                                    # 평점 수집 전
+    ev = ds.read_table("match_events", league=league)
+    ga: dict[tuple[str, str], list[int]] = {}
+    if ev is not None and not ev.empty and "event_id" in ev.columns:
+        e = ev[ev["event_id"].astype(str).str.replace(r"\.0$", "", regex=True) == str(g["event_id"]).replace(".0", "")]
+        for pl, ty in zip(e["player"].astype(str), e["type"].astype(str)):
+            c = ga.setdefault(("", ps.norm_name(pl)), [0, 0])
+            c[0] += ty in ("goal", "pen")
+            c[1] += ty == "assist"
+    pf = _pf(league)
+    gk = set()
+    if pf is not None and "pos" in pf.columns:
+        gk = {ps.norm_name(p) for p, pos in zip(pf["player"].astype(str), pf["pos"].astype(str)) if pos.upper().startswith("GK")}
+    players = []
+    for i, r in enumerate(sub.drop_duplicates(["squad", "player"]).to_dict("records")):
+        fid = str(r.get("fotmob_id") or "").replace(".0", "")
+        n = ps.norm_name(str(r["player"]))
+        gl, asst = ga.get(("", n), [0, 0])
+        g_, a_ = (pd.to_numeric(r.get(c), errors="coerce") for c in ("goals", "assists"))
+        if g_ == g_:                                   # 합본에 골·도움이 있으면 그것(FotMob·Sofascore — ESPN 이벤트가 없는 스위스 등)
+            gl, asst = int(g_), int(a_) if a_ == a_ else 0
+        players.append({"id": int(fid) if fid.isdigit() else -(i + 1), "name": str(r["player"]),
+                        "team": 1 if str(r["squad"]) == team else 2, "rating": round(float(r["rating"]), 2),
+                        "minutes": int(_num(r.get("minutes"))) or None, "goals": int(gl), "assists": int(asst), "gk": n in gk,
+                        "sources": int(_num(r.get("n_src"), 1))})
+    players.sort(key=lambda x: -(x["rating"] or 0))
+    home = str(g["home_away"]) == "H"
+    gf, ga_ = (int(_num(g.get("gf"))), int(_num(g.get("ga"))))
+    me = {"id": 1, "name": team, "score": gf, "ours": team}
+    them = {"id": 2, "name": opp, "score": ga_, "ours": opp}
+    return {"team": team, "team_id": 1, "players": players, "source": "match_ratings",
+            "match": {"id": int("".join(ch for ch in str(g.get("event_id") or "").split(":")[-1].split(".")[0] if ch.isdigit()) or 0), "kickoff": g["_k"].isoformat().replace("+00:00", "Z"), "state": "post",
+                      "clock": "FT", "comp": str(g.get("comp") or ""), "home": me if home else them, "away": them if home else me}}
 
 
 @app.get("/api/this-week/{team}")
@@ -6260,7 +6340,7 @@ def this_week(team: str, league: str = ACTIVE_LEAGUE):
 
     # 로테이션 부담 — 14일 출전 분(270′+) · 최근부터 연속 풀타임
     load = _recent_load(team, league, today, 14)
-    fm = ds.read_table("fotmob_match_ratings", league=league)
+    fm = _match_rows(league)
     streaks, games14 = {}, 0
     if fm is not None and not fm.empty:
         mine = fm[fm["squad"].astype(str) == team]
@@ -7763,7 +7843,7 @@ def _review_ctx(event_id: str, date: str | None, home: str, away: str, lg_h: str
     days = {(d0 + datetime.timedelta(days=k)).isoformat() for k in (-1, 0, 1)}
     rows = []
     for lg in lgs:
-        fm = ds.read_table("fotmob_match_ratings", league=lg)
+        fm = _match_rows(lg)
         if fm is None or fm.empty:
             continue
         sub = fm[fm["date"].astype(str).str[:10].isin(days) & fm["squad"].isin([home, away]) & fm["opponent"].isin([home, away])]

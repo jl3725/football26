@@ -48,6 +48,12 @@ $env:LEDGER_RUNNER = "local-sofascore-daily"
 & $Python scripts\build_season.py --only sofascore,merge_sofascore,statbunker
 $BuildCode = $LASTEXITCODE
 
+# 경기별 평점(Sofascore — 14개 리그 + 컵·유럽 대회, 새로 끝난 경기만). FotMob 이 막힌 뒤(2026-12) 경기별 평점 원천 평균의 한 축.
+# 합본(match_ratings_*)은 클라우드 match_refresh 가 다시 만든다 — 여기선 원천 파일만 커밋(src/fetch_sofa_match_ratings.py)
+$t0 = Get-Date
+& $Python src\fetch_sofa_match_ratings.py
+& $Python src\run_ledger.py add $env:LEDGER_RUNNER "sofa_match_ratings" $LASTEXITCODE ([int]((Get-Date) - $t0).TotalSeconds)
+
 # 히트맵 따라잡기 — 주간 빌드(수)가 실패한 리그(분데스리가·벨기에 2026-10-28 '시즌 id 못 찾음')는 다음 수요일까지 옛 히트맵이었다.
 # 파일이 8일 넘게 안 바뀐 풀 리그만 여기서 다시 받는다(리그당 10~20분이라 평소엔 0개)
 $Stale = @()
@@ -70,6 +76,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $Paths = @("data/players_sofascore_stats_*$Season.csv", "data/players_full_*$Season.csv", "data/home_all.json",
            "data/player_heatmaps_*$Season.csv", "data/sofascore_season_ids.json", "data/statbunker_*$Season.csv",
+           "data/sofa_match_ratings_*$Season.csv",
            "data/ops/runs/local-sofascore-daily.jsonl")
 $Paths = @($Paths | Where-Object { Test-Path $_ })   # 없는 경로가 섞이면 git add 가 통째로 실패한다
 Enter-GitLock   # 다른 로컬 수집의 pull 과 겹치지 않게(scripts/git_sync.ps1)

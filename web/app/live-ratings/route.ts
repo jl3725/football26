@@ -37,12 +37,32 @@ function flat(p: any): Record<string, number | null> {
   return out;
 }
 
+// FotMob 이 막혔거나(2026-12 — 401 서명 요구 · 403 봇 확인) 못 찾으면 백엔드의 경기 후 평점(/api/just-played — 경기별 평점 합본,
+// Sofascore·365Scores 등 평균, 클라우드 정기 수집 뒤)으로. 경기 중 실시간은 없다(FotMob 실시간이 유일했다).
+// Render 가 잠들어 있으면 깨우는 데 수십 초 — 8초 넘으면 포기(Vercel 함수 시간 초과로 504 가 나지 않게)
+const API = process.env.API_BASE || "";
+async function fromBackend(team: string): Promise<JustPlayed | null> {
+  if (!API || API.includes("127.0.0.1")) return null;
+  try {
+    const r = await fetch(`${API}/api/just-played/${encodeURIComponent(team)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.match ? (j as JustPlayed) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(req: Request) {
   const team = new URL(req.url).searchParams.get("team") ?? "";
   const ids = await teamIds().catch(() => ({} as Record<string, number>));
   const tid = ids[team] ?? null;
-  const none = (age: number) => NextResponse.json({ team, team_id: tid, match: null, players: [] } satisfies JustPlayed,
-    { headers: { "Cache-Control": `public, s-maxage=${age}, stale-while-revalidate=${age}` } });
+  const none = async (age: number) => {
+    const b = await fromBackend(team);
+    if (b) return NextResponse.json(b, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" } });
+    return NextResponse.json({ team, team_id: tid, match: null, players: [] } satisfies JustPlayed,
+      { headers: { "Cache-Control": `public, s-maxage=${age}, stale-while-revalidate=${age}` } });
+  };
   if (!tid) return none(3600);
 
   const now = Date.now();

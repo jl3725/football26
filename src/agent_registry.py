@@ -80,7 +80,7 @@ AGENTS: tuple[Agent, ...] = (
                    "매일 13:30 KST", 36, ("manager_fill_cache.json",), added="2026-10-23"),
           ), checks=("validate: standings 계약", "watchdog: coverage(감독 프로필)")),
     Agent("stats", "STATS", "선수 스탯·평점", "선수 시즌 스탯·고급 지표·xG·히트맵, 경기별 평점·최근 폼",
-          ("FBref", "Sofascore", "Understat", "FotMob"), (
+          ("FBref", "Sofascore", "Understat", "FotMob", "365Scores", "FPL", "Fantacalcio"), (
               Feed("sofascore", "Sofascore 평점", ("sofascore", "merge_sofascore"),
                    ("local-sofascore-daily", "local-season-weekly"), "매일 11:40 KST(이 PC)", 48,
                    ("players_sofascore_stats_*",)),
@@ -89,6 +89,19 @@ AGENTS: tuple[Agent, ...] = (
               Feed("s365", "365Scores 평점(세 번째 평점 원천)", ("s365_ratings",), ("match_refresh", "daily_data"),
                    "매일 2회 · 경기 뒤", 30, ("s365_*",), added="2026-11-05",
                    fallback="막히면 Sofascore·FotMob 두 원천 평균으로(평점은 계속 갱신)"),
+              # 경기별 평점 합본(src/match_ratings.py — 원천 평균), 2026-12-21 FotMob 막힘 뒤 LAST 5·SEASON LOG·JUST PLAYED 원천
+              Feed("match_ratings", "경기별 평점(원천 평균 — 365Scores·Sofascore·FotMob·FPL·판타칼초)", ("match_ratings",),
+                   ("match_refresh", "daily_data"), "매일 2회 · 경기 뒤", 30, ("match_ratings_*",), added="2026-12-21"),
+              # 경기별 평점 원천들(위 합본이 읽는다) — Sofascore 는 클라우드 IP 가 막혀 이 PC(일일 agent, 수요일은 주간 빌드)
+              Feed("sofa_match", "Sofascore 경기별 평점(14개 리그 + 컵·유럽)", ("sofa_match_ratings",),
+                   ("local-sofascore-daily", "local-season-weekly"), "매일 11:40 KST(이 PC)", 48, ("sofa_match_ratings_*",),
+                   added="2026-12-21", fallback="막히면 365Scores·FPL·판타칼초 평균으로(리그 경기)"),
+              Feed("fpl_bps", "FPL BPS(EPL 경기별 경기력 점수)", ("fpl_bps",), ("match_refresh", "daily_data"),
+                   "매일 2회 · 경기 뒤", 30, ("fpl_match_bps_*",), added="2026-12-21",
+                   fallback="막히면 다른 원천 평균으로"),
+              Feed("fanta_votes", "판타칼초 평점(세리에A 경기별)", ("fanta_votes",), ("match_refresh", "daily_data"),
+                   "매일 2회 · 경기 뒤", 30, ("fanta_votes_*",), added="2026-12-21",
+                   fallback="막히면 다른 원천 평균으로"),
               Feed("understat", "xG 계열(Understat)", ("understat_live",), ("match_refresh",), "매일 · 경기 20분 뒤", 36,
                    ("understat_players_*",),
                    fallback="FotMob(Opta) 경기별 xG 로 대신 채움(선수 xG·xA·키패스, 경기별 팀 xG) — Understat 가 돌아오면 자동 복귀. "

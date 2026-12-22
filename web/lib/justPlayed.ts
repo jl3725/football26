@@ -11,7 +11,9 @@ export type JPSide = { id: number; name: string; score: number | null; ours: str
 export type JPPlayer = { id: number; name: string; team: number; rating: number | null; minutes: number | null;
   goals: number; assists: number; gk: boolean };
 export type JPMatch = { id: number; kickoff: string; state: "in" | "post"; clock: string; comp: string; home: JPSide; away: JPSide };
-export type JustPlayed = { team: string; team_id: number | null; match: JPMatch | null; players: JPPlayer[] };
+// source 'match_ratings' = 백엔드 경기 후 평점(경기별 평점 원천 평균 — FotMob 실시간이 막힌 2026-12 뒤), 없으면 FotMob 실시간
+export type JustPlayed = { team: string; team_id: number | null; match: JPMatch | null; players: JPPlayer[]; source?: string };
+export const jpSource = (jp: JustPlayed | null) => (jp?.source === "match_ratings" ? "원천 평균" : "FotMob");
 
 const MEMO = new Map<string, { at: number; p: Promise<JustPlayed | null> }>();
 

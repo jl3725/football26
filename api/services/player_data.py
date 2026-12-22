@@ -467,7 +467,10 @@ def _build_frame(league: str, season: str | None = None):
     if season is None:
         try:
             import recent_form as rf  # noqa: PLC0415
-            frame = rf.add_recent_form(frame, ds.read_table("fotmob_match_ratings", league=league))
+            # 최근 폼 — 경기별 평점 원천 평균(src/match_ratings.py), 없으면 FotMob 경기별 표(2026-12 FotMob 막힌 뒤 11/29 에서 멈췄다)
+            _mr = ds.read_table("match_ratings", league=league)
+            frame = rf.add_recent_form(frame, _mr if _mr is not None and not _mr.empty
+                                       else ds.read_table("fotmob_match_ratings", league=league))
         except Exception as e:  # noqa: BLE001 — 경기별 평점 표가 없으면 시즌 폼만
             print(f"[recent_form] {league}: 건너뜀 {type(e).__name__}: {e}")
     # OVR 은 행 데이터만으로 정해지므로 표를 만들 때 한 번만 — 추천 1회에 3,500번 다시 계산하던 것.

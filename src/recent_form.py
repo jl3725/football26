@@ -55,11 +55,16 @@ def by_player(rr: pd.DataFrame) -> dict[tuple[str, str], pd.DataFrame]:
     out: dict = {}
     if rr is None or rr.empty:
         return out
-    for fid, g in rr.groupby("fotmob_id", sort=False):
+    fid = rr["fotmob_id"].astype(str)
+    has = fid.str.fullmatch(r"\d+") & (fid != "0")
+    for f, g in rr[has].groupby("fotmob_id", sort=False):
         top = g.head(RECENT_N)
-        out[("id", str(fid))] = top
+        out[("id", str(f))] = top
         r0 = top.iloc[0]
         out.setdefault(("nm", f"{r0['squad']}|{r0['player']}"), top)
+    # FotMob 번호가 없는 줄(FotMob 이 막힌 뒤 다른 원천에만 있는 선수 — 2026-12) — 번호 'nan' 하나로 묶이면 첫 선수만 찾혔다
+    for (sq, pl), g in rr[~has].groupby(["squad", "player"], sort=False):
+        out.setdefault(("nm", f"{sq}|{pl}"), g.head(RECENT_N))
     return out
 
 
@@ -123,7 +128,9 @@ def match_list(g: pd.DataFrame | None) -> list[dict]:
     """최근 5경기 — 화면 막대용(최신 → 과거)."""
     if g is None or g.empty:
         return []
-    num = lambda v: int(pd.to_numeric(v, errors="coerce") or 0)  # noqa: E731
+    def num(v) -> int:   # 빈 값(NaN — 365Scores 등 골·도움이 없는 원천의 행)은 0
+        x = pd.to_numeric(v, errors="coerce")
+        return int(x) if x == x and x is not None else 0
     return [{"date": str(x["date"]), "comp_code": str(x["comp_code"]), "opponent": str(x["opponent"]),
              "home_away": str(x["home_away"]), "minutes": num(x["minutes"]), "rating": round(float(x["rating"]), 2),
              "goals": num(x["goals"]), "assists": num(x["assists"])}
