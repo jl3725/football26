@@ -31,6 +31,27 @@ from leagues import LEAGUES, SEASON_START, data_path, is_calendar, season_window
 COLS = ["match_id", "date", "comp_code", "squad", "opponent", "home_away", "player", "sofa_player_id", "position",
         "minutes", "rating", "goals", "assists"]
 MAX_PAGES = 4               # 팀당 최근 경기 장 수(한 장 30경기) — 시즌 전체를 넘는다
+# UEFA 대회 번호 → 우리 코드(fetch_fotmob_matches.CUPS 와 같은 축). 우리 일정에 없는 UEFA 경기 = 예선(_qual)
+UEFA = {7: "uefa.champions", 679: "uefa.europa", 17015: "uefa.europa.conf"}
+
+
+def is_exhibition(e: dict) -> bool:
+    """친선·프리시즌(평점이 있어도 폼·시즌 기록에 넣지 않는다) — 이름에 friendly·preseason, 또는 'World' 분류인데 FIFA·UEFA 대회가
+    아닌 것(Telekom Cup·Emirates Cup). 2026-12-22 첫 백필에 Club Friendly Games 3,427줄·MLS Preseason 이 섞였다."""
+    t = e.get("tournament") or {}
+    u = t.get("uniqueTournament") or {}
+    name = f"{u.get('name') or ''} {t.get('name') or ''}".lower()
+    cat = str(((u.get("category") or t.get("category") or {}).get("name")) or "")
+    if "friendl" in name or "preseason" in name or "pre-season" in name:
+        return True
+    return cat == "World" and not name.strip().startswith(("fifa", "uefa"))
+
+
+def is_qualifier(e: dict, day: dt.date) -> bool:
+    t = e.get("tournament") or {}
+    rnd = str((e.get("roundInfo") or {}).get("name") or "")
+    text = f"{t.get('name') or ''} {rnd}".lower()
+    return "qualif" in text or "preliminary" in text or day.month in (7, 8)      # UEFA 본선은 9월부터
 
 
 def season_years(league: str) -> list[str]:
@@ -101,12 +122,16 @@ def _schedule(league: str) -> dict[tuple[str, str], str]:
     return {(str(d)[:10], str(q)): str(c) for q, d, c in zip(s["squad"], s["date"], s["comp_code"])}
 
 
-def comp_of(day: str, squad: str, sched: dict, ut: int, league_ut: int, league_code: str) -> str:
+def comp_of(day: str, squad: str, sched: dict, ut: int, league_ut: int, league_code: str, qual: bool = False) -> str:
     for k in (0, -1, 1):
         c = sched.get(((dt.date.fromisoformat(day) + dt.timedelta(days=k)).isoformat(), squad))
         if c and c != "nan":
             return c
-    return league_code if ut == league_ut else f"sofa.{ut}"
+    if ut == league_ut:
+        return league_code
+    if ut in UEFA:
+        return UEFA[ut] + ("_qual" if qual else "")
+    return f"sofa.{ut}"
 
 
 def side_rows(lineup: dict, side: str, base: dict) -> list[dict]:
@@ -145,7 +170,8 @@ def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -
         p = data_path("sofa_match_ratings", lg)
         o = pd.read_csv(p, dtype={"match_id": str}) if p.exists() else pd.DataFrame(columns=COLS)
         old[lg] = o
-        done = set(o["match_id"].astype(str))
+        # 받은 것 = (경기, 우리 팀) — 경기 단위로 세면 상대 쪽만 받아 둔 경기에서 나중에 맞춘 팀 쪽 줄이 영영 빠진다(2026-12-22 렌·브레스트)
+        done = set(zip(o["match_id"].astype(str), o["squad"].astype(str)))
         try:
             ours = sorted(set(pd.read_csv(data_path("players_full", lg), usecols=["squad"])["squad"].astype(str)))
         except (OSError, ValueError):
@@ -154,7 +180,7 @@ def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -
         teams = league_teams(lg, ut, sids, ours) if sids else {}
         start = season_window(lg)[0]
         ctx[lg] = {"ut": ut, "code": league_code(lg), "sched": _schedule(lg), "teams": teams}
-        print(f"  [{lg}] Sofascore 팀 {len(teams)}/{len(ours)} · 받은 경기 {len(done)}", flush=True)
+        print(f"  [{lg}] Sofascore 팀 {len(teams)}/{len(ours)} · 받은 경기 {len({m for m, _ in done})}", flush=True)
         for tid, squad in teams.items():
             for page in range(MAX_PAGES):
                 d = _get(f"/team/{tid}/events/last/{page}") or {}
@@ -164,13 +190,13 @@ def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -
                     day = dt.datetime.fromtimestamp(int(e.get("startTimestamp") or 0), dt.timezone.utc).date()
                     if day.isoformat() < start or day > today or (e.get("status") or {}).get("type") != "finished":
                         continue
-                    if str(e["id"]) in done:
+                    if (str(e["id"]), squad) in done or is_exhibition(e):
                         continue
                     fresh += 1
                     home = (e.get("homeTeam") or {}).get("id") == tid
                     opp = (e.get("awayTeam") if home else e.get("homeTeam")) or {}
                     ev_ut = ((e.get("tournament") or {}).get("uniqueTournament") or {}).get("id") or 0
-                    plan.setdefault(int(e["id"]), {"ts": int(e["startTimestamp"]), "ut": int(ev_ut), "sides": []})["sides"].append(
+                    plan.setdefault(int(e["id"]), {"ts": int(e["startTimestamp"]), "ut": int(ev_ut), "qual": is_qualifier(e, day), "sides": []})["sides"].append(
                         (lg, squad, "home" if home else "away", opp.get("name"), int(opp.get("id") or 0)))
                 oldest = min((int(e.get("startTimestamp") or 0) for e in evs), default=0)
                 if not d.get("hasNextPage") or not fresh or \
@@ -193,7 +219,7 @@ def collect(leagues: list[str], max_events: int, today: dt.date | None = None) -
             # 상대가 같은 리그 팀이면 우리 표기로
             opp_name = c["teams"].get(opp_id) or opp
             base = {"match_id": str(eid), "date": day, "squad": squad, "opponent": opp_name, "home_away": side,
-                    "comp_code": comp_of(day, squad, c["sched"], ev["ut"], c["ut"], c["code"])}
+                    "comp_code": comp_of(day, squad, c["sched"], ev["ut"], c["ut"], c["code"], ev["qual"])}
             new[lg].extend(side_rows(lu, side, base))
         if (i + 1) % 100 == 0:
             print(f"  … 라인업 {i + 1}/{min(len(order), max_events)} ({time.time() - t0:.0f}초)", flush=True)

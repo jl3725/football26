@@ -175,6 +175,21 @@ def test_sofascore_collector_helpers() -> None:
     assert [r["player"] for r in rows] == ["David Raya"] and rows[0]["rating"] == 7.1 and rows[0]["assists"] == 0
 
 
+def test_sofascore_friendlies_out_and_uefa_qualifiers() -> None:
+    import datetime as dt
+    import fetch_sofa_match_ratings as S
+    ev = lambda name, cat, rnd="": {"tournament": {"name": name, "uniqueTournament": {"name": name, "category": {"name": cat}}},  # noqa: E731
+                                    "roundInfo": {"name": rnd}}
+    assert S.is_exhibition(ev("Club Friendly Games", "World")) and S.is_exhibition(ev("MLS Preseason", "USA"))
+    assert S.is_exhibition(ev("Emirates Cup", "World")) and S.is_exhibition(ev("Telekom Cup", "World"))
+    assert not S.is_exhibition(ev("FIFA Intercontinental Cup", "World")) and not S.is_exhibition(ev("UEFA Super Cup", "Europe"))
+    assert not S.is_exhibition(ev("Belgian Cup", "Belgium")) and not S.is_exhibition(ev("Premier League", "England"))
+    assert S.is_qualifier(ev("UEFA Champions League", "Europe"), dt.date(2026, 8, 4))
+    assert not S.is_qualifier(ev("UEFA Champions League", "Europe"), dt.date(2026, 12, 9))
+    assert S.comp_of("2026-08-04", "Club Brugge", {}, 7, 38, "bel.1", qual=True) == "uefa.champions_qual"
+    assert S.comp_of("2027-02-18", "Young Boys", {}, 17015, 215, "sui.1") == "uefa.europa.conf"   # 일정에 없어도 본선
+
+
 def test_sofascore_team_names_short_name_and_last_one_left() -> None:
     import fetch_sofa_match_ratings as S
     teams = {1: {"name": "Stade Rennais", "shortName": "Rennes"}, 2: {"name": "Stade Brestois", "shortName": "Brest"},
