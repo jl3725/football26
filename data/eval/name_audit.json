@@ -1608,7 +1608,7 @@
  "LigaPortugal 2026_2027": {
   "wiki_squads": {
    "total": 596,
-   "exact": 499,
+   "exact": 498,
    "rule": 16,
    "ambiguous": 2,
    "orphan": 0,
@@ -1808,8 +1808,8 @@
    ]
   },
   "espn_subs": {
-   "total": 436,
-   "exact": 428,
+   "total": 437,
+   "exact": 429,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 3,
@@ -1840,8 +1840,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 358,
-   "exact": 358,
+   "total": 361,
+   "exact": 361,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -1863,7 +1863,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "Eredivisie 2026_2027": {
@@ -2104,8 +2104,8 @@
   },
   "fotmob_ratings": {
    "total": 280,
-   "exact": 275,
-   "rule": 3,
+   "exact": 276,
+   "rule": 2,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
@@ -2699,15 +2699,20 @@
   },
   "espn_lineups": {
    "total": 627,
-   "exact": 598,
+   "exact": 597,
    "rule": 5,
    "ambiguous": 0,
-   "orphan": 24,
+   "orphan": 25,
    "orphans": [
     {
      "squad": "Erzurumspor FK",
      "name": "Fernando Santos",
      "starts": 1
+    },
+    {
+     "squad": "Trabzonspor",
+     "name": "Kuzey Akçay",
+     "starts": 0
     },
     {
      "squad": "Kocaelispor",

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "checked": {
   "season_log": 56,
   "team_xg": 56,
@@ -7,148 +7,78 @@
   "opponents": 162,
   "leaders": 168,
   "heatmap_side": 108,
-  "injury_return": 176
+  "injury_return": 186
  },
  "issues": [
   {
-   "kind": "season_log",
-   "team": "Fulham",
-   "detail": "Bernd Leno 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Leeds United",
-   "detail": "Ethan Ampadu 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 1A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Leeds United",
-   "detail": "James Trafford 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
-  },
-  {
    "kind": "team_xg",
    "team": "Arsenal",
-   "detail": "Overview 1.81 ≠ Analytics 1.7"
+   "detail": "Overview 1.77 ≠ Analytics 1.7"
   },
   {
    "kind": "team_xg",
    "team": "Manchester City",
-   "detail": "Overview 1.87 ≠ Analytics 2.18"
+   "detail": "Overview 2.01 ≠ Analytics 2.18"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Ipswich Town",
+   "detail": "Overview 1.16 ≠ Analytics 1.23"
   },
   {
    "kind": "team_xg",
    "team": "Manchester Utd",
-   "detail": "Overview 1.83 ≠ Analytics 1.78"
-  },
-  {
-   "kind": "team_xg",
-   "team": "Crystal Palace",
-   "detail": "Overview 1.36 ≠ Analytics 1.48"
-  },
-  {
-   "kind": "season_log",
-   "team": "Real Sociedad",
-   "detail": "Álex Remiro 헤더 1440′ 0G 0A ≠ SEASON LOG 1530′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Sevilla",
-   "detail": "Odysseas Vlachodimos 헤더 1440′ 0G 0A ≠ SEASON LOG 1530′ 0G 0A"
+   "detail": "Overview 1.87 ≠ Analytics 1.78"
   },
   {
    "kind": "team_xg",
    "team": "Barcelona",
-   "detail": "Overview 3.13 ≠ Analytics 3.51"
+   "detail": "Overview 3.3 ≠ Analytics 3.51"
   },
   {
    "kind": "team_xg",
    "team": "Real Madrid",
-   "detail": "Overview 2.48 ≠ Analytics 2.6"
+   "detail": "Overview 2.51 ≠ Analytics 2.6"
   },
   {
    "kind": "team_xg",
    "team": "Elche",
-   "detail": "Overview 1.11 ≠ Analytics 1.2"
+   "detail": "Overview 1.06 ≠ Analytics 1.2"
   },
   {
    "kind": "team_xg",
    "team": "Málaga",
-   "detail": "Overview 0.98 ≠ Analytics 1.07"
+   "detail": "Overview 1.05 ≠ Analytics 1.07"
   },
   {
-   "kind": "season_log",
-   "team": "Augsburg",
-   "detail": "Finn Dahmen 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Köln",
-   "detail": "Jahmai Simpson-Pusey 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 1A"
-  },
-  {
-   "kind": "season_log",
+   "kind": "team_xg",
    "team": "Leverkusen",
-   "detail": "Mark Flekken 헤더 1170′ 0G 0A ≠ SEASON LOG 1260′ 0G 0A"
+   "detail": "Overview 2.43 ≠ Analytics 2.34"
   },
   {
-   "kind": "season_log",
+   "kind": "team_xg",
    "team": "Freiburg",
-   "detail": "Maximilian Eggestein 헤더 1170′ 3G 0A ≠ SEASON LOG 1170′ 4G 0A"
-  },
-  {
-   "kind": "team_xg",
-   "team": "Leverkusen",
-   "detail": "Overview 2.3 ≠ Analytics 2.34"
-  },
-  {
-   "kind": "team_xg",
-   "team": "Dortmund",
-   "detail": "Overview 1.43 ≠ Analytics 1.7"
-  },
-  {
-   "kind": "team_xg",
-   "team": "Union Berlin",
-   "detail": "Overview 0.99 ≠ Analytics 0.97"
+   "detail": "Overview 1.82 ≠ Analytics 1.73"
   },
   {
    "kind": "team_xg",
    "team": "Gladbach",
-   "detail": "Overview 1.59 ≠ Analytics 1.72"
-  },
-  {
-   "kind": "season_log",
-   "team": "Milan",
-   "detail": "Mike Maignan 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Lecce",
-   "detail": "Wladimiro Falcone 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Frosinone",
-   "detail": "Lorenzo Palmisani 헤더 1350′ 0G 0A ≠ SEASON LOG 1440′ 0G 0A"
+   "detail": "Overview 1.65 ≠ Analytics 1.72"
   },
   {
    "kind": "team_xg",
    "team": "Lazio",
-   "detail": "Overview 1.54 ≠ Analytics 1.78"
+   "detail": "Overview 1.72 ≠ Analytics 1.78"
   },
   {
    "kind": "team_xg",
    "team": "Inter",
-   "detail": "Overview 2.54 ≠ Analytics 2.83"
+   "detail": "Overview 2.65 ≠ Analytics 2.83"
   },
   {
    "kind": "team_xg",
    "team": "Parma",
-   "detail": "Overview 0.83 ≠ Analytics 0.95"
-  },
-  {
-   "kind": "team_xg",
-   "team": "Udinese",
-   "detail": "Overview 1.17 ≠ Analytics 1.19"
+   "detail": "Overview 0.88 ≠ Analytics 0.95"
   },
   {
    "kind": "team_xg",
@@ -171,21 +101,6 @@
    "detail": "Overview 1.34 ≠ Analytics 1.31"
   },
   {
-   "kind": "season_log",
-   "team": "Alverca",
-   "detail": "Matheus Mendes 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Arouca",
-   "detail": "Ignacio De Arruabarrena 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Gil Vicente FC",
-   "detail": "Jonathan Buatu 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
-  },
-  {
    "kind": "team_xg",
    "team": "Benfica",
    "detail": "Overview 2.4 ≠ Analytics 2.32"
@@ -193,7 +108,7 @@
   {
    "kind": "team_xg",
    "team": "Marítimo",
-   "detail": "Overview 1.09 ≠ Analytics 1.0"
+   "detail": "Overview 1.13 ≠ Analytics 1.0"
   },
   {
    "kind": "team_xg",
@@ -201,34 +116,14 @@
    "detail": "Overview 1.03 ≠ Analytics 1.05"
   },
   {
-   "kind": "season_log",
-   "team": "Go Ahead Eagles",
-   "detail": "Joris Kramer 헤더 1440′ 0G 0A ≠ SEASON LOG 1432′ 0G 0A"
-  },
-  {
-   "kind": "team_xg",
-   "team": "PSV",
-   "detail": "Overview 2.53 ≠ Analytics 2.51"
-  },
-  {
    "kind": "team_xg",
    "team": "Ajax",
-   "detail": "Overview 2.21 ≠ Analytics 2.04"
+   "detail": "Overview 2.18 ≠ Analytics 2.04"
   },
   {
    "kind": "team_xg",
-   "team": "Willem II",
-   "detail": "Overview 1.02 ≠ Analytics 1.12"
-  },
-  {
-   "kind": "season_log",
-   "team": "Westerlo",
-   "detail": "Andreas Jungdal 헤더 1260′ 0G 0A ≠ SEASON LOG 1260′ 0G 1A"
-  },
-  {
-   "kind": "season_log",
-   "team": "Antwerp",
-   "detail": "Taishi Nozawa 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 1A"
+   "team": "ADO Den Haag",
+   "detail": "Overview 1.17 ≠ Analytics 1.11"
   },
   {
    "kind": "season_log",
@@ -236,14 +131,84 @@
    "detail": "Josué Kongolo 헤더 1260′ 2G 0A ≠ SEASON LOG 1170′ 2G 0A"
   },
   {
-   "kind": "season_log",
-   "team": "Lommel",
-   "detail": "Matthias Pieklak 헤더 1260′ 0G 0A ≠ SEASON LOG 1350′ 0G 0A"
+   "kind": "team_xg",
+   "team": "Union SG",
+   "detail": "Overview 1.95 ≠ Analytics 1.92"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Club Brugge",
+   "detail": "Overview 2.4 ≠ Analytics 2.56"
   },
   {
    "kind": "team_xg",
    "team": "La Louvière",
-   "detail": "Overview 1.23 ≠ Analytics 1.33"
+   "detail": "Overview 1.42 ≠ Analytics 1.33"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Kortrijk",
+   "detail": "Overview 1.14 ≠ Analytics 1.09"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Middlesbrough",
+   "detail": "Overview 1.68 ≠ Analytics 2.02"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Wolves",
+   "detail": "Overview 1.49 ≠ Analytics 1.8"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Burnley",
+   "detail": "Overview 1.06 ≠ Analytics 1.28"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Preston North End",
+   "detail": "Overview 1.07 ≠ Analytics 1.3"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Galatasaray",
+   "detail": "Overview 1.71 ≠ Analytics 2.11"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Beşiktaş",
+   "detail": "Overview 1.55 ≠ Analytics 1.89"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Gaziantep FK",
+   "detail": "Overview 0.9 ≠ Analytics 1.1"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Eyüpspor",
+   "detail": "Overview 0.65 ≠ Analytics 0.8"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Rapid Wien",
+   "detail": "Overview 2.23 ≠ Analytics 2.53"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Salzburg",
+   "detail": "Overview 2.12 ≠ Analytics 2.37"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Grazer AK",
+   "detail": "Overview 1.04 ≠ Analytics 1.19"
+  },
+  {
+   "kind": "team_xg",
+   "team": "Wolfsberger AC",
+   "detail": "Overview 0.87 ≠ Analytics 0.98"
   },
   {
    "kind": "season_log",
