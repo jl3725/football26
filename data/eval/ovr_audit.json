@@ -1,12 +1,12 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "model": "v3.18",
- "checked": 53730,
+ "checked": 53743,
  "mismatches": [],
  "leagues": {
   "EPL": {
    "teams": 20,
-   "checked": 3735,
+   "checked": 3752,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -14,7 +14,7 @@
   },
   "AustrianBundesliga": {
    "teams": 12,
-   "checked": 2599,
+   "checked": 2602,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -22,7 +22,7 @@
   },
   "BelgianProLeague": {
    "teams": 18,
-   "checked": 3483,
+   "checked": 3491,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -30,7 +30,7 @@
   },
   "Bundesliga": {
    "teams": 18,
-   "checked": 3428,
+   "checked": 3446,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -38,7 +38,7 @@
   },
   "Championship": {
    "teams": 24,
-   "checked": 5104,
+   "checked": 5125,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -46,7 +46,7 @@
   },
   "DanishSuperliga": {
    "teams": 12,
-   "checked": 2624,
+   "checked": 2631,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3538,
+   "checked": 3535,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3936,
+   "checked": 3942,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -70,25 +70,15 @@
   },
   "LigaPortugal": {
    "teams": 18,
-   "checked": 3610,
+   "checked": 3546,
    "mismatches": 0,
-   "changed": 1,
+   "changed": 0,
    "model_changed": 0,
-   "changes_top": [
-    {
-     "team": "Santa Clara",
-     "player": "Henrique Silva",
-     "from": 50,
-     "to": 52,
-     "d": 2,
-     "since": "2026-12-22",
-     "model_change": false
-    }
-   ]
+   "changes_top": []
   },
   "Ligue1": {
    "teams": 18,
-   "checked": 3448,
+   "checked": 3437,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -96,15 +86,25 @@
   },
   "MLS": {
    "teams": 30,
-   "checked": 7223,
+   "checked": 7226,
    "mismatches": 0,
-   "changed": 0,
+   "changed": 1,
    "model_changed": 0,
-   "changes_top": []
+   "changes_top": [
+    {
+     "team": "Orlando City",
+     "player": "Tiago Carvalho",
+     "from": 63,
+     "to": 59,
+     "d": -4,
+     "since": "2026-12-23",
+     "model_change": false
+    }
+   ]
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3931,
+   "checked": 3927,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -112,7 +112,7 @@
   },
   "SuperLig": {
    "teams": 18,
-   "checked": 3717,
+   "checked": 3725,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -120,7 +120,7 @@
   },
   "SwissSuperLeague": {
    "teams": 12,
-   "checked": 2794,
+   "checked": 2798,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
