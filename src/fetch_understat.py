@@ -24,6 +24,7 @@ from leagues import (
     register_soccerdata_custom_leagues,
 )
 
+from season_totals import season_counts  # noqa: E402
 from squads import canonical_squad  # noqa: E402  (소스별 클럽 표기 → 앱 표준)
 register_soccerdata_custom_leagues()
 
@@ -208,26 +209,6 @@ def read_understat_or_empty(fb: pd.DataFrame) -> pd.DataFrame:
             print(f"→ 마지막 받은 파일 {last.name}({len(d)}명)", end=" ", flush=True)
             return d.rename(columns={"squad": "team"})
     return empty
-
-
-US_LAG_MIN = 15      # Understat 출전 분이 FBref 보다 이만큼 넘게 적으면 한 경기 이상 늦은 것(추가 시간 차이는 이 안)
-
-
-def season_counts(m: pd.DataFrame) -> pd.DataFrame:
-    """시즌 총 골·도움 — Understat 합계는 FBref 만큼 최신일 때만. 늦으면 FBref 합계(fb_goals), 그 열이 없는 옛 표는
-    비PK골 추정과 Understat 합계 중 큰 값(누적은 줄지 않는다). 2026-11-02 Understat 가 멈춘 뒤 옛 합계를 7주 그대로 써서
-    홀란드 9골(실제 15)·득점 1위가 다른 선수로 나왔다. us_minutes·fb_goals·fb_assists 는 쓰고 지운다."""
-    out = m.copy()
-    mins = pd.to_numeric(out["minutes"], errors="coerce").fillna(0)
-    us = pd.to_numeric(out.get("us_minutes", pd.Series(np.nan, index=out.index)), errors="coerce")
-    fresh = us >= mins - US_LAG_MIN
-    for c, per90 in (("goals", "npg_per90"), ("assists", "ast_per90")):
-        u = pd.to_numeric(out[c], errors="coerce")
-        fb = pd.to_numeric(out.get(f"fb_{c}", pd.Series(np.nan, index=out.index)), errors="coerce")
-        est = (pd.to_numeric(out[per90], errors="coerce") * mins / 90).round()
-        late = fb.fillna(pd.concat([est, u], axis=1).max(axis=1))
-        out[c] = u.where(fresh & u.notna(), late).fillna(0).astype(int)
-    return out.drop(columns=[c for c in ("us_minutes", "fb_goals", "fb_assists") if c in out.columns])
 
 
 def main() -> int:

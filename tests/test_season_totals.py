@@ -99,14 +99,13 @@ def test_sofascore_xg_only_when_a_game_fresher_and_rescaled() -> None:
 
 
 def test_understat_goals_do_not_freeze_season_totals() -> None:
-    import fetch_understat as fu
     m = pd.DataFrame([
         {"player": "Fresh", "minutes": 900, "us_minutes": 895, "goals": 7, "assists": 2, "npg_per90": 0.6, "ast_per90": 0.2},
         {"player": "Haaland", "minutes": 1339, "us_minutes": 800, "goals": 9, "assists": 0, "npg_per90": 0.944, "ast_per90": 0.0},
         {"player": "NoUs", "minutes": 900, "us_minutes": None, "goals": None, "assists": None, "npg_per90": 0.3, "ast_per90": 0.1}])
-    out = fu.season_counts(m)
+    out = st.season_counts(m)
     assert list(out["goals"]) == [7, 14, 3] and list(out["assists"]) == [2, 0, 1] and "us_minutes" not in out.columns
-    out = fu.season_counts(m.assign(fb_goals=[8, 15, 5], fb_assists=[2, 1, 1]))
+    out = st.season_counts(m.assign(fb_goals=[8, 15, 5], fb_assists=[2, 1, 1]))
     assert list(out["goals"]) == [7, 15, 5] and list(out["assists"]) == [2, 1, 1] and "fb_goals" not in out.columns
 
 
