@@ -10,7 +10,7 @@ Arsenal,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,15/12/2026
 Arsenal,Mo Missanga,Left Winger,18,Oxford United,200000.0,,15/12/2026
 Arsenal,Zé Lucas,Defensive Midfield,18,Cruzeiro Esporte Clube,12000000.0,,15/12/2026
 Arsenal,Leon Scarlett,Left Winger,17,Queens Park Rangers,500000.0,,14/12/2026
-Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,37,13/12/2026
+Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,40,13/12/2026
 Arsenal,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,12/12/2026
 Arsenal,Abde Ezzalzouli,Left Winger,25,Real Betis Balompié,50000000.0,,11/12/2026
 Arsenal,Alisson,Right Winger,21,Shakhtar Donetsk,22000000.0,,09/12/2026
@@ -37,7 +37,6 @@ Aston Villa,Endrick,Centre-Forward,20,Real Madrid,40000000.0,,02/11/2026
 Aston Villa,Estéban Lepaul,Centre-Forward,26,Stade Rennais FC,45000000.0,,12/10/2026
 Aston Villa,Min-jae Kim,Centre-Back,30,FC Bayern Munich,18000000.0,,30/09/2026
 Aston Villa,Kevin Viveros,Centre-Forward,26,Club Athletico Paranaense,22000000.0,,29/09/2026
-Aston Villa,Mauro Coronel,Centre-Back,18,Club Nacional Asunción,3000000.0,,22/09/2026
 Bournemouth,Matej Deket,Centre-Forward,17,FK Borac Banja Luka,800000.0,,09/12/2026
 Bournemouth,Pietro Comuzzo,Centre-Back,21,Torino FC,18000000.0,,09/12/2026
 Bournemouth,Lewis Ferguson,Central Midfield,27,Bologna FC 1909,14000000.0,,03/12/2026
@@ -45,6 +44,7 @@ Bournemouth,Linus Gechter,Centre-Back,22,Hertha BSC,7000000.0,,02/12/2026
 Bournemouth,Kenneth Taylor,Central Midfield,24,SS Lazio,35000000.0,,22/11/2026
 Bournemouth,Ángel Díaz,Attacking Midfield,19,Wimborne Town FC,,,14/11/2026
 Bournemouth,Andrés Gómez,Left Winger,24,Clube de Regatas Vasco da Gama,15000000.0,,11/11/2026
+Brentford,Noam Sztejfman,Centre-Back,18,Maccabi Haifa,650000.0,,22/12/2026
 Brentford,Olwethu Makhanya,Centre-Back,22,Rangers FC,12000000.0,,09/12/2026
 Brentford,Oliver Provstgaard,Centre-Back,23,SS Lazio,35000000.0,,01/12/2026
 Brentford,Wiktor Nowak,Central Midfield,22,SK Slavia Prague,10000000.0,,28/11/2026
@@ -119,7 +119,7 @@ Everton,Alisson,Right Winger,21,Shakhtar Donetsk,22000000.0,,09/12/2026
 Everton,Destiny Udogie,Left-Back,24,Tottenham Hotspur,23000000.0,,07/12/2026
 Everton,José Manuel López,Centre-Forward,26,Sociedade Esportiva Palmeiras,32000000.0,,06/12/2026
 Everton,Paul Mendy,Centre-Forward,19,Cagliari Calcio,18000000.0,,26/11/2026
-Everton,Samuel Lino,Left Winger,26,CR Flamengo,28000000.0,,16/11/2026
+Everton,Samuel Lino,Left Winger,27,CR Flamengo,28000000.0,,16/11/2026
 Everton,Vitão,Centre-Back,18,Clube Atlético Mineiro,10000000.0,,12/11/2026
 Everton,Jack Rudoni,Attacking Midfield,25,Coventry City,25000000.0,,11/11/2026
 Everton,Andrés Gómez,Left Winger,24,Clube de Regatas Vasco da Gama,15000000.0,,11/11/2026
@@ -193,13 +193,14 @@ Manchester City,Alex Freeman,Right-Back,22,Villarreal CF,30000000.0,,02/11/2026
 Manchester City,Aleksey Batrakov,Attacking Midfield,21,Galatasaray,35000000.0,,01/11/2026
 Manchester City,Désiré Doué,Right Winger,21,Paris Saint-Germain,120000000.0,,30/10/2026
 Manchester City,Nicolò Tresoldi,Centre-Forward,22,Club Brugge KV,45000000.0,,28/10/2026
-Manchester City,Arda Güler,Attacking Midfield,21,Real Madrid,120000000.0,19,16/10/2026
+Manchester City,Arda Güler,Attacking Midfield,21,Real Madrid,120000000.0,28,16/10/2026
 Manchester City,Mathis Albert,Left Winger,17,Borussia Dortmund,8000000.0,,16/10/2026
 Manchester City,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,14/10/2026
 Manchester City,Jules Koundé,Right-Back,28,FC Barcelona,50000000.0,,06/10/2026
 Manchester City,Niko Ilicevic,Attacking Midfield,16,Eintracht Frankfurt,10000000.0,,06/10/2026
+Manchester Utd,Éder Militão,Centre-Back,28,Real Madrid,14000000.0,,22/12/2026
 Manchester Utd,Gregor Kobel,Goalkeeper,29,Borussia Dortmund,40000000.0,,21/12/2026
-Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,60000000.0,58,21/12/2026
+Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,60000000.0,57,21/12/2026
 Manchester Utd,Renato Veiga,Centre-Back,23,Villarreal CF,35000000.0,,20/12/2026
 Manchester Utd,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,20/12/2026
 Manchester Utd,Mohamed Simakan,Centre-Back,26,Al-Nassr FC,20000000.0,,20/12/2026
@@ -222,7 +223,6 @@ Manchester Utd,Archie Brown,Left-Back,24,Fenerbahce,22000000.0,,07/12/2026
 Manchester Utd,Roberto Fernández,Centre-Forward,24,RCD Espanyol Barcelona,30000000.0,,02/12/2026
 Manchester Utd,Malik Tillman,Attacking Midfield,24,Bayer 04 Leverkusen,30000000.0,53,02/12/2026
 Manchester Utd,Oliver Provstgaard,Centre-Back,23,SS Lazio,35000000.0,,01/12/2026
-Manchester Utd,Richarlison,Centre-Forward,29,Tottenham Hotspur,10000000.0,,01/12/2026
 Newcastle United,Anis Hadj Moussa,Right Winger,24,Feyenoord Rotterdam,32000000.0,,21/12/2026
 Newcastle United,John Stones,Centre-Back,32,Inter Milan,7000000.0,,21/12/2026
 Newcastle United,Maxi Araújo,Left-Back,26,Sporting CP,40000000.0,,19/12/2026
