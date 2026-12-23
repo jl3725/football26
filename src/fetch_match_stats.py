@@ -130,6 +130,8 @@ def _attach_understat(df: pd.DataFrame, league: str) -> pd.DataFrame:
             if v:
                 for c, x in zip(cols, v):
                     df.at[i, c] = round(float(x), 3) if x is not None and x == x else None
+                if "xg_src" in df.columns:     # Sofascore 로 채웠던 줄도 Understat 가 돌아오면 Understat 값·표시로
+                    df.at[i, "xg_src"] = "understat"
                 hit += 1
                 break
     print(f"  · Understat xG 연결 {hit}/{int(df['comp_code'].astype(str).str.endswith('.1').sum())} 리그 경기", flush=True)

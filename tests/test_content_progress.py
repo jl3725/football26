@@ -29,6 +29,20 @@ def test_progress_flags_stale_table_and_missing_team() -> None:
 
 
 
+def test_progress_flags_stalled_match_xg_and_rows() -> None:
+    """경기별 xG 가 멈춤(줄은 있는데 xG 빈칸) · 경기 기록 줄 자체가 멈춤 — 2026-12-21 FotMob·Understat 가 함께 멈춘 3주를
+    'xG 0 팀' 점검은 정상으로 넘겼다. 컵 줄은 리그 경기 수에 안 센다."""
+    sch = pd.DataFrame([{"comp_code": "eng.1", "status": "completed", "squad": s} for s in ("A", "B", "C") for _ in range(9)])
+    ms = pd.DataFrame([{"comp_code": "eng.1", "squad": s, "event_id": f"{s}{i}", "xg": 1.0 if i < 5 else None}
+                       for s in ("A", "B", "C") for i in range(9)]
+                      + [{"comp_code": "eng.fa", "squad": "A", "event_id": "cup", "xg": 1.0}])
+    got = {(x["table"], x["label"], x["kind"]) for x in cp.check_league("EPL", _read({"schedule_full": sch, "match_stats": ms}))}
+    assert got == {("match_stats", "경기별 xG", "stale")}                       # 줄은 다 있음 — xG 만 4경기 늦음
+    rows_stalled = ms[ms["event_id"].str[1:].isin(["0", "1", "2", "3", "4", "5"])]
+    got = {x["label"] for x in cp.check_league("EPL", _read({"schedule_full": sch, "match_stats": rows_stalled}))}
+    assert got == {"경기 기록(분석 탭)", "경기별 xG"}
+
+
 def test_progress_skips_tables_filled_by_fallback() -> None:
     """원천 중단 + 대체 원천(Understat 점검 중 → FotMob xG)인 표는 늦어도 알리지 않는다(2026-11-23)."""
     sch = pd.DataFrame([{"comp_code": "eng.1", "status": "completed", "squad": s} for s in ("A", "B", "C") for _ in range(9)])

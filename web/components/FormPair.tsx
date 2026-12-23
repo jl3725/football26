@@ -38,7 +38,8 @@ export function RecentStrip({ matches }: { matches: RecentMatch[] }) {
     <div className="rs5" role="list" aria-label="최근 경기 평점">
       {xs.map((m, i) => {
         const mn = ssMeaning(fmToSs(m.rating));
-        const comp = isLeagueCode(m.comp_code) ? "" : (compEn(m.comp_code) || m.comp_code);
+        // 우리 표에 없는 컵(sofa.326 …)은 원천 대회 이름(Sofascore 표기) — 코드가 그대로 보이던 것(2026-12-22)
+        const comp = isLeagueCode(m.comp_code) ? "" : (compEn(m.comp_code) || m.comp_name?.toUpperCase() || m.comp_code);
         const opp = m.opponent.length > 11 ? m.opponent.split(" ")[0] : m.opponent;
         return (
           <div className={`rs5-i${i === xs.length - 1 ? " last" : ""}`} role="listitem" key={m.date + m.opponent}

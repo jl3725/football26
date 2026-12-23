@@ -1,0 +1,439 @@
+match_id,date,comp_code,comp_name,squad,opponent,home_away,gf,ga,xg,xga,poss,opp_poss,shots,opp_shots,sot,opp_sot,corners,opp_corners,fouls,opp_fouls,saves,opp_saves,tackles,opp_tackles,interceptions,opp_interceptions,offsides,opp_offsides,blocked,opp_blocked,pass_pct,opp_pass_pct,goal_min_for,goal_min_against,red_for,red_against,detail
+16421047,2026-08-15,esp.1,LaLiga,Alavés,Getafe,home,3,0,1.935,0.242,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421047,2026-08-15,esp.1,LaLiga,Getafe,Alavés,away,0,3,0.242,1.935,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421052,2026-08-15,esp.1,LaLiga,Rayo Vallecano,Sevilla,away,1,2,1.892,2.189,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421052,2026-08-15,esp.1,LaLiga,Sevilla,Rayo Vallecano,home,2,1,2.189,1.892,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421053,2026-08-16,esp.1,LaLiga,Espanyol,Levante,home,3,0,1.473,0.187,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421053,2026-08-16,esp.1,LaLiga,Levante,Espanyol,away,0,3,0.187,1.473,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421061,2026-08-16,esp.1,LaLiga,Racing Santander,Villarreal,home,2,2,1.867,0.666,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421061,2026-08-16,esp.1,LaLiga,Villarreal,Racing Santander,away,2,2,0.666,1.867,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421050,2026-08-17,esp.1,LaLiga,Deportivo A Coruña,Elche,home,1,1,0.336,1.264,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421050,2026-08-17,esp.1,LaLiga,Elche,Deportivo A Coruña,away,1,1,1.264,0.336,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421055,2026-08-19,esp.1,LaLiga,Atlético Madrid,Málaga,home,2,0,0.93,0.147,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421055,2026-08-19,esp.1,LaLiga,Málaga,Atlético Madrid,away,0,2,0.147,0.93,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416292,2026-08-20,esp.1,LaLiga,Alavés,Rayo Vallecano,away,1,1,1.995,0.421,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16708810,2026-08-20,uefa.europa.conf_qual,UEFA Conference League,Getafe,FK Partizan,home,3,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416292,2026-08-20,esp.1,LaLiga,Rayo Vallecano,Alavés,home,1,1,0.421,1.995,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416293,2026-08-21,esp.1,LaLiga,Real Betis,Real Sociedad,home,1,0,1.238,1.361,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416293,2026-08-21,esp.1,LaLiga,Real Sociedad,Real Betis,away,0,1,1.361,1.238,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416301,2026-08-22,esp.1,LaLiga,Athletic Club,Sevilla,home,1,3,1.37,1.259,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416298,2026-08-22,esp.1,LaLiga,Celta Vigo,Valencia,away,0,0,0.621,0.699,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416306,2026-08-22,esp.1,LaLiga,Espanyol,Real Madrid,home,1,2,1.055,2.772,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416306,2026-08-22,esp.1,LaLiga,Real Madrid,Espanyol,away,2,1,2.772,1.055,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416301,2026-08-22,esp.1,LaLiga,Sevilla,Athletic Club,away,3,1,1.259,1.37,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416298,2026-08-22,esp.1,LaLiga,Valencia,Celta Vigo,home,0,0,0.699,0.621,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416302,2026-08-23,esp.1,LaLiga,Atlético Madrid,Villarreal,home,2,2,0.779,3.6,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416311,2026-08-23,esp.1,LaLiga,Barcelona,Elche,away,5,0,4.381,0.704,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416311,2026-08-23,esp.1,LaLiga,Elche,Barcelona,home,0,5,0.704,4.381,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416300,2026-08-23,esp.1,LaLiga,Getafe,Racing Santander,home,1,0,1.243,1.308,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416300,2026-08-23,esp.1,LaLiga,Racing Santander,Getafe,away,0,1,1.308,1.243,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416302,2026-08-23,esp.1,LaLiga,Villarreal,Atlético Madrid,away,2,2,3.6,0.779,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416307,2026-08-24,esp.1,LaLiga,Deportivo A Coruña,Málaga,away,1,1,1.122,1.949,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416296,2026-08-24,esp.1,LaLiga,Levante,Osasuna,away,0,0,1.288,0.701,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416307,2026-08-24,esp.1,LaLiga,Málaga,Deportivo A Coruña,home,1,1,1.949,1.122,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416296,2026-08-24,esp.1,LaLiga,Osasuna,Levante,home,0,0,0.701,1.288,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421049,2026-08-25,esp.1,LaLiga,Real Betis,Valencia,away,1,0,0.706,1.123,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421049,2026-08-25,esp.1,LaLiga,Valencia,Real Betis,home,0,1,1.123,0.706,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421051,2026-08-26,esp.1,LaLiga,Real Madrid,Real Sociedad,home,4,1,3.184,0.654,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421051,2026-08-26,esp.1,LaLiga,Real Sociedad,Real Madrid,away,1,4,0.654,3.184,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421059,2026-08-27,esp.1,LaLiga,Athletic Club,Barcelona,away,0,2,0.253,4.239,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421059,2026-08-27,esp.1,LaLiga,Barcelona,Athletic Club,home,2,0,4.239,0.253,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16815992,2026-08-27,esp.1,LaLiga,Celta Vigo,Osasuna,home,1,2,0.14,2.603,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16717101,2026-08-27,uefa.europa.conf_qual,UEFA Conference League,Getafe,FK Partizan,away,1,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16815992,2026-08-27,esp.1,LaLiga,Osasuna,Celta Vigo,away,2,1,2.603,0.14,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416290,2026-08-28,esp.1,LaLiga,Alavés,Villarreal,home,1,0,0.727,1.742,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416304,2026-08-28,esp.1,LaLiga,Elche,Racing Santander,away,2,3,1.034,1.721,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416304,2026-08-28,esp.1,LaLiga,Racing Santander,Elche,home,3,2,1.721,1.034,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416290,2026-08-28,esp.1,LaLiga,Villarreal,Alavés,away,0,1,1.742,0.727,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416316,2026-08-29,esp.1,LaLiga,Atlético Madrid,Sevilla,away,3,1,0.928,0.897,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416310,2026-08-29,esp.1,LaLiga,Espanyol,Real Sociedad,away,1,2,0.768,1.945,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416309,2026-08-29,esp.1,LaLiga,Levante,Real Betis,home,5,2,3.134,1.915,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416309,2026-08-29,esp.1,LaLiga,Real Betis,Levante,away,2,5,1.915,3.134,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416310,2026-08-29,esp.1,LaLiga,Real Sociedad,Espanyol,home,2,1,1.945,0.768,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416316,2026-08-29,esp.1,LaLiga,Sevilla,Atlético Madrid,home,1,3,0.897,0.928,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416308,2026-08-30,esp.1,LaLiga,Athletic Club,Celta Vigo,away,2,0,2.781,0.745,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416308,2026-08-30,esp.1,LaLiga,Celta Vigo,Athletic Club,home,0,2,0.745,2.781,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416291,2026-08-30,esp.1,LaLiga,Deportivo A Coruña,Valencia,home,3,1,1.422,1.4,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416312,2026-08-30,esp.1,LaLiga,Málaga,Real Madrid,away,0,4,0.707,2.648,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416312,2026-08-30,esp.1,LaLiga,Real Madrid,Málaga,home,4,0,2.648,0.707,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416291,2026-08-30,esp.1,LaLiga,Valencia,Deportivo A Coruña,away,1,3,1.4,1.422,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416295,2026-08-31,esp.1,LaLiga,Barcelona,Rayo Vallecano,home,5,2,3.039,1.22,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416314,2026-08-31,esp.1,LaLiga,Getafe,Osasuna,away,0,1,0.716,1.68,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416314,2026-08-31,esp.1,LaLiga,Osasuna,Getafe,home,1,0,1.68,0.716,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416295,2026-08-31,esp.1,LaLiga,Rayo Vallecano,Barcelona,away,2,5,1.22,3.039,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416340,2026-09-03,esp.1,LaLiga,Celta Vigo,Real Sociedad,away,0,0,0.426,1.12,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416340,2026-09-03,esp.1,LaLiga,Real Sociedad,Celta Vigo,home,0,0,1.12,0.426,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416315,2026-09-04,esp.1,LaLiga,Real Betis,Real Madrid,home,1,0,0.953,3.464,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416315,2026-09-04,esp.1,LaLiga,Real Madrid,Real Betis,away,0,1,3.464,0.953,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416317,2026-09-05,esp.1,LaLiga,Athletic Club,Atlético Madrid,home,3,0,1.41,1.024,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416317,2026-09-05,esp.1,LaLiga,Atlético Madrid,Athletic Club,away,0,3,1.024,1.41,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416324,2026-09-05,esp.1,LaLiga,Deportivo A Coruña,Villarreal,away,3,2,0.832,1.197,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416321,2026-09-05,esp.1,LaLiga,Racing Santander,Rayo Vallecano,away,2,3,0.477,1.607,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416321,2026-09-05,esp.1,LaLiga,Rayo Vallecano,Racing Santander,home,3,2,1.607,0.477,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416324,2026-09-05,esp.1,LaLiga,Villarreal,Deportivo A Coruña,home,2,3,1.197,0.832,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416318,2026-09-06,esp.1,LaLiga,Alavés,Osasuna,home,5,2,1.196,1.637,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416325,2026-09-06,esp.1,LaLiga,Barcelona,Valencia,away,5,0,4.082,0.66,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416323,2026-09-06,esp.1,LaLiga,Espanyol,Sevilla,home,1,1,1.228,0.53,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416320,2026-09-06,esp.1,LaLiga,Levante,Málaga,away,0,0,0.98,1.586,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416320,2026-09-06,esp.1,LaLiga,Málaga,Levante,home,0,0,1.586,0.98,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416318,2026-09-06,esp.1,LaLiga,Osasuna,Alavés,away,2,5,1.637,1.196,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416323,2026-09-06,esp.1,LaLiga,Sevilla,Espanyol,away,1,1,0.53,1.228,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416325,2026-09-06,esp.1,LaLiga,Valencia,Barcelona,home,0,5,0.66,4.082,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416348,2026-09-07,esp.1,LaLiga,Celta Vigo,Getafe,away,1,1,1.026,0.645,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416319,2026-09-07,esp.1,LaLiga,Elche,Real Sociedad,home,2,3,2.388,0.575,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416348,2026-09-07,esp.1,LaLiga,Getafe,Celta Vigo,home,1,1,0.645,1.026,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416319,2026-09-07,esp.1,LaLiga,Real Sociedad,Elche,away,3,2,0.575,2.388,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938991,2026-09-08,uefa.champions,UEFA Champions League,Real Betis,LOSC Lille,away,3,2,1.804,0.833,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938768,2026-09-08,uefa.champions,UEFA Champions League,Real Madrid,Inter,home,2,1,3.534,1.827,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938848,2026-09-08,uefa.champions,UEFA Champions League,Villarreal,Borussia Dortmund,away,2,3,1.457,2.829,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938798,2026-09-09,uefa.champions,UEFA Champions League,Atlético Madrid,Liverpool FC,away,1,2,0.911,1.617,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938784,2026-09-09,uefa.champions,UEFA Champions League,Barcelona,Feyenoord,home,5,1,2.103,0.527,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416330,2026-09-11,esp.1,LaLiga,Sevilla,Valencia,home,1,0,0.936,0.102,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416330,2026-09-11,esp.1,LaLiga,Valencia,Sevilla,away,0,1,0.102,0.936,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416328,2026-09-12,esp.1,LaLiga,Alavés,Racing Santander,away,1,2,2.296,2.012,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416322,2026-09-12,esp.1,LaLiga,Athletic Club,Elche,home,1,1,1.605,0.842,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416322,2026-09-12,esp.1,LaLiga,Elche,Athletic Club,away,1,1,0.842,1.605,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416327,2026-09-12,esp.1,LaLiga,Espanyol,Osasuna,away,2,0,1.434,1.046,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416327,2026-09-12,esp.1,LaLiga,Osasuna,Espanyol,home,0,2,1.046,1.434,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416328,2026-09-12,esp.1,LaLiga,Racing Santander,Alavés,home,2,1,2.012,2.296,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416331,2026-09-12,esp.1,LaLiga,Rayo Vallecano,Real Madrid,away,1,4,1.212,2.616,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416331,2026-09-12,esp.1,LaLiga,Real Madrid,Rayo Vallecano,home,4,1,2.616,1.212,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416332,2026-09-13,esp.1,LaLiga,Atlético Madrid,Real Sociedad,away,3,0,2.05,0.268,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416329,2026-09-13,esp.1,LaLiga,Barcelona,Levante,away,4,2,2.583,2.416,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416347,2026-09-13,esp.1,LaLiga,Celta Vigo,Málaga,home,1,1,1.901,0.426,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416326,2026-09-13,esp.1,LaLiga,Deportivo A Coruña,Getafe,away,1,1,0.866,0.777,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416326,2026-09-13,esp.1,LaLiga,Getafe,Deportivo A Coruña,home,1,1,0.777,0.866,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416329,2026-09-13,esp.1,LaLiga,Levante,Barcelona,home,2,4,2.416,2.583,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416347,2026-09-13,esp.1,LaLiga,Málaga,Celta Vigo,away,1,1,0.426,1.901,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416332,2026-09-13,esp.1,LaLiga,Real Sociedad,Atlético Madrid,home,0,3,0.268,2.05,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416333,2026-09-14,esp.1,LaLiga,Real Betis,Villarreal,away,2,1,3.799,1.987,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416333,2026-09-14,esp.1,LaLiga,Villarreal,Real Betis,home,1,2,1.987,3.799,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416334,2026-09-15,esp.1,LaLiga,Alavés,Valencia,home,0,1,1.046,0.793,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416342,2026-09-15,esp.1,LaLiga,Elche,Real Madrid,home,2,3,0.785,3.722,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416345,2026-09-15,esp.1,LaLiga,Espanyol,Rayo Vallecano,away,1,2,1.654,1.705,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416345,2026-09-15,esp.1,LaLiga,Rayo Vallecano,Espanyol,home,2,1,1.705,1.654,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416342,2026-09-15,esp.1,LaLiga,Real Madrid,Elche,away,3,2,3.722,0.785,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416334,2026-09-15,esp.1,LaLiga,Valencia,Alavés,away,1,0,0.793,1.046,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416335,2026-09-16,esp.1,LaLiga,Atlético Madrid,Osasuna,home,4,0,3.981,0.475,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416346,2026-09-16,esp.1,LaLiga,Barcelona,Racing Santander,home,7,2,6.743,1.981,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945042,2026-09-16,uefa.europa,UEFA Europa League,Celta Vigo,Omonia Nicosia,away,0,1,1.458,0.297,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416343,2026-09-16,esp.1,LaLiga,Deportivo A Coruña,Sevilla,home,0,1,0.142,0.742,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416335,2026-09-16,esp.1,LaLiga,Osasuna,Atlético Madrid,away,0,4,0.475,3.981,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416346,2026-09-16,esp.1,LaLiga,Racing Santander,Barcelona,away,2,7,1.981,6.743,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416343,2026-09-16,esp.1,LaLiga,Sevilla,Deportivo A Coruña,away,1,0,0.742,0.142,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416336,2026-09-17,esp.1,LaLiga,Getafe,Real Betis,away,0,1,0.289,1.892,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416338,2026-09-17,esp.1,LaLiga,Málaga,Villarreal,home,1,3,0.568,3.205,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416336,2026-09-17,esp.1,LaLiga,Real Betis,Getafe,home,1,0,1.892,0.289,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16944484,2026-09-17,uefa.europa,UEFA Europa League,Real Sociedad,Bournemouth,home,1,2,1.386,0.741,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416338,2026-09-17,esp.1,LaLiga,Villarreal,Málaga,away,3,1,3.205,0.568,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416299,2026-09-18,esp.1,LaLiga,Elche,Espanyol,away,3,1,1.607,1.049,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416299,2026-09-18,esp.1,LaLiga,Espanyol,Elche,home,1,3,1.049,1.607,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416337,2026-09-19,esp.1,LaLiga,Alavés,Athletic Club,away,0,0,0.046,1.617,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416337,2026-09-19,esp.1,LaLiga,Athletic Club,Alavés,home,0,0,1.617,0.046,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416349,2026-09-19,esp.1,LaLiga,Barcelona,Sevilla,away,3,1,3.479,0.397,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416344,2026-09-19,esp.1,LaLiga,Celta Vigo,Racing Santander,home,5,0,2.139,0.751,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416305,2026-09-19,esp.1,LaLiga,Osasuna,Rayo Vallecano,home,1,1,0.529,1.007,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416344,2026-09-19,esp.1,LaLiga,Racing Santander,Celta Vigo,away,0,5,0.751,2.139,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416305,2026-09-19,esp.1,LaLiga,Rayo Vallecano,Osasuna,away,1,1,1.007,0.529,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416349,2026-09-19,esp.1,LaLiga,Sevilla,Barcelona,home,1,3,0.397,3.479,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416339,2026-09-20,esp.1,LaLiga,Atlético Madrid,Real Madrid,home,2,1,2.362,0.297,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416313,2026-09-20,esp.1,LaLiga,Deportivo A Coruña,Real Betis,home,1,1,2.094,0.812,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416303,2026-09-20,esp.1,LaLiga,Getafe,Málaga,home,1,0,0.954,0.517,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416294,2026-09-20,esp.1,LaLiga,Levante,Villarreal,away,1,3,0.455,4.268,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416303,2026-09-20,esp.1,LaLiga,Málaga,Getafe,away,0,1,0.517,0.954,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416313,2026-09-20,esp.1,LaLiga,Real Betis,Deportivo A Coruña,away,1,1,0.812,2.094,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416339,2026-09-20,esp.1,LaLiga,Real Madrid,Atlético Madrid,away,1,2,0.297,2.362,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416297,2026-09-20,esp.1,LaLiga,Real Sociedad,Valencia,away,3,2,2.737,1.587,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416297,2026-09-20,esp.1,LaLiga,Valencia,Real Sociedad,home,2,3,1.587,2.737,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16416294,2026-09-20,esp.1,LaLiga,Villarreal,Levante,home,3,1,4.268,0.455,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421062,2026-10-09,esp.1,LaLiga,Espanyol,Málaga,away,1,1,1.109,0.689,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421062,2026-10-09,esp.1,LaLiga,Málaga,Espanyol,home,1,1,0.689,1.109,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421056,2026-10-10,esp.1,LaLiga,Alavés,Atlético Madrid,home,1,2,1.3,2.051,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421056,2026-10-10,esp.1,LaLiga,Atlético Madrid,Alavés,away,2,1,2.051,1.3,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421060,2026-10-10,esp.1,LaLiga,Barcelona,Getafe,home,3,0,1.932,0.139,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421060,2026-10-10,esp.1,LaLiga,Getafe,Barcelona,away,0,3,0.139,1.932,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421066,2026-10-10,esp.1,LaLiga,Real Madrid,Villarreal,home,1,0,1.43,0.594,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421066,2026-10-10,esp.1,LaLiga,Villarreal,Real Madrid,away,0,1,0.594,1.43,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421058,2026-10-11,esp.1,LaLiga,Celta Vigo,Elche,away,0,0,0.465,0.776,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421067,2026-10-11,esp.1,LaLiga,Deportivo A Coruña,Real Sociedad,away,2,3,2.126,1.436,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421058,2026-10-11,esp.1,LaLiga,Elche,Celta Vigo,home,0,0,0.776,0.465,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421054,2026-10-11,esp.1,LaLiga,Osasuna,Real Betis,away,2,5,1.942,2.889,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421064,2026-10-11,esp.1,LaLiga,Racing Santander,Valencia,home,2,2,1.293,1.796,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421054,2026-10-11,esp.1,LaLiga,Real Betis,Osasuna,home,5,2,2.889,1.942,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421067,2026-10-11,esp.1,LaLiga,Real Sociedad,Deportivo A Coruña,home,3,2,1.436,2.126,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421064,2026-10-11,esp.1,LaLiga,Valencia,Racing Santander,away,2,2,1.796,1.293,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421063,2026-10-12,esp.1,LaLiga,Levante,Sevilla,home,3,3,1.978,2.203,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421063,2026-10-12,esp.1,LaLiga,Sevilla,Levante,away,3,3,2.203,1.978,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938789,2026-10-13,uefa.champions,UEFA Champions League,Atlético Madrid,Manchester United,home,2,0,1.791,0.983,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938979,2026-10-13,uefa.champions,UEFA Champions League,Barcelona,Galatasaray,away,4,1,2.728,0.422,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938924,2026-10-13,uefa.champions,UEFA Champions League,Villarreal,SSC Napoli,home,3,1,1.243,1.7,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938869,2026-10-14,uefa.champions,UEFA Champions League,Real Betis,FC Porto,home,3,2,1.685,0.966,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938872,2026-10-14,uefa.champions,UEFA Champions League,Real Madrid,AS Roma,away,4,3,1.449,1.408,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945044,2026-10-15,uefa.europa,UEFA Europa League,Celta Vigo,Juventus,home,1,2,0.998,1.893,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945682,2026-10-15,uefa.europa.conf,UEFA Conference League,Getafe,Universitatea Craiova,away,1,1,1.504,0.849,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16944960,2026-10-15,uefa.europa,UEFA Europa League,Real Sociedad,Royale Union Saint-Gilloise,away,1,1,0.702,1.838,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421070,2026-10-16,esp.1,LaLiga,Deportivo A Coruña,Levante,home,1,1,1.082,0.79,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421070,2026-10-16,esp.1,LaLiga,Levante,Deportivo A Coruña,away,1,1,0.79,1.082,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421074,2026-10-17,esp.1,LaLiga,Athletic Club,Valencia,away,0,0,0.589,1.412,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421071,2026-10-17,esp.1,LaLiga,Atlético Madrid,Espanyol,away,1,0,1.473,0.527,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421068,2026-10-17,esp.1,LaLiga,Barcelona,Real Betis,away,5,2,3.11,1.237,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421076,2026-10-17,esp.1,LaLiga,Elche,Villarreal,away,0,0,0.302,2.385,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421071,2026-10-17,esp.1,LaLiga,Espanyol,Atlético Madrid,home,0,1,0.527,1.473,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421068,2026-10-17,esp.1,LaLiga,Real Betis,Barcelona,home,2,5,1.237,3.11,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421074,2026-10-17,esp.1,LaLiga,Valencia,Athletic Club,home,0,0,1.412,0.589,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421076,2026-10-17,esp.1,LaLiga,Villarreal,Elche,home,0,0,2.385,0.302,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421069,2026-10-18,esp.1,LaLiga,Alavés,Celta Vigo,away,1,2,1.059,0.966,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421069,2026-10-18,esp.1,LaLiga,Celta Vigo,Alavés,home,2,1,0.966,1.059,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421073,2026-10-18,esp.1,LaLiga,Málaga,Real Sociedad,home,2,5,1.244,2.443,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421078,2026-10-18,esp.1,LaLiga,Osasuna,Racing Santander,home,2,0,3.673,0.279,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421078,2026-10-18,esp.1,LaLiga,Racing Santander,Osasuna,away,0,2,0.279,3.673,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421075,2026-10-18,esp.1,LaLiga,Real Madrid,Sevilla,home,4,1,2.278,0.752,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421073,2026-10-18,esp.1,LaLiga,Real Sociedad,Málaga,away,5,2,2.443,1.244,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421075,2026-10-18,esp.1,LaLiga,Sevilla,Real Madrid,away,1,4,0.752,2.278,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421072,2026-10-19,esp.1,LaLiga,Getafe,Rayo Vallecano,home,1,1,0.574,2.249,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421072,2026-10-19,esp.1,LaLiga,Rayo Vallecano,Getafe,away,1,1,2.249,0.574,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16939025,2026-10-20,uefa.champions,UEFA Champions League,Atlético Madrid,VfB Stuttgart,away,1,1,0.896,1.591,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938793,2026-10-20,uefa.champions,UEFA Champions League,Barcelona,Paris Saint-Germain,away,2,4,2.228,3.7,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938800,2026-10-20,uefa.champions,UEFA Champions League,Villarreal,Liverpool FC,away,3,4,1.608,2.367,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17122851,2026-10-21,esp.1,LaLiga,Athletic Club,Levante,away,1,3,2.039,2.081,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17122851,2026-10-21,esp.1,LaLiga,Levante,Athletic Club,home,3,1,2.081,2.039,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938870,2026-10-21,uefa.champions,UEFA Champions League,Real Betis,Feyenoord,home,1,0,2.136,0.776,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938770,2026-10-21,uefa.champions,UEFA Champions League,Real Madrid,RB Leipzig,home,4,1,3.534,1.495,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945010,2026-10-22,uefa.europa,UEFA Europa League,Celta Vigo,Celtic,away,2,1,1.305,0.482,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945652,2026-10-22,uefa.europa.conf,UEFA Conference League,Getafe,FC Lugano,home,2,5,2.831,2.142,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945562,2026-10-22,uefa.europa,UEFA Europa League,Real Sociedad,Lillestrøm SK,away,6,0,2.436,2.246,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421077,2026-10-23,esp.1,LaLiga,Alavés,Málaga,home,1,1,1.526,0.472,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421077,2026-10-23,esp.1,LaLiga,Málaga,Alavés,away,1,1,0.472,1.526,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421082,2026-10-24,esp.1,LaLiga,Atlético Madrid,Deportivo A Coruña,home,1,0,1.411,1.684,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421082,2026-10-24,esp.1,LaLiga,Deportivo A Coruña,Atlético Madrid,away,0,1,1.684,1.411,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421084,2026-10-24,esp.1,LaLiga,Elche,Rayo Vallecano,away,3,0,2.522,1.519,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421083,2026-10-24,esp.1,LaLiga,Espanyol,Racing Santander,away,1,2,0.518,2.273,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421083,2026-10-24,esp.1,LaLiga,Racing Santander,Espanyol,home,2,1,2.273,0.518,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421084,2026-10-24,esp.1,LaLiga,Rayo Vallecano,Elche,home,0,3,1.519,2.522,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421089,2026-10-24,esp.1,LaLiga,Valencia,Villarreal,home,1,2,1.13,1.498,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421089,2026-10-24,esp.1,LaLiga,Villarreal,Valencia,away,2,1,1.498,1.13,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421081,2026-10-25,esp.1,LaLiga,Athletic Club,Getafe,home,4,0,0.719,0.428,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421080,2026-10-25,esp.1,LaLiga,Barcelona,Real Madrid,home,1,2,1.191,1.943,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421079,2026-10-25,esp.1,LaLiga,Celta Vigo,Real Betis,home,0,0,0.755,1.151,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421081,2026-10-25,esp.1,LaLiga,Getafe,Athletic Club,away,0,4,0.428,0.719,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421086,2026-10-25,esp.1,LaLiga,Levante,Real Sociedad,away,1,2,0.479,2.222,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421079,2026-10-25,esp.1,LaLiga,Real Betis,Celta Vigo,away,0,0,1.151,0.755,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421080,2026-10-25,esp.1,LaLiga,Real Madrid,Barcelona,away,2,1,1.943,1.191,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421086,2026-10-25,esp.1,LaLiga,Real Sociedad,Levante,home,2,1,2.222,0.479,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421085,2026-10-26,esp.1,LaLiga,Osasuna,Sevilla,away,0,2,0.615,1.176,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421085,2026-10-26,esp.1,LaLiga,Sevilla,Osasuna,home,2,0,1.176,0.615,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259804,2026-10-27,esp.copa_del_rey,Copa del Rey,Elche,UD Pinatar,away,3,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259792,2026-10-27,esp.copa_del_rey,Copa del Rey,Espanyol,Sestao River,away,3,4,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259811,2026-10-27,esp.copa_del_rey,Copa del Rey,Málaga,Sporting de Alcázar CF,away,3,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259794,2026-10-27,esp.copa_del_rey,Copa del Rey,Rayo Vallecano,Recreativo de Huelva,away,3,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259803,2026-10-27,esp.copa_del_rey,Copa del Rey,Villarreal,CD Manacor,away,5,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17324748,2026-10-29,esp.copa_del_rey,Copa del Rey,Athletic Club,AE Prat,away,6,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259844,2026-10-29,esp.copa_del_rey,Copa del Rey,Deportivo A Coruña,Auriense Cented Academy,away,3,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259822,2026-10-29,esp.copa_del_rey,Copa del Rey,Getafe,UB Lebrijana,away,3,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259824,2026-10-29,esp.copa_del_rey,Copa del Rey,Osasuna,Atlético Calatayud,away,6,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17259846,2026-10-29,esp.copa_del_rey,Copa del Rey,Racing Santander,Ribadesella CF,away,2,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17324747,2026-10-29,esp.copa_del_rey,Copa del Rey,Sevilla,Sporting Hortaleza,away,3,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421099,2026-10-30,esp.1,LaLiga,Espanyol,Villarreal,away,1,0,0.218,0.884,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421099,2026-10-30,esp.1,LaLiga,Villarreal,Espanyol,home,0,1,0.884,0.218,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421091,2026-10-31,esp.1,LaLiga,Alavés,Barcelona,away,1,6,0.761,3.255,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421096,2026-10-31,esp.1,LaLiga,Atlético Madrid,Levante,away,2,0,0.698,1.404,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421091,2026-10-31,esp.1,LaLiga,Barcelona,Alavés,home,6,1,3.255,0.761,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421100,2026-10-31,esp.1,LaLiga,Celta Vigo,Rayo Vallecano,away,0,3,1.391,1.091,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421096,2026-10-31,esp.1,LaLiga,Levante,Atlético Madrid,home,0,2,1.404,0.698,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421087,2026-10-31,esp.1,LaLiga,Málaga,Real Betis,away,1,2,1.157,1.801,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421100,2026-10-31,esp.1,LaLiga,Rayo Vallecano,Celta Vigo,home,3,0,1.091,1.391,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421087,2026-10-31,esp.1,LaLiga,Real Betis,Málaga,home,2,1,1.801,1.157,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421088,2026-11-01,esp.1,LaLiga,Athletic Club,Real Sociedad,home,2,1,3.076,1.145,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421092,2026-11-01,esp.1,LaLiga,Elche,Valencia,home,0,1,1.265,0.79,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421093,2026-11-01,esp.1,LaLiga,Getafe,Sevilla,home,3,1,1.582,0.775,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421098,2026-11-01,esp.1,LaLiga,Racing Santander,Real Madrid,home,0,3,0.973,3.365,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421098,2026-11-01,esp.1,LaLiga,Real Madrid,Racing Santander,away,3,0,3.365,0.973,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421088,2026-11-01,esp.1,LaLiga,Real Sociedad,Athletic Club,away,1,2,1.145,3.076,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421093,2026-11-01,esp.1,LaLiga,Sevilla,Getafe,away,1,3,0.775,1.582,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421092,2026-11-01,esp.1,LaLiga,Valencia,Elche,away,1,0,0.79,1.265,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421095,2026-11-02,esp.1,LaLiga,Deportivo A Coruña,Osasuna,home,2,1,2.52,1.139,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421095,2026-11-02,esp.1,LaLiga,Osasuna,Deportivo A Coruña,away,1,2,1.139,2.52,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938788,2026-11-03,uefa.champions,UEFA Champions League,Atlético Madrid,FC Bayern München,home,0,2,1.022,1.912,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938783,2026-11-03,uefa.champions,UEFA Champions League,Barcelona,Aston Villa,home,3,0,1.857,0.712,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938922,2026-11-03,uefa.champions,UEFA Champions League,Villarreal,Paris Saint-Germain,home,0,6,0.705,2.367,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938847,2026-11-04,uefa.champions,UEFA Champions League,Real Betis,Borussia Dortmund,away,1,2,0.75,2.696,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16939047,2026-11-04,uefa.champions,UEFA Champions League,Real Madrid,AEK Athens,away,3,2,3.388,0.785,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945045,2026-11-05,uefa.europa,UEFA Europa League,Celta Vigo,Royale Union Saint-Gilloise,home,1,2,1.006,2.129,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945651,2026-11-05,uefa.europa.conf,UEFA Conference League,Getafe,Brighton & Hove Albion,home,0,1,0.334,2.138,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16944482,2026-11-05,uefa.europa,UEFA Europa League,Real Sociedad,Olympique Lyonnais,home,1,1,1.314,0.985,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421109,2026-11-06,esp.1,LaLiga,Alavés,Sevilla,away,0,0,0.541,1.599,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421109,2026-11-06,esp.1,LaLiga,Sevilla,Alavés,home,0,0,1.599,0.541,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421106,2026-11-07,esp.1,LaLiga,Athletic Club,Osasuna,away,1,1,2.279,0.649,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421108,2026-11-07,esp.1,LaLiga,Deportivo A Coruña,Espanyol,away,0,0,0.231,0.703,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421108,2026-11-07,esp.1,LaLiga,Espanyol,Deportivo A Coruña,home,0,0,0.703,0.231,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421103,2026-11-07,esp.1,LaLiga,Málaga,Racing Santander,home,1,2,2.088,2.471,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421106,2026-11-07,esp.1,LaLiga,Osasuna,Athletic Club,home,1,1,0.649,2.279,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421103,2026-11-07,esp.1,LaLiga,Racing Santander,Málaga,away,2,1,2.471,2.088,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421105,2026-11-07,esp.1,LaLiga,Real Madrid,Valencia,away,3,0,2.346,0.177,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421105,2026-11-07,esp.1,LaLiga,Valencia,Real Madrid,home,0,3,0.177,2.346,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421101,2026-11-08,esp.1,LaLiga,Atlético Madrid,Barcelona,home,1,2,1.668,1.606,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421101,2026-11-08,esp.1,LaLiga,Barcelona,Atlético Madrid,away,2,1,1.606,1.668,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421104,2026-11-08,esp.1,LaLiga,Celta Vigo,Levante,home,0,0,3.163,0.283,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421102,2026-11-08,esp.1,LaLiga,Elche,Real Betis,home,0,2,0.841,1.914,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421110,2026-11-08,esp.1,LaLiga,Getafe,Villarreal,away,0,2,0.816,2.311,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421104,2026-11-08,esp.1,LaLiga,Levante,Celta Vigo,away,0,0,0.283,3.163,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421107,2026-11-08,esp.1,LaLiga,Rayo Vallecano,Real Sociedad,away,0,1,1.422,1.618,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421102,2026-11-08,esp.1,LaLiga,Real Betis,Elche,away,2,0,1.914,0.841,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421107,2026-11-08,esp.1,LaLiga,Real Sociedad,Rayo Vallecano,home,1,0,1.618,1.422,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421110,2026-11-08,esp.1,LaLiga,Villarreal,Getafe,home,2,0,2.311,0.816,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17499645,2026-11-10,esp.copa_del_rey,Copa del Rey,Alavés,CD Anaitasuna FT,away,6,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17431946,2026-11-10,esp.copa_del_rey,Copa del Rey,Valencia,UE Tavernes,away,6,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17502276,2026-11-12,esp.copa_del_rey,Copa del Rey,Levante,CD Tarancón,away,2,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17431947,2026-11-12,esp.copa_del_rey,Copa del Rey,Real Betis,CDA Navalcarnero,away,3,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17431948,2026-11-13,esp.copa_del_rey,Copa del Rey,Celta Vigo,Salamanca UDS,away,5,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421112,2026-11-20,esp.1,LaLiga,Athletic Club,Espanyol,home,0,1,1.448,0.534,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421112,2026-11-20,esp.1,LaLiga,Espanyol,Athletic Club,away,1,0,0.534,1.448,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421111,2026-11-21,esp.1,LaLiga,Alavés,Deportivo A Coruña,home,3,1,3.333,0.31,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421116,2026-11-21,esp.1,LaLiga,Celta Vigo,Real Madrid,away,1,2,1.505,3.758,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421111,2026-11-21,esp.1,LaLiga,Deportivo A Coruña,Alavés,away,1,3,0.31,3.333,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421119,2026-11-21,esp.1,LaLiga,Rayo Vallecano,Valencia,home,0,1,0.737,0.662,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421125,2026-11-21,esp.1,LaLiga,Real Betis,Sevilla,away,1,1,0.624,2.33,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421116,2026-11-21,esp.1,LaLiga,Real Madrid,Celta Vigo,home,2,1,3.758,1.505,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421125,2026-11-21,esp.1,LaLiga,Sevilla,Real Betis,home,1,1,2.33,0.624,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421119,2026-11-21,esp.1,LaLiga,Valencia,Rayo Vallecano,away,1,0,0.662,0.737,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421115,2026-11-22,esp.1,LaLiga,Atlético Madrid,Getafe,away,3,0,4.266,0.498,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421113,2026-11-22,esp.1,LaLiga,Barcelona,Villarreal,home,3,2,3.224,0.207,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421115,2026-11-22,esp.1,LaLiga,Getafe,Atlético Madrid,home,0,3,0.498,4.266,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421117,2026-11-22,esp.1,LaLiga,Málaga,Osasuna,away,0,1,0.638,1.345,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421117,2026-11-22,esp.1,LaLiga,Osasuna,Málaga,home,1,0,1.345,0.638,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421114,2026-11-22,esp.1,LaLiga,Racing Santander,Real Sociedad,home,3,2,3.046,3.691,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421114,2026-11-22,esp.1,LaLiga,Real Sociedad,Racing Santander,away,2,3,3.691,3.046,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421113,2026-11-22,esp.1,LaLiga,Villarreal,Barcelona,away,2,3,0.207,3.224,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421118,2026-11-23,esp.1,LaLiga,Elche,Levante,away,1,1,0.376,0.768,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421118,2026-11-23,esp.1,LaLiga,Levante,Elche,home,1,1,0.768,0.376,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16939039,2026-11-24,uefa.champions,UEFA Champions League,Real Betis,ŠK Slovan Bratislava,away,2,0,1.563,0.65,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938769,2026-11-24,uefa.champions,UEFA Champions League,Real Madrid,PSV Eindhoven,home,5,1,4.889,1.753,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938791,2026-11-25,uefa.champions,UEFA Champions League,Atlético Madrid,Viking FK,home,2,0,1.915,0.463,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16939014,2026-11-25,uefa.champions,UEFA Champions League,Barcelona,Sabah FK,away,4,1,4.495,1.145,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16939011,2026-11-25,uefa.champions,UEFA Champions League,Villarreal,SK Slavia Praha,away,1,0,1.154,0.972,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945046,2026-11-26,uefa.europa,UEFA Europa League,Celta Vigo,Bournemouth,home,1,2,2.036,0.574,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945719,2026-11-26,uefa.europa.conf,UEFA Conference League,Getafe,FC Iberia 1999,away,0,1,1.771,1.647,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945036,2026-11-26,uefa.europa,UEFA Europa League,Real Sociedad,Crystal Palace,away,1,2,2.752,4.534,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421127,2026-11-27,esp.1,LaLiga,Levante,Racing Santander,home,1,3,1.709,1.939,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421127,2026-11-27,esp.1,LaLiga,Racing Santander,Levante,away,3,1,1.939,1.709,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421129,2026-11-28,esp.1,LaLiga,Alavés,Real Madrid,away,2,1,1.265,1.934,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421128,2026-11-28,esp.1,LaLiga,Athletic Club,Málaga,away,4,3,3.576,1.949,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421126,2026-11-28,esp.1,LaLiga,Atlético Madrid,Elche,away,3,2,2.324,0.81,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421126,2026-11-28,esp.1,LaLiga,Elche,Atlético Madrid,home,2,3,0.81,2.324,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421128,2026-11-28,esp.1,LaLiga,Málaga,Athletic Club,home,3,4,1.949,3.576,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421120,2026-11-28,esp.1,LaLiga,Rayo Vallecano,Real Betis,away,1,0,0.985,0.715,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421120,2026-11-28,esp.1,LaLiga,Real Betis,Rayo Vallecano,home,0,1,0.715,0.985,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421129,2026-11-28,esp.1,LaLiga,Real Madrid,Alavés,home,1,2,1.934,1.265,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421123,2026-11-29,esp.1,LaLiga,Barcelona,Deportivo A Coruña,away,5,1,3.053,1.265,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421121,2026-11-29,esp.1,LaLiga,Celta Vigo,Villarreal,home,1,2,0.877,1.067,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421123,2026-11-29,esp.1,LaLiga,Deportivo A Coruña,Barcelona,home,1,5,1.265,3.053,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462482,2026-11-29,esp.1,LaLiga,Osasuna,Valencia,away,1,1,0.935,0.579,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462479,2026-11-29,esp.1,LaLiga,Real Sociedad,Sevilla,home,2,4,1.268,1.244,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462479,2026-11-29,esp.1,LaLiga,Sevilla,Real Sociedad,away,4,2,1.244,1.268,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462482,2026-11-29,esp.1,LaLiga,Valencia,Osasuna,home,1,1,0.579,0.935,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421121,2026-11-29,esp.1,LaLiga,Villarreal,Celta Vigo,away,2,1,1.067,0.877,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421122,2026-11-30,esp.1,LaLiga,Espanyol,Getafe,home,0,0,1.504,0.394,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421122,2026-11-30,esp.1,LaLiga,Getafe,Espanyol,away,0,0,0.394,1.504,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619888,2026-12-01,esp.copa_del_rey,Copa del Rey,Alavés,Gimnástica Torrelavega,away,2,0,3.11,0.76,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619889,2026-12-01,esp.copa_del_rey,Copa del Rey,Athletic Club,Numancia,away,2,0,2.52,0.09,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619864,2026-12-01,esp.copa_del_rey,Copa del Rey,Elche,FC Cartagena,away,3,4,3.51,2.5,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619871,2026-12-01,esp.copa_del_rey,Copa del Rey,Levante,Antequera,away,0,2,0.37,1.14,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619877,2026-12-01,esp.copa_del_rey,Copa del Rey,Racing Santander,Reus FC Reddis,away,1,3,1.96,3.07,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619883,2026-12-01,esp.copa_del_rey,Copa del Rey,Rayo Vallecano,CE Europa,away,4,4,1.97,0.81,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619867,2026-12-01,esp.copa_del_rey,Copa del Rey,Real Betis,CD Extremadura,away,3,1,2.39,1.0,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462558,2026-12-02,esp.1,LaLiga,Atlético Madrid,Barcelona,away,1,2,0.573,2.557,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462558,2026-12-02,esp.1,LaLiga,Barcelona,Atlético Madrid,home,2,1,2.557,0.573,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619869,2026-12-02,esp.copa_del_rey,Copa del Rey,Celta Vigo,Arosa SC,away,0,1,1.79,0.66,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619882,2026-12-02,esp.copa_del_rey,Copa del Rey,Deportivo A Coruña,Club Portugalete,away,3,2,1.62,1.45,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462564,2026-12-02,esp.1,LaLiga,Real Madrid,Real Sociedad,away,4,0,1.608,0.249,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462564,2026-12-02,esp.1,LaLiga,Real Sociedad,Real Madrid,home,0,4,0.249,1.608,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619887,2026-12-02,esp.copa_del_rey,Copa del Rey,Villarreal,Sestao River,away,2,1,1.4,1.04,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619878,2026-12-03,esp.copa_del_rey,Copa del Rey,Getafe,Real Ávila CF,away,0,1,1.07,0.94,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619870,2026-12-03,esp.copa_del_rey,Copa del Rey,Málaga,CD Coria,away,2,0,1.67,0.57,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619876,2026-12-03,esp.copa_del_rey,Copa del Rey,Osasuna,SD Amorebieta,away,3,0,2.08,0.47,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619886,2026-12-03,esp.copa_del_rey,Copa del Rey,Sevilla,CD Atlético Paso,away,8,1,5.16,0.36,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17619884,2026-12-03,esp.copa_del_rey,Copa del Rey,Valencia,Real Jaén,away,2,0,0.6,1.44,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462485,2026-12-04,esp.1,LaLiga,Alavés,Espanyol,home,2,2,2.611,1.445,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462485,2026-12-04,esp.1,LaLiga,Espanyol,Alavés,away,2,2,1.445,2.611,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462494,2026-12-05,esp.1,LaLiga,Barcelona,Celta Vigo,home,4,1,3.679,1.273,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462494,2026-12-05,esp.1,LaLiga,Celta Vigo,Barcelona,away,1,4,1.273,3.679,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462504,2026-12-05,esp.1,LaLiga,Deportivo A Coruña,Racing Santander,away,2,1,1.31,1.582,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462508,2026-12-05,esp.1,LaLiga,Levante,Rayo Vallecano,away,1,2,0.917,3.068,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462504,2026-12-05,esp.1,LaLiga,Racing Santander,Deportivo A Coruña,home,1,2,1.582,1.31,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462508,2026-12-05,esp.1,LaLiga,Rayo Vallecano,Levante,home,2,1,3.068,0.917,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462514,2026-12-05,esp.1,LaLiga,Real Sociedad,Villarreal,away,1,3,0.745,2.324,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462514,2026-12-05,esp.1,LaLiga,Villarreal,Real Sociedad,home,3,1,2.324,0.745,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462488,2026-12-06,esp.1,LaLiga,Athletic Club,Real Madrid,home,1,1,1.01,0.763,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462491,2026-12-06,esp.1,LaLiga,Atlético Madrid,Real Betis,home,5,6,3.353,1.837,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462501,2026-12-06,esp.1,LaLiga,Elche,Osasuna,away,0,2,1.324,1.594,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462498,2026-12-06,esp.1,LaLiga,Getafe,Valencia,home,0,3,1.329,2.106,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462501,2026-12-06,esp.1,LaLiga,Osasuna,Elche,home,2,0,1.594,1.324,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462491,2026-12-06,esp.1,LaLiga,Real Betis,Atlético Madrid,away,6,5,1.837,3.353,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462488,2026-12-06,esp.1,LaLiga,Real Madrid,Athletic Club,away,1,1,0.763,1.01,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462498,2026-12-06,esp.1,LaLiga,Valencia,Getafe,away,3,0,2.106,1.329,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462511,2026-12-07,esp.1,LaLiga,Málaga,Sevilla,away,1,6,0.374,2.347,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462511,2026-12-07,esp.1,LaLiga,Sevilla,Málaga,home,6,1,2.347,0.374,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938782,2026-12-08,uefa.champions,UEFA Champions League,Barcelona,Manchester City,home,2,1,1.34,1.013,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938925,2026-12-08,uefa.champions,UEFA Champions League,Villarreal,Sabah FK,home,4,2,4.613,1.323,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421065,2026-12-09,esp.1,LaLiga,Athletic Club,Rayo Vallecano,away,5,0,1.835,0.841,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938894,2026-12-09,uefa.champions,UEFA Champions League,Atlético Madrid,PSV Eindhoven,away,1,1,2.095,0.855,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16421065,2026-12-09,esp.1,LaLiga,Rayo Vallecano,Athletic Club,home,0,5,0.841,1.835,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938871,2026-12-09,uefa.champions,UEFA Champions League,Real Betis,Como,home,0,0,0.361,0.819,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16938805,2026-12-09,uefa.champions,UEFA Champions League,Real Madrid,Arsenal,away,4,2,2.099,1.317,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16944492,2026-12-10,uefa.europa,UEFA Europa League,Celta Vigo,Olympique de Marseille,away,1,1,1.991,2.078,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945653,2026-12-10,uefa.europa.conf,UEFA Conference League,Getafe,Inter Club d'Escaldes,home,4,1,5.776,0.683,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16944485,2026-12-10,uefa.europa,UEFA Europa League,Real Sociedad,Torreense,home,3,2,2.813,0.855,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462526,2026-12-11,esp.1,LaLiga,Elche,Sevilla,home,0,0,0.943,0.514,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462526,2026-12-11,esp.1,LaLiga,Sevilla,Elche,away,0,0,0.514,0.943,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462532,2026-12-12,esp.1,LaLiga,Alavés,Levante,away,3,3,2.489,2.058,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462535,2026-12-12,esp.1,LaLiga,Barcelona,Málaga,away,6,0,4.137,1.106,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462532,2026-12-12,esp.1,LaLiga,Levante,Alavés,home,3,3,2.058,2.489,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462535,2026-12-12,esp.1,LaLiga,Málaga,Barcelona,home,0,6,1.106,4.137,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462520,2026-12-12,esp.1,LaLiga,Racing Santander,Real Betis,away,1,1,1.518,2.968,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462544,2026-12-12,esp.1,LaLiga,Rayo Vallecano,Villarreal,away,0,2,1.534,1.964,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462520,2026-12-12,esp.1,LaLiga,Real Betis,Racing Santander,home,1,1,2.968,1.518,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462544,2026-12-12,esp.1,LaLiga,Villarreal,Rayo Vallecano,home,2,0,1.964,1.534,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462523,2026-12-13,esp.1,LaLiga,Athletic Club,Deportivo A Coruña,away,1,1,1.476,0.62,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462517,2026-12-13,esp.1,LaLiga,Atlético Madrid,Valencia,home,2,2,0.629,1.121,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462523,2026-12-13,esp.1,LaLiga,Deportivo A Coruña,Athletic Club,home,1,1,0.62,1.476,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462541,2026-12-13,esp.1,LaLiga,Getafe,Real Sociedad,away,0,2,1.049,2.045,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462538,2026-12-13,esp.1,LaLiga,Osasuna,Real Madrid,away,0,5,0.927,3.962,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462538,2026-12-13,esp.1,LaLiga,Real Madrid,Osasuna,home,5,0,3.962,0.927,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462541,2026-12-13,esp.1,LaLiga,Real Sociedad,Getafe,home,2,0,2.045,1.049,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462517,2026-12-13,esp.1,LaLiga,Valencia,Atlético Madrid,away,2,2,1.121,0.629,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462529,2026-12-14,esp.1,LaLiga,Celta Vigo,Espanyol,away,1,1,1.227,2.588,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462529,2026-12-14,esp.1,LaLiga,Espanyol,Celta Vigo,home,1,1,2.588,1.227,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625402,2026-12-15,esp.copa_del_rey,Copa del Rey,Barcelona,Real Zaragoza,away,3,0,0.78,0.96,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625392,2026-12-15,esp.copa_del_rey,Copa del Rey,Málaga,CE Europa,away,0,1,1.28,2.04,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625395,2026-12-15,esp.copa_del_rey,Copa del Rey,Real Betis,Zamora CF,away,3,0,1.67,0.63,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625393,2026-12-15,esp.copa_del_rey,Copa del Rey,Sevilla,FC Cartagena,away,1,1,2.89,1.29,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625399,2026-12-15,esp.copa_del_rey,Copa del Rey,Villarreal,Antequera,away,1,1,2.05,1.07,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625397,2026-12-16,esp.copa_del_rey,Copa del Rey,Alavés,Girona FC,away,3,0,1.73,0.53,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625388,2026-12-16,esp.copa_del_rey,Copa del Rey,Atlético Madrid,Arosa SC,away,5,0,2.34,0.36,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625401,2026-12-16,esp.copa_del_rey,Copa del Rey,Deportivo A Coruña,Mirandés,away,2,1,2.34,1.44,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625389,2026-12-16,esp.copa_del_rey,Copa del Rey,Osasuna,Rayo Majadahonda,away,1,2,1.44,0.9,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625396,2026-12-16,esp.copa_del_rey,Copa del Rey,Real Sociedad,Reus FC Reddis,away,2,1,1.83,0.68,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625400,2026-12-16,esp.copa_del_rey,Copa del Rey,Valencia,UE Sant Andreu,away,2,1,3.51,2.25,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625394,2026-12-17,esp.copa_del_rey,Copa del Rey,Athletic Club,Granada,away,6,0,4.24,0.17,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16945614,2026-12-17,uefa.europa.conf,UEFA Conference League,Getafe,AFC Ajax,away,2,1,2.651,1.08,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+17625398,2026-12-17,esp.copa_del_rey,Copa del Rey,Real Madrid,Real Ávila CF,away,3,1,3.18,2.58,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462559,2026-12-19,esp.1,LaLiga,Barcelona,Real Sociedad,home,3,0,3.052,0.937,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462573,2026-12-19,esp.1,LaLiga,Espanyol,Valencia,away,2,0,0.892,0.87,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462565,2026-12-19,esp.1,LaLiga,Osasuna,Villarreal,home,1,3,2.13,2.276,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462570,2026-12-19,esp.1,LaLiga,Racing Santander,Sevilla,away,0,4,0.68,3.558,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462559,2026-12-19,esp.1,LaLiga,Real Sociedad,Barcelona,away,0,3,0.937,3.052,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462570,2026-12-19,esp.1,LaLiga,Sevilla,Racing Santander,home,4,0,3.558,0.68,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462573,2026-12-19,esp.1,LaLiga,Valencia,Espanyol,home,0,2,0.87,0.892,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462565,2026-12-19,esp.1,LaLiga,Villarreal,Osasuna,away,3,1,2.276,2.13,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462547,2026-12-20,esp.1,LaLiga,Alavés,Elche,home,2,0,2.907,0.346,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462553,2026-12-20,esp.1,LaLiga,Atlético Madrid,Celta Vigo,away,2,0,0.956,0.59,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462553,2026-12-20,esp.1,LaLiga,Celta Vigo,Atlético Madrid,home,0,2,0.59,0.956,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462556,2026-12-20,esp.1,LaLiga,Deportivo A Coruña,Real Madrid,home,0,3,0.793,3.309,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462547,2026-12-20,esp.1,LaLiga,Elche,Alavés,away,0,2,0.346,2.907,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462562,2026-12-20,esp.1,LaLiga,Getafe,Levante,home,1,0,1.446,0.191,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462562,2026-12-20,esp.1,LaLiga,Levante,Getafe,away,0,1,0.191,1.446,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462568,2026-12-20,esp.1,LaLiga,Málaga,Rayo Vallecano,away,2,3,2.159,1.524,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462568,2026-12-20,esp.1,LaLiga,Rayo Vallecano,Málaga,home,3,2,1.524,2.159,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462556,2026-12-20,esp.1,LaLiga,Real Madrid,Deportivo A Coruña,away,3,0,3.309,0.793,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462550,2026-12-21,esp.1,LaLiga,Athletic Club,Real Betis,home,2,1,2.291,1.759,,,,,,,,,,,,,,,,,,,,,,,,,,,0
+16462550,2026-12-21,esp.1,LaLiga,Real Betis,Athletic Club,away,1,2,1.759,2.291,,,,,,,,,,,,,,,,,,,,,,,,,,,0

@@ -20,7 +20,7 @@ export type Transfer = {
 // 평점 추이 — ovr_d·form_d: 2주 전 대비(기록 2주치 쌓인 뒤), ovr_prev: 지난 시즌 OVR(300분+)
 export type Trend = { ovr_d: number | null; form_d: number | null; ovr_prev: number | null };
 // 최근 경기 평점(FotMob, 전 대회) — 선수 화면 LAST 5 막대
-export type RecentMatch = { date: string; comp_code: string; opponent: string; home_away: string; minutes: number; rating: number; goals: number; assists: number };
+export type RecentMatch = { date: string; comp_code: string; comp_name?: string; opponent: string; home_away: string; minutes: number; rating: number; goals: number; assists: number };
 export type RecentForm = { score: number | null; n: number; avg5: number; avg3: number; matches: RecentMatch[] };
 export type Star = { trend?: Trend; player: string; pos: string; ovr: number; form?: number | null;
   form_recent?: number | null; recent_avg?: number | null; recent_n?: number | null; rating: number; goals: number; assists: number; photo: string; role?: string; big_match?: boolean };

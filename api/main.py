@@ -8500,6 +8500,12 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
     pcts = []
     if not lg.empty and team in set(lg["squad"]):
         agg = lg.groupby("squad").agg({c: "mean" for c, *_ in _TREND_METRICS if c in lg.columns})
+        if "xg" in agg.columns:
+            # 경기당 xG 는 Overview 와 같은 한 곳(_team_xg_pg — 경기별 xG 가 거의 다 있을 때만 그 평균, 아니면 시즌 합 ÷ 경기 수).
+            # 있는 경기만 평균하면 xG 가 빠진 기간에 두 화면이 갈렸다(2026-12-21 점검: 아스날 1.77 vs 1.70)
+            one = _team_xg_pg(league)
+            if one:
+                agg["xg"] = pd.Series(one, dtype=float).reindex(agg.index.astype(str)).to_numpy()
         n_games = int((lg["squad"] == team).sum())
         for col, en, kr, high, fmt in _TREND_METRICS:
             if col not in agg.columns:

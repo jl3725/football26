@@ -203,11 +203,110 @@ def test_sofascore_team_names_short_name_and_last_one_left() -> None:
 def test_sofascore_blocked_is_source_down_even_with_old_files(monkeypatch, tmp_path) -> None:
     import fetch_sofa_match_ratings as S
     old = pd.DataFrame([{c: 1 for c in S.COLS}])
-    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, []))       # 순위표 못 받음 = 어느 리그에도 못 닿음
+    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, {}, []))   # 순위표 못 받음 = 어느 리그에도 못 닿음
     monkeypatch.setattr(S, "data_path", lambda stem, lg=None, **kw: tmp_path / f"{stem}_{lg}.csv")
     assert S.main(["--league", "EPL"]) == 75                                         # 옛 파일이 있어도 '성공' 아님
-    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, ["EPL"]))
+    monkeypatch.setattr(S, "collect", lambda leagues, mx: ({"EPL": old}, {}, ["EPL"]))
     assert S.main(["--league", "EPL"]) == 0
+
+
+# ── Sofascore 팀 경기 기록(경기별 xG — FotMob·Understat 가 멈춘 뒤, 2026-12-22) ──
+
+def _lineup(home_xg: list, away_xg: list) -> dict:
+    side = lambda xs: {"players": [{"statistics": ({"expectedGoals": x} if x is not None else {"rating": 7.0})} for x in xs]}  # noqa: E731
+    return {"home": side(home_xg), "away": side(away_xg)}
+
+
+def test_lineup_xg_sums_players_and_zero_when_no_shots() -> None:
+    import fetch_sofa_match_ratings as S
+    assert S.lineup_xg(_lineup([0.5, 0.87, None], [2.08])) == (1.37, 2.08)          # 팀 기록 1.37/2.08 과 같은 값(스위스 12/20)
+    assert S.lineup_xg(_lineup([None, None], [0.4])) == (0.0, 0.4)                    # 슈팅 없는 쪽 = 0
+    assert S.lineup_xg(_lineup([None], [None])) == (None, None)                       # xG 를 안 다루는 대회
+
+
+def test_incident_minutes_by_score_change() -> None:
+    """골 편은 점수 변화로(자책골 isHome 에 안 기댐), 같은 분 두 골, 전반 추가시간 '45+2', 퇴장."""
+    import fetch_sofa_match_ratings as S
+    inc = {"incidents": [   # Sofascore 는 최신 → 과거 순
+        {"incidentType": "period", "time": 90, "addedTime": 999},
+        {"incidentType": "card", "incidentClass": "red", "time": 80, "isHome": False},
+        {"incidentType": "goal", "incidentClass": "ownGoal", "time": 70, "isHome": True, "homeScore": 2, "awayScore": 2},
+        {"incidentType": "goal", "time": 45, "addedTime": 2, "isHome": False, "homeScore": 2, "awayScore": 1},
+        {"incidentType": "goal", "time": 30, "isHome": True, "homeScore": 2, "awayScore": 0},
+        {"incidentType": "goal", "time": 30, "isHome": True, "homeScore": 1, "awayScore": 0},
+    ]}
+    hm, am, hr, ar = S.incident_minutes(inc)
+    assert hm == ["30", "30"] and am == ["45+2", "70"] and (hr, ar) == (0, 1)
+
+
+def test_team_row_detail_only_with_stats() -> None:
+    import fetch_sofa_match_ratings as S
+    base = {"match_id": "1", "date": "2026-12-20", "squad": "Thun", "opponent": "Basel", "home_away": "away"}
+    plain = S.team_row(base, "away", (1, 2), (1.37, 2.08), None, None)
+    assert (plain["gf"], plain["ga"], plain["xg"], plain["xga"], plain["detail"]) == (2, 1, 2.08, 1.37, 0)
+    stats = {"statistics": [{"period": "ALL", "groups": [{"statisticsItems": [
+        {"key": "ballPossession", "homeValue": 56, "awayValue": 44}, {"key": "totalShotsOnGoal", "homeValue": 18, "awayValue": 8},
+        {"key": "passes", "homeValue": 400, "awayValue": 300}, {"key": "accuratePasses", "homeValue": 320, "awayValue": 255}]}]}]}
+    inc = {"incidents": [{"incidentType": "goal", "time": 65, "homeScore": 1, "awayScore": 2},
+                         {"incidentType": "goal", "time": 47, "homeScore": 1, "awayScore": 1},
+                         {"incidentType": "goal", "time": 38, "homeScore": 0, "awayScore": 1}]}
+    full = S.team_row(base, "away", (1, 2), (1.37, 2.08), stats, inc)
+    assert (full["poss"], full["opp_poss"], full["shots"], full["pass_pct"], full["opp_pass_pct"]) == (44, 56, 8, 85.0, 80.0)
+    assert (full["goal_min_for"], full["goal_min_against"], full["detail"]) == ("38;65", "47", 1)
+
+
+def test_sofa_team_stats_fills_empty_xg_and_builds_lite_rows() -> None:
+    import sofa_team_stats as T
+    st = pd.DataFrame([
+        {"match_id": "9", "date": "2026-12-20", "squad": "Arsenal", "home_away": "home", "xg": 1.8, "xga": 0.6, "detail": 0},
+        {"match_id": "8", "date": "2026-11-20", "squad": "Arsenal", "home_away": "away", "xg": 0.9, "xga": 1.1, "detail": 0},
+    ])
+    ms = pd.DataFrame([
+        {"event_id": "401", "date": "2026-12-21", "squad": "Arsenal", "home_away": "H", "xg": None, "xga": None},   # 하루 차이
+        {"event_id": "400", "date": "2026-11-20", "squad": "Arsenal", "home_away": "A", "xg": 1.2, "xga": 1.0, "xg_src": "understat"},
+    ])
+    out, filled, made = T.attach(ms, st)
+    assert (filled, made) == (1, 0)
+    assert out.loc[0, "xg"] == 1.8 and out.loc[0, "xg_src"] == "sofascore"
+    assert out.loc[1, "xg"] == 1.2 and out.loc[1, "xg_src"] == "understat"                                       # 있는 값은 그대로
+    # 라이트 리그: 일정에 끝난 경기인데 match_stats 에 없음 → 세부 기록(detail=1) 있는 Sofascore 줄로 만든다
+    st = pd.DataFrame([
+        {"match_id": "17", "date": "2026-12-20", "squad": "Thun", "home_away": "away", "gf": 2, "ga": 1, "xg": 2.08, "xga": 1.37,
+         "poss": 44, "opp_poss": 56, "goal_min_for": "38;65", "goal_min_against": "47", "red_for": 0, "red_against": 0, "detail": 1},
+        {"match_id": "16", "date": "2026-12-13", "squad": "Thun", "home_away": "home", "gf": 0, "ga": 0, "xg": 0.5, "xga": 0.7, "detail": 0},
+        {"match_id": "15", "date": "2026-11-29", "squad": "Thun", "home_away": "home", "gf": 1, "ga": 0, "xg": 1.0, "xga": 0.2, "detail": 1},
+    ])
+    sch = pd.DataFrame([
+        {"event_id": "s365:4738664", "date": "2026-12-20", "kickoff": "2026-12-20T15:00Z", "comp_code": "sui.1", "squad": "Thun",
+         "opponent": "Basel", "home_away": "A", "status": "completed"},
+        {"event_id": "s365:4738600", "date": "2026-12-13", "kickoff": "", "comp_code": "sui.1", "squad": "Thun",
+         "opponent": "Lugano", "home_away": "H", "status": "completed"},                              # 세부 기록 없음 → 안 만듦
+        {"event_id": "4512345", "date": "2026-11-29", "kickoff": "", "comp_code": "sui.1", "squad": "Thun",
+         "opponent": "Servette", "home_away": "H", "status": "completed"},                            # FotMob 줄이 이미 있음
+    ])
+    ms = pd.DataFrame([{"event_id": "fm1", "date": "2026-11-29", "squad": "Thun", "home_away": "H", "xg": 1.1, "xga": 0.3}])
+    out, filled, made = T.attach(ms, st, sch, lite=True)
+    assert (filled, made) == (0, 1)
+    new = out[out["event_id"] == "s365:4738664"].iloc[0]
+    assert (new["comp_code"], new["opponent"], new["gf"], new["ga"], new["result"]) == ("sui.1", "Basel", 2, 1, "W")
+    assert (new["xg"], new["poss"], new["goal_min_for"], new["xg_src"]) == (2.08, 44, "38;65", "sofascore")
+
+
+def test_fill_comp_names_for_unknown_cups() -> None:
+    import fetch_sofa_match_ratings as S
+    df = pd.DataFrame([{"comp_code": "sofa.326", "comp_name": None}, {"comp_code": "uefa.champions", "comp_name": None},
+                       {"comp_code": "sofa.23674", "comp_name": "FIFA Intercontinental Cup"}])
+    out = S.fill_comp_names(df, {326: "Croky Cup", 23674: "다른 이름"})
+    assert list(out["comp_name"].fillna("")) == ["Croky Cup", "", "FIFA Intercontinental Cup"]       # 있는 이름은 그대로
+
+
+def test_recent_form_carries_comp_name() -> None:
+    g = pd.DataFrame([{"date": "2026-12-05", "comp_code": "sofa.326", "comp_name": "Croky Cup", "opponent": "Genk",
+                       "home_away": "home", "minutes": 90, "rating": 7.1, "goals": 1, "assists": 0},
+                      {"date": "2026-12-01", "comp_code": "bel.1", "comp_name": float("nan"), "opponent": "Gent",
+                       "home_away": "away", "minutes": 90, "rating": 6.8, "goals": 0, "assists": 0}])
+    ms = rf.match_list(g)
+    assert ms[0]["comp_name"] == "Croky Cup" and ms[1]["comp_name"] == ""
 
 
 def test_fpl_bps_rows(monkeypatch) -> None:
@@ -256,3 +355,28 @@ def test_fantacalcio_parse() -> None:
     assert [(r["player"], r["home_away"], r["_team"], r["_opp"]) for r in rows] == [
         ("L. Martinez", "home", "Inter", "Torino"), ("V. Milinkovic-Savic", "away", "Torino", "Inter")]   # s.v.(55) 빠짐
     assert rows[0]["rating"] == 7.5 and rows[0]["goals"] == 2 and rows[0]["date"] == "2026-12-13"
+
+
+def test_sofascore_score_excludes_shootout() -> None:
+    """Sofascore current 는 승부차기 골까지 더한다 — 2-2 가 5-7 로 저장됐다(MLS 플레이오프 2026-11-29)."""
+    import fetch_sofa_match_ratings as S
+    e = {"homeScore": {"current": 5, "display": 2, "normaltime": 2, "penalties": 3},
+         "awayScore": {"current": 7, "display": 2, "normaltime": 2, "penalties": 5}}
+    assert S.final_score(e) == (2, 2)
+    assert S.final_score({"homeScore": {"current": 5, "penalties": 3}, "awayScore": {"current": 7, "penalties": 5}}) == (2, 2)
+    assert S.final_score({"homeScore": {"current": 3}, "awayScore": {"current": 0}}) == (3, 0)
+
+
+def test_lite_rows_use_schedule_score_and_give_way_to_returning_source() -> None:
+    """만든 줄의 점수는 일정 것 · 같은 경기가 다른 번호로 다시 들어오면(FotMob 복귀) 우리 줄을 지워 두 번 세지 않는다."""
+    import sofa_team_stats as T
+    st = pd.DataFrame([{"match_id": "1", "date": "2026-12-10", "squad": "Thun", "home_away": "home", "gf": 5, "ga": 7,
+                        "xg": None, "xga": None, "detail": 1}])
+    sch = pd.DataFrame([{"event_id": "77", "date": "2026-12-10", "kickoff": "", "comp_code": "sui.cup", "squad": "Thun",
+                         "opponent": "Basel", "home_away": "H", "gf": 2, "ga": 2, "status": "completed"}])
+    out, _, made = T.attach(pd.DataFrame(), st, sch, lite=True)
+    assert made == 1 and (out.loc[0, "gf"], out.loc[0, "ga"], out.loc[0, "result"], out.loc[0, "xg_src"]) == (2, 2, "D", "sofascore")
+    back = pd.concat([out, pd.DataFrame([{"event_id": "fm9", "date": "2026-12-11", "squad": "Thun", "home_away": "H", "xg": 1.1}])],
+                     ignore_index=True)
+    again, _, made = T.attach(back, st, sch, lite=True)
+    assert made == 0 and list(again["event_id"]) == ["fm9"]

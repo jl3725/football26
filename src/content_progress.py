@@ -22,6 +22,10 @@ SPECS = [
     ("players_sofascore_stats", "min:minutesPlayed", "Sofascore 시즌 통계", LAG_GAMES),
     ("statbunker_team_stats", "col:matches_statbunker", "StatBunker 팀 통계", 3.0),
     ("team_defense", "col:games_played", "팀 득실 강도", LAG_GAMES),
+    # 'lg:열' = 리그 경기 줄 수, 'lgnn:열' = 그 열 값이 있는 리그 경기 줄 수. 2026-12-21: 경기별 xG 가 FotMob·Understat 와 함께
+    # 3주 멈췄는데(라이트 리그는 경기 기록 줄 자체가 멈춤) xG 점검은 'xG 0 팀'만 봐서 정상으로 넘겼다
+    ("match_stats", "lg:event_id", "경기 기록(분석 탭)", LAG_GAMES),
+    ("match_stats", "lgnn:xg", "경기별 xG", LAG_GAMES),
 ]
 
 
@@ -36,10 +40,17 @@ def league_games(league: str, read) -> pd.Series:
     return done.groupby("squad").size().astype(float)
 
 
-def table_games(df: pd.DataFrame, how: str) -> pd.Series | None:
+def table_games(df: pd.DataFrame, how: str, code: str = "") -> pd.Series | None:
     kind, col = how.split(":", 1)
     if df is None or df.empty or "squad" not in df.columns or col not in df.columns:
         return None
+    if kind in ("lg", "lgnn"):
+        if "comp_code" not in df.columns or not code:
+            return None
+        d = df[df["comp_code"].astype(str) == code]
+        if kind == "lgnn":
+            d = d[pd.to_numeric(d[col], errors="coerce").notna()]
+        return d.groupby("squad").size().astype(float).reindex(df["squad"].unique(), fill_value=0.0)
     v = pd.to_numeric(df[col], errors="coerce")
     if kind == "min":
         return (v.groupby(df["squad"]).sum() / 990.0).round(1)
@@ -49,9 +60,11 @@ def table_games(df: pd.DataFrame, how: str) -> pd.Series | None:
 def check_league(league: str, read, skip=()) -> list[dict]:
     """[{table, label, kind('stale'|'team'), detail}] — read(표, 리그) → DataFrame | None.
     skip — 지금 대체 원천이 채우는 표(원천 중단, ops_status 'fallback')는 늦어도 알리지 않는다."""
+    from season_totals import league_code  # noqa: PLC0415
     gp = league_games(league, read)
     if gp.empty or gp.median() < 2:
         return []
+    code = league_code(league)
     out = []
     from squads import canonical_squad  # noqa: PLC0415 — 앱이 읽을 때와 같은 표준 이름(자동 별칭 포함)으로 대조
     gp = gp.groupby([canonical_squad(t, league) for t in gp.index]).max()
@@ -61,7 +74,7 @@ def check_league(league: str, read, skip=()) -> list[dict]:
         df = read(table, league)
         if df is not None and not df.empty and "squad" in df.columns:
             df = df.assign(squad=[canonical_squad(t, league) for t in df["squad"]])
-        est = table_games(df, how)
+        est = table_games(df, how, code)
         if est is None or est.empty:
             continue
         j = pd.concat([gp.rename("gp"), est.rename("est")], axis=1)

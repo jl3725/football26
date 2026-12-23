@@ -32,7 +32,7 @@ from leagues import LEAGUES, data_path  # noqa: E402
 from rating_blend import FM_MU, FM_SD, S365_MU, S365_REF_MU, S365_REF_SD, S365_SD, SS_MU, SS_SD, fm_to_ss  # noqa: E402
 
 OUT_COLS = ["match_id", "date", "comp_code", "squad", "opponent", "home_away", "fotmob_id", "player", "minutes", "rating",
-            "goals", "assists", "xg", "rating_ss", "n_src", "srcs"]
+            "goals", "assists", "xg", "rating_ss", "n_src", "srcs", "comp_name"]
 # 순서 = 척도 맞추는 순서 — Sofascore 가 기준 척도라 먼저(그대로 넣는다), 나머지는 FotMob·Sofascore 와 겹치는 경기로 맞춘다
 SOURCES = (("sofa", "sofa_match_ratings"), ("s365", "s365_match_ratings"), ("fpl", "fpl_match_bps"), ("fanta", "fanta_votes"))
 NATIVE = {"sofa"}                       # 이미 Sofascore 척도 — 맞추지 않는다
@@ -162,7 +162,7 @@ def _merge_fingerprint(rows: dict, known: set[str]) -> int:
             keep, drop = sorted((k, ps[0]), key=lambda x: (x[2] not in known, -len(x[2])))
             for src, v in rows[drop]["_src"].items():
                 rows[keep]["_src"].setdefault(src, v)
-            for c in ("fotmob_id", "goals", "assists", "opponent", "home_away", "comp_code"):
+            for c in ("fotmob_id", "goals", "assists", "opponent", "home_away", "comp_code", "comp_name"):
                 v = rows[keep].get(c)
                 if v is None or v == "" or (isinstance(v, float) and v != v):
                     rows[keep][c] = rows[drop].get(c)
@@ -305,7 +305,7 @@ def build(league: str, quiet: bool = False) -> pd.DataFrame:
                                       "comp_code": cc if cc and cc != "nan" else code,
                                       "squad": sq, "opponent": r.get("opponent"), "home_away": r.get("home_away"),
                                       "fotmob_id": fm_id.get((sq, name)), "player": name, "minutes": r.get("minutes"),
-                                      "_src": {}})
+                                      "comp_name": r.get("comp_name"), "_src": {}})
             row["_src"][src] = v
             if pd.isna(pd.to_numeric(row.get("minutes"), errors="coerce")) and r.get("minutes") is not None:
                 row["minutes"] = r.get("minutes")

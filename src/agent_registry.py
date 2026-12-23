@@ -53,7 +53,7 @@ AGENTS: tuple[Agent, ...] = (
               Feed("lineups", "라인업·교체", ("lineups", "subs", "cup_lineups", "espn_lineups", "espn_subs"),
                    ("match_refresh", "daily_data", "local-season-weekly"), "매일 2회", 30,
                    ("espn_lineups_*", "espn_subs_*", "cup_lineups_*")),
-              Feed("match_stats", "경기 기록·xG", ("match_stats",), ("match_refresh",), "매일 08:15 KST", 30,
+              Feed("match_stats", "경기 기록·xG", ("match_stats", "sofa_team_stats"), ("match_refresh",), "매일 08:15 KST", 30,
                    ("match_stats_*",)),
           ), checks=("validate: schedule_full·espn_lineups 계약",),
           extras=("라이브 스코어 — Vercel 서버 라우트 /live-scores, ESPN 30초 캐시(원장 밖)",
@@ -93,8 +93,9 @@ AGENTS: tuple[Agent, ...] = (
               Feed("match_ratings", "경기별 평점(원천 평균 — 365Scores·Sofascore·FotMob·FPL·판타칼초)", ("match_ratings",),
                    ("match_refresh", "daily_data"), "매일 2회 · 경기 뒤", 30, ("match_ratings_*",), added="2026-12-21"),
               # 경기별 평점 원천들(위 합본이 읽는다) — Sofascore 는 클라우드 IP 가 막혀 이 PC(일일 agent, 수요일은 주간 빌드)
-              Feed("sofa_match", "Sofascore 경기별 평점(14개 리그 + 컵·유럽)", ("sofa_match_ratings",),
-                   ("local-sofascore-daily", "local-season-weekly"), "매일 11:40 KST(이 PC)", 48, ("sofa_match_ratings_*",),
+              Feed("sofa_match", "Sofascore 경기별 평점·팀 xG(14개 리그 + 컵·유럽)", ("sofa_match_ratings",),
+                   ("local-sofascore-daily", "local-season-weekly"), "매일 11:40 KST(이 PC)", 48,
+                   ("sofa_match_ratings_*", "sofa_team_stats_*"),
                    added="2026-12-21", fallback="막히면 365Scores·FPL·판타칼초 평균으로(리그 경기)"),
               Feed("fpl_bps", "FPL BPS(EPL 경기별 경기력 점수)", ("fpl_bps",), ("match_refresh", "daily_data"),
                    "매일 2회 · 경기 뒤", 30, ("fpl_match_bps_*",), added="2026-12-21",
@@ -104,8 +105,8 @@ AGENTS: tuple[Agent, ...] = (
                    fallback="막히면 다른 원천 평균으로"),
               Feed("understat", "xG 계열(Understat)", ("understat_live",), ("match_refresh",), "매일 · 경기 20분 뒤", 36,
                    ("understat_players_*",),
-                   fallback="FotMob(Opta) 경기별 xG 로 대신 채움(선수 xG·xA·키패스, 경기별 팀 xG) — Understat 가 돌아오면 자동 복귀. "
-                            "FotMob 도 막히면(2026-12~) 마지막 값 유지 — FotMob 피드가 DOWN 이면 xG 도 멈춘 것"),
+                   fallback="경기별 팀 xG 는 Sofascore 팀 경기 기록(이 PC 수집)으로 채움 — FotMob 도 막힌 뒤(2026-12~). "
+                            "선수 xG·xA·키패스는 대체 원천이 없어 마지막 값에 멈춤. Understat 가 돌아오면 자동 복귀"),
               Feed("rating_history", "평점 일일 기록", ("rating_history",), ("daily_data",), "매일 13:30 KST", 36),
               Feed("lite_players", "라이트 리그 선수 표(FotMob 시즌 통계 + TM)", ("lite_players",), ("daily_data", "match_refresh"),
                    "매일 2회", 30, ("players_full_*", "league_strength.json")),

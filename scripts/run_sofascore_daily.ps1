@@ -76,7 +76,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $Paths = @("data/players_sofascore_stats_*$Season.csv", "data/players_full_*$Season.csv", "data/home_all.json",
            "data/player_heatmaps_*$Season.csv", "data/sofascore_season_ids.json", "data/statbunker_*$Season.csv",
-           "data/sofa_match_ratings_*$Season.csv",
+           "data/sofa_match_ratings_*$Season.csv", "data/sofa_team_stats_*$Season.csv",
            "data/ops/runs/local-sofascore-daily.jsonl")
 $Paths = @($Paths | Where-Object { Test-Path $_ })   # 없는 경로가 섞이면 git add 가 통째로 실패한다
 Enter-GitLock   # 다른 로컬 수집의 pull 과 겹치지 않게(scripts/git_sync.ps1)

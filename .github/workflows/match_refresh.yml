@@ -81,6 +81,12 @@ jobs:
       - name: FotMob match ratings (최근 폼)
         run: bash scripts/ci_try.sh "fotmob_matches" python src/fetch_fotmob_matches.py
 
+      # 경기별 팀 xG 빈칸 — Sofascore 팀 경기 기록(이 PC 수집)으로. FotMob·Understat 가 멈춘 뒤(2026-12) 유일한 경기별 xG.
+      # 라이트 리그는 ESPN 경기 기록을 안 받아 빠진 경기 줄도 여기서 만든다(src/sofa_team_stats.py).
+      # FotMob 단계 뒤에 — FotMob 이 다시 열려 같은 경기 줄을 넣으면 여기서 만든 줄을 지운다
+      - name: Sofascore team xG (match_stats 빈칸)
+        run: bash scripts/ci_try.sh "sofa_team_stats" python src/sofa_team_stats.py
+
       # 세 번째 평점 원천 — 365Scores 경기별 선수 평점(공개 JSON, 끝난 리그 경기만 새로) → 시즌 평점(src/fetch_365_ratings.py)
       - name: 365Scores ratings (세 번째 평점 원천)
         run: bash scripts/ci_try.sh "s365_ratings" python src/fetch_365_ratings.py --max 120

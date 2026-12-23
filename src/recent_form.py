@@ -131,7 +131,10 @@ def match_list(g: pd.DataFrame | None) -> list[dict]:
     def num(v) -> int:   # 빈 값(NaN — 365Scores 등 골·도움이 없는 원천의 행)은 0
         x = pd.to_numeric(v, errors="coerce")
         return int(x) if x == x and x is not None else 0
-    return [{"date": str(x["date"]), "comp_code": str(x["comp_code"]), "opponent": str(x["opponent"]),
+    def name(v) -> str:   # 대회 이름(Sofascore 표기) — 우리 코드 표에 없는 컵(sofa.326 …)을 코드 대신 보이게
+        return "" if v is None or (isinstance(v, float) and v != v) or str(v) == "nan" else str(v)
+    return [{"date": str(x["date"]), "comp_code": str(x["comp_code"]), "comp_name": name(x.get("comp_name")),
+             "opponent": str(x["opponent"]),
              "home_away": str(x["home_away"]), "minutes": num(x["minutes"]), "rating": round(float(x["rating"]), 2),
              "goals": num(x["goals"]), "assists": num(x["assists"])}
             for _, x in g.iterrows()]
