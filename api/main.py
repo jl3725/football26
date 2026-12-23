@@ -114,6 +114,7 @@ from api.services.player_data import photo_url as _photo  # noqa: E402
 from api.services.player_data import player_frame as _pf  # noqa: E402
 from api.services.player_data import resolve_photo as _resolve_photo  # noqa: E402
 from player_names import read_lineup_csv  # noqa: E402
+import manager_bio as _mbio  # noqa: E402  (감독 카드 첫 줄·공석 판정 — 네트워크 없음)
 from wiki_text import tidy_intro as _tidy_intro  # noqa: E402  (위키 소개 첫 괄호 — 원어·생년월일)
 from injury_names import ko as _inj_ko  # noqa: E402  (TM 부상명 한글 — data/injury_names_ko.json)
 import fee_comps as _fee  # noqa: E402  (적정 이적료 — 시장가치 × 사는 리그·나이 배수 + 비슷한 이적)
@@ -151,14 +152,43 @@ MANAGER_JSON = data_path("manager_profiles", "EPL", ext="json")
 TEAM_PROFILES_JSON = ROOT / "data" / "team_profiles.json"
 
 
-def _managers(league: str = "EPL") -> dict:
-    """감독 프로필(리그별). LaLiga 등은 manager_profiles_{league}_*.json — 없으면 {} (EPL 감독 오출력 방지)."""
+def _manager_records(league: str = "EPL") -> dict:
+    """감독 프로필 파일 그대로(공석·떠난 감독 포함). LaLiga 등은 manager_profiles_{league}_*.json — 없으면 {}."""
     path = MANAGER_JSON if league == "EPL" else data_path("manager_profiles", league, ext="json")
     try:
-        d = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
-    return {k: v for k, v in d.items() if not (isinstance(v, dict) and v.get("vacant"))}   # 공석 기록은 감독이 아님(lite_league)
+
+
+def _managers(league: str = "EPL") -> dict:
+    """지금 감독인 사람만 — 공석('Vacant' 이름 포함)과 떠난 감독(후임 확인 중, src/manager_bio.py)은 뺀다."""
+    return {k: v for k, v in _manager_records(league).items() if not _mbio.is_vacant(v) and not v.get("departed")}
+
+
+def _manager_gap(team: str, league: str) -> dict | None:
+    """감독 자리가 빈 팀 카드 — 공석이거나, 감독이 떠났는데 후임을 아직 못 찾은 경우. 전임 이름만 말한다."""
+    p = _manager_records(league).get(team)
+    if not isinstance(p, dict) or not (_mbio.is_vacant(p) or p.get("departed")):
+        return None
+    last = str((p.get("name") if p.get("departed") else p.get("previous_name")) or "")
+    return {"state": "departed" if p.get("departed") else "vacant", "previous": "" if last.strip().lower() in _mbio.VACANT else last}
+
+
+def _change_rows(league: str) -> list[dict]:
+    """감독 교체 — 지금 감독과 맞는 줄만, 팀당 하나(홈·리그 홈·시그널 공용, src/manager_bio.py change_rows)."""
+    mc = ds.read_table("manager_changes", league=league)
+    if mc is None or "team" not in mc.columns:
+        return []
+    recs = {t: p for t, p in _manager_records(league).items() if isinstance(p, dict)}
+    now = {t: "" if _mbio.is_vacant(p) or p.get("departed") else str(p.get("name") or "") for t, p in recs.items()}
+    out = _mbio.change_rows(mc.fillna("").to_dict("records"), now)
+    for r in out:
+        # 날짜는 실제 부임일만 — 감지일을 부임일처럼 보이지 않게. 지난 시즌과 비교해 찾은 줄도 개막 뒤 부임이면 시즌 중
+        day, label = _mbio.started(recs[r["team"]]) if now[r["team"]] else ("", "")
+        r["in_season"] = str(r.get("change_type") or "") != "season" or not now[r["team"]] or day >= f"{SEASON_START}-08-15"
+        r["day"], r["day_label"] = day, label or ("" if r["in_season"] else "여름")
+    return out
 
 
 def _team_profiles() -> dict:
@@ -407,10 +437,11 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
             "appointed": mgr.get("appointed", ""),
             "focus": mgr.get("focus", ""),
             "photo": mgr.get("photo_url", "") if str(mgr.get("photo_url") or "").startswith("http") else "",
-            "bio": _tidy_intro(mgr.get("bio_ko", "")),   # 위키백과 자동 (감독 바뀌면 자동 갱신)
+            "headline": _mbio.headline(mgr, team),       # 소속·부임·직전 팀 — 우리 데이터(위키 문장이 늦어도 틀리지 않게)
+            "bio": _tidy_intro(mgr.get("bio_ko", "")),   # 위키백과 — 소속이 우리 데이터와 맞는 글만(src/manager_bio.py)
             "tactics": mgr.get("tactics_ko", ""),  # 감독 본인 위키 전술 섹션
         }
-        if mgr.get("previous_name"):
+        if str(mgr.get("previous_name") or "").strip().lower() not in _mbio.VACANT:   # 'Vacant → 포체티노' 는 전임이 아니다
             manager["previous"] = {
                 "name": mgr.get("previous_name", ""),
                 "left_date": str(mgr.get("previous_left_date") or ""),
@@ -651,6 +682,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
         ] if ax["value"] is not None],
         "form": form,
         "manager": manager,
+        "manager_gap": None if manager else _manager_gap(team, league),
         "snapshot": snapshot,
         "edge": edge,
         "stars": stars,
@@ -6051,13 +6083,14 @@ def _signals_league(league: str) -> list[dict]:
             add(e["date"], sq, "injury_return", "good", "✅", e["player"], "부상 복귀", f"{e['injury']} 회복")
 
     # 2. 감독 변화
-    mc = ds.read_table("manager_changes", league=league)
-    if mc is not None:
-        for _, r in mc.iterrows():
-            sq = str(r.get("team") or "")
-            if not tfilter(sq):
-                continue
-            add(str(r.get("detected_at") or "")[:10], sq, "manager", "info", "🎓", "",
+    for r in _change_rows(league):
+        sq = r["team"]
+        if tfilter(sq):
+            # 시즌 비교 줄의 감지일은 매일 새로 찍힌다 — 여름 교체가 날마다 '오늘 소식'이 됐다. 부임일로, 모르면 시즌 중 줄만 감지일로
+            ym = [x for x in r["day_label"].split(".") if x.isdigit()]
+            at = r["day"] or (f"{ym[0]}-{int(ym[1]):02d}-01" if len(ym) >= 2 else
+                              "" if str(r.get("change_type") or "") == "season" else str(r.get("detected_at") or "")[:10])
+            add(at, sq, "manager", "info", "🎓", "",
                 "감독 변화", f"{r.get('previous_manager')} → {r.get('detected_manager')}")
 
     # (이적은 Transfer 탭 / Overview 티커 / 예상 XI 진단에서 다룸 — 중복 방지 위해 Signals 제외)
@@ -6629,33 +6662,32 @@ def home(league: str = ACTIVE_LEAGUE):
     mgrs = _managers(league)
     changes = []
     for t, p in mgrs.items():
-        if p.get("previous_name"):
+        if str(p.get("previous_name") or "").strip().lower() not in _mbio.VACANT:      # 공석을 거친 교체는 아래 교체 표가 전임까지 잇는다
             changes.append({
                 "team": t, "logo": tm.team_logo(t),
                 "previous": p.get("previous_name", ""), "current": p.get("name", ""),
                 "photo": p.get("photo_url", "") if str(p.get("photo_url") or "").startswith("http") else "",
                 "previous_photo": p.get("previous_photo", "") if str(p.get("previous_photo") or "").startswith("http") else "",
                 "formation": p.get("formation", ""),
-                "changed_at": str(p.get("change_detected_at") or "")[:10],
+                "changed_at": _mbio.started(p)[1], "_day": _mbio.started(p)[0],
             })
-    # 프로필에 previous_name 이 없는 리그(LaLiga·SerieA)는 manager_changes 테이블로 폴백
-    if not changes:
-        mc = ds.read_table("manager_changes", league=league)
-        if mc is not None and "team" in mc.columns:
-            for _, r in mc.iterrows():
-                t = str(r.get("team") or "")
-                prof = mgrs.get(t, {})
-                ph = str(prof.get("photo_url") or "")
-                changes.append({
-                    "team": t, "logo": tm.team_logo(t),
-                    "previous": str(r.get("previous_manager") or ""),
-                    "current": str(r.get("detected_manager") or ""),
-                    "photo": ph if ph.startswith("http") else "",
-                    "previous_photo": "",
-                    "formation": str(prof.get("formation") or ""),
-                    "changed_at": str(r.get("detected_at") or "")[:10],
-                })
-    changes.sort(key=lambda x: x["changed_at"], reverse=True)
+    # 프로필에 previous_name 이 없는 팀은 manager_changes 표로 — 리그 통째가 아니라 팀마다(시즌 중 교체 한 건이 여름 교체 전부를 가렸다)
+    listed = {c["team"] for c in changes}
+    for r in _change_rows(league):
+        t = r["team"]
+        if t in listed:
+            continue
+        prof = mgrs.get(t, {})
+        ph = str(prof.get("photo_url") or "")
+        changes.append({
+            "team": t, "logo": tm.team_logo(t),
+            "previous": r["previous_manager"], "current": r["detected_manager"],
+            "photo": ph if ph.startswith("http") else "",
+            "previous_photo": "",
+            "formation": str(prof.get("formation") or ""),
+            "changed_at": r["day_label"], "_day": r["day"] or ("9" if not mgrs.get(t) else ""),   # 공석은 맨 앞
+        })
+    changes.sort(key=lambda x: x.pop("_day") or "-".join(f"{int(v):02d}" for v in x["changed_at"].split(".") if v.isdigit()), reverse=True)
 
     # news_articles 는 전 리그 통합 테이블 → 이 리그 소속 팀 기사만 (EPL/LaLiga 혼입 방지) — 최근 것부터 SQL 로 몇백 건만
     _stn = ds.read_table("standings", league=league)
@@ -7044,32 +7076,23 @@ def _compute_hub_body() -> bytes:
             for _, r in bz.head(10).iterrows()]
         for b in _merge_wire(_transfer_wire(lg, limit=10), rss, 10):
             buzz.append({**b, "league": lg, "league_name": lname})
-        mc = ds.read_table("manager_changes", league=lg)
+        mc = _change_rows(lg)
         mgrs = _managers(lg)
-        if mc is not None and "team" in mc.columns:
-            # 승인된 교체만(감지만 된 'Fulham → TBD' 같은 행 제외), 날짜는 실제 부임일 — 감지일(10.19)이 부임일처럼 보였다
-            if "accepted" in mc.columns:
-                mc = mc[mc["accepted"].astype(str).str.lower().isin(("true", "1", "1.0"))]
-            summary["manager_changes"] += int(len(mc))
-            summary["manager_changes_inseason"] = summary.get("manager_changes_inseason", 0) + int(
-                (mc["change_type"].astype(str) != "season").sum() if "change_type" in mc.columns else 0)
-            for _, r in mc.iterrows():
-                t = str(r.get("team") or "")
+        if mc:
+            # 승인된 교체만, 날짜는 실제 부임일 — 감지일(10.19)이 부임일처럼 보였다
+            summary["manager_changes"] += len(mc)
+            summary["manager_changes_inseason"] = summary.get("manager_changes_inseason", 0) + sum(
+                r["in_season"] for r in mc)
+            for r in mc:
+                t = r["team"]
                 prof = mgrs.get(t, {})
                 ph = str(prof.get("photo_url") or "")
-                when = ""
-                for c in ("official_change_date", "new_appointed"):
-                    d = pd.to_datetime(str(r.get(c) or ""), errors="coerce", dayfirst=True)
-                    if pd.notna(d):
-                        when = d.date().isoformat()
-                        break
-                summer = str(r.get("change_type") or "") == "season"
                 changes.append({"team": t, "logo": tm.team_logo(t),
                                 "previous": str(r.get("previous_manager") or ""),
                                 "current": str(r.get("detected_manager") or ""),
                                 "photo": ph if ph.startswith("http") else "",
-                                "changed_at": when, "when_label": when or ("여름" if summer else ""),
-                                "in_season": not summer,
+                                "changed_at": r["day"], "when_label": r["day_label"],
+                                "in_season": r["in_season"],
                                 "league": lg, "league_name": lname})
         st = ds.read_table("standings", league=lg)
         table = []

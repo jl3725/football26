@@ -38,29 +38,45 @@ FALLBACK = ["Club Brugge", "Genk", "Union SG", "Anderlecht", "Antwerp", "Gent", 
             "Standard Liège", "Charleroi", "Cercle Brugge", "OH Leuven", "Zulte Waregem", "Dender", "La Louvière"]
 # "= " 뒤 공백은 줄을 넘지 않게(공백·탭만) — \s* 가 줄바꿈까지 먹어 빈 감독 칸 다음 줄 "|league =" 를 감독 이름으로 읽었다
 # (2026-11-08 라 루비에르 감독 "|league   =", 11/16 점검)
-FIELD = re.compile(r"^[ \t]*\|[ \t]*(manager|head[ _]?coach|coach)[ \t]*=[ \t]*(.*)$", re.I | re.M)
+FIELD = re.compile(r"^[ \t]*\|[ \t]*(manager|manager[ _]?title|mgrtitle|head[ _]?coach|coach)[ \t]*=[ \t]*(.*)$", re.I | re.M)
 
 
 def _api(**params) -> dict:
     return fetch_json(f"{API}?{urllib.parse.urlencode({'format': 'json', 'formatversion': 2, **params})}")
 
 
+_BOSS = re.compile(r"director|president|general manager|chairman|\bCEO\b", re.I)
+_ACTING = re.compile(r"\((caretaker|interim|a\.?i\.?|acting)[^)]*\)|\b(interim|caretaker|acting)\b", re.I)
+
+
+def infobox_coaches(wikitext: str) -> list[dict]:
+    """인포박스가 적은 감독 [{name, title, acting}] — 공동 감독이면 여럿, 비었거나 TBA·공석이면 [].
+    같은 'manager' 칸이 구단마다 뜻이 다르다: manager_title 이 단장·사장이면(MLS — LAFC·올랜도·토론토) 감독은 coach 칸이다(2026-12-23)."""
+    got: dict[str, str] = {}
+    for k, v in FIELD.findall(wikitext or ""):
+        got.setdefault(re.sub(r"[ _]", "", k.lower()), v)
+    title = got.get("managertitle") or got.get("mgrtitle") or ""
+    boss = bool(_BOSS.search(title))
+    raw = "" if boss else got.get("manager", "")
+    raw = raw if raw.strip() else got.get("headcoach") or got.get("coach") or ""
+    v = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->", "", raw, flags=re.S)
+    v = re.sub(r"\{\{[^{}]*(?:\}\}|$)", "", v).strip()              # 각주 틀 — 여러 줄이면 첫 줄만 잡힌다. 안의 'interim' 은 남 얘기
+    acting = bool(_ACTING.search(v)) or (not boss and bool(_ACTING.search(title)))
+    out = []
+    for m in re.finditer(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", v):
+        t = m.group(1).strip()
+        out.append({"name": (m.group(2) or re.sub(r"\s*\([^)]*\)$", "", t)).strip(), "title": t, "acting": acting})
+    if not out:
+        n = re.sub(r"\s*\((caretaker|interim|a\.?i\.?|acting)\)", "", v, flags=re.I).strip(" ,'\"")
+        out = [{"name": n, "title": n, "acting": acting}]
+    return [c for c in out if c["name"] and c["name"].upper() not in ("TBA", "TBD", "N/A", "-", "VACANT")
+            and not c["name"].startswith("|") and "=" not in c["name"]]
+
+
 def infobox_manager(wikitext: str) -> tuple[str, str] | None:
-    """인포박스 manager(또는 head coach) 칸 → (표시 이름, 위키 문서 제목). 비었거나 TBA 면 None."""
-    m = FIELD.search(wikitext or "")
-    if not m:
-        return None
-    v = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>|\{\{[^{}]*\}\}|<!--.*?-->", "", m.group(2), flags=re.S).strip()
-    link = re.search(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", v)
-    if link:
-        title = link.group(1).strip()
-        name = (link.group(2) or re.sub(r"\s*\([^)]*\)$", "", title)).strip()
-    else:
-        name = re.sub(r"\s*\((caretaker|interim)\)", "", v, flags=re.I).strip(" ,'\"")
-        title = name
-    if not name or name.upper() in ("TBA", "TBD", "N/A", "-", "VACANT") or name.startswith("|") or "=" in name:
-        return None
-    return name, title
+    """인포박스 감독 → (표시 이름, 위키 문서 제목). 비었거나 TBA 면 None. 공동 감독이면 첫 사람."""
+    c = infobox_coaches(wikitext)
+    return (c[0]["name"], c[0]["title"]) if c else None
 
 
 def club_titles(teams: list[str], country: str = "Belgium") -> dict[str, str]:

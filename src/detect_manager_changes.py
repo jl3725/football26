@@ -42,6 +42,14 @@ def _out_path(league: str) -> Path:
     return data_path("manager_changes", league)
 
 
+def in_season_rows(path: Path) -> list[dict]:
+    """시즌 중 교체 줄(src/manager_bio.py 가 붙인 것) — 이 파일은 매일 새로 써서, 옮겨 담지 않으면 하루 만에 사라진다."""
+    if not path.exists():
+        return []
+    with path.open("r", newline="", encoding="utf-8") as fh:
+        return [r for r in csv.DictReader(fh) if (r.get("change_type") or "season") != "season"]
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -91,8 +99,9 @@ def main(argv: list[str] | None = None) -> int:
               "change_type", "accepted", "source"]
     if args.write:
         out = _out_path(league)
+        rows += in_season_rows(out)
         with out.open("w", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, fieldnames=fields)
+            w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         print(f"WROTE {out} ({len(rows)}건)")

@@ -76,9 +76,12 @@ AGENTS: tuple[Agent, ...] = (
               Feed("lite", "라이트 리그 순위·일정·명단·감독(FotMob)", ("lite_league", "lite_managers"), ("match_refresh", "daily_data"),
                    "매일 2회", 30, ("standings_*", "schedule_full_*", "lite_teams_*", "manager_profiles_*"),
                    fallback="FotMob 이 막히면 순위·결과·일정은 ESPN(스위스 제외 — ESPN 에 없음), 명단·감독은 지난 값"),
+              Feed("manager_bio", "감독 소개 검증·교체 확인(Wikipedia 구단·감독 문서)", ("manager_bio",), ("daily_data",),
+                   "매일 13:30 KST", 36, ("manager_bio.json",), added="2026-12-23",
+                   fallback="위키가 막히면 지난번에 검증한 소개를 다시 씀"),
               Feed("manager_fill", "감독 부임일·전술 성향(FotMob·위키데이터·위키)", ("manager_fill",), ("daily_data",),
                    "매일 13:30 KST", 36, ("manager_fill_cache.json",), added="2026-10-23"),
-          ), checks=("validate: standings 계약", "watchdog: coverage(감독 프로필)")),
+          ), checks=("validate: standings 계약", "watchdog: coverage(감독 프로필)", "watchdog: managers(소개·소속 대조)")),
     Agent("stats", "STATS", "선수 스탯·평점", "선수 시즌 스탯·고급 지표·xG·히트맵, 경기별 평점·최근 폼",
           ("FBref", "Sofascore", "Understat", "FotMob", "365Scores", "FPL", "Fantacalcio"), (
               Feed("sofascore", "Sofascore 평점", ("sofascore", "merge_sofascore"),
