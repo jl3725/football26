@@ -456,6 +456,12 @@ def check_xg() -> list[str]:
     return out
 
 
+def check_managers() -> list[str]:
+    """감독 소개·교체(src/manager_bio.py) — 소개가 다른 팀 얘기거나(포체티노 '미국 대표팀 감독', 2026-12-23), 떠난 감독이 남아 있으면."""
+    import manager_bio
+    return manager_bio.audit(NOW.date())
+
+
 def check_digest() -> list[str]:
     """AI 주간 서술 — 리그마다 마지막 갱신(at)이 DIGEST_STALE_DAYS 넘게 지났으면. 파일은 매일 다시 쓰여 파일 나이로는 안 보였다
     (세리에A 10/26·덴마크·스위스 10/23 문단이 11/03 까지, 2026-11-03 점검)."""
@@ -528,7 +534,7 @@ CHECKS = {"ovr": check_ovr, "season": check_season, "hub": check_hub, "frontend"
           "workflows": check_workflows, "news": check_news, "tm_agent": check_tm_agent,
           "coverage": check_coverage, "rating_history": check_rating_history, "ratings": check_ratings,
           "names": check_names, "xg": check_xg, "agents": check_agents, "expectations": check_expectations, "screen": check_screen, "squads": check_squads,
-          "identity": check_identity, "fair_price": check_fair_price, "progress": check_progress, "digest": check_digest,
+          "identity": check_identity, "fair_price": check_fair_price, "progress": check_progress, "digest": check_digest, "managers": check_managers,
           "scout_answers": check_scout_answers}
 
 

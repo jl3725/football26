@@ -68,16 +68,8 @@ def _fold(s: str) -> str:
 def same_person(a: str, b: str) -> bool:
     """감독 이름 맞추기 — 접은 글이 같거나, 짧은 쪽 낱말이 모두 긴 쪽에 있고 이름이 같거나(스페인식 두 성
     'Luis García' ↔ 'Luis García Plaza'), 성이 같고 이름 첫 글자가 같으면."""
-    fa, fb = _fold(a), _fold(b)
-    if not fa or not fb:
-        return False
-    if fa == fb:
-        return True
-    wa, wb = fa.split(), fb.split()
-    short, long_ = (wa, wb) if len(wa) <= len(wb) else (wb, wa)
-    if len(short) >= 2 and short[0] == long_[0] and set(short) <= set(long_):
-        return True
-    return wa[-1] == wb[-1] and wa[0][0] == wb[0][0]
+    from manager_bio import same_words  # noqa: PLC0415
+    return same_words(_fold(a), _fold(b))
 
 
 def fmt(start: str, precision: int) -> str:
@@ -156,7 +148,7 @@ def apply_override(p: dict, o: dict) -> None:
               "name": o["name"], "wiki_title": o.get("wiki_title") or o["name"], "fotmob_id": o["fotmob_id"],
               "nationality": o["nationality"] or "", "photo_url": PHOTO.format(o["fotmob_id"]),
               "bio_ko": o.get("bio_ko", ""), "bio_source": o.get("bio_source", ""), "tactics_ko": o.get("tactics_ko", ""),
-              "style": "", "focus": "", "formation": "",
+              "style": "", "focus": "", "formation": "", "prev_job": None, "job_role": "", "departed": False,
               "appointed": fmt(o["start"], 11), "appointed_date": o["start"], "appointed_source": "fotmob",
               "name_source": "fotmob"})
 

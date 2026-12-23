@@ -224,7 +224,10 @@ def _tactics_combined(title: str) -> str:
 
 def enrich_one(profile: dict) -> dict:
     """감독 1명 프로필에 위키 설명 필드 계산. profile 은 변경하지 않고 새 값 dict 반환."""
+    from manager_bio import known_title  # noqa: PLC0415 — 이름이 동명이인 안내 문서인 감독(토마스 프랭크·미첼)은 확인된 문서로
     title = profile.get("wiki_title") or profile.get("name") or ""
+    if title == (profile.get("name") or ""):
+        title = known_title(title) or title
     result: dict = {"_title": title}
     if not title or "interim" in title.lower() and not profile.get("wiki_title"):
         return result

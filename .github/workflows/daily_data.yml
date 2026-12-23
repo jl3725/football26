@@ -86,6 +86,11 @@ jobs:
           bash scripts/ci_try.sh "lite_league" python src/lite_league.py
           bash scripts/ci_try.sh "lite_managers" python src/lite_league.py --managers   # 감독 소개·전술(위키, 소개 없는 감독만)
 
+      # 감독 소개 검증 — 소속은 우리 데이터, 위키 글은 소속과 맞을 때만. 구단 문서와 감독 문서가 같은 말을 하면 감독 교체도 반영
+      # (FotMob 이 막힌 뒤 라이트 리그 교체를 몰랐다). 위 감독 수집 단계들 뒤, 부임일·경력 단계 앞(src/manager_bio.py)
+      - name: Manager bio (감독 소개 검증·교체 확인, 전 리그)
+        run: bash scripts/ci_try.sh "manager_bio" python src/manager_bio.py --write
+
       # 감독 프로필 빈칸(부임일·전술 성향) — 위 감독 수집 단계들이 매일 프로필을 새로 써서 그 뒤에 돈다. 부임일 = FotMob 감독 경력
       # → 위키데이터, 성향 = 감독 위키 전술 섹션. 받은 값은 data/manager_fill_cache.json 에 남아 새 감독만 받는다(src/manager_fill.py)
       - name: Manager fill (감독 부임일·전술 성향, 전 리그)

@@ -1002,6 +1002,7 @@ html, body {
 }
 .mgr-name { font-size: 19px; font-weight: 700; }
 .mgr-meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.mgr-head { font-size: 12.5px; margin-top: 4px; color: var(--txt); line-height: 1.5; word-break: keep-all; }
 .mgr-change { font-size: 12px; margin-top: 5px; font-weight: 600; }
 .mgr-change em { color: var(--muted); font-weight: 400; font-style: normal; }
 .mgr-style { font-size: 12.5px; margin-top: 12px; color: #c3ccdc; }

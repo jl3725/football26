@@ -372,6 +372,7 @@ def write_managers(league: str, coaches: dict[str, dict], teams: list[str] | Non
         rec = {"appointed": "", "style": "", "formation": "", "focus": "", "bio_ko": "", "wiki_title": c["name"], **prev,
                "name": c["name"], "nationality": c["nationality"] or prev.get("nationality", ""),
                "photo_url": c["photo_url"] or prev.get("photo_url", ""), "fotmob_id": c["fotmob_id"], "source": "fotmob"}
+        rec.pop("vacant", None), rec.pop("vacant_since", None)      # 공석이던 팀에 감독이 왔다 — 표시가 남으면 화면에서 사라진다
         if prev.get("name") and prev["name"] != c["name"]:
             rec.update({"previous_name": prev["name"], "change_detected_at": today, "bio_ko": "", "appointed": ""})
             changed += 1

@@ -57,9 +57,11 @@ export type Overview = {
     name: string; nationality: string; style: string; formation: string; appointed: string; focus: string;
     formation_used?: { formation: string; n: number; total: number } | null; formation_pref?: string;   // 실제 최빈 · 위키 선호
     photo?: string; bio?: string; tactics?: string;
+    headline?: string;                          // '맨체스터 유나이티드 감독 · 2026.11.18 부임 · 직전 미국 대표팀(2024~26)' — 우리 데이터
     previous?: { name: string; left_date: string };
     changed_at?: string;
   } | null;
+  manager_gap?: { state: "vacant" | "departed"; previous: string } | null;   // 공석 · 떠난 뒤 후임 확인 중
   edge: { strengths: { label: string; value: number }[]; weaknesses: { label: string; value: number }[] };
   snapshot: { open_play: number; set_piece: number; penalty: number; yellows: number; reds: number; yellow_per_match: number; source?: string } | null;
   stars: Star[];

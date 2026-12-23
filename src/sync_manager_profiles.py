@@ -273,7 +273,9 @@ def append_change_log(path: Path, changed: list[dict], write_mode: bool) -> None
     seen = set()
     if exists:
         with path.open("r", newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
+            rd = csv.DictReader(f)
+            fields = list(rd.fieldnames or fields)      # 리그마다 머리글이 다르다(시즌 비교 파일은 7칸) — 있는 칸에 맞춰 쓴다
+            for row in rd:
                 seen.add((row.get("team"), row.get("previous_manager"), row.get("detected_manager")))
 
     now = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
@@ -293,12 +295,12 @@ def append_change_log(path: Path, changed: list[dict], write_mode: bool) -> None
             "new_appointed": item.get("new_appointed", ""),
             "change_type": item.get("change_type", "detected"),
             "accepted": "true" if write_mode else "false",
-            "source": f"Wikipedia {SOURCE_TITLE}",
+            "source": item.get("via") or f"Wikipedia {SOURCE_TITLE}",
         })
     if not rows:
         return
     with path.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         if not exists:
             writer.writeheader()
         writer.writerows(rows)

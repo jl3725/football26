@@ -4,7 +4,7 @@
   "style": "Possession + high press",
   "formation": "4-2-3-1",
   "focus": "possession, high press, direct/counter-attack, attacking",
-  "bio_ko": "킴 알렉산더 헬베리는 스웨덴 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 미들즈브러의 감독을 맡고 있다.",
+  "bio_ko": "킴 알렉산더 헬베리(1988년 2월 1일생)는 스웨덴 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 미들즈브러의 감독을 맡고 있다.",
   "wiki_title": "Kim Hellberg",
   "name": "Kim Hellberg",
   "nationality": "Sweden",
@@ -16,7 +16,14 @@
   "tactics_source": "en-wiki",
   "appointed_date": "2025-11-26",
   "appointed_source": "fotmob",
-  "style_source": "en-wiki"
+  "style_source": "en-wiki",
+  "club_ko": "미들즈브러",
+  "prev_job": {
+   "club": "Hammarby IF",
+   "start": 2024,
+   "end": 2025,
+   "club_ko": "함마르뷔"
+  }
  },
  "Wolves": {
   "appointed": "Jun 2026",
@@ -32,30 +39,38 @@
   "source": "fotmob",
   "bio_source": "ko-wiki",
   "appointed_date": "2026-06-15",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "울버햄프턴 원더러스",
+  "prev_job": {
+   "club": "Gil Vicente",
+   "start": 2025,
+   "end": 2026,
+   "club_ko": "질 비센트"
+  }
  },
  "West Bromwich Albion": {
   "appointed": "Feb 2026",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "제임스 클라크 모리슨(James Clark Morrison, 1986년 5월 25일, 잉글랜드 달링턴 ~ )은 잉글랜드 출신 전 프로 축구 선수로, 포지션은 미드필더이다.",
+  "bio_ko": "제임스 클라크 모리슨(1986년 5월 25일생)은 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 웨스트 브롬위치 앨비언의 감독을 맡고 있다. 모리슨은 2004년부터 2019년까지 미들즈브러와 웨스트 브롬위치 앨비언에서 미드필더로 활약했으며, 웨스트 브롬위치 앨비언 역사상 가장 위대한 미드필더 중 한 명으로 평가받는다.",
   "wiki_title": "James Morrison (footballer)",
   "name": "James Morrison",
   "nationality": "Scotland",
   "photo_url": "https://images.fotmob.com/image_resources/playerimages/24171.png",
   "fotmob_id": 24171,
   "source": "fotmob",
-  "bio_source": "ko-wiki",
+  "bio_source": "en-wiki-translated",
   "appointed_date": "2026-02-25",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "웨스트브로미치 앨비언"
  },
  "Stoke City": {
   "appointed": "Jan 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "마크 고든 로빈스는 잉글랜드 출신의 축구 감독이자 전 선수로, 현재 EFL 챔피언십 스토크 시티의 감독을 맡고 있다. 선수 시절에는 스트라이커로 활약했으며, 맨체스터 유나이티드, 노리치 시티, 레스터 시티에서 프리미어 리그 무대를 누빈 것으로 잘 알려져 있다.",
+  "bio_ko": "마크 고든 로빈스(1969년 12월 22일생)는 잉글랜드 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 스토크 시티의 감독을 맡고 있다. 선수 시절 스트라이커였으며, 맨체스터 유나이티드, 노리치 시티, 레스터 시티에서 활약한 프리미어 리그 시절로 잘 알려져 있다.",
   "wiki_title": "Mark Robins",
   "name": "Mark Robins",
   "nationality": "England",
@@ -64,15 +79,22 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-01-02",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "스토크 시티",
+  "prev_job": {
+   "club": "Coventry City",
+   "start": 2017,
+   "end": 2024,
+   "club_ko": "코번트리 시티"
+  }
  },
  "Birmingham City": {
   "appointed": "Jun 2024",
   "style": "Compact low block",
   "formation": "",
   "focus": "compact low block",
-  "bio_ko": "크리스토퍼 폴 데이비스는 전직 축구 선수이자 현재 EFL 챔피언십 버밍엄 시티의 감독을 맡고 있는 프로 축구 지도자이다.",
-  "wiki_title": "Chris Davies (footballer)",
+  "bio_ko": "크리스토퍼 폴 데이비스(1985년 3월 27일생)는 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 버밍엄 시티의 감독을 맡고 있다.",
+  "wiki_title": "Chris Davies (football coach)",
   "name": "Chris Davies",
   "nationality": "Wales",
   "photo_url": "https://images.fotmob.com/image_resources/playerimages/1650429.png",
@@ -83,14 +105,15 @@
   "tactics_source": "en-wiki",
   "appointed_date": "2024-06-06",
   "appointed_source": "fotmob",
-  "style_source": "en-wiki"
+  "style_source": "en-wiki",
+  "club_ko": "버밍엄 시티"
  },
  "Southampton": {
   "appointed": "Nov 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "톤다 에커트는 독일 출신의 프로 축구 감독으로, 현재 EFL 챔피언십 소속 사우샘프턴 FC의 감독을 맡고 있다.",
+  "bio_ko": "톤다 에커트(1993년 1월 31일생)는 독일 프로 축구 감독으로, 현재 EFL 챔피언십 클럽 사우샘프턴의 감독을 맡고 있다.",
   "wiki_title": "Tonda Eckert",
   "name": "Tonda Eckert",
   "nationality": "Germany",
@@ -99,33 +122,41 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-11-02",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "사우샘프턴"
  },
  "Swansea City": {
-  "appointed": "Nov 2026",
+  "nationality": "",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "애슐리 에롤 윌리엄스 는 잉글랜드 태생의 웨일스의 은퇴한 축구 선수이다. 웨일스 축구 국가대표팀에서 주장을 맡았으며 센터백으로 뛰었다.",
-  "wiki_title": "Ashley Williams (footballer)",
-  "name": "Ashley Williams",
-  "vacant": true,
-  "previous_name": "Vítor Matos",
+  "appointed": "Dec 2026",
   "source": "fotmob",
-  "vacant_since": "2026-11-20",
-  "nationality": "Wales",
-  "photo_url": "https://images.fotmob.com/image_resources/playerimages/24948.png",
-  "fotmob_id": 24948,
-  "bio_source": "ko-wiki",
-  "appointed_date": "2026-11-20",
-  "appointed_source": "fotmob"
+  "name": "Freyr Alexandersson",
+  "name_source": "wikipedia",
+  "previous_name": "Ashley Williams",
+  "previous_photo": "https://images.fotmob.com/image_resources/playerimages/24948.png",
+  "change_detected_at": "2026-12-23",
+  "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Israel-Iceland_20140405_080_edit_crop.jpg/250px-Israel-Iceland_20140405_080_edit_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "wiki_title": "Freyr Alexandersson",
+  "bio_ko": "프레이르 알렉산데르손(1982년 11월 18일생)은 아이슬란드 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 스완지 시티의 감독을 맡고 있다.",
+  "bio_source": "en-wiki-translated",
+  "appointed_date": "2026-12-01",
+  "appointed_source": "wikidata",
+  "club_ko": "스완지 시티 AFC",
+  "prev_job": {
+   "club": "Rosenborg",
+   "start": 2026,
+   "end": 2026,
+   "club_ko": "로센보르그"
+  }
  },
  "Queens Park Rangers": {
   "appointed": "Jun 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "줄리앙 스테판은 프랑스 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십의 퀸즈 파크 레인저스 FC에서 감독직을 맡고 있다.",
+  "bio_ko": "줄리앙 스테판(1980년 9월 18일생)은 프랑스 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 퀸즈 파크 레인저스의 감독을 맡고 있다.",
   "wiki_title": "Julien Stéphan",
   "name": "Julien Stéphan",
   "nationality": "France",
@@ -134,7 +165,14 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-06-25",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "퀸스 파크 레인저스",
+  "prev_job": {
+   "club": "Rennes",
+   "start": 2023,
+   "end": 2024,
+   "club_ko": "스타드 렌"
+  }
  },
  "Blackburn Rovers": {
   "appointed": "Nov 2026",
@@ -152,30 +190,39 @@
   "appointed_date": "2026-11-17",
   "appointed_source": "fotmob",
   "previous_name": "Tony Mowbray",
-  "change_detected_at": "2026-11-22"
+  "change_detected_at": "2026-11-22",
+  "club_ko": "블랙번 로버스",
+  "job_role": "interim"
  },
  "West Ham United": {
   "appointed": "Nov 2026",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "스콧 매슈 파커(Scott Matthew Parker, 1980년 10월 13일 ~ )는 잉글랜드의 전 축구 선수, 현 축구 감독이다. 선수 시절 포지션은 미드필더이다.",
+  "bio_ko": "스콧 매튜 파커(1980년 10월 13일생)는 잉글랜드 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 웨스트햄 유나이티드의 감독을 맡고 있다.",
   "wiki_title": "Scott Parker",
   "name": "Scott Parker",
   "nationality": "England",
   "photo_url": "https://images.fotmob.com/image_resources/playerimages/24223.png",
   "fotmob_id": 24223,
   "source": "fotmob",
-  "bio_source": "ko-wiki",
+  "bio_source": "en-wiki-translated",
   "appointed_date": "2026-11-03",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "웨스트햄 유나이티드",
+  "prev_job": {
+   "club": "Burnley",
+   "start": 2024,
+   "end": 2026,
+   "club_ko": "번리"
+  }
  },
  "Sheffield United": {
   "appointed": "Dec 2023",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "크리스 와일더(영어: Christopher John Wilder, 1967년 9월 23일~)는 잉글랜드의 축구 선수 출신의 축구 감독이다. EFL 챔피언십 구단 셰필드 유나이티드의 감독을 맡고있다.",
+  "bio_ko": "EFL 챔피언십 구단 셰필드 유나이티드의 감독을 맡고있다.",
   "wiki_title": "Chris Wilder",
   "name": "Chris Wilder",
   "nationality": "England",
@@ -184,14 +231,21 @@
   "source": "fotmob",
   "bio_source": "ko-wiki",
   "appointed_date": "2023-12-05",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "셰필드 유나이티드",
+  "prev_job": {
+   "club": "Watford",
+   "start": 2023,
+   "end": 2023,
+   "club_ko": "왓퍼드"
+  }
  },
  "Norwich City": {
   "appointed": "Nov 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "필립 클레망은 벨기에 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 노리치 시티의 감독을 맡고 있다.",
+  "bio_ko": "필리프 클레망(1974년 3월 22일생)은 벨기에 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 노리치 시티의 감독을 맡고 있다. 2026년 12월부터 클레망은 병가 중이다.",
   "wiki_title": "Philippe Clement",
   "name": "Philippe Clement",
   "nationality": "Belgium",
@@ -200,14 +254,21 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-11-18",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "노리치 시티",
+  "prev_job": {
+   "club": "Rangers",
+   "start": 2023,
+   "end": 2025,
+   "club_ko": "레인저스"
+  }
  },
  "Portsmouth": {
   "appointed": "Jan 2023",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "존 마이클 루이스 무시뉴는 잉글랜드의 프로 축구 감독이자 전 축구 선수로, 현재 EFL 챔피언십 클럽 포츠머스의 감독을 맡고 있다. 선수 시절 초기에는 주로 중앙 미드필더로 뛰었으나, 이후 센터백으로 활약했다.",
+  "bio_ko": "존 마이클 루이스 무신요(1986년 4월 30일생)는 잉글랜드 프로 축구 감독이자 전 축구 선수로, 현재 EFL 챔피언십 클럽 포츠머스의 감독을 맡고 있다. 선수 생활 초기에는 주로 중앙 미드필더였으나, 이후 센터백으로 기용되었다.",
   "wiki_title": "John Mousinho",
   "name": "John Mousinho",
   "nationality": "England",
@@ -216,14 +277,15 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2023-01-20",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "포츠머스"
  },
  "Wrexham": {
   "appointed": "Jul 2021",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "필립 존 파킨슨은 잉글랜드 출신의 프로 축구 감독이자 전 미드필더이다. 그는 현재 EFL 챔피언십 소속 클럽인 렉섬 AFC의 감독을 맡고 있다.",
+  "bio_ko": "필립 존 파킨슨(1967년 12월 1일생)은 잉글랜드 프로 축구 감독이자 전 미드필더이다. 현재 EFL 챔피언십 클럽 렉섬의 감독을 맡고 있다.",
   "wiki_title": "Phil Parkinson",
   "name": "Phil Parkinson",
   "nationality": "England",
@@ -232,14 +294,21 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2021-07-01",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "렉섬 AFC",
+  "prev_job": {
+   "club": "Sunderland",
+   "start": 2019,
+   "end": 2020,
+   "club_ko": "선덜랜드 AFC"
+  }
  },
  "Bolton Wanderers": {
   "appointed": "Jan 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "스티븐 토마스 슈마허는 잉글랜드 출신의 축구 감독이자 전직 프로 축구 선수이다. 그는 현재 EFL 챔피언십 클럽 볼턴 원더러스의 감독을 맡고 있다.",
+  "bio_ko": "스티븐 토마스 슈마허(1984년 4월 30일생)는 잉글랜드 축구 감독이자 전 프로 축구 선수이다. 현재 EFL 챔피언십 클럽 볼턴 원더러스의 감독을 맡고 있다.",
   "wiki_title": "Steven Schumacher",
   "name": "Steven Schumacher",
   "nationality": "England",
@@ -248,14 +317,21 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-01-30",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "볼턴 원더러스",
+  "prev_job": {
+   "club": "Stoke City",
+   "start": 2023,
+   "end": 2024,
+   "club_ko": "스토크 시티"
+  }
  },
  "Charlton Athletic": {
   "appointed": "Feb 2024",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "네이선 제이슨 존스는 웨일스 출신의 프로 축구 감독으로, 현재 EFL 챔피언십의 찰턴 애슬레틱 FC를 이끌고 있다. 그는 과거 레프트백과 미드필더로 활약했던 선수 출신이기도 하다.",
+  "bio_ko": "네이선 제이슨 존스(1973년 5월 28일생)는 웨일스 프로 축구 감독으로, 현재 EFL 챔피언십 클럽 찰턴 애슬레틱의 감독을 맡고 있다. 그는 또한 레프트백과 미드필더로 활약했던 전 선수이기도 하다.",
   "wiki_title": "Nathan Jones (Welsh footballer)",
   "name": "Nathan Jones",
   "nationality": "Wales",
@@ -264,30 +340,40 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2024-02-04",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "찰턴 애슬레틱",
+  "prev_job": {
+   "club": "Southampton",
+   "start": 2022,
+   "end": 2023,
+   "club_ko": "사우샘프턴"
+  }
  },
  "Bristol City": {
-  "appointed": "Jun 2026",
+  "nationality": "",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "마이클 앨버트 스쿠발라는 잉글랜드 출신의 프로 축구 감독으로, 현재 EFL 챔피언십 소속 클럽인 브리스톨 시티의 감독을 맡고 있다.",
-  "wiki_title": "Michael Skubala",
-  "name": "Michael Skubala",
-  "nationality": "England",
-  "photo_url": "https://images.fotmob.com/image_resources/playerimages/1437592.png",
-  "fotmob_id": 1437592,
+  "appointed": "",
   "source": "fotmob",
+  "name": "Louis Carey",
+  "name_source": "wikipedia",
+  "previous_name": "Michael Skubala",
+  "previous_photo": "https://images.fotmob.com/image_resources/playerimages/1437592.png",
+  "change_detected_at": "2026-12-23",
+  "photo_url": "",
+  "wiki_title": "Louis Carey",
+  "bio_ko": "루이스 앤서니 캐리(1977년 1월 22일생)는 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 브리스톨 시티의 임시 감독을 맡고 있다.",
   "bio_source": "en-wiki-translated",
-  "appointed_date": "2026-06-09",
-  "appointed_source": "fotmob"
+  "club_ko": "브리스틀 시티",
+  "job_role": "interim"
  },
  "Millwall": {
   "appointed": "Dec 2024",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "알렉스 닐은 스코틀랜드 출신의 프로 축구 감독이자 미드필더로 활약했던 전 축구 선수이다. 현재 EFL 챔피언십 소속 구단인 밀월 FC의 감독을 맡고 있다.",
+  "bio_ko": "알렉산더 프랜시스 닐(1981년 6월 9일생)은 스코틀랜드 프로 축구 감독이자 전 선수로, 선수 시절 미드필더로 활약했다. 현재 EFL 챔피언십 클럽 밀월의 감독을 맡고 있다.",
   "wiki_title": "Alex Neil (footballer)",
   "name": "Alex Neil",
   "nationality": "Scotland",
@@ -296,14 +382,21 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2024-12-30",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "밀월",
+  "prev_job": {
+   "club": "Stoke City",
+   "start": 2022,
+   "end": 2023,
+   "club_ko": "스토크 시티"
+  }
  },
  "Cardiff City": {
   "appointed": "Jun 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "브라이언 배리-머피는 아일랜드 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 카디프 시티의 감독을 맡고 있다.",
+  "bio_ko": "브라이언 배리-머피(1978년 7월 27일생)는 아일랜드 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 카디프 시티의 감독을 맡고 있다.",
   "wiki_title": "Brian Barry-Murphy",
   "name": "Brian Barry-Murphy",
   "nationality": "Republic of Ireland",
@@ -312,70 +405,94 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-06-16",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "카디프 시티",
+  "prev_job": {
+   "club": "Rochdale",
+   "start": 2019,
+   "end": 2021,
+   "club_ko": "로치데일 AFC"
+  }
  },
  "Watford": {
   "appointed": "Nov 2026",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "에드워드 '에디' 마리우스 요르더네스쿠는 요르더네스쿠 주니어로도 알려진 루마니아 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 왓포드의 감독을 맡고 있다.",
+  "bio_ko": "에드워드 \"에디\" 마리우스 요르더네스쿠(1978년 6월 16일생)는 루마니아 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 왓포드의 감독을 맡고 있다.",
   "wiki_title": "Edward Iordănescu",
   "name": "Edward Iordănescu",
-  "vacant": true,
   "previous_name": "Alessio Dionisi",
   "source": "fotmob",
-  "vacant_since": "2026-11-25",
   "nationality": "Romania",
   "photo_url": "https://images.fotmob.com/image_resources/playerimages/299186.png",
   "fotmob_id": 299186,
   "bio_source": "en-wiki-translated",
   "appointed_date": "2026-11-26",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "왓퍼드",
+  "prev_job": {
+   "club": "Legia Warsaw",
+   "start": 2025,
+   "end": 2025,
+   "club_ko": "레기아 바르샤바"
+  }
  },
  "Lincoln City": {
-  "appointed": "Nov 2026",
+  "nationality": "",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "숀 마크 피어슨은 잉글랜드 출신의 축구 지도자이자 전 축구 선수로, 현재 EFL 챔피언십 소속 링컨 시티의 1군 코치를 맡고 있다.",
-  "wiki_title": "Shaun Pearson",
-  "name": "Shaun Pearson",
-  "vacant": true,
-  "previous_name": "Chris Cohen",
+  "appointed": "",
   "source": "fotmob",
-  "vacant_since": "2026-11-28",
-  "nationality": "England",
-  "photo_url": "https://images.fotmob.com/image_resources/playerimages/280297.png",
-  "fotmob_id": 280297,
+  "name": "Alan Sheehan",
+  "name_source": "wikipedia",
+  "previous_name": "Shaun Pearson",
+  "previous_photo": "https://images.fotmob.com/image_resources/playerimages/280297.png",
+  "change_detected_at": "2026-12-23",
+  "photo_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Sheehan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "wiki_title": "Alan Sheehan",
+  "bio_ko": "앨런 마이클 앤서니 시핸(1986년 9월 14일 출생)은 아일랜드의 프로 축구 감독이자 레프트백으로 활약했던 전직 선수이다. 현재 EFL 챔피언십 클럽 링컨 시티의 감독을 맡고 있다.",
   "bio_source": "en-wiki-translated",
-  "appointed_date": "2026-11-25",
-  "appointed_source": "fotmob"
+  "club_ko": "링컨 시티",
+  "prev_job": {
+   "club": "Swansea City",
+   "start": 2023,
+   "end": 2025,
+   "club_ko": "스완지 시티 AFC"
+  }
  },
  "Burnley": {
   "appointed": "Oct 2026",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "파비오 첼레스티니(이탈리아어: Fabio Celestini, 1975년 10월 31일, 보 주 로잔 ~)는 스위스의 축구 감독이자 전 선수이다. 수비형 미드필더로 활약한 그는 15년 동안 현역 선수로 보내면서 로잔-스포르에서 시작과 끝을 맞이했고, 4개 구단 소속으로 프랑스와 스페인 무대를 10년을 누비며 활약했다. 그는 스위스 국가대표팀 일원으로 유로 2004에 참가했다.",
+  "bio_ko": "파비오 첼레스티니(1975년 10월 31일생)는 스위스 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 번리의 감독을 맡고 있다. 수비형 미드필더였던 그는 로잔에서 15년간의 프로 경력을 시작하고 마쳤으며, 프랑스와 스페인에서 10년간 4개 클럽을 거쳤다. 그는 유로 2004에서 스위스 국가대표로 출전했다.",
   "wiki_title": "Fabio Celestini",
   "name": "Fabio Celestini",
   "nationality": "Switzerland",
   "photo_url": "https://images.fotmob.com/image_resources/playerimages/30468.png",
   "fotmob_id": 30468,
   "source": "fotmob",
-  "bio_source": "ko-wiki",
+  "bio_source": "en-wiki-translated",
   "appointed_date": "2026-10-28",
   "appointed_source": "fotmob",
   "previous_name": "Nicky Hayen",
-  "change_detected_at": "2026-10-31"
+  "change_detected_at": "2026-10-31",
+  "club_ko": "번리",
+  "prev_job": {
+   "club": "CSKA Moscow",
+   "start": 2025,
+   "end": 2026,
+   "club_ko": "CSKA 모스크바"
+  }
  },
  "Preston North End": {
   "appointed": "Sep 2026",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "그레이엄 알렉산더는 EFL 챔피언십 클럽 프레스턴 노스 엔드를 이끄는 프로 축구 감독이자 전직 선수이다. 긴 선수 생활 동안 그는 스컨소프 유나이티드, 루턴 타운, 프레스턴 노스 엔드, 번리에서 활약했다. 잉글랜드에서 태어난 그는 스코틀랜드 국가대표로 40경기에 출전했다.",
+  "bio_ko": "그레이엄 알렉산더(1971년 10월 10일생)는 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 프레스턴 노스 엔드의 감독을 맡고 있다. 긴 선수 생활 동안 스컨소프 유나이티드, 루턴 타운, 프레스턴 노스 엔드, 번리에서 활약했다. 잉글랜드에서 태어났으나 스코틀랜드 국가대표로 40경기에 출전했다.",
   "wiki_title": "Graham Alexander",
   "name": "Graham Alexander",
   "nationality": "Scotland",
@@ -384,14 +501,21 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2026-09-28",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "프레스턴 노스 엔드",
+  "prev_job": {
+   "club": "Bradford City",
+   "start": 2023,
+   "end": 2026,
+   "club_ko": "브래드퍼드 시티 AFC"
+  }
  },
  "Derby County": {
   "appointed": "Feb 2025",
   "style": "",
   "formation": "",
   "focus": "",
-  "bio_ko": "존 마크 유스테스는 잉글랜드 출신의 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 더비 카운티의 감독을 맡고 있다.",
+  "bio_ko": "존 마크 유스테이스(1979년 11월 3일생)는 잉글랜드 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 더비 카운티의 감독을 맡고 있다.",
   "wiki_title": "John Eustace",
   "name": "John Eustace",
   "nationality": "England",
@@ -400,6 +524,13 @@
   "source": "fotmob",
   "bio_source": "en-wiki-translated",
   "appointed_date": "2025-02-13",
-  "appointed_source": "fotmob"
+  "appointed_source": "fotmob",
+  "club_ko": "더비 카운티",
+  "prev_job": {
+   "club": "Blackburn Rovers",
+   "start": 2024,
+   "end": 2025,
+   "club_ko": "블랙번 로버스"
+  }
  }
 }

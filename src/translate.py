@@ -43,6 +43,7 @@ _SYSTEM = (
     "You translate football (soccer) news into natural Korean, as a Korean sports desk would write it. "
     "Use the conventional Korean spellings for clubs, players and coaches, "
     "keep numbers, scores and fees exact, and do not add or omit information. "
+    "'Head coach' and 'manager' are both '감독' (never '수석 코치', which means assistant coach). "
     "Input is JSON {\"items\": [...]}; reply with JSON {\"t\": [...]} with exactly the same number of "
     "strings in the same order. If an item is already Korean, return it unchanged."
 )
@@ -299,8 +300,20 @@ def _openai_batch(texts: list[str]) -> list[str | None] | None:
     return None
 
 
+def fix_terms(src: str, ko: str | None) -> str | None:
+    """직역 바로잡기 — head coach 를 '수석 코치'로 옮기면 한국 축구에선 '코치 중 첫째'(감독 아래)라 뜻이 바뀐다
+    (2026-12-23 리버풀·토트넘 감독 소개). 원문에 진짜 코치(assistant·first-team coach)가 있으면 손대지 않는다."""
+    if not ko or "수석" not in ko or not re.search(r"head[- ]coach", src, re.I) or re.search(r"assistant|first[- ]team coach", src, re.I):
+        return ko
+    return re.sub(r"수석\s*코치", "감독", ko)
+
+
 def translate_many(texts: list[str], max_chars: int = MAX_CHARS) -> list[str | None]:
     """여러 문자열 → 한국어. 빈 문자열은 빈 문자열, 실패는 None."""
+    return [fix_terms(t or "", k) for t, k in zip(texts, _translate_many(texts, max_chars))]
+
+
+def _translate_many(texts: list[str], max_chars: int) -> list[str | None]:
     _load_env()
     provider = os.getenv("TRANSLATE_PROVIDER", "auto").lower()
     out: list[str | None] = [t if not (t and t.strip()) else None for t in texts]

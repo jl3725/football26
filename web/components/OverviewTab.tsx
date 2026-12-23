@@ -220,7 +220,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
         {/* 득점 유형 카드가 없으면(시즌 초) 감독 카드가 홀로 반 칸만 차지해 오른쪽이 비었다 → 전체 폭 */}
         <div className={`card${snap ? "" : " span-all mgr-wide"}`}>
           <SectionHead title="MANAGER" kr="감독"
-            info={ov.manager ? <p>감독 소개 출처: Wikipedia</p> : undefined} />
+            info={ov.manager ? <p>소속·부임일·직전 팀: 감독 경력 데이터(Wikipedia 경력 칸·FotMob·Wikidata)<br />소개 글: Wikipedia, 현재 소속과 맞는 글만 표시</p> : undefined} />
           {ov.manager ? (
             <>
               <div className="mgr">
@@ -237,17 +237,23 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
                   <div className="mgr-meta">
                     {[ov.manager.nationality,
                       ov.manager.formation_used ? `${ov.manager.formation_used.formation} (${ov.manager.formation_used.n}/${ov.manager.formation_used.total}경기)` : ov.manager.formation,
-                      ov.manager.appointed ? "부임 " + ov.manager.appointed : ""].filter(Boolean).join(" · ")}
+                      !ov.manager.headline && ov.manager.appointed ? "부임 " + ov.manager.appointed : ""].filter(Boolean).join(" · ")}
                   </div>
+                  {ov.manager.headline && <div className="mgr-head">{ov.manager.headline}</div>}
                   {ov.manager.previous && (
                     <div className="mgr-change" style={{ color: accent }}>
                       ⟲ {ov.manager.previous.name} → {ov.manager.name.replace(/\s*\(interim\)/i, "")}
-                      {ov.manager.changed_at ? <em> · {ov.manager.changed_at} 교체</em> : null}
                     </div>
                   )}
                 </div>
               </div>
               {ov.manager.bio && <Clamp className="mgr-bio" text={ov.manager.bio} />}
+            </>
+          ) : ov.manager_gap ? (
+            <>
+              <div className="mgr-name">{ov.manager_gap.state === "vacant" ? "VACANT" : "TBC"}</div>
+              <div className="mgr-meta">{[ov.manager_gap.state === "vacant" ? "감독 공석" : "후임 감독 확인 중",
+                ov.manager_gap.previous && `전임 ${ov.manager_gap.previous}`].filter(Boolean).join(" · ")}</div>
             </>
           ) : <div className="mgr-meta">감독 정보 없음</div>}
         </div>
