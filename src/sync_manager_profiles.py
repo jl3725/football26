@@ -26,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from leagues import data_path  # noqa: E402  (활성 데이터 시즌)
+from manager_bio import is_vacant  # noqa: E402
 
 PROFILE_PATH = data_path("manager_profiles", "EPL", ext="json")
 REPORT_PATH = ROOT / "data" / "manager_change_report.md"
@@ -380,8 +381,12 @@ def main(argv: list[str] | None = None) -> int:
         for team, profile in profiles.items():
             source_name = source.get(team)
             local_name = profile.get("name", "")
+            if is_vacant({"name": source_name}) and is_vacant(profile):
+                continue  # 공석 그대로 — manager_bio 는 빈 이름, 위키 표는 'Vacant' 로 적어 '교체'로 읽히고 전임 이름이 지워졌다(입스위치 2026-12-23)
             if source_name and source_name.strip().upper() in ("TBD", "TBA", "TBC"):
                 continue  # 미확정 감독은 변경으로 기록하지 않음
+            if source_name and is_vacant({"name": source_name}) and is_vacant(profile):
+                continue  # 공석 그대로 — manager_bio 는 공석을 빈 이름으로 적어 위키의 'Vacant' 와 달라 보인다(입스위치 전임 이름이 지워졌다, 2026-12-23)
             if source_name and ascii_fold(source_name) != ascii_fold(local_name):
                 # 'Managerial changes' 표에서 새 감독 부임일 자동 매칭
                 new_app = appoint.get(ascii_fold(source_name), "")
