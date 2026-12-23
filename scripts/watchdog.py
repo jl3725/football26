@@ -27,7 +27,7 @@
 
 사용:
   python scripts/watchdog.py            # 결과 출력, 실패가 있으면 종료코드 1
-  python scripts/watchdog.py --issue    # (GH Actions) 'watchdog' 이슈 열기·갱신·닫기
+  python scripts/watchdog.py --issue    # (GH Actions) 'watchdog' 이슈 열기·갱신·닫기 — 알림(댓글)은 새 문제가 생길 때만
 환경변수: GITHUB_TOKEN(또는 gh 로그인), GITHUB_REPOSITORY, BACKEND_URL
 """
 from __future__ import annotations
@@ -35,6 +35,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -319,6 +320,9 @@ def check_ratings() -> list[str]:
     if a.get("date", "") < (NOW.date() - dt.timedelta(days=3)).isoformat():
         out.append(f"평점 자체 검증 마지막 실행 {a.get('date')} — daily_data 'Rating audit' 단계 확인")
     out += [f"사용자 기준 위반: {b}" for b in a.get("golden", [])]
+    # 알려진 예외(data/eval/known_exceptions.csv)는 문제로 세지 않되, 다시 볼 날이 지나면 알린다
+    out += [f"알려진 예외 다시 볼 날 지남: {k['player']} {k['metric']} (기대 {k['lo']}~{k['hi']}, {k['review']})"
+            for k in a.get("golden_known", []) if not k.get("resolved") and k.get("review", "9") <= NOW.date().isoformat()]
     out += [f"스카우트 기준 이탈: {x['player']} {x['ovr']} (기대 {x['lo']}~{x['hi']})" for x in a.get("scout_far", [])]
     for k, v in (a.get("audit") or {}).items():
         if v.get("n", 0) > v.get("limit", 1e9):
@@ -548,14 +552,62 @@ def run() -> dict[str, list[str]]:
     return res
 
 
+# ── 새 문제와 이어지는 문제 ───────────────────────────────────────────────────
+# 예전엔 실패 '항목 이름'이 바뀔 때만 알려서, 이미 빨간 항목 안에 새 문제가 생겨도 조용했다(이슈 #2 가 두 달째 열린 채
+# 시즌 골이 7주 멈춘 것을 놓침, 2026-12-23). 이제 문제 한 줄마다 처음 본 날을 기억하고 새 줄이 생길 때만 알린다.
+SEEN_KEEP_DAYS = 3        # 이만큼 안 보이면 해결로 보고 잊는다 — 하루 걸러 나타나는 문제가 매번 '새 문제'가 되지 않게
+
+
+def problem_key(check: str, text: str) -> str:
+    """같은 문제인지 가르는 열쇠 — 날마다 바뀌는 숫자·날짜·실행 주소는 뺀다."""
+    t = re.sub(r"https?://\S+", "", text)
+    t = re.sub(r"[+\-−]?\d[\d.,:TZ%/\-]*", "#", t)
+    return f"{check}|{' '.join(t.split()).lower()}"
+
+
+def split_new(res: dict[str, list[str]], seen: dict[str, dict], today: str) -> tuple[dict[str, dict], list[dict], list[dict]]:
+    """(새 seen, 새 문제, 이어지는 문제). 문제 = {check, text, first, days}."""
+    out, new, old = {}, [], []
+    for check, probs in res.items():
+        for text in probs:
+            k = problem_key(check, text)
+            first = (seen.get(k) or {}).get("first")
+            item = {"check": check, "text": text, "first": first or today,
+                    "days": (dt.date.fromisoformat(today) - dt.date.fromisoformat(first or today)).days}
+            if k not in out:
+                (old if first else new).append(item)
+            out[k] = {"first": first or today, "last": today}
+    limit = (dt.date.fromisoformat(today) - dt.timedelta(days=SEEN_KEEP_DAYS)).isoformat()
+    for k, v in seen.items():
+        if k not in out and v.get("last", "") >= limit:
+            out[k] = v
+    return out, new, old
+
+
+def read_seen() -> dict[str, dict]:
+    p = ROOT / "data" / "ops" / "watchdog.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("seen") or {}
+    except (OSError, ValueError):
+        return {}
+
+
 # ── 이슈 ─────────────────────────────────────────────────────────────────────
-def _body(res: dict[str, list[str]], failing: list[str]) -> str:
-    lines = [f"<!-- watchdog:{','.join(failing)} -->",
-             f"**{NOW:%Y-%m-%d %H:%M} UTC 점검 — 실패 {len(failing)}/{len(res)}**", ""]
-    for name, probs in res.items():
-        lines.append(f"- {'❌' if probs else '✅'} `{name}`" + ("" if probs else " 정상"))
-        lines += [f"  - {p}" for p in probs]
-    lines += ["", "scripts/watchdog.py 가 매일 갱신합니다. 전부 정상이 되면 자동으로 닫힙니다."]
+def _title(new: list[dict], old: list[dict]) -> str:
+    parts = ([f"새 문제 {len(new)}건"] if new else []) + ([f"이어지는 문제 {len(old)}건"] if old else [])
+    return "[watchdog] " + (" · ".join(parts) or "전부 정상")
+
+
+def _body(res: dict[str, list[str]], new: list[dict], old: list[dict]) -> str:
+    lines = [f"**{NOW:%Y-%m-%d %H:%M} UTC 점검 — 새 문제 {len(new)}건 · 이어지는 문제 {len(old)}건**", ""]
+    if new:
+        lines += ["### 🆕 새 문제", *[f"- `{x['check']}` {x['text']}" for x in new], ""]
+    if old:
+        lines += ["### ⏳ 이어지는 문제",
+                  *[f"- `{x['check']}` {x['text']} — {x['days']}일째" for x in sorted(old, key=lambda x: x["days"])], ""]
+    ok = [k for k, v in res.items() if not v]
+    lines += [f"정상 {len(ok)}/{len(res)}: " + ", ".join(f"`{k}`" for k in ok), "",
+              "scripts/watchdog.py 가 매일 갱신합니다. 댓글(알림)은 새 문제가 생길 때만 달리고, 전부 정상이 되면 자동으로 닫힙니다."]
     return "\n".join(lines)
 
 
@@ -609,25 +661,25 @@ def ai_cause(res: dict[str, list[str]]) -> str:
     return "\n".join(ln for ln in text.splitlines() if ln.strip())[:1200]
 
 
-def write_result(res: dict[str, list[str]], cause: str = "") -> None:
+def write_result(res: dict[str, list[str]], cause: str = "", seen: dict[str, dict] | None = None) -> None:
     """DATA STATUS 화면용 — 점검별 결과를 data/ops/watchdog.json 에(워크플로가 커밋)."""
     out = ROOT / "data" / "ops" / "watchdog.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"checked": NOW.isoformat(timespec="seconds"), "results": res,
-                               **({"ai_cause": cause} if cause else {})}, ensure_ascii=False, indent=1), encoding="utf-8")
+                               **({"ai_cause": cause} if cause else {}), "seen": seen or {}},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def file_issue(res: dict[str, list[str]], cause: str = "") -> None:
-    failing = [k for k, v in res.items() if v]
+def file_issue(res: dict[str, list[str]], new: list[dict], old: list[dict], cause: str = "") -> None:
     open_ = gh("issues", params={"labels": LABEL, "state": "open", "per_page": 5})
     issue = open_[0] if open_ else None
-    if not failing:
+    title, body = _title(new, old), _body(res, new, old)
+    if not new and not old:
         if issue:
-            gh(f"issues/{issue['number']}/comments", "POST", json={"body": _body(res, failing)})
-            gh(f"issues/{issue['number']}", "PATCH", json={"state": "closed"})
+            gh(f"issues/{issue['number']}/comments", "POST", json={"body": body})
+            gh(f"issues/{issue['number']}", "PATCH", json={"state": "closed", "title": title})
             print(f"이슈 #{issue['number']} 닫음 — 전부 정상")
         return
-    body = _body(res, failing)
     if cause:
         body += "\n\n### AI 추정 원인 (참고용)\n" + cause
     if issue is None:
@@ -635,16 +687,15 @@ def file_issue(res: dict[str, list[str]], cause: str = "") -> None:
             gh("labels", "POST", json={"name": LABEL, "color": "d93f0b", "description": "운영 감시 자동 이슈"})
         except requests.HTTPError:
             pass                                          # 이미 있음
-        new = gh("issues", "POST", json={"title": f"[watchdog] 운영 점검 실패: {', '.join(failing)}",
-                                         "body": body, "labels": [LABEL]})
-        print(f"이슈 #{new['number']} 생성")
+        made = gh("issues", "POST", json={"title": title, "body": body, "labels": [LABEL]})
+        print(f"이슈 #{made['number']} 생성")
         return
-    before = (issue.get("body") or "").split("\n", 1)[0]  # 첫 줄 = <!-- watchdog:실패항목 -->
-    gh(f"issues/{issue['number']}", "PATCH",
-       json={"title": f"[watchdog] 운영 점검 실패: {', '.join(failing)}", "body": body})
-    if body.split("\n", 1)[0] != before:                 # 실패 항목이 바뀌었을 때만 알림(댓글)
-        gh(f"issues/{issue['number']}/comments", "POST", json={"body": "실패 항목이 바뀌었습니다.\n\n" + body})
-    print(f"이슈 #{issue['number']} 갱신")
+    gh(f"issues/{issue['number']}", "PATCH", json={"title": title, "body": body})
+    if new:                                               # 본문 갱신은 알림이 안 간다 — 새 문제가 있을 때만 댓글
+        gh(f"issues/{issue['number']}/comments", "POST",
+           json={"body": "\n".join(["새 문제가 생겼습니다.", "", *[f"- `{x['check']}` {x['text']}" for x in new]])
+                 + (("\n\n### AI 추정 원인 (참고용)\n" + cause) if cause else "")})
+    print(f"이슈 #{issue['number']} 갱신 — 새 문제 {len(new)}건 · 이어지는 문제 {len(old)}건")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -657,11 +708,12 @@ def main(argv: list[str] | None = None) -> int:
         for p in probs:
             print(f"        {p}")
     if "--issue" in args:
-        cause = ai_cause(res)
+        seen, new, old = split_new(res, read_seen(), NOW.date().isoformat())
+        cause = ai_cause({c: [x["text"] for x in new if x["check"] == c] for c in {x["check"] for x in new}})   # 새 문제만
         if cause:
             print("AI 추정 원인:\n" + cause)
-        write_result(res, cause)
-        file_issue(res, cause)
+        write_result(res, cause, seen)
+        file_issue(res, new, old, cause)
         return 0                                          # 알림은 이슈로 — 실행까지 빨갛게 해 이중 알림 내지 않음
     return 1 if any(res.values()) else 0
 
