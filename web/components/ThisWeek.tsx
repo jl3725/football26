@@ -100,7 +100,7 @@ export default function ThisWeek({ team, accent }: { team: string; accent: strin
         <section className="tw-sec">
           <h3>ROTATION LOAD <em>최근 14일 · {d.games14}경기</em>
             <Info label="로테이션 부담 기준">
-              <p>최근 14일 출전 분(FotMob 경기별, 전 대회) 270′ 넘게 뛴 선수.</p>
+              <p>최근 14일 출전 분(경기별 기록, 전 대회) 270′ 넘게 뛴 선수.</p>
               <p><b>빨강</b> = 360′ 초과 또는 4경기 연속 풀타임(85′+).</p>
             </Info></h3>
           {d.rotation.length ? (

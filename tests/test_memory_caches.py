@@ -15,7 +15,7 @@ from leagues import SEASON_START  # noqa: E402
 
 def test_prev_season_rows_are_not_kept(monkeypatch) -> None:
     calls = []
-    monkeypatch.setattr(acs, "season_rows", lambda read, season, version=None: calls.append((season, version)) or pd.DataFrame())
+    monkeypatch.setattr(acs, "season_rows", lambda read, season, version=None, source=None: calls.append((season, version)) or pd.DataFrame())
     monkeypatch.setattr(acs, "rating_table", lambda rows: ({}, {}))
     monkeypatch.setattr(acs, "_CACHE", {})
     prev, cur = f"{SEASON_START - 1}_{SEASON_START}", f"{SEASON_START}_{SEASON_START + 1}"

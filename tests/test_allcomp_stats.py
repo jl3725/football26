@@ -116,3 +116,23 @@ def test_finish_uses_league_npxg_when_combined() -> None:
     assert float(pt.add_derived(df)["_finish"].iloc[0]) == 0.0          # 유럽 xG 가 섞인 npxG(0.8) 대신 리그 npxG(0.5)
     df2 = pd.DataFrame([{"npg_per90": 0.5, "npxg_p90": 0.8, "minutes": 900}])
     assert round(float(pt.add_derived(df2)["_finish"].iloc[0]), 3) == -0.3
+
+
+def test_cup_ratings_come_from_averaged_table(monkeypatch) -> None:
+    """유럽·컵 평점은 원천 평균 합본에서 — FotMob 표만 읽으면 11/29 뒤 경기가 OVR 에서 빠진다(2026-12-23). 지난 시즌처럼 합본이 없으면 FotMob."""
+    import allcomp_stats as acs
+    runs = []
+    monkeypatch.setattr(acs, "opp_elo_fn", lambda read, dates: runs.append(set(dates)) or (lambda *a: None))
+    base = {"comp_code": "uefa.champions", "squad": "Arsenal", "opponent": "Real Madrid", "fotmob_id": 7, "player": "Martin Ødegaard", "minutes": 90}
+    fm = pd.DataFrame([{**base, "date": "2026-11-25", "rating": 7.0}])
+    mr = pd.DataFrame([{**base, "date": "2026-11-25", "rating": 7.0}, {**base, "date": "2026-12-09", "rating": 9.0}])
+
+    def read(table, lg, season):
+        return {"fotmob_match_ratings": fm, "match_ratings": mr if season == "cur" else None}.get(table) if lg == "EPL" else None
+    acs._CACHE.clear()
+    by_id, _ = acs.rating_table(acs.season_rows(read, "cur", 1.0, acs._rating_source))
+    assert by_id["7"]["apps"] == 2 and by_id["7"]["fm_rating"] == 8.0
+    assert len(acs.season_rows(read, "cur", 1.0)) == 1 and len(runs) == 1          # 세부 기록은 FotMob 표 · 상대 Elo 는 한 번만
+    by_id, _ = acs.rating_table(acs.season_rows(read, "prev", None, acs._rating_source))
+    assert by_id["7"]["apps"] == 1
+    acs._CACHE.clear()

@@ -66,7 +66,7 @@ export type Overview = {
   squad_ratings: { player: string; ovr: number; pot: number; form: number | null; age: number; minutes: number; line: string; photo?: string }[];
   age_summary?: { wavg: number; rank_young: number; n: number; league_wavg: number; u23: number; prime: number; vet: number } | null;
   leaders: { label: string; player: string; photo: string; value: number }[];
-  leaders_asof?: string | null;   // 골·도움 기준일(FotMob 리그 경기 합 — 경기 20분 뒤 갱신)
+  leaders_asof?: string | null;   // 골·도움 기준일(경기별 합본의 리그 경기 합)
   departed: { player: string; left_for: string; pos: string; photo: string }[];
   injuries: Injury[];
   injury_returns?: { player: string; date: string; since: string | null }[];   // TM 미갱신 · 부상 뒤 출전 → 복귀로 봄
@@ -323,10 +323,10 @@ export type PlayerDetail = {
 export type SeasonLogMatch = { date: string; comp: string; comp_code: string; opponent: string; home_away: string; score: string;
   result: string; status: "start" | "sub" | "bench" | "out"; minutes: number; goals: number; pens: number; assists: number;
   yellow: number; red: number; has_events: boolean ; shots?: number; sot?: number; saves?: number; conceded?: number; has_stats?: boolean;
-  rating?: number | null };   // FotMob 경기 평점
+  rating?: number | null };   // 경기 평점(원천 평균, FotMob 척도)
 export type SeasonLogComp = { comp: string; matches: number; apps: number; starts: number; minutes: number; goals: number;
   assists: number; yellow: number; red: number ; shots?: number; sot?: number; saves?: number; conceded?: number; g90?: number | null; shots90?: number | null;
-  rating?: number | null; code?: string };   // rating = FotMob 경기 평점 평균 · code = 대회 코드
+  rating?: number | null; code?: string };   // rating = 경기 평점(원천 평균) 평균 · code = 대회 코드
 export type SeasonLog = { available: boolean; espn_name?: string | null; matches: SeasonLogMatch[]; by_comp: SeasonLogComp[];
   total: SeasonLogComp; events_coverage: number; is_gk?: boolean; stats_coverage?: number };
 

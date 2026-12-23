@@ -6,7 +6,7 @@
 OVR 경기력·세부 지표에 들어가지 않았다(유럽은 선발 수 기반 BIG MATCH +0.7 상한뿐). 두 가지를 더한다.
 
 1) 전 대회 평점(OVR 경기력 입력) — attach_x
-   리그 밖 경기의 FotMob 평점을 같은 위치의 Sofascore 척도(rating_blend.fm_to_ss)로 바꿔, 경기마다 '상대 수준'과
+   리그 밖 경기의 평점(원천 평균 합본 match_ratings_* — FotMob 하나만 읽다가 11/29 에 막혀 12월 유럽·컵이 OVR 에서 빠졌다, 2026-12-23)을 같은 위치의 Sofascore 척도(rating_blend.fm_to_ss)로 바꿔, 경기마다 '상대 수준'과
    '가중'을 붙인다. ratings_v3._class_parts 가 리그 평점과 나란한 표본으로 섞는다(리그 보정과 같은 방식).
      상대 수준(EPL 평균 상대 = 100, 평점 보정 0.02/레벨): 그 경기 날 아침 상대 팀 Elo(src/team_elo.py — 일정 파일로
        직접 계산, 리그 평균 = 1500 + (레벨 − 80) × 10 이라 같은 눈금) → 80 + (Elo − 1500)/10, LVL_MIN~LVL_MAX 로 자름.
@@ -413,16 +413,36 @@ def _put(key: tuple, val):
 
 def release_rows() -> int:
     """경기별 원본 행 캐시를 놓는다(세부 지표 표를 다 만든 뒤 — 데우기 끝). 표·척도 캐시는 그대로. 놓은 수."""
-    ks = [k for k in _CACHE if k[0] in ("rows", "league")]
+    ks = [k for k in _CACHE if k[0] in ("rows", "league", "opp")]
     for k in ks:
         _CACHE.pop(k, None)
     return len(ks)
 
 
-def season_rows(read, season: str, version=None) -> pd.DataFrame:
-    """read(table, league, season) → 8개 리그 경기별 기록을 합친 리그 밖 행(prep). version 이 같으면 캐시."""
+def _cached_opp(read, season: str, dates: set[str], version=None):
+    """opp_elo_fn 은 일정 전체로 Elo 를 돌려 무겁다 — 평점 표(x_tables)와 세부 기록(season_rows)이 같은 것을 쓴다."""
+    key = ("opp", season, version)
+    hit = _CACHE.get(key) if version is not None else None
+    if hit is not None and dates <= hit[0]:
+        return hit[1]
+    every = dates | (hit[0] if hit is not None else set())
+    fn = opp_elo_fn(read, every)
+    if version is not None:
+        _put(key, (every, fn))
+    return fn
+
+
+def _rating_source(read, league: str, season: str):
+    """평점·출전 분만 필요한 표 — 원천 평균 합본, 없으면(지난 시즌 등) FotMob 경기별 표."""
+    t = read("match_ratings", league, season)
+    return t if t is not None and not t.empty else read("fotmob_match_ratings", league, season)
+
+
+def season_rows(read, season: str, version=None, source=None) -> pd.DataFrame:
+    """read(table, league, season) → 전 리그 경기별 기록을 합친 리그 밖 행(prep). version 이 같으면 캐시.
+    기본은 세부 기록이 있는 FotMob 표, source(read, league, season) 를 주면 그 표로(캐시 안 함 — x_tables)."""
     key = ("rows", season, version)
-    if version is not None and key in _CACHE:
+    if source is None and version is not None and key in _CACHE:
         return _CACHE[key]
     import league_level  # noqa: PLC0415
     from leagues import LEAGUES  # noqa: PLC0415
@@ -431,18 +451,18 @@ def season_rows(read, season: str, version=None) -> pd.DataFrame:
         st = read("standings", lg, season)
         if st is not None and not st.empty and "squad" in st.columns:
             team_league.update({str(s): lg for s in st["squad"]})
-        t = read("fotmob_match_ratings", lg, season)
+        t = source(read, lg, season) if source else read("fotmob_match_ratings", lg, season)
         if t is not None and not t.empty:
             frames.append(t)
     mr = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     try:
         x = mr[mr["comp_code"].map(kind) != "league"] if not mr.empty else mr
-        opp = opp_elo_fn(read, set(x["date"].astype(str)) if not x.empty else set())
+        opp = _cached_opp(read, season, set(x["date"].astype(str)) if not x.empty else set(), version)
     except Exception as e:  # noqa: BLE001 — 일정 파일이 없으면 대회 기준 수준
         print(f"[allcomp] Elo 건너뜀 {type(e).__name__}: {e}")
         opp = None
     out = prep(mr, league_level.levels(), team_league, opp)
-    if version is not None:
+    if version is not None and source is None:
         _put(key, out)
     return out
 
@@ -502,9 +522,9 @@ def x_tables(read, season: str, version=None) -> tuple[dict, dict]:
     if version is not None and key in _CACHE:
         return _CACHE[key]
     from leagues import SEASON_START  # noqa: PLC0415
-    # 경기별 행은 이번 시즌만 캐시(세부 지표 표가 리그마다 다시 씀) — 지난 시즌 행(1.6만 행, 13MB)은 평점 표를 만든 뒤 쓸 데가 없다(2026-11-09)
+    # 상대 Elo 는 이번 시즌만 캐시(세부 지표 표가 다시 씀) — 지난 시즌 것은 평점 표를 만든 뒤 쓸 데가 없다(2026-11-09)
     cur = season == f"{SEASON_START}_{SEASON_START + 1}"
-    out = rating_table(season_rows(read, season, version if cur else None))
+    out = rating_table(season_rows(read, season, version if cur else None, _rating_source))
     if version is not None:
         _put(key, out)
     return out

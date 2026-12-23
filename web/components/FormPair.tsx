@@ -1,6 +1,6 @@
 "use client";
 import { FORM_NOTE, RECENT_NOTE, formMeaning, ssMeaning } from "@/lib/meaning";
-import { compEn } from "@/lib/match";
+import { clubShort, compEn } from "@/lib/match";
 import type { RecentMatch } from "@/lib/api";
 import { MeaningTag } from "./Meaning";
 import { isLeagueCode } from "@/lib/leagues";
@@ -40,13 +40,13 @@ export function RecentStrip({ matches }: { matches: RecentMatch[] }) {
         const mn = ssMeaning(fmToSs(m.rating));
         // 우리 표에 없는 컵(sofa.326 …)은 원천 대회 이름(Sofascore 표기) — 코드가 그대로 보이던 것(2026-12-22)
         const comp = isLeagueCode(m.comp_code) ? "" : (compEn(m.comp_code) || m.comp_name?.toUpperCase() || m.comp_code);
-        const opp = m.opponent.length > 11 ? m.opponent.split(" ")[0] : m.opponent;
+        const opp = clubShort(m.opponent);
         return (
           <div className={`rs5-i${i === xs.length - 1 ? " last" : ""}`} role="listitem" key={m.date + m.opponent}
-            title={`${m.date} ${m.home_away === "away" ? "@" : "vs"} ${m.opponent}${comp ? ` (${comp})` : ""} · ${m.minutes}′${m.goals ? ` · ${m.goals}골` : ""}${m.assists ? ` · ${m.assists}도움` : ""} · FotMob ${m.rating.toFixed(1)} (${mn.label})`}>
+            title={`${m.date} ${m.home_away === "away" ? "@" : "vs"} ${m.opponent}${comp ? ` (${comp})` : ""} · ${m.minutes}′${m.goals ? ` · ${m.goals}골` : ""}${m.assists ? ` · ${m.assists}도움` : ""} · 평점 ${m.rating.toFixed(1)} (${mn.label})`}>
             <b style={{ color: mn.c, background: mn.bg }}>{m.rating.toFixed(1)}</b>
-            <span>{m.home_away === "away" ? "@" : ""}{opp}</span>
-            <em>{comp || m.date.slice(5).replace("-", "/")}{m.goals || m.assists ? ` · ${m.goals ? `${m.goals}G` : ""}${m.assists ? `${m.assists}A` : ""}` : ""}</em>
+            <span>{m.home_away === "away" && <i className="rs5-at">@</i>}{opp}</span>
+            <em>{comp || m.date.slice(5).replace("-", "/")}{(m.goals || m.assists) ? <><i className="rs5-dot"> · </i><i className="rs5-ga">{m.goals ? `${m.goals}G` : ""}{m.assists ? `${m.assists}A` : ""}</i></> : null}</em>
           </div>
         );
       })}
