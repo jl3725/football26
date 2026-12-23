@@ -106,7 +106,7 @@ AGENTS: tuple[Agent, ...] = (
               Feed("understat", "xG 계열(Understat)", ("understat_live",), ("match_refresh",), "매일 · 경기 20분 뒤", 36,
                    ("understat_players_*",),
                    fallback="경기별 팀 xG 는 Sofascore 팀 경기 기록(이 PC 수집)으로 채움 — FotMob 도 막힌 뒤(2026-12~). "
-                            "선수 xG·xA·키패스는 대체 원천이 없어 마지막 값에 멈춤. Understat 가 돌아오면 자동 복귀"),
+                            "선수 xG·xA·키패스는 Sofascore 시즌 합(빅리그 8개), 라이트 리그는 마지막 값에 멈춤. Understat 가 돌아오면 자동 복귀"),
               Feed("rating_history", "평점 일일 기록", ("rating_history",), ("daily_data",), "매일 13:30 KST", 36),
               Feed("lite_players", "라이트 리그 선수 표(FotMob 시즌 통계 + TM)", ("lite_players",), ("daily_data", "match_refresh"),
                    "매일 2회", 30, ("players_full_*", "league_strength.json")),

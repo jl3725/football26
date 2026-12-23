@@ -48,6 +48,11 @@ export function otherAppsParts(o?: OtherApps | null, max = 2): string[] {
   return parts;
 }
 export const otherAppsText = (o?: OtherApps | null, max = 2) => otherAppsParts(o, max).join(" · ");
+// 좁은 칸용 클럽 이름 — 앞뒤의 흔한 단체 약자(FC·1.·VfL·SK … KV·CF)만 뗀다. PSV·NEC·ADO 처럼 그 자체가 이름인 약자는 남긴다. 첫 낱말만 쓰면 'FC Internazionale' 이 'FC',
+// 'Manchester City' 가 'Manchester' 였다(2026-12-23) — 그래도 넘치면 칸(CSS)이 말줄임
+const CLUB_ORG = "(?:\\d+\\.|FC|CF|AFC|AC|AS|SC|SV|SK|ŠK|FK|KV|RC|RSC|CD|SD|UD|UE|US|SS|SSC|SG|TSG|TSV|VfB|VfL|GNK|HNK|NK|BK|IF|K\\.)";
+const CLUB_HEAD = new RegExp(`^(?:${CLUB_ORG}\\s+)+(?=\\S{3})`), CLUB_TAIL = new RegExp(`(?:\\s+${CLUB_ORG})+$`);
+export const clubShort = (name: string) => (name.length <= 11 ? name : name.replace(CLUB_HEAD, "").replace(CLUB_TAIL, "") || name);
 // 일정 표의 한글 대회명 → 영어 약칭(화면 라벨은 영어 위주 — 'EPL · UCL · EFL CUP'). 리그는 그 리그 약칭
 const COMP_EN_BY_KO: Record<string, string> = {
   "챔피언스리그": "UCL", "유로파리그": "UEL", "컨퍼런스리그": "UECL", "FA컵": "FA CUP", "EFL컵": "EFL CUP",
