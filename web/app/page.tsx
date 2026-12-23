@@ -1,5 +1,7 @@
 "use client";
 
+import type { HomeView } from "@/lib/homeView";
+import { hasPins } from "@/lib/pins";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
@@ -63,7 +65,7 @@ export default function Page() {
   const [ovTry, setOvTry] = useState(0);
   const [pendingPlayer, setPendingPlayer] = useState("");   // 전역 검색 딥링크용
   const [urlPlayer, setUrlPlayer] = useState("");           // Player 탭에서 고른 선수 — 주소에 남겨 공유·새로고침 유지
-  const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
+  const [homeView, setHomeView] = useState<HomeView>("all");   // 내 팀 · 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
   const [urlReady, setUrlReady] = useState(false);
@@ -79,7 +81,7 @@ export default function Page() {
   }, []);
 
   // 화면 상태 ↔ 주소 — 새로고침·링크 공유·뒤로가기 유지. 서버 렌더와 어긋나지 않게 첫 렌더 뒤에 주소를 읽는다.
-  //   /                       전체 홈            /?league=LaLiga        라리가 리그 홈        /?wc=1  월드컵
+  //   /                       내 팀(고정한 팀이 없으면 전체 홈) · /?home=all 전체 홈 · /?league=LaLiga 라리가 리그 홈 · /?wc=1 월드컵
   //   /?league=LaLiga&team=Barcelona&tab=squad   팀 화면 · &tab=player&player=Lamine%20Yamal 선수
   // 예전엔 리그 홈이 주소에 없어 새로고침·뒤로 가기·사이드바 '리그 홈'이 모두 전체 홈으로 갔다(2026-10-20 점검).
   useEffect(() => {
@@ -97,7 +99,7 @@ export default function Page() {
         setPendingPlayer(pl ?? ""); setUrlPlayer(pl ?? "");
       } else {
         setSel(DEFAULT_TEAM[l] ?? ""); setHome(true);
-        setHomeView(p.get("intl") || p.get("wc") ? "INTL" : p.has("league") ? "league" : "all");
+        setHomeView(p.get("intl") || p.get("wc") ? "INTL" : p.has("league") ? "league" : p.get("home") === "all" || !hasPins() ? "all" : "my");
         setIntlComp(p.get("wc") ? "fifa.world" : p.get("comp") ?? undefined);
       }
     };
@@ -113,6 +115,7 @@ export default function Page() {
     if (home) {
       if (homeView === "league") p.set("league", league);        // 리그 홈은 EPL 도 주소에 남긴다
       else if (homeView === "INTL") p.set("intl", "1");
+      else if (homeView === "all" && hasPins()) p.set("home", "all");   // 주소 없는 '/' = 내 팀(고정한 팀이 있을 때)
     } else {
       if (league !== "EPL") p.set("league", league);
       if (sel) {

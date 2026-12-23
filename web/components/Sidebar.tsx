@@ -6,6 +6,7 @@ import { showNextSeason, type Phase } from "@/lib/season";
 import { usePins } from "@/lib/pins";
 import { TIER_LABEL, leagueInfo, leagueLabel, leagueName } from "@/lib/leagues";
 import { useLeagueGroups } from "@/lib/leagueMap";
+import { zoneOf } from "@/lib/zones";
 
 // 다음 시즌 라벨 (현재 "YY/YY" → 한 해 뒤). 시즌 문구는 박아 두지 않는다 — scripts/check_season_literals.py
 function nextSeasonLabel(cur: string): string {
@@ -14,17 +15,6 @@ function nextSeasonLabel(cur: string): string {
   const a = (parseInt(m[1], 10) + 1) % 100;
   const b = (parseInt(m[2], 10) + 1) % 100;
   return `${String(a).padStart(2, "0")}/${String(b).padStart(2, "0")}`;
-}
-
-// 리그 순위 → 진출권/강등 존. EPL 기준(잉글랜드 5 UCL 보유 시즌). UEFA 밖(MLS)은 강등·유럽대항전이 없어 1위(서포터즈 실드)만.
-function zoneOf(rank: number, total: number, euro = true): { cls: string; tag: string } {
-  if (!euro) return rank === 1 ? { cls: "z-title", tag: "실드" } : { cls: "", tag: "" };
-  if (total >= 6 && rank >= total - 2) return { cls: "z-rel", tag: "강등" };
-  if (rank === 1) return { cls: "z-title", tag: "우승" };
-  if (rank <= 5) return { cls: "z-ucl", tag: "UCL" };
-  if (rank === 6) return { cls: "z-uel", tag: "UEL" };
-  if (rank === 7) return { cls: "z-ecl", tag: "ECL" };
-  return { cls: "", tag: "" };
 }
 
 export default function Sidebar({

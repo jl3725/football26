@@ -16,6 +16,9 @@ function read(): Pin[] {
   }
 }
 
+/** 고정한 팀이 있는가(첫 화면을 내 팀으로 열지 정할 때). */
+export const hasPins = () => read().length > 0;
+
 export function usePins() {
   const [pins, setPins] = useState<Pin[]>([]);
   useEffect(() => {

@@ -6,6 +6,9 @@ import { ResultsTicker, WatchGrid } from "./HubPulse";
 import { MatchRecap } from "./MatchReview";
 import International from "./International";
 import AllDashboard from "./AllDashboard";
+import MyTeam, { PickMyTeam } from "./MyTeam";
+import { usePins } from "@/lib/pins";
+import type { HomeView } from "@/lib/homeView";
 import { Skel, SkelCards } from "./Skeleton";
 import { phaseOf, seasonStatusText } from "@/lib/season";
 import LeagueFixtures from "./LeagueFixtures";
@@ -45,13 +48,14 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   league = "EPL", onLeague, view, onView, initialIntlComp }: {
   accent: string; onPickTeam: (t: string) => void; onPickLeagueTeam?: (t: string, league?: string, tab?: string) => void;
   leagueLabel?: string; league?: string; leagues?: LeagueOpt[]; onLeague?: (l: string) => void;
-  view?: "all" | "league" | "INTL"; onView?: (v: "all" | "league" | "INTL") => void;   // 페이지가 주소와 함께 관리
+  view?: HomeView; onView?: (v: HomeView) => void;   // 페이지가 주소와 함께 관리
   initialIntlComp?: string;
 }) {
   const [h, setH] = useState<Home | null>(null);
-  const [own, setOwn] = useState<"all" | "league" | "INTL">("all");   // 전체 · 리그 홈 · 국가대표(페이지가 안 넘기면 자체 상태)
+  const [own, setOwn] = useState<HomeView>("all");   // 내 팀 · 전체 · 리그 홈 · 국가대표(페이지가 안 넘기면 자체 상태)
+  const { pins } = usePins();
   const comp = view ?? own;
-  const setComp = (v: "all" | "league" | "INTL") => { setOwn(v); onView?.(v); };
+  const setComp = (v: HomeView) => { setOwn(v); onView?.(v); };
   // 국가대표 불빛 — 대회 진행·A매치 기간 중이면 초록(깜빡임), 14일 안이면 노랑, 아니면 끔(끝난 월드컵에 초록이 켜져 있던 것)
   const [intlState, setIntlState] = useState<"live" | "soon" | "none">("none");
   useEffect(() => { let a = true; getIntlHub().then((h) => a && setIntlState(h.status)).catch(() => {}); return () => { a = false; }; }, []);
@@ -76,7 +80,8 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   );
   const seg = (
     <div className="comp-seg">
-      <button className={comp === "all" ? "active" : ""} onClick={() => setComp("all")}>전체</button>
+      {pins.length > 0 && <button className={comp === "my" ? "active" : ""} onClick={() => setComp("my")}>MY TEAM</button>}
+      <button className={comp === "all" ? "active" : ""} onClick={() => setComp("all")}>ALL LEAGUES</button>
       {intlBtn}
     </div>
   );
@@ -85,8 +90,11 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       right={<div className="comp-seg">{intlBtn}</div>} />
   );
 
-  if (comp === "all") return (
-    <div className="fade home"><AllDashboard accent={accent} onPick={pickTL} switcher={seg}
+  if (comp === "my" && pins.length > 0) return (
+    <div className="fade home"><div className="wc-topbar">{seg}</div><MyTeam onPick={pickTL} onLeague={goLeague} /></div>
+  );
+  if (comp === "all" || comp === "my") return (
+    <div className="fade home">{!pins.length && <PickMyTeam onPicked={() => setComp("my")} />}<AllDashboard accent={accent} onPick={pickTL} switcher={seg}
       leagueMap={<LeagueMap onPick={goLeague} />} /></div>
   );
   if (comp === "INTL") return (

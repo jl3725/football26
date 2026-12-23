@@ -37,7 +37,7 @@ function KindTag({ k }: { k: string }) {
 }
 
 // 이적 단계 막대 — 관심 → 협상 → 합의 → 확정(부인은 빨간 표시)
-function StageMeter({ stage, track }: { stage: string; track?: NewsTrack | null }) {
+export function StageMeter({ stage, track }: { stage: string; track?: NewsTrack | null }) {
   if (!stage) return null;
   if (stage === "denied") return <span className="nw-stage s-denied" title={stageNote(stage, track)}>DENIED <em>부인</em></span>;
   const at = STAGES.indexOf(stage as (typeof STAGES)[number]);
