@@ -380,3 +380,35 @@ def test_lite_rows_use_schedule_score_and_give_way_to_returning_source() -> None
                      ignore_index=True)
     again, _, made = T.attach(back, st, sch, lite=True)
     assert made == 0 and list(again["event_id"]) == ["fm9"]
+
+
+def test_one_competition_code_per_match() -> None:
+    """365 에만 있는 교체 선수 줄은 리그 코드로 온다 — MLS 결승(플레이오프)이 리그 경기로 세지 않게."""
+    import match_ratings as M
+    rows = [{"match_id": "1", "date": "2026-12-19", "comp_code": "usa.1.playoffs", "squad": "Inter Miami", "player": p, "n_src": 2} for p in "ab"]
+    rows.append({"match_id": "s365:9", "date": "2026-12-19", "comp_code": "usa.1", "squad": "Inter Miami", "player": "c", "n_src": 1})
+    out = M._one_key_per_match(pd.DataFrame(rows))
+    assert set(out["comp_code"]) == {"usa.1.playoffs"} and len(out) == 3
+
+
+def test_season_long_twins_become_one_player() -> None:
+    """원천마다 이름이 아예 다른 한 사람 — 시즌 내내 출전 시간이 같고 원천이 안 겹치면 합친다(Rodri ↔ Rodrigo Alonso)."""
+    import match_ratings as M
+
+    def table(spec):
+        rows = {}
+        for name, src, mins, fid in spec:
+            for i, m in enumerate(mins):
+                if m is not None:
+                    rows[(f"2026-10-{i + 1:02d}", "Moreirense", name)] = {"player": name, "minutes": m, "fotmob_id": fid, "goals": 0, "_src": {src: 7.0}}
+        return rows
+    rows = table([("Rodri", "fm", [90, 61, 90, 24, None], "139"), ("Rodrigo Alonso", "sofa", [90, 62, 90, 24, 88], None),
+                  ("Full A", "fm", [90, 90, 90, 90, 90], "1"), ("Other B", "sofa", [90, 90, 90, 90, 90], None)])
+    done = M._merge_season_names(rows, {"Rodri"})
+    assert done == [("Moreirense", "Rodri", "Rodrigo Alonso")]
+    mine = {k: v for k, v in rows.items() if k[2] == "Rodri"}
+    assert len(mine) == 5 and all(v["fotmob_id"] == "139" for v in mine.values())
+    assert set(mine[("2026-10-01", "Moreirense", "Rodri")]["_src"]) == {"fm", "sofa"}
+    assert {"Full A", "Other B"} <= {k[2] for k in rows}                 # 풀타임만 뛴 두 사람은 이름이 안 이어지면 그대로
+    same_src = table([("Pedro A", "sofa", [90, 61, 30], None), ("Pedro B", "sofa", [90, 61, 30], None)])
+    assert M._merge_season_names(same_src, set()) == []                  # 같은 원천이 둘 다 적었으면 다른 사람

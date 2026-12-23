@@ -171,6 +171,63 @@ def _merge_fingerprint(rows: dict, known: set[str]) -> int:
     return n
 
 
+def _merge_season_names(rows: dict, known: set[str]) -> list[tuple[str, str, str]]:
+    """원천마다 이름이 아예 다른 한 사람(Rodri ↔ Rodrigo Alonso, Juan Hernández ↔ Cucho) — 한 경기로는 모르지만 시즌으로는 보인다:
+    같은 경기 3번 이상 함께 나오는데 원천이 한 번도 안 겹치고 출전 시간이 매번 ±3분 같다. 서로가 유일한 짝일 때만(여럿이면 이름
+    조각이 이어지는 하나), 이름이 안 이어지면 90분이 아닌 경기가 2번 이상 맞아야(풀타임만 뛴 두 사람은 우연히 같다).
+    갈라진 채 두면 평점 평균도 원천이 빠지고 선수 표에 같은 사람이 두 줄 생긴다(2026-12-23 포르투갈). [(팀, 남긴 이름, 지운 이름)]."""
+    from live_roster import _name_kin  # noqa: PLC0415
+    by_sq: dict[str, dict[str, dict[str, tuple]]] = {}
+    for k in rows:
+        by_sq.setdefault(k[1], {}).setdefault(k[2], {})[k[0]] = k
+    done = []
+    for sq, names in by_sq.items():
+        mins = {n: {d: pd.to_numeric(rows[k].get("minutes"), errors="coerce") for d, k in ds.items()} for n, ds in names.items()}
+
+        def twin(a: str, b: str) -> bool:
+            sh = [d for d in names[a] if d in names[b]]
+            if len(sh) < 3 or len(sh) < 0.8 * min(len(names[a]), len(names[b])) or (a in known and b in known):
+                return False
+            if any(set(rows[names[a][d]]["_src"]) & set(rows[names[b][d]]["_src"]) for d in sh):
+                return False
+            if not all(abs(mins[a][d] - mins[b][d]) <= 3 for d in sh):          # NaN 은 거짓
+                return False
+            return _name_kin(a, b) or sum(mins[a][d] < 88 for d in sh) >= 2
+        part = {a: [b for b in names if b != a and twin(a, b)] for a in names if len(names[a]) >= 3}
+
+        def only(a: str) -> str | None:
+            ps = part.get(a, [])
+            if len(ps) > 1:
+                ps = [b for b in ps if _name_kin(a, b)]
+            return ps[0] if len(ps) == 1 else None
+        for a in list(part):
+            b = only(a)
+            if b is None or only(b) != a or a not in names or b not in names:
+                continue
+            keep, drop = sorted((a, b), key=lambda x: (x not in known, -len(names[x]), -len(x)))
+            for d, k in list(names[drop].items()):
+                row = rows.pop(k)
+                if d not in names[keep]:
+                    nk = (k[0], k[1], keep)
+                    rows[nk] = {**row, "player": keep}
+                    names[keep][d] = nk
+                    continue
+                tgt = rows[names[keep][d]]
+                for src, v in row["_src"].items():
+                    tgt["_src"].setdefault(src, v)
+                for c, v in row.items():
+                    if c not in ("_src", "player") and (tgt.get(c) is None or tgt.get(c) == "" or tgt.get(c) != tgt.get(c)):
+                        tgt[c] = v
+            fid = next((rows[k].get("fotmob_id") for k in names[keep].values() if rows[k].get("fotmob_id") == rows[k].get("fotmob_id")
+                        and rows[k].get("fotmob_id")), None)
+            for k in names[keep].values():
+                if fid and (not rows[k].get("fotmob_id") or rows[k].get("fotmob_id") != rows[k].get("fotmob_id")):
+                    rows[k]["fotmob_id"] = fid
+            names.pop(drop)
+            done.append((sq, keep, drop))
+    return done
+
+
 def _fit(x: pd.Series, y: pd.Series, lines: pd.Series, default=None) -> dict[str, tuple[float, float, float, float]] | None:
     """원천 값 x → 기준 y 의 라인별 (x 평균, x 편차, y 평균, y 편차). 표본이 모자라면 리그 전체 → 기본값 → None."""
     ok = x.notna() & y.notna()
@@ -315,6 +372,9 @@ def build(league: str, quiet: bool = False) -> pd.DataFrame:
                 a_ = pd.to_numeric(r.get("assists"), errors="coerce")
                 row["goals"], row["assists"] = int(g), int(a_) if a_ == a_ else 0
     _merge_fingerprint(rows, known)
+    twins = _merge_season_names(rows, known)
+    if twins and not quiet:
+        print(f"    [{league}] 이름이 다른 같은 선수 {len(twins)}쌍: " + ", ".join(f"{k}={d}" for _, k, d in twins[:8]))
     # 골·도움 — FotMob 행에만 있다. 나머지는 ESPN 경기 이벤트(같은 날 ±1 · 같은 팀 · 이름 규칙)로 채운다(LAST 5 공격포인트·활약 알림)
     ev = _read("match_events", league)
     gl: dict[tuple[str, str], dict[str, list[int]]] = {}
@@ -365,8 +425,10 @@ def _one_key_per_match(df: pd.DataFrame) -> pd.DataFrame:
     if move:
         df["date"] = [move.get((s, d), d) for s, d in zip(df["squad"], df["date"])]
     df["match_id"] = df["match_id"].astype(str)
-    mode = df.groupby(["squad", "date"])["match_id"].agg(lambda s: s.value_counts().index[0])
-    df["match_id"] = [mode[(s, d)] for s, d in zip(df["squad"], df["date"])]
+    # 대회 코드도 경기 하나에 하나 — 365 는 리그 코드만 적어, 365 에만 있는 교체 선수 줄이 MLS 결승(플레이오프)에서 리그 경기로 셌다
+    for col in [c for c in ("match_id", "comp_code") if c in df.columns]:
+        mode = df.groupby(["squad", "date"])[col].agg(lambda s: s.astype(str).value_counts().index[0])
+        df[col] = [mode[(s, d)] for s, d in zip(df["squad"], df["date"])]
     return df.sort_values("n_src", ascending=False).drop_duplicates(["date", "squad", "player"])
 
 

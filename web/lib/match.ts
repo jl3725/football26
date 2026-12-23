@@ -41,7 +41,7 @@ export const compEn = (code?: string | null) => (code && COMP_EN[code]) || "";
 export function otherAppsParts(o?: OtherApps | null, max = 2): string[] {
   if (!o) return [];
   const one = (c: OtherApps["club"][number]) =>
-    `${compEn(c.code) || (c.kind === "euro" ? "EUROPE" : "CUP")} ${c.apps > 1 ? `${c.apps}경기 ` : ""}${c.min}′`;
+    `${compEn(c.code) || c.name?.toUpperCase() || (c.kind === "euro" ? "EUROPE" : "CUP")} ${c.apps > 1 ? `${c.apps}경기 ` : ""}${c.min}′`;
   const parts = o.club.slice(0, max).map(one);
   if (o.club.length > max) parts.push(`외 ${o.club.length - max}개 대회`);
   if (o.nt) parts.push(`A매치 ${o.nt.apps}경기`);

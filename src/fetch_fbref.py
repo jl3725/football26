@@ -80,6 +80,9 @@ def main() -> int:
         # standard 는 이미 90분당 컬럼 제공
         "npg_per90": pd.to_numeric(find_col(standard, "G-PK", "Per 90"), errors="coerce").values,
         "ast_per90": pd.to_numeric(find_col(standard, "Ast", "Per 90"), errors="coerce").values,
+        # 시즌 합계 — Understat 합계가 이 표보다 늦을 때 쓴다(src/fetch_understat.season_counts)
+        "fb_goals": pd.to_numeric(find_col(standard, "Gls", "Performance"), errors="coerce").values,
+        "fb_assists": pd.to_numeric(find_col(standard, "Ast", "Performance"), errors="coerce").values,
     })
     base["_key"] = base["squad"] + "|" + base["player"]
 
@@ -115,7 +118,7 @@ def main() -> int:
         "player", "squad", "pos", "age", "minutes",
         "npg_per90", "ast_per90", "sh_per90", "sot_per90", "crosses_per90",
         "interceptions_per90", "tackles_won_per90", "fouls_per90", "fouled_per90",
-        "offsides_per90", "market_value_eur",
+        "offsides_per90", "market_value_eur", "fb_goals", "fb_assists",
     ]
     out = out[cols].round(3)
     out.to_csv(OUT, index=False, encoding="utf-8")

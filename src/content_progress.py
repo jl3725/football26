@@ -92,6 +92,22 @@ def check_league(league: str, read, skip=()) -> list[dict]:
     return out
 
 
+GOAL_SHARE = 0.85      # 선수 표 골 합 ÷ 팀 득점 — 정상은 0.94~0.98(자책골·시즌 중 떠난 선수), 2026-12 멈췄을 때 0.55~0.80
+
+
+def goal_share(goals: pd.DataFrame, scored: pd.Series) -> dict | None:
+    """리그 선수 표의 골 합이 팀 득점을 얼마나 설명하나 — 출전 분은 최신인데 골만 7주 멈춘 것(2026-12-23)은 분·경기 수로 안 보였다.
+    goals = [squad, goals](화면이 쓰는 최종 표), scored = 팀 → 리그 득점. {share, short(모자란 팀 이름)} 또는 비교할 게 없으면 None."""
+    g = goals.assign(goals=pd.to_numeric(goals["goals"], errors="coerce").fillna(0)).groupby("squad")["goals"].sum()
+    s = pd.to_numeric(scored, errors="coerce").dropna()
+    s = s[s > 0]
+    j = pd.concat([g.rename("g"), s.rename("s")], axis=1).dropna()
+    if j.empty or j["s"].sum() < 30:
+        return None
+    r = j["g"] / j["s"]
+    return {"share": round(float(j["g"].sum() / j["s"].sum()), 3), "short": [str(t) for t in r[r < GOAL_SHARE - 0.1].sort_values().index]}
+
+
 def check_all(read, leagues=None, skip=()) -> list[str]:
     from leagues import LEAGUES  # noqa: PLC0415
     msgs = []

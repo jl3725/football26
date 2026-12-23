@@ -58,3 +58,14 @@ def test_team_names_subset_tie_and_acronym() -> None:
 
 def test_canonical_squad_takes_current_team_from_list() -> None:
     assert canonical_squad("Paris Saint Germain,Rennes", "Ligue1") == canonical_squad("Rennes", "Ligue1")
+
+
+def test_goal_share_flags_frozen_goals() -> None:
+    """출전 분은 최신인데 골만 멈춘 표 — 경기 수 점검으로는 안 보였다(2026-12-23)."""
+    scored = pd.Series({"Arsenal": 40, "Chelsea": 30})
+    ok = cp.goal_share(pd.DataFrame({"squad": ["Arsenal", "Arsenal", "Chelsea"], "goals": [20, 18, 29]}), scored)
+    assert ok["share"] > cp.GOAL_SHARE and ok["short"] == []
+    bad = cp.goal_share(pd.DataFrame({"squad": ["Arsenal", "Arsenal", "Chelsea"], "goals": [10, 11, 28]}), scored)
+    assert bad["share"] < cp.GOAL_SHARE and bad["short"] == ["Arsenal"]
+    assert cp.goal_share(pd.DataFrame({"squad": ["Arsenal"], "goals": [1]}), pd.Series({"Arsenal": 2})) is None    # 시즌 초
+

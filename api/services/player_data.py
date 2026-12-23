@@ -140,7 +140,7 @@ def _detail_cover(frame) -> dict[str, str]:
     src = frame["fb_counts_src"].astype(str) if "fb_counts_src" in frame.columns else pd.Series("", index=frame.index)
     frame["_cov_counts"] = ss.where(src == "sofascore", fb)
     xg = frame["_xg_src"].astype(str) if "_xg_src" in frame.columns else pd.Series("", index=frame.index)
-    frame["_cov_xg"] = pd.to_numeric(frame["minutes"], errors="coerce").where(xg.isin(["understat_live", "fotmob"]), fb)
+    frame["_cov_xg"] = pd.to_numeric(frame["minutes"], errors="coerce").where(xg.isin(["understat_live", "fotmob", "sofascore"]), fb)
     return {c: ("ss_minutes" if c in _SS_COLS else "_cov_counts" if c in _FB_FROM_SS else "_cov_xg" if c in _US_P90
                 else "_fb_minutes") for c in acs.MAP}
 
@@ -343,6 +343,13 @@ def _moved_out(season: str | None) -> set[tuple[str, str]]:
     return out
 
 
+def match_rows(league: str):
+    """경기별 출전·골·도움·평점 — 원천 평균 합본(src/match_ratings.py), 없으면 FotMob 경기별 표(11/29 에서 멈춤).
+    세부 기록(슈팅·xG …)이 필요한 곳만 fotmob_match_ratings 를 직접 읽는다."""
+    t = ds.read_table("match_ratings", league=league)
+    return t if t is not None and not t.empty else ds.read_table("fotmob_match_ratings", league=league)
+
+
 def _build_frame(league: str, season: str | None = None):
     frame = ds.read_table("players_full", league=league, season=season)
     if frame is None:
@@ -365,7 +372,7 @@ def _build_frame(league: str, season: str | None = None):
         try:
             import live_roster as lr  # noqa: PLC0415
             from leagues import SEASON_START as _S0  # noqa: PLC0415
-            frame = lr.add_debuts(frame, ds.read_table("fotmob_match_ratings", league=league), league,
+            frame = lr.add_debuts(frame, match_rows(league), league,
                                   ds.read_table("fotmob_squads", league=league),
                                   ds.read_table("transfermarkt_contracts", league=league),
                                   prev_read=lambda lg, s: ds.read_table("players_full", league=lg, season=s),
@@ -411,7 +418,7 @@ def _build_frame(league: str, season: str | None = None):
         frame = rb.blend(frame, lite=bool(getattr(_LG.get(league), "lite", False)))
     except Exception as e:  # noqa: BLE001 — FotMob 표가 없으면 Sofascore 만
         print(f"[rating_blend] {league} {season}: 건너뜀 {type(e).__name__}: {e}")
-    # 골·도움·출전 분을 경기 직후 값으로 — FotMob 리그 경기 합이 FBref(주간)보다 최신일 때(src/season_totals.py).
+    # 골·도움·출전 분을 경기 직후 값으로 — 경기별 합본의 리그 경기 합이 FBref(주간)보다 최신일 때(src/season_totals.py).
     # 2026-10-20 사용자: 홀란 리그 8골인데 6골. OVR·리더·득점왕이 모두 이 표를 읽으므로 여기 한 곳에서.
     if season is None:
         try:
@@ -421,7 +428,8 @@ def _build_frame(league: str, season: str | None = None):
             frame = st.apply_understat_live(frame, ds.read_table("understat_players", league=league))
             # Understat 가 없거나(빅5 밖·접속 불가) 낡은 선수는 FotMob(Opta) 리그 경기 합으로 — 2026-11-03 사용자 '대체 사이트'
             frame = st.apply_fotmob_xg(frame, ds.read_table("fotmob_match_ratings", league=league), league)
-            frame = st.apply_live_totals(frame, ds.read_table("fotmob_match_ratings", league=league), league)
+            frame = st.apply_sofa_xg(frame)                  # 둘 다 멈춘 동안 Sofascore 시즌 합(2026-12-23)
+            frame = st.apply_live_totals(frame, match_rows(league), league)
             frame = st.apply_gk_live(frame, ds.read_table("players_sofascore_stats", league=league))   # GK 클린시트% 최신
         except Exception as e:  # noqa: BLE001 — 경기별 기록이 없으면 FBref 그대로
             print(f"[season_totals] {league}: 건너뜀 {type(e).__name__}: {e}")

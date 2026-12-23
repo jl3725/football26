@@ -60,6 +60,51 @@ def match_in_squad(name: str, names: list[str], other_names: list[str] | None = 
     return mine[0] if len(mine) == 1 and len(theirs) <= 1 else None
 
 
+def _tokens(name) -> list[str]:
+    return unidecode(str(name or "")).lower().replace("-", " ").replace(".", " ").split()
+
+
+def _name_kin(a: str, b: str) -> bool:
+    """이름 조각이 하나라도 이어지나 — 같은 낱말(3자+), 앞 4자 같음(Rodri/Rodrigo), 머리글자(JP = João Pedro)."""
+    x, y = _tokens(a), _tokens(b)
+    if any(len(t) >= 3 and t in y for t in x) or any(len(t) >= 4 and len(u) >= 4 and t[:4] == u[:4] for t in x for u in y):
+        return True
+    ini = lambda ts: "".join(t[0] for t in ts)  # noqa: E731
+    return (len(x) == 1 and len(y) >= 2 and x[0] == ini(y)) or (len(y) == 1 and len(x) >= 2 and y[0] == ini(x))
+
+
+def same_by_minutes(name: str, minutes: float, rows: list[tuple[str, float]]) -> str | None:
+    """경기별 기록에만 있는 이름 ↔ 같은 팀 선수 표에서 경기 기록과 안 이어진 줄(이름, 리그 분) — 출전 시간으로 같은 사람 찾기.
+    리그에 나온 선수는 양쪽에 다 있어야 하므로, 안 이어진 줄끼리 분이 맞으면 표기만 다른 것이다. 2026-12-23 포르투갈에서
+    'Samu Omorodion'(FBref) ↔ 'Samuel Aghehowa'(FotMob) 등 10여 명이 두 줄로 나왔다.
+      이름 조각이 이어지면 분 차이 한 경기(주간 표가 늦음)까지, 아니면 180′+ 에서 10′ 안 — 후보가 하나일 때만."""
+    near = [n for n, m in rows if m >= 60 and -MINUTE_NEAR <= minutes - m <= 90 + MINUTE_NEAR and _name_kin(name, n)]
+    if len(near) == 1:
+        return near[0]
+    exact = [n for n, m in rows if min(m, minutes) >= 180 and abs(minutes - m) <= 10]
+    return exact[0] if len(exact) == 1 and not near else None
+
+
+MINUTE_NEAR = 15
+
+
+def _unmatched_rows(frame: pd.DataFrame, lp: pd.DataFrame, by_squad: dict, fm_names: dict) -> dict[str, list[tuple[str, float]]]:
+    """팀 → 경기별 기록의 어느 이름과도 안 이어진 선수 표 줄 [(이름, 리그 분 — FBref·Sofascore 중 큰 값)]."""
+    used = set()
+    for sq, pl in zip(lp["squad"].astype(str), lp["player"].astype(str)):
+        hit = match_in_squad(pl, by_squad.get(sq, []), fm_names.get(sq))
+        if hit is not None:
+            used.add((sq, hit))
+    mins = pd.to_numeric(frame["minutes"], errors="coerce").fillna(0)
+    if "ss_minutes" in frame.columns:
+        mins = pd.concat([mins, pd.to_numeric(frame["ss_minutes"], errors="coerce").fillna(0)], axis=1).max(axis=1)
+    out: dict[str, list[tuple[str, float]]] = {}
+    for sq, pl, m in zip(frame["squad"].astype(str), frame["player"].astype(str), mins):
+        if (sq, pl) not in used and m > 0:
+            out.setdefault(sq, []).append((pl, float(m)))
+    return out
+
+
 def league_players(mr: pd.DataFrame | None, league: str) -> pd.DataFrame:
     """이번 시즌 리그 경기(분 > 0) 선수 — FotMob 번호 단위 [fid, squad(마지막 경기), player, minutes]."""
     from season_totals import league_code  # noqa: PLC0415
@@ -99,6 +144,7 @@ def add_debuts(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str, squads
     for sq, pl in zip(lp["squad"].astype(str), lp["player"].astype(str)):
         fm_names.setdefault(sq, []).append(pl)
     reg = _registered(squads, contracts)
+    left = _unmatched_rows(out, lp, by_squad, fm_names)
     new = []
     for r in lp.itertuples():
         sq, pl = str(r.squad), str(r.player)
@@ -108,6 +154,12 @@ def add_debuts(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str, squads
                 out.at[row_of[(sq, hit)], "_fm_hint"] = str(r.fid)
             continue
         if sq not in by_squad:                           # 표에 없는 팀(리그 표기 차이) — 만들지 않는다
+            continue
+        same = same_by_minutes(pl, float(r.minutes), left.get(sq, []))
+        if same is not None:                             # 이름이 전혀 다른 같은 사람 — 새 줄을 만들지 않는다
+            left[sq] = [x for x in left[sq] if x[0] != same]
+            if not str(r.fid).startswith("n:"):
+                out.at[row_of[(sq, same)], "_fm_hint"] = str(r.fid)
             continue
         ids, names = reg.get(sq, (set(), []))
         if (ids or names) and str(r.fid) not in ids and match_in_squad(pl, names) is None:

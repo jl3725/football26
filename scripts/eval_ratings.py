@@ -67,7 +67,7 @@ def snapshot() -> pd.DataFrame:
             cls = rv3.class_ss(r.get("ss_rating"), r.get("minutes"), r.get("prev_ss_rating"), r.get("prev_minutes"),
                                ln, r.get("_league_level"), rv3._prev_level(r))
             rows.append({"league": lg, "player": r["player"], "squad": r.get("squad"), "line": ln,
-                         "age": r.get("age"), "minutes": _num(r.get("minutes")),
+                         "age": r.get("age"), "minutes": _num(r.get("minutes")), "goals": _num(r.get("goals")),
                          "prev_minutes": _num(r.get("prev_minutes")),
                          "ss_rating": _num(r.get("ss_rating")),
                          "value": _num(r.get("market_value_eur")),
@@ -132,6 +132,26 @@ def audit(s: pd.DataFrame) -> dict:
               + ("" if pd.isna(r.ovr_prev) else f" ← {int(r.ovr_prev)}") for r in x.head(8).itertuples()]
         out[k] = {"n": int(m.sum()), "limit": AUDIT_LIMITS[k], "desc": desc, "examples": ex}
     return out
+
+
+def goal_totals(s: pd.DataFrame) -> dict:
+    """화면이 쓰는 선수 골 합 ↔ 순위표 팀 득점(src/content_progress.goal_share) — 모자란 리그 수. 한 곳이라도 있으면 watchdog 이 알린다."""
+    import content_progress as cp  # noqa: PLC0415
+    from leagues import data_path  # noqa: PLC0415
+    from squads import canonical_squad  # noqa: PLC0415
+    ex = []
+    for lg, d in s.groupby("league"):
+        p = data_path("standings", lg)
+        if not p.exists():
+            continue
+        st = pd.read_csv(p)
+        if not {"squad", "gf"} <= set(st.columns):
+            continue
+        scored = pd.to_numeric(st["gf"], errors="coerce").groupby([canonical_squad(t, lg) for t in st["squad"]]).max()
+        r = cp.goal_share(d[["squad", "goals"]], scored)
+        if r and r["share"] < cp.GOAL_SHARE:
+            ex.append(f"{lg} {r['share']:.0%}" + (f"({', '.join(r['short'][:3])} …)" if r["short"] else ""))
+    return {"n": len(ex), "limit": 0, "desc": "선수 표 골 합이 팀 득점보다 크게 적은 리그(시즌 골 원천이 멈춤)", "examples": ex}
 
 
 def scout(s: pd.DataFrame) -> list[dict]:
@@ -211,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  스카우트 기준 이탈 {len(sc)}건 (3 이상 {len(far)}건)")
     if sc:
         print("      " + " | ".join(f"{x['player']} {x['ovr']} ({x['lo']}~{x['hi']}, {x['off']:+d})" for x in sc))
-    au = audit(s)
+    au = {**audit(s), "goal_totals": goal_totals(s)}
     print("  자동 점검")
     for k, v in au.items():
         flag = "  ← 기준 초과" if v["n"] > v["limit"] else ""

@@ -210,6 +210,26 @@ def read_understat_or_empty(fb: pd.DataFrame) -> pd.DataFrame:
     return empty
 
 
+US_LAG_MIN = 15      # Understat 출전 분이 FBref 보다 이만큼 넘게 적으면 한 경기 이상 늦은 것(추가 시간 차이는 이 안)
+
+
+def season_counts(m: pd.DataFrame) -> pd.DataFrame:
+    """시즌 총 골·도움 — Understat 합계는 FBref 만큼 최신일 때만. 늦으면 FBref 합계(fb_goals), 그 열이 없는 옛 표는
+    비PK골 추정과 Understat 합계 중 큰 값(누적은 줄지 않는다). 2026-11-02 Understat 가 멈춘 뒤 옛 합계를 7주 그대로 써서
+    홀란드 9골(실제 15)·득점 1위가 다른 선수로 나왔다. us_minutes·fb_goals·fb_assists 는 쓰고 지운다."""
+    out = m.copy()
+    mins = pd.to_numeric(out["minutes"], errors="coerce").fillna(0)
+    us = pd.to_numeric(out.get("us_minutes", pd.Series(np.nan, index=out.index)), errors="coerce")
+    fresh = us >= mins - US_LAG_MIN
+    for c, per90 in (("goals", "npg_per90"), ("assists", "ast_per90")):
+        u = pd.to_numeric(out[c], errors="coerce")
+        fb = pd.to_numeric(out.get(f"fb_{c}", pd.Series(np.nan, index=out.index)), errors="coerce")
+        est = (pd.to_numeric(out[per90], errors="coerce") * mins / 90).round()
+        late = fb.fillna(pd.concat([est, u], axis=1).max(axis=1))
+        out[c] = u.where(fresh & u.notna(), late).fillna(0).astype(int)
+    return out.drop(columns=[c for c in ("us_minutes", "fb_goals", "fb_assists") if c in out.columns])
+
+
 def main() -> int:
     fb = pd.read_csv(FBREF)
     fb["_key"] = [merge_key(t, p) for t, p in zip(fb["squad"], fb["player"])]
@@ -241,6 +261,8 @@ def main() -> int:
     # goals=페널티 포함 시즌 총득점, assists=시즌 총도움 (Understat raw 누적치)
     u_cols = ["_key", "xg_p90", "npxg_p90", "xa_p90", "kp_p90", "shots_p90",
               "xg_chain_p90", "goals", "assists"]
+    udf["us_minutes"] = udf["minutes"]
+    u_cols.append("us_minutes")
     merged = fb.merge(udf[u_cols], on="_key", how="left")
     merged = merged.drop(columns=["_key"])
 
@@ -252,11 +274,7 @@ def main() -> int:
     merged["xa_p90"]    = merged["xa_p90"].fillna(merged["ast_per90"])
     merged["shots_p90"] = merged["shots_p90"].fillna(merged["sh_per90"])
     merged["kp_p90"]    = merged["kp_p90"].fillna(merged["ast_per90"] * 3)  # 키패스≈도움의 수배
-    # 골/어시 총합 결측: per90 × 출전90 으로 추정(미매칭은 대부분 fringe 선수)
-    merged["goals"]   = merged["goals"].fillna((merged["npg_per90"] * merged["minutes"] / 90).round())
-    merged["assists"] = merged["assists"].fillna((merged["ast_per90"] * merged["minutes"] / 90).round())
-    merged["goals"]   = merged["goals"].fillna(0).astype(int)
-    merged["assists"] = merged["assists"].fillna(0).astype(int)
+    merged = season_counts(merged)
     # FBref basic 자체 결측(크로스/수비 등)은 0으로
     for c in ["crosses_per90", "fouled_per90", "offsides_per90",
               "interceptions_per90", "tackles_won_per90", "fouls_per90",

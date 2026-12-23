@@ -1,13 +1,15 @@
 """
-리그 시즌 누적(골·도움·출전 분·경기 수)을 경기 직후 값으로 — FotMob 경기별 기록(data/fotmob_match_ratings_*)의 리그 경기 합.
-xG 계열 per90 은 Understat 매일 수집(data/understat_players_*)으로 — apply_understat_live.
+리그 시즌 누적(골·도움·출전 분·경기 수)을 경기 직후 값으로 — 경기별 기록 합본(data/match_ratings_*, src/match_ratings.py)의 리그
+경기 합. FotMob 하나만 읽다가 11/29 에 막힌 뒤 14개 리그 시즌 골이 멈췄다(2026-12-23 — 5대 리그 450′+ 29%가 실제보다 적음).
+xG 계열 per90 은 Understat(매일) → FotMob 경기 합 → Sofascore 시즌 합(매일, 이 PC) 가운데 출전 분을 가장 많이 덮은 것
+— apply_understat_live · apply_fotmob_xg · apply_sofa_xg(`_xg_cov` = 지금 xG 값이 덮은 분).
 
 2026-10-20 사용자: "홀란 8골인데 리그 기준 아직 6골". 화면의 골·도움은 FBref 시즌 표(이 PC 주간 빌드, 수요일)라
 최대 7일 늦었다. FotMob 경기별 기록은 경기 종료 20분 뒤(match_watch → match_refresh) 들어오고 골·도움·출전 분이 있다.
 
-규칙: 리그 대회 코드(eng.1 …) 경기만 합산(리그 스탯 = 리그만). 선수의 FotMob 리그 출전 분이 FBref 출전 분 이상일 때만
-(= FotMob 쪽이 더 최신이거나 같을 때) goals·assists·minutes 를 바꾼다. FotMob 수집이 경기를 빠뜨려 분이 적으면 FBref 유지.
-바뀐 행은 `_stats_src = "fotmob"`, `_stats_asof` = 마지막 리그 경기 날짜(화면 '기준일' 표시용).
+규칙: 리그 대회 코드(eng.1 …) 경기만 합산(리그 스탯 = 리그만). 선수의 경기별 리그 출전 분이 FBref 출전 분 이상일 때만
+(= 경기별 쪽이 더 최신이거나 같을 때) goals·assists·minutes 를 바꾼다. 경기별 기록이 경기를 빠뜨려 분이 적으면 FBref 유지.
+바뀐 행은 `_stats_src = "matches"`, `_stats_asof` = 마지막 리그 경기 날짜(화면 '기준일' 표시용).
 """
 from __future__ import annotations
 
@@ -92,13 +94,13 @@ def apply_live_totals(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str)
             g, a = pd.to_numeric(r.get("goals"), errors="coerce"), pd.to_numeric(r.get("assists"), errors="coerce")
             po = (po_id.get(fid) if fid else None) or po_name.get(f"{r.get('squad')}|{r.get('player')}")
             w = _with_stage(t, po)
-            if po and abs(mins - w["minutes"]) <= MINUTE_SLACK and not (g == g and w["goals"] < g) \
+            if po and mins <= w["minutes"] + MINUTE_SLACK and not (g == g and w["goals"] < g) \
                     and not (a == a and w["assists"] < a):
-                pass                                   # 시즌 표가 플레이오프까지 센 값 — 리그 합으로
+                pass                                   # 시즌 표가 플레이오프까지(또는 그 중간까지) 센 값 — 리그 합으로
             elif mins - t["minutes"] > MINUTE_SLACK or (g == g and t["goals"] < g) or (a == a and t["assists"] < a):
                 continue                               # FotMob 쪽이 경기를 빠뜨림(분이 한참 적거나 골·도움이 덜함) — FBref 유지
         out.at[i, "goals"], out.at[i, "assists"], out.at[i, "minutes"] = t["goals"], t["assists"], t["minutes"]
-        out.at[i, "_stats_src"], out.at[i, "_stats_asof"], out.at[i, "_apps_live"] = "fotmob", t["asof"], t["apps"]
+        out.at[i, "_stats_src"], out.at[i, "_stats_asof"], out.at[i, "_apps_live"] = "matches", t["asof"], t["apps"]
     return out
 
 
@@ -117,6 +119,7 @@ def apply_understat_live(frame: pd.DataFrame, us: pd.DataFrame | None) -> pd.Dat
     매칭: (팀, 이름) 정확 → 같은 팀에서 성이 하나뿐일 때 (팀, 성)."""
     out = frame.copy()
     out["_xg_src"] = "weekly"
+    out["_xg_cov"] = float("nan")
     if us is None or us.empty:
         return out
     full, last, dup = {}, {}, set()
@@ -134,6 +137,8 @@ def apply_understat_live(frame: pd.DataFrame, us: pd.DataFrame | None) -> pd.Dat
         if u is None:
             continue
         um, fm = pd.to_numeric(u.get("minutes"), errors="coerce"), pd.to_numeric(r.get("minutes"), errors="coerce")
+        if um == um:                                   # 주간 표의 xG 도 이 파일의 값(원천이 멈추면 같은 값) — FBref 분이 아니다
+            out.at[i, "_xg_cov"] = float(um)
         if not (um == um and um > 0) or (fm == fm and um < fm):
             continue
         n90 = um / 90.0
@@ -211,6 +216,7 @@ def apply_fotmob_xg(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str) -
     ratio, no_base = _xg_ratio(out, tot, keys)
     fm_min = pd.to_numeric(keys.map(tot["minutes"]), errors="coerce")
     fb_min = pd.to_numeric(out["minutes"], errors="coerce").fillna(0)
+    cov = _xg_covered(out)
     n = 0
     for i in out.index:
         lm = fm_min.get(i)
@@ -218,15 +224,56 @@ def apply_fotmob_xg(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str) -
             continue
         vals = {c: pd.to_numeric(out.at[i, c], errors="coerce") for c in _FM_XG if c in out.columns}
         empty = any(v != v for v in vals.values()) or bool(no_base)       # 기준 자체가 없는 리그는 바로
-        if not empty and lm - float(fb_min.get(i, 0)) < FM_XG_MIN_GAP:
+        if not empty and lm - float(cov.get(i, fb_min.get(i, 0))) < FM_XG_MIN_GAP:
             continue
         t = tot.loc[keys.at[i]]
         for col, src in _FM_XG.items():
             if col in out.columns:
                 out.at[i, col] = round(float(t[src]) / lm * 90 * ratio.get(col, 1.0), 3)
-        out.at[i, "_xg_src"] = "fotmob"
+        out.at[i, "_xg_src"], out.at[i, "_xg_cov"] = "fotmob", float(lm)
         n += 1
     out["_xg_ratio"] = str({k: v for k, v in ratio.items()} | ({"no_base": sorted(no_base)} if no_base else {})) if n else ""
+    return out
+
+
+def _xg_covered(frame: pd.DataFrame) -> pd.Series:
+    """지금 xG 값이 덮은 출전 분 — `_xg_cov`(Understat·FotMob 이 적음), 모르면 주간 표 분."""
+    fb = pd.to_numeric(frame["minutes"], errors="coerce").fillna(0)
+    return pd.to_numeric(frame["_xg_cov"], errors="coerce").fillna(fb) if "_xg_cov" in frame.columns else fb
+
+
+_SS_XG = {"xg_p90": "ss_xg_p90", "npxg_p90": "ss_npxg_p90", "xa_p90": "ss_xa_p90", "kp_p90": "key_passes_per90",
+          "shots_p90": "ss_shots_p90"}
+
+
+def apply_sofa_xg(frame: pd.DataFrame) -> pd.DataFrame:
+    """Understat(11/1)·FotMob(11/29) 이 모두 멈춘 동안 xG 계열 per90 을 Sofascore 시즌 합(매일, merge_sofascore 가 붙인 ss_* 열)으로 —
+    지금 값이 덮은 분보다 FM_XG_MIN_GAP(한 경기) 넘게 더 최신일 때만. 척도는 다른 원천과 같은 방식으로 맞춘다: 450′+ 선수들의
+    '지금 값 ÷ Sofascore 값' 출전 가중 비율(Sofascore 가 Understat 보다 5~10% 낮다), 표본이 모자라면 1. `_xg_src = 'sofascore'`."""
+    out = frame.copy()
+    need = ["ss_minutes", *_SS_XG.values()]
+    if out.empty or any(c not in out.columns for c in need):
+        return out
+    if "_xg_src" not in out.columns:
+        out["_xg_src"] = "weekly"
+    ssm = pd.to_numeric(out["ss_minutes"], errors="coerce")
+    cov = _xg_covered(out)
+    use = (ssm > 0) & (ssm - cov >= FM_XG_MIN_GAP) & pd.to_numeric(out["ss_xg_p90"], errors="coerce").notna()
+    if not use.any():
+        return out
+    base = (cov >= FM_XG_CAL_MIN) & (ssm >= FM_XG_CAL_MIN)
+    for col, src in _SS_XG.items():
+        if col not in out.columns:
+            continue
+        a, b = pd.to_numeric(out[col], errors="coerce"), pd.to_numeric(out[src], errors="coerce")
+        m = base & (a > 0) & (b > 0)
+        k = 1.0
+        if m.sum() >= FM_XG_CAL_N:
+            k = min(2.5, max(0.4, float((a[m] * ssm[m]).sum() / (b[m] * ssm[m]).sum())))
+        hit = use & b.notna()
+        out[col] = a.astype(float).mask(hit, (b * k).round(3))
+    out.loc[use, "_xg_src"] = "sofascore"
+    out.loc[use, "_xg_cov"] = ssm[use]
     return out
 
 

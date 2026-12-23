@@ -31,7 +31,9 @@ _SS_COLS = ["ss_rating", "pass_pct", "long_ball_pct", "cross_acc_pct", "dribble_
             "tackles_won_per90_ss", "ground_duels_won_per90", "errors_per90", "possession_won_att_per90",
             "successful_dribbles_per90", "final_third_passes_per90", "gk_saves_per90", "gk_clean_sheets",
             "gk_high_claims_per90", "gk_runs_out_per90", "gk_punches_per90", "gk_crosses_not_claimed",
-            "ss_appearances", "ss_minutes"]
+            "ss_appearances", "ss_minutes", "ss_xg_p90", "ss_npxg_p90", "ss_xa_p90", "ss_shots_p90"]
+MINUTE_SLACK = 15       # season_totals.MINUTE_SLACK 과 같은 뜻
+PEN_XG = 0.79            # 페널티 하나의 xG(Opta) — Sofascore 는 npxG 를 따로 안 준다
 
 
 # FBref(이 PC 주간 빌드)에서 오던 횟수 지표 — 같은 뜻의 Sofascore 원본 합계(매일)로 다시 계산한다.
@@ -44,15 +46,22 @@ _FB_FROM_SS = {"sh_per90": "totalShots", "sot_per90": "shotsOnTarget", "crosses_
 
 def fresh_fb_counts(r, s) -> dict | None:
     """선수 행 r(FBref 값) + Sofascore 원본 s → 새 FBref 횟수 per90(더 최신일 때만, 아니면 None).
-    npg_per90 = (Sofascore 골 − 지난 FBref 기준 페널티 골) / 90분 — 페널티 골은 주간 값(골 − npg×분)으로 추정."""
+    npg_per90 = (Sofascore 골 − 페널티 골) / 90분 — penaltyGoals 가 없는 옛 파일만 주간 값(골 − npg×분)으로 추정."""
     ss_min, fb_min = _num(s.get("minutesPlayed")), _num(r.get("minutes"))
-    if ss_min <= 0 or ss_min < fb_min:
+    if ss_min <= 0 or ss_min < fb_min - MINUTE_SLACK:      # 추가 시간을 몇 분 다르게 세는 같은 경기는 최신으로 본다
         return None
     n90 = ss_min / 90.0
     out = {c: round(_num(s.get(k)) / n90, 3) for c, k in _FB_FROM_SS.items() if s.get(k) is not None and s.get(k) == s.get(k)}
-    pens = max(0.0, round(_num(r.get("goals")) - _num(r.get("npg_per90")) * fb_min / 90.0))
-    if s.get("goals") is not None and s.get("goals") == s.get("goals"):
+    has = lambda k: s.get(k) is not None and s.get(k) == s.get(k)  # noqa: E731
+    pens = _num(s.get("penaltyGoals")) if has("penaltyGoals") else \
+        max(0.0, round(_num(r.get("goals")) - _num(r.get("npg_per90")) * fb_min / 90.0))
+    # 골·도움 합계도 — 5대 리그는 Understat 합계, 나머지는 비PK골 추정이라 Understat 가 11/1 에 멈추자 시즌 골이 7주 멈췄다
+    # (홀란드 9 ≠ 15, 5대 리그 450′+ 336명 — 2026-12-23)
+    if has("goals"):
         out["npg_per90"] = round(max(0.0, _num(s.get("goals")) - pens) / n90, 3)
+        out["goals"] = int(_num(s.get("goals")))
+    if has("assists"):
+        out["assists"] = int(_num(s.get("assists")))
     return out
 
 
@@ -75,6 +84,11 @@ def _vals(s):
         v = _num(g(name))
         return round(v / n90, 3) if n90 and n90 > 0 else np.nan
 
+    # xG 계열(src/season_totals.apply_sofa_xg 가 Understat·FotMob 이 멈췄을 때 쓴다). 슈팅이 없으면 xG 칸이 비어 온다 → 0
+    xg_v = g("expectedGoals")
+    xg = _num(xg_v) if (xg_v is not None and xg_v == xg_v) or _num(g("totalShots")) == 0 else np.nan
+    ok90 = bool(n90 and n90 > 0)
+
     return {
         "ss_rating": g("rating"), "pass_pct": g("accuratePassesPercentage"),
         "long_ball_pct": g("accurateLongBallsPercentage"), "cross_acc_pct": g("accurateCrossesPercentage"),
@@ -94,6 +108,10 @@ def _vals(s):
         "gk_high_claims_per90": per90("highClaims"), "gk_runs_out_per90": per90("runsOut"),
         "gk_punches_per90": per90("punches"), "gk_crosses_not_claimed": g("crossesNotClaimed"),
         "ss_appearances": g("appearances"), "ss_minutes": g("minutesPlayed"),
+        "ss_xg_p90": round(xg / n90, 3) if ok90 else np.nan,
+        "ss_npxg_p90": round(max(0.0, xg - PEN_XG * _num(g("penaltiesTaken"))) / n90, 3)
+        if ok90 and g("penaltiesTaken") is not None and xg == xg else np.nan,
+        "ss_xa_p90": per90("expectedAssists"), "ss_shots_p90": per90("totalShots"),
     }
 
 

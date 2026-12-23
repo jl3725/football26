@@ -19,6 +19,11 @@ def test_fresh_fb_counts_only_when_newer() -> None:
     out = ms.fresh_fb_counts(row, ss)
     assert out["sh_per90"] == 4.0 and out["ast_per90"] == round(2 / 6, 3)
     assert out["npg_per90"] == 1.0                                  # (7 − 1) / 6
+    assert out["goals"] == 7                                        # 합계도 같이 — Understat 가 멈추면 골이 멈췄다(2026-12-23)
+    assert ms.fresh_fb_counts(row, {**ss, "penaltyGoals": 3})["npg_per90"] == round(4 / 6, 3)      # 페널티 기록이 있으면 추정 대신
+    v = ms._vals({**ss, "expectedGoals": 5.0, "penaltiesTaken": 2, "expectedAssists": 1.2, "totalShots": 30})
+    n90 = ss["minutesPlayed"] / 90
+    assert v["ss_xg_p90"] == round(5 / n90, 3) and v["ss_npxg_p90"] == round((5 - 2 * ms.PEN_XG) / n90, 3)
     assert ms.fresh_fb_counts({**row, "minutes": 600}, ss) is None   # Sofascore 쪽이 오래됨 → FBref 유지
 
 

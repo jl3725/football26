@@ -245,7 +245,7 @@ STAT_KEYS = [
     # 메타
     "rating", "appearances", "matchesStarted", "minutesPlayed",
     # 공격 (이미 FBref/Understat에도 있지만 평점/빅찬스는 Sofascore만)
-    "goals", "expectedGoals", "assists", "expectedAssists",
+    "goals", "expectedGoals", "assists", "expectedAssists", "penaltyGoals", "penaltiesTaken",
     "bigChancesCreated", "bigChancesMissed",
     "totalShots", "shotsOnTarget", "goalConversionPercentage",
     # 패스

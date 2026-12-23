@@ -4,7 +4,7 @@
 # 예전엔 주 1회(수 12:30, run_season_agent.ps1 전체 빌드)만 받아 평점이 최대 7일 늦었다(2026-10-19 중간 점검).
 # Sofascore 는 클라우드 IP 가 막혀 이 PC 에서만 받을 수 있다. 단계: build_season.py --only sofascore,merge_sofascore
 # (리그당 1~2분, merge 는 기존 players_full 에 Sofascore 열만 덧붙이는 비파괴 병합 — TM 사진·계약은 그대로).
-# 수요일은 주간 전체 빌드가 같은 일을 하므로 건너뛴다. 커밋은 Sofascore·선수 표·홈 스냅샷으로만 한정.
+# 수요일은 주간 전체 빌드가 도는 날이면 같은 일을 하므로 건너뛴다. 커밋은 Sofascore·선수 표·홈 스냅샷으로만 한정.
 # 로그: logs/sofascore-daily-YYYYMMDD.log
 $ErrorActionPreference = "Continue"
 if (-not $Root) { $Root = Resolve-Path (Join-Path $PSScriptRoot "..") }
@@ -22,7 +22,9 @@ function Finish([int]$code) {
     exit $code
 }
 
-if ((Get-Date).DayOfWeek -eq [System.DayOfWeek]::Wednesday) {
+# 주간 빌드도 160시간 규칙으로 쉬는 수요일(지난 빌드가 목요일에 끝난 주)이면 여기서 받는다 — 둘 다 건너뛰어
+# 그날 Sofascore 가 통째로 비었다(2026-12-23)
+if ((Get-Date).DayOfWeek -eq [System.DayOfWeek]::Wednesday -and -not (Test-RecentRun "season-weekly" 160)) {
     Write-Host "[sofascore-daily] 수요일 — 주간 전체 빌드(season-weekly)가 대신 받음, 건너뜀"
     Finish 0
 }

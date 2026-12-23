@@ -1807,6 +1807,15 @@ def _prev_index() -> tuple:
     return allp, by_pid, by_name
 
 
+def _comp_name(rows) -> str:
+    """경기별 합본의 원천 대회 이름(우리 코드 표에 없는 컵 sofa.326 … 표시용) — 없으면 빈 글자."""
+    if "comp_name" not in rows.columns:
+        return ""
+    v = rows["comp_name"].dropna().astype(str)
+    v = v[(v != "") & (v != "nan")]
+    return str(v.iloc[0]) if len(v) else ""
+
+
 @_memo(ttl=1800)
 def _other_apps_index(league: str) -> tuple[dict, dict, dict]:
     """이번 시즌 리그 밖 출전 — ({FotMob 번호: 클럽 대회 목록}, {(팀, 정규화 이름): 클럽 대회 목록}, {FotMob 번호: 대표팀}).
@@ -1816,14 +1825,14 @@ def _other_apps_index(league: str) -> tuple[dict, dict, dict]:
     import positions as ps  # noqa: PLC0415
     by_id: dict = {}
     by_name: dict = {}
-    mr = ds.read_table("fotmob_match_ratings", league=league)
+    mr = _match_rows(league)                 # 합본 — FotMob 하나면 11/29 뒤 컵·유럽 출전이 빠진다(2026-12-23)
     if mr is not None and not mr.empty and "comp_code" in mr.columns:
         d = mr[pd.to_numeric(mr["minutes"], errors="coerce").fillna(0) > 0].copy()
         d["_kind"] = d["comp_code"].map(acs.kind)
         d = d[d["_kind"] != "league"]
         d["minutes"] = pd.to_numeric(d["minutes"], errors="coerce").fillna(0)
         for (fid, sq, pl), g in d.groupby([d["fotmob_id"].map(acs.fid_of).fillna(""), "squad", "player"]):
-            comps = [{"code": str(c), "kind": str(k), "apps": int(len(x)), "min": int(x["minutes"].sum())}
+            comps = [{"code": str(c), "kind": str(k), "apps": int(len(x)), "min": int(x["minutes"].sum()), "name": _comp_name(x)}
                      for (c, k), x in g.groupby(["comp_code", "_kind"])]
             comps.sort(key=lambda c: (-c["apps"], -c["min"]))
             if fid:
