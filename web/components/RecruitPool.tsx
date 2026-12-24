@@ -10,6 +10,7 @@ import { SkelCards } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import { useShortlist } from "@/lib/shortlist";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 const POS_BTNS: [string, string][] = [
   ["", "전체"], ["Centre-Back", "CB"], ["Left-Back", "LB"], ["Right-Back", "RB"],
@@ -50,7 +51,7 @@ function Card({ p, accent, team }: { p: DiscoverPick; accent: string; team: stri
     <div className="card hoverable" style={{ padding: 13, cursor: "pointer" }}
       onClick={(e) => peek(e, { name: p.player, club: p.squad, league: p.source_league, hint: { photo: p.photo, ovr: p.current_ovr ?? p.ovr, pos: p.pos, age: p.age ?? undefined, value_eur: p.value_eur ?? undefined } })}>
       <div style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
-        {p.photo ? <img src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `1px solid ${hexA(accent, 0.3)}` }} />
+        {p.photo ? <Photo src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `1px solid ${hexA(accent, 0.3)}` }} />
           : <span style={{ width: 46, height: 46, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 5 }}>

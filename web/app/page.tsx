@@ -17,6 +17,7 @@ import { LiveProvider } from "@/lib/live";
 import { StandingsProvider } from "@/lib/standings";
 import { SkelTab } from "@/components/Skeleton";
 import { CrestFilter } from "@/components/v2/kit";
+import { V2 } from "@/components/v2/Photo";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
 // 화면별 코드 나누기 — 홈·팀 탭은 열 때 받는다(첫 화면 JS 를 줄여 모바일에서 덜 무겁게, 2026-10-22).
@@ -31,8 +32,12 @@ const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: s
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
 const TeamScreen = dynamic(() => import("@/components/team/TeamScreen"), { loading: skel });
-const V2_TABS = new Set<string>(["overview", "player"]);      // 새 모양으로 옮긴 탭
+const V2_TABS = new Set<string>(["overview", "player", "squad", "schedule", "news", "signals", "analytics", "network", "transfer"]);      // 새 모양으로 옮긴 탭
 const PlayerScreen = dynamic(() => import("@/components/player/PlayerScreen"), { loading: skel });   // UI v2 시안
+const SquadScreen = dynamic(() => import("@/components/squad/SquadScreen"), { loading: skel });
+const ScheduleScreen = dynamic(() => import("@/components/schedule/ScheduleScreen"), { loading: skel });
+const NewsScreen = dynamic(() => import("@/components/news/NewsScreen"), { loading: skel });
+const InboxScreen = dynamic(() => import("@/components/inbox/InboxScreen"), { loading: skel });
 const TransferTab = dynamic(() => import("@/components/TransferTab"), { loading: skel });
 const NewsTab = dynamic(() => import("@/components/NewsTab"), { loading: skel });
 const VIEWS = [
@@ -220,27 +225,29 @@ export default function Page() {
     if (tab === "overview") return !ov ? <SkelTab /> : ui === "2" ? <TeamScreen key={`${league}|${sel}`} ov={ov} accent={accent} /> : <OverviewTab key={sel} ov={ov} accent={accent} />;
     const props = { team: sel, accent };
     switch (tab) {
-      case "signals": return <SignalsTab key={sel} {...props} />;
+      case "signals": return ui === "2" ? <InboxScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <SignalsTab key={sel} {...props} />;
       case "analytics": return <AnalyticsTab key={sel} {...props} />;
-      case "squad": return <SquadTab key={sel} {...props} />;
+      case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : <SquadTab key={sel} {...props} />;
       case "network": return <NetworkTab key={sel} {...props} />;
-      case "schedule": return <ScheduleTab key={sel} {...props} />;
+      case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <ScheduleTab key={sel} {...props} />;
       case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
       case "transfer": return <TransferTab key={sel} {...props} />;
-      case "news": return <NewsTab key={sel} {...props} />;
+      case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : <NewsTab key={sel} {...props} />;
       default: return null;
     }
   }
 
   const seasonLabel = ctx ? leagueSeasonLabel(league, ctx.data_season) : "";   // MLS = '2026'
   const win = ctx?.window;
+  const isV2 = ui === "2" && (home || V2_TABS.has(tab));
 
   return (
+    <V2.Provider value={isV2}>
     <PeekProvider onOpenPlayer={(club, lg, p) => pickPlayer(club, lg, p)} onOpenTeam={(club, lg) => pickLeagueTeam(club, lg)}>
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={!home && V2_TABS.has(tab) && ui === "2" ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
       <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
@@ -312,7 +319,7 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {!home && V2_TABS.has(tab) && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
+            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
           </div>
         </div>
       </main>
@@ -324,5 +331,6 @@ export default function Page() {
     </StandingsProvider>
     </LiveProvider>
     </PeekProvider>
+    </V2.Provider>
   );
 }

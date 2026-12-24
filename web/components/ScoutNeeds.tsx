@@ -7,6 +7,7 @@ import { SusCard } from "./AbsenceMark";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 // 스카우트 데스크 — 포지션 니즈 v2(api _position_needs)를 그림으로: 피치 위 포지션마다 시급도 점(색·크기),
 // 누르면 그 포지션 근거를 아이콘 칩으로(뎁스 칸 · 이번 창 나감→영입 사진 · 부상 주 수 · 폼 · 나이·계약).
@@ -25,7 +26,7 @@ function Face({ name, photo, mark, tone, sub }: { name: string; photo?: string; 
   return (
     <span className="sn-face" title={name}>
       <span className="sn-face-img" style={tone ? { borderColor: tone } : undefined}>
-        {photo ? <img src={photo} alt="" /> : <i>{name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</i>}
+        {photo ? <Photo src={photo} alt="" /> : <i>{name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</i>}
         {mark && <em style={{ background: tone }}>{mark}</em>}
       </span>
       <span className="sn-face-n">{last(name)}</span>

@@ -73,10 +73,6 @@
 /* ── 원근 경기장 ── */
 .pitch { position: relative; margin-top: 14px; container-type: inline-size; }
 .pitchWait { height: 440px; margin: 14px 0 0; }
-.pitch svg { display: block; width: 100%; height: auto; border-radius: var(--r1); }
-.grassA { fill: #17402d; }
-.grassB { fill: #1b4a34; }
-.chalk { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.5; stroke-linejoin: round; }
 .pitch button { position: absolute; transform: translate(-50%, -66%); display: flex; flex-direction: column; align-items: center; }
 .pitch button > span:first-child { filter: drop-shadow(0 5px 6px rgb(0 0 0 / .45)); transition: transform .2s; }
 .pitch button:hover > span:first-child { transform: translateY(-3px); }
@@ -213,7 +209,6 @@ td.text button:hover { text-decoration: underline; text-underline-offset: 3px; }
   .foot button { min-height: 44px; }
   .glance { margin-top: 32px; }
   .pitch { margin-inline: calc(var(--gut, 16px) * -1); }
-  .pitch svg { border-radius: var(--r0); }
   .rail li { padding-inline: 12px; }
   .rail li > b { font-size: var(--t6); }
   .brief { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; padding: 16px 0; }

@@ -13,6 +13,7 @@ import { SS_NOTE, TONE, ssMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 // 홈 '지금' 섹션들 — /api/hub/pulse(요청 시 계산·30분 캐시, 일정·결과는 daily_data 가 매일 갱신)
 type Pick = (team: string, league?: string) => void;
@@ -239,7 +240,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
         <div className="gb5-row" key={r.player + r.club}>
           <span className="pr5-rk">{i + 1}</span>
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
-            {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+            {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
           <button className="gb5-who" onClick={() => onPick(r.club, r.league)}>
             <b>{r.player}</b>

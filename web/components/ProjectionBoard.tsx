@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getProjection, type Projection } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import Pitch from "./Pitch";
+import Photo from "./v2/Photo";
 
 export default function ProjectionBoard({ team, accent }: { team: string; accent: string }) {
   const [pj, setPj] = useState<Projection | null>(null);
@@ -37,7 +38,7 @@ export default function ProjectionBoard({ team, accent }: { team: string; accent
               <div className="diag-h" style={{ color: "#e07070" }}>▼ 이탈 · 대체 필요</div>
               {losses.map((d, i) => (
                 <div className="diag-row loss" key={i}>
-                  {d.photo ? <img src={d.photo} alt="" /> : <span className="diag-ph" />}
+                  {d.photo ? <Photo src={d.photo} alt="" /> : <span className="diag-ph" />}
                   <div className="diag-body">
                     <div className="diag-top"><b>{d.player}</b><span className="diag-tag">{d.severity} · {d.slot}</span></div>
                     <div className="diag-note">→ {d.to || "이적"} · {d.note}</div>
@@ -51,7 +52,7 @@ export default function ProjectionBoard({ team, accent }: { team: string; accent
               <div className="diag-h" style={{ color: "#4fc27f", marginTop: losses.length ? 12 : 0 }}>▲ 영입 · 보강</div>
               {gains.map((d, i) => (
                 <div className="diag-row gain" key={i}>
-                  {d.photo ? <img src={d.photo} alt="" /> : <span className="diag-ph" />}
+                  {d.photo ? <Photo src={d.photo} alt="" /> : <span className="diag-ph" />}
                   <div className="diag-body">
                     <div className="diag-top"><b>{d.player}</b><span className="diag-tag">{d.slot} · {d.fee || ""}</span></div>
                     <div className="diag-note">{d.note}</div>

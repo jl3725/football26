@@ -5,6 +5,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar } from "./NetShared";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // LINKS — 이 팀을 가운데 둔 클럽 관계망. 선 종류 = 관계(영입·방출·떠난 선수가 지금 뛰는 클럽·이적설), 굵기 = 건수.
 const W = 700, H = 450, CX = W / 2, CY = H / 2;
@@ -72,7 +73,7 @@ export default function NetLinks({ d, accent }: { d: NetworkData; accent: string
                 {cur[k.k].map((m, i) => (
                   <button key={m.player + i} className="net-arr-row hoverable"
                     onClick={(e) => peek(e, { name: m.player, club: k.k === "alumni" || k.k === "out" || k.k === "rumor_in" ? cur.club : d.team, hint: { photo: m.photo || undefined } })}>
-                    {m.photo ? <img src={m.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                    {m.photo ? <Photo src={m.photo} alt="" /> : <span className="net-cap-ph sm" />}
                     <span><b>{m.player}</b><em>{m.fee_text || (m.ovr ? `OVR ${m.ovr}` : m.prob ? `${m.prob}%` : m.window || "")}</em></span>
                   </button>
                 ))}

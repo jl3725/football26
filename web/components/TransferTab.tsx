@@ -14,6 +14,7 @@ import Bar from "./Bar";
 import { usePeek } from "./PlayerPeek";
 import { SkelTab } from "./Skeleton";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 const MODE: Record<string, { t: string; d: string }> = {
   evaluate: { t: "영입 평가 모드", d: "영입이 니즈를 메웠나" },
@@ -26,7 +27,7 @@ function Row({ x, dir, team }: { x: TransferItem; dir: "in" | "out"; team: strin
   return (
     <div className={`tf2-row ${dir} peekable`}
       onClick={(e) => peek(e, { name: x.player, club: dir === "in" ? team : x.club, hint: { photo: x.photo, pos: x.pos, age: x.age, nationality: x.nat } })}>
-      {x.photo ? <img className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
+      {x.photo ? <Photo className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
       <div className="tf2-info">
         <div className="tf2-name">{x.player}</div>
         <div className="tf2-meta">{x.pos || "-"} · {x.age || "?"}세 · {dir === "in" ? "from" : "to"} {x.club || "-"}</div>
@@ -197,7 +198,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
                   <button className={`sl-pin abs${sl.has(l.player, l.squad) ? " on" : ""}`} aria-pressed={sl.has(l.player, l.squad)}
                     title="이적 작업대 SHORTLIST 에 고정/빼기"
                     onClick={(e) => { e.stopPropagation(); sl.toggle({ player: l.player, club: l.squad, league: l.source_league || "" }); }}>{sl.has(l.player, l.squad) ? "★" : "☆"}</button>
-                  {l.photo ? <img className="rec-photo" src={l.photo} alt="" /> : <span className="rec-photo ph" />}
+                  {l.photo ? <Photo className="rec-photo" src={l.photo} alt="" /> : <span className="rec-photo ph" />}
                   <div className="rec-ovr" style={{ color: t.light }}
                     title={l.cross_league ? `현재 OVR ${l.current_ovr} (${l.source_league} 기준) → 이 팀 리그 기준 예상 ${l.ovr} · ${t.ko}` : `OVR ${l.ovr} · ${t.ko}`}>{l.ovr}</div>
                   <div className="rec-name">{l.player}</div>
@@ -223,7 +224,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
             {rec.lost_targets.map((l, i) => (
               <div className={`tf2-row${l.top_loss ? " top-loss" : ""} peekable`} key={i}
                 onClick={(e) => peek(e, { name: l.player, club: l.to, hint: { photo: l.photo, ovr: l.ovr, pos: l.pos, role: l.role } })}>
-                {l.photo ? <img className="tf2-photo" src={l.photo} alt="" /> : <span className="tf2-photo ph" />}
+                {l.photo ? <Photo className="tf2-photo" src={l.photo} alt="" /> : <span className="tf2-photo ph" />}
                 <div className="tf2-info">
                   <div className="tf2-name">{l.top_loss && <span title="가장 아까운 이탈">⭐ </span>}{l.player} <span className="lt-ovr" title={`OVR ${l.ovr} · ${tier(l.ovr).ko}`}>OVR <b style={{ color: tier(l.ovr).light }}>{l.ovr}</b> · {tier(l.ovr).ko}</span>
                     {l.role && <span className={"role-tag sm " + roleClass(l.role)}>{l.role}</span>}</div>

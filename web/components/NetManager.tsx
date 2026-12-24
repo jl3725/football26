@@ -5,6 +5,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // MANAGER — 감독 커리어(위키 인포박스: 감독·선수 경력) 타임라인 + 같은 클럽을 거친 현직 감독 네트워크 + 전 팀에서 함께 온 선수.
 export default function NetManager({ d, accent }: { d: NetworkData; accent: string }) {
@@ -77,7 +78,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
   return (
     <div className="net-mgr">
       <div className="net-mgr-head">
-        {m.photo ? <img src={m.photo} alt="" /> : <span className="net-cap-ph" />}
+        {m.photo ? <Photo src={m.photo} alt="" /> : <span className="net-cap-ph" />}
         <div>
           <em>MANAGER · 감독</em>
           <b>{m.name}</b>
@@ -148,7 +149,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
           </div>
           {cur && (
             <div className="net-link-sel">
-              <div className="net-nat-head">{cur.photo && <img src={cur.photo} alt="" />}<b>{cur.manager}</b>
+              <div className="net-nat-head">{cur.photo && <Photo src={cur.photo} alt="" />}<b>{cur.manager}</b>
                 <em>{cur.team} · {cur.league}</em>{cur.logo && <img src={cur.logo} alt="" style={{ borderRadius: 0, objectFit: "contain" }} />}</div>
               <div className="net-chips">
                 {cur.shared.map((s) => <i key={s.club}>{s.club} — {lastName(m.name || "")} {s.mine === "managed" ? "감독" : "선수"} · {lastName(cur.manager)} {s.theirs === "managed" ? "감독" : "선수"}</i>)}
@@ -166,7 +167,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
               const p = d.players.find((x) => x.name === n);
               return (
                 <button key={n} className="net-arr-row hoverable" onClick={(e) => peek(e, { name: n, club: d.team, hint: { photo: p?.photo } })}>
-                  {p?.photo ? <img src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                  {p?.photo ? <Photo src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
                   <span><b>{n}</b><em>← {p?.prev_squad}</em></span>
                 </button>
               );

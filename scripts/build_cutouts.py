@@ -3,7 +3,7 @@
 앞 = FotMob 번호(전 리그, 192×192 얼굴 18KB — 작은 자리) · 뒤 = 프리미어리그 공식 번호(EPL, 상반신 — 큰 자리). 이미지는 받지 않고 번호만 담는다 — 주소는 web/lib/cutouts.ts.
 이름·팀은 서버가 쓰는 선수 표(player_frame) 그대로라 화면 이름과 항상 같다. TM 사진은 배경이 제각각이라 네모로 오려 붙인 티가 났다(2026-12-24).
 
-    python scripts/build_cutouts.py [리그 …]      # 없으면 전 리그
+    python scripts/build_cutouts.py [리그 …]      # 없으면 전 리그 · ids = TM 번호 표만
 """
 from __future__ import annotations
 
@@ -110,12 +110,31 @@ def build(league: str) -> dict[str, dict[str, str]]:
     return out
 
 
+def tm_ids() -> dict[str, int]:
+    """TM 선수 번호 → FotMob 번호(전 리그) — 사진 주소만 아는 옛 부품(components/v2/Photo)이 같은 컷아웃을 쓰게. 앞에서 만든 표를 먼저, 없으면 이름이 한 사람일 때만."""
+    out: dict[str, int] = {}
+    names = known_ids()
+    for lg in LEAGUES:
+        fs = sorted(SRC.glob(f"transfermarkt_contracts_{'' if lg == 'EPL' else lg + '_'}[0-9]*_[0-9]*.csv"))
+        table = json.loads((OUT / f"{lg}.json").read_text(encoding="utf-8")) if (OUT / f"{lg}.json").exists() else {}
+        for f in fs:
+            for r in pd.read_csv(f, usecols=["squad", "player", "tm_id"]).dropna().itertuples(index=False):
+                own = table.get(r.squad, {}).get(r.player, "").split("/")[0]
+                hit = names.get(norm(r.player), set())
+                if fid := _num(own or None) or (next(iter(hit)) if len(hit) == 1 else None):
+                    out[str(int(r.tm_id))] = fid
+    print(f"TM → FotMob {len(out)}명")
+    return out
+
+
 def main(argv: list[str]) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    for lg in argv or list(LEAGUES):
+    for lg in [a for a in argv if a != "ids"] or ([] if argv else list(LEAGUES)):
         d = build(lg)
         if d:                                       # 빈 표로 덮지 않는다
             (OUT / f"{lg}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    if ids := tm_ids():
+        (OUT / "ids.json").write_text(json.dumps(ids, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

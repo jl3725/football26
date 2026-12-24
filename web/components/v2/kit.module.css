@@ -11,6 +11,11 @@
 .mean[data-tone="best"]::before, .mean[data-tone="good"]::before { background: var(--good); }
 .mean[data-tone="weak"]::before, .mean[data-tone="bad"]::before { background: var(--weak); }
 
+.court { display: block; width: 100%; height: auto; border-radius: var(--r1); }
+.grassA { fill: #17402d; }
+.grassB { fill: #1b4a34; }
+.chalk { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.5; stroke-linejoin: round; }
+
 .fold { border-bottom: 1px solid var(--rule); }
 .fold h3 { font: inherit; }
 .fold.fold h3 button { display: grid; grid-template-columns: 232px minmax(0, 1fr) 14px; gap: 20px; align-items: center; width: 100%; min-height: 56px; }
@@ -25,6 +30,7 @@
 .fold h3 button:hover b { text-decoration: underline; text-underline-offset: 5px; }
 .fold > div { padding: 4px 0 32px; }
 @media (max-width: 900px) {
+  .court { border-radius: var(--r0); }
   .fold.fold h3 button { grid-template-columns: minmax(0, 1fr) 14px; gap: 2px 12px; padding: 12px 0; }
   .fold h3 button > span { grid-column: 1; grid-row: 2; font-size: var(--t2); }
   .fold h3 u { grid-row: 1 / span 2; grid-column: 2; }

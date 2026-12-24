@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import SectionHead from "./SectionHead";
 import { getCaptains, type Captain } from "@/lib/api";
 import { usePeek } from "./PlayerPeek";
+import Photo from "./v2/Photo";
 
 // Overview LEADERSHIP — 주장단(위키백과 스쿼드 표: 주장·부주장·3·4번째, 8개 리그). 주장이 결장하면 완장을 찬 선수를 표시.
 // 깊은 내용(영향력 지도·리더십 코어)은 NETWORK 탭. 예전엔 EPL 만, '더 보기' 안에 숨어 있었다(2026-10-15).
@@ -35,7 +36,7 @@ export default function CaptainBoard({ team, accent }: { team: string; accent: s
         <button className={`net-cap-hero hoverable${main.injured ? " off" : ""}`}
           onClick={(e) => peek(e, { name: main.name, club: team, hint: { photo: main.photo, ovr: main.ovr ?? undefined, pos: main.pos } })}>
           {main.no != null && <span className="net-cap-no">{main.no}</span>}
-          {main.photo ? <img src={main.photo} alt="" /> : <span className="net-cap-ph" />}
+          {main.photo ? <Photo src={main.photo} alt="" /> : <span className="net-cap-ph" />}
           <span className="net-band">C</span>
           <div className="net-cap-txt">
             <em>CAPTAIN · 주장</em>
@@ -48,7 +49,7 @@ export default function CaptainBoard({ team, accent }: { team: string; accent: s
           <button key={c.name} className={`net-cap-mini hoverable${wearing === c.name ? " wearing" : ""}`}
             onClick={(e) => peek(e, { name: c.name, club: team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
             <span className="net-band sm">{c.rank ? LABEL[c.rank] : "VC"}</span>
-            {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
+            {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
             <b>{c.name}</b>
             <span>{c.role}{c.no != null ? ` · #${c.no}` : ""}{c.injured ? " · 결장" : ""}</span>
             {wearing === c.name && <em className="net-wear">오늘 완장</em>}

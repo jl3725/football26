@@ -16,6 +16,7 @@ import { TrendArrow, TrendLine } from "./Trend";
 import { Skel } from "./Skeleton";
 import { JustPlayedLine } from "./JustPlayed";
 import { isLeagueCode } from "@/lib/leagues";
+import Photo from "./v2/Photo";
 
 export type PeekHint = Partial<Pick<DbPlayer,
   "photo" | "pos" | "age" | "ovr" | "value_eur" | "nationality" | "role" | "big_match" | "squad" | "league" | "logo">>;
@@ -145,7 +146,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
             <div className="peek-band" style={{ background: `linear-gradient(90deg, ${tc.deep}, ${tc.light})` }} />
             <div className="peek-head">
               {photo
-                ? <img className="peek-photo" src={photo} alt="" style={{ borderColor: tc.deep }} />
+                ? <Photo className="peek-photo" src={photo} alt="" style={{ borderColor: tc.deep }} />
                 : <span className="peek-photo-fallback" style={{ borderColor: tc.deep }}>{name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>}
               <div className="peek-id">
                 <div className="peek-name" title={name}>{name}</div>

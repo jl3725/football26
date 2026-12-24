@@ -21,6 +21,7 @@ import SeasonOpener from "./SeasonOpener";
 import { MeaningTag } from "./Meaning";
 import { SS_NOTE, ovrMeaning, ssMeaning } from "@/lib/meaning";
 import { ageText } from "@/lib/ui";
+import Photo from "./v2/Photo";
 
 // 무료 서버(Render)가 잠들었다 깨는 중이면 첫 요청이 시간 초과될 수 있어 15초 뒤 한 번만 더 시도한다.
 function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
@@ -49,7 +50,7 @@ function PlayerRow({ r, rank, onPick }: { r: Row; rank?: number; onPick: Pick })
     <div className="pr5">
       {rank != null && <span className="pr5-rk">{rank}</span>}
       <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
-        {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+        {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
       </button>
       <button className="pr5-who" onClick={() => onPick(r.club, r.league)} title={`${r.club} 팀 화면`}>
         <b>{r.player}</b>
@@ -395,7 +396,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
             {d.top_deals.slice(0, dealsMore ? 12 : 6).map((x, i) => (
               <button className="dl5" key={x.player + i} onClick={() => onPick(x.to, x.league)}>
                 <span className="pr5-rk">{i + 1}</span>
-                {x.photo ? <img className="dl5-ph" src={x.photo} alt="" /> : <span className="dl5-ph" />}
+                {x.photo ? <Photo className="dl5-ph" src={x.photo} alt="" /> : <span className="dl5-ph" />}
                 <span className="dl5-who"><b>{x.player}</b>
                   <span className="dl5-route">{x.from || "—"}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     {x.to_logo && <img src={x.to_logo} alt="" />}<em>{x.to}</em></span>
@@ -413,7 +414,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           <div className="pr5-list">
             {d.manager_changes.slice(0, 7).map((c, i) => (
               <button className="mg5" key={i} onClick={() => onPick(c.team, c.league)}>
-                {c.photo ? <img className="mg5-ph" src={c.photo} alt="" /> : c.logo ? <img className="mg5-ph logo" src={c.logo} alt="" /> : <span className="mg5-ph" />}
+                {c.photo ? <Photo className="mg5-ph" src={c.photo} alt="" /> : c.logo ? <img className="mg5-ph logo" src={c.logo} alt="" /> : <span className="mg5-ph" />}
                 <span className="mg5-who"><b>{c.current}</b><span>{c.logo && <img src={c.logo} alt="" />}{c.team} · {c.previous} 후임</span></span>
                 <span className="mg5-date">{c.changed_at ? c.changed_at.slice(5).replace("-", ".") : (c.when_label ?? "")}</span>
               </button>

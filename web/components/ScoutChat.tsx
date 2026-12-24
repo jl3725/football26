@@ -6,6 +6,7 @@ import { formMeaning, scoreMeaning, TONE } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Bar from "./Bar";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 type Msg = { role: "user" | "assistant"; text: string; data?: Scout };
 
@@ -54,7 +55,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
           return (
             <div key={i} onClick={() => p.squad && onNavigate?.(p.squad, p.source_league)} title={p.squad ? `${p.squad} 보기` : ""}
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", cursor: onNavigate && p.squad ? "pointer" : "default", borderBottom: i < picks.length - 1 ? `1px solid ${hexA("#fff", 0.05)}` : "none" }}>
-              {p.photo ? <img src={p.photo} alt="" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} /> : <span style={{ width: 26 }} />}
+              {p.photo ? <Photo src={p.photo} alt="" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} /> : <span style={{ width: 26 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.player} <span style={{ opacity: 0.5, fontWeight: 400 }}>{p.squad}</span></div>
                 <div style={{ fontSize: 10.5, opacity: 0.6 }}>{p.pos} · {fmtEur(p.value_eur)}{p.cross_league ? ` · ↗${p.source_league}` : ""}

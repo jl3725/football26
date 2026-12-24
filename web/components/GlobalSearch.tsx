@@ -4,6 +4,7 @@ import { getDatabase, getNamesKo, foldName, fmtEur, type DbPlayer } from "@/lib/
 import { hexA, tier } from "@/lib/ui";
 import Icon from "./Icon";
 import { LEAGUE_LIST } from "@/lib/leagues";
+import Photo from "./v2/Photo";
 
 type Club = { club: string; league: string; logo: string };
 type Item = { kind: "club"; c: Club } | { kind: "player"; p: DbPlayer };
@@ -108,7 +109,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
           cursor: "pointer", borderRadius: 11, textAlign: "left",
           boxShadow: on ? `inset 3px 0 0 ${accent}` : "none", transition: "background .1s" }}>
         {p.photo
-          ? <img src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${on ? hexA(accent, 0.6) : hexA("#fff", 0.12)}` }} />
+          ? <Photo src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${on ? hexA(accent, 0.6) : hexA("#fff", 0.12)}` }} />
           : <span style={{ width: 38, height: 38, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden" }}>

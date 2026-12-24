@@ -5,6 +5,7 @@ import { tier, roleClass, ageText } from "@/lib/ui";
 import { ScaleLegend } from "./Meaning";
 import { usePeek } from "./PlayerPeek";
 import { SkelCards } from "./Skeleton";
+import Photo from "./v2/Photo";
 
 const LINES = [
   { key: "ALL", label: "전체" }, { key: "GK", label: "GK" }, { key: "DEF", label: "수비" },
@@ -96,7 +97,7 @@ export default function DatabaseTab({ accent }: { team: string; accent: string }
               onClick={(e) => peek(e, { name: p.player, club: p.squad, league: p.league, hint: p })}>
               <div className="db-ovr" style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}</div>
               {p.big_match && <span className="db-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
-              {p.photo ? <img className="db-photo" src={p.photo} alt="" /> : <span className="db-photo ph" />}
+              {p.photo ? <Photo className="db-photo" src={p.photo} alt="" /> : <span className="db-photo ph" />}
               <div className="db-name">{p.player}</div>
               <div className="db-club">{p.logo && <img src={p.logo} alt="" />}{p.squad}<span className="db-lg">{p.league}</span></div>
               <div className="db-meta">{p.pos} · {ageText(p.age)}{p.nationality ? " · " + p.nationality : ""}</div>

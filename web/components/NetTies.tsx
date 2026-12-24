@@ -5,6 +5,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // TIES — 지난 시즌 라인업(함께 선발 5경기+)으로 본 '전 소속 동료'. 왼쪽 = 우리 선수, 오른쪽 = 그 동료가 지금 뛰는 클럽.
 // 주황 = 영입생이 전 소속에서 함께 뛴 동료, 파랑 = 작년 우리 팀 동료가 떠나 지금 뛰는 곳. 재회 = 다른 팀에서 함께 뛰다 지금 우리 팀.
@@ -82,10 +83,10 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
           <div className="net-tie-list">
             {cur.ties.map((t) => (
               <button key={t.ours + t.mate} className="net-tie hoverable" onClick={(e) => peek(e, { name: t.mate, club: cur.club, hint: { photo: t.mate_photo || undefined, ovr: t.mate_ovr ?? undefined } })}>
-                {t.ours_photo ? <img src={t.ours_photo} alt="" /> : <span className="net-cap-ph sm" />}
+                {t.ours_photo ? <Photo src={t.ours_photo} alt="" /> : <span className="net-cap-ph sm" />}
                 <span className="net-tie-mid" style={{ color: KIND[t.kind === "alumni" ? "alumni" : "former"].c }}>
                   <i>{t.starts}경기 함께</i><em>{t.from_club}{t.links && t.links > 1 ? ` · 소속 선수 ${t.links}명과` : ""}</em></span>
-                {t.mate_photo ? <img src={t.mate_photo} alt="" /> : <span className="net-cap-ph sm" />}
+                {t.mate_photo ? <Photo src={t.mate_photo} alt="" /> : <span className="net-cap-ph sm" />}
                 <span className="net-tie-n"><b>{lastName(t.ours)} ↔ {t.mate}</b><em>{t.mate_ovr ? `OVR ${t.mate_ovr}` : ""}</em></span>
               </button>
             ))}

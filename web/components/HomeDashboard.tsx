@@ -15,6 +15,7 @@ import WeeklyDigest from "./WeeklyDigest";
 import { LEAGUES_ACTIVE } from "@/lib/leagues";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
+import Photo from "./v2/Photo";
 
 const ESPN_CODE: Record<string, string> = Object.fromEntries(LEAGUES_ACTIVE.map((l) => [l.key, l.espn]));
 const eurM = (v: number) => (v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
@@ -192,7 +193,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             <button className="feat" onClick={() => onPickTeam(feat.to)} style={{ ["--tc" as any]: accent }}>
               <div className="feat-tag">최대어</div>
               <div className="feat-row">
-                {feat.photo ? <img className="feat-photo" src={feat.photo} alt="" />
+                {feat.photo ? <Photo className="feat-photo" src={feat.photo} alt="" />
                   : feat.to_logo && <img className="feat-logo" src={feat.to_logo} alt="" />}
                 <div className="feat-mid">
                   <div className="feat-name">{feat.player}</div>
@@ -206,7 +207,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             {deals.slice(1, 6).map((d, i) => (
               <button className="row2" key={i} onClick={() => onPickTeam(d.to)}>
                 <span className="row2-idx">{i + 2}</span>
-                {d.photo ? <img className="row2-photo" src={d.photo} alt="" />
+                {d.photo ? <Photo className="row2-photo" src={d.photo} alt="" />
                   : d.to_logo ? <img src={d.to_logo} alt="" /> : <span className="ph22" />}
                 <div className="row2-mid"><b>{d.player}</b><span>{d.from} → {d.to}</span></div>
                 <span className="row2-r teko">{feeLabel(d.fee_eur, d.fee_text)}</span>
@@ -239,7 +240,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           {h.signals.slice(0, 8).map((s, i) => (
             <button className={`sigx ${s.tone}`} key={i} onClick={() => s.team && onPickTeam(s.team)}>
               {s.photo
-                ? <span className="sigx-av"><img src={s.photo} alt="" /><em>{s.icon}</em></span>
+                ? <span className="sigx-av"><Photo src={s.photo} alt="" /><em>{s.icon}</em></span>
                 : <span className="sigx-ic">{s.icon}</span>}
               <div className="sigx-mid">
                 <b>{s.title}</b>
@@ -259,11 +260,11 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           <div className="mgr-rail">
             {h.manager_changes.map((c, i) => (
               <button className="mgx" key={i} onClick={() => onPickTeam(c.team)}>
-                {c.photo ? <img className="mgx-photo" src={c.photo} alt="" /> : <span className="mgx-ph" />}
+                {c.photo ? <Photo className="mgx-photo" src={c.photo} alt="" /> : <span className="mgx-ph" />}
                 {c.logo && <img className="mgx-logo" src={c.logo} alt="" />}
                 <div className="mgx-name">{c.current.replace(/\s*\(interim\)/i, "")}</div>
                 <div className="mgx-prev">
-                  {c.previous_photo && <img className="mgx-prev-photo" src={c.previous_photo} alt="" />}
+                  {c.previous_photo && <Photo className="mgx-prev-photo" src={c.previous_photo} alt="" />}
                   ← {c.previous.replace(/\s*\(interim\)/i, "")}
                 </div>
                 <div className="mgx-meta">{[c.formation, c.changed_at].filter(Boolean).join(" · ")}</div>

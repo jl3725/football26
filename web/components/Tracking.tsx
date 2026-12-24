@@ -9,6 +9,7 @@ import SectionHead from "./SectionHead";
 import Icon from "./Icon";
 import { Skel } from "./Skeleton";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 // TRACKING — SHORTLIST(영입 후보)의 최근 14일 변화를 Signals 맨 위에(2026-10-23 사용자 '관심 선수 알림').
 // 위 줄 = 후보 얼굴(테 색 = 가장 중요한 새 소식, 이름 아래 상태 칩), 누르면 그 후보 소식만. 아래 = 소식(종류 색·아이콘·NEW).
@@ -73,7 +74,7 @@ export default function Tracking({ team, accent }: { team: string; accent?: stri
               style={{ ["--rc" as string]: r ? tone(r.type) : "transparent" }} onClick={() => setSel(sel === k ? null : k)}
               title={`${p.player} · ${p.club}`}>
               <span className="trk-av">
-                {p.photo ? <img src={p.photo} alt="" /> : <span className="trk-ini">{initials(p.player)}</span>}
+                {p.photo ? <Photo src={p.photo} alt="" /> : <span className="trk-ini">{initials(p.player)}</span>}
                 {p.logo && <img className="trk-crest" src={p.logo} alt="" />}
               </span>
               <b>{lastName(p.player)}</b>

@@ -6,6 +6,7 @@ import Tracking from "./Tracking";
 import { usePeek } from "./PlayerPeek";
 import SectionHead from "./SectionHead";
 import { SkelCards } from "./Skeleton";
+import Photo from "./v2/Photo";
 
 // 팀 인박스 — /api/inbox/{team}: 자동 감지 신호 + 경기 브리핑(다음·지난 경기·일정 과밀) + 팀 폼(연승·연패·결정력·막판 실점)
 // + 선수 폼(OVR 2주 변화) + 선발 제외 감지. 중요도 상위 3건 = BRIEFING, 나머지는 분류 필터·새 소식(읽음) 표시.
@@ -16,7 +17,7 @@ const CATS: [string, string][] = [["all", "전체"], ["match", "경기"], ["form
   ["contract", "계약"], ["value", "시장가치"], ["manager", "감독"]];
 const CAT_EN: Record<string, string> = { match: "MATCH", form: "FORM", injury: "INJURY", squad: "SQUAD", contract: "CONTRACT", value: "VALUE", manager: "MANAGER" };
 
-function useRead(team: string) {
+export function useRead(team: string) {
   const key = `inbox_read_${team}`;
   const [read, setRead] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -26,7 +27,7 @@ function useRead(team: string) {
   return { read, mark: (id: string) => { if (!read.has(id)) save(new Set([...read, id])); }, markAll: (ids: string[]) => save(new Set([...read, ...ids])) };
 }
 
-const isRecent = (d: string, days = 4) => {
+export const isRecent = (d: string, days = 4) => {
   if (!d) return false;
   const t = Date.parse(d);
   return !Number.isNaN(t) && Date.now() - t <= days * 86400000 && t - Date.now() <= 14 * 86400000;
@@ -43,7 +44,7 @@ function Msg({ m, team, unread, onOpen, big = false }: { m: InboxMsg; team: stri
   };
   return (
     <button className={`ib5-msg${big ? " big" : ""}${unread ? " unread" : ""}`} style={{ ["--tc" as string]: c }} onClick={act}>
-      <span className="ib5-ic">{m.photo ? <img src={m.photo} alt="" /> : m.icon}</span>
+      <span className="ib5-ic">{m.photo ? <Photo src={m.photo} alt="" /> : m.icon}</span>
       <span className="ib5-body">
         <span className="ib5-top"><em>{CAT_EN[m.cat] ?? m.cat.toUpperCase()}</em>{unread && <i className="ib5-new">NEW</i>}{m.date && <small>{m.date.slice(5).replace("-", "/")}</small>}</span>
         <b>{m.title}{m.player ? <span> · {m.player}</span> : null}</b>

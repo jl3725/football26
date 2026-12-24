@@ -7,6 +7,7 @@ import { SkelCards } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 const LINE_COLOR: Record<string, string> = { GK: "#f4cf5e", DEF: "#6aa6e0", MID: "#4fc27f", ATT: "#e0707a" };
 const last = surname;
@@ -22,7 +23,7 @@ function Face({ c, size = 42, team }: { c: ChemCard; size?: number; team?: strin
     ? (e: React.MouseEvent) => { e.stopPropagation(); peek(e, { name: c.name, club: team, hint: { photo: c.photo, pos: c.pos } }); }
     : undefined;
   return c.photo
-    ? <img src={c.photo} alt="" title={c.name} onClick={onClick}
+    ? <Photo src={c.photo} alt="" title={c.name} onClick={onClick}
         style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `2px solid ${hexA(b, 0.7)}`, cursor: team ? "pointer" : undefined }} />
     : <span title={c.name} onClick={onClick}
         style={{ width: size, height: size, borderRadius: "50%", background: hexA(b, 0.18), display: "inline-block", cursor: team ? "pointer" : undefined }} />;

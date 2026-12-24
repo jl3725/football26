@@ -5,6 +5,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar } from "./NetShared";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // 대표팀 동료 — 우리 선수가 든 2026 월드컵 명단의 나머지가 어느 클럽에 흩어져 있나.
 // 가운데 국기, 둘레 = 클럽(원 크기 = 그 클럽의 대표팀 선수 수), 우리 클럽은 강조.
@@ -59,7 +60,7 @@ export default function NetNational({ nat, name, team, accent }: { nat: NetNatio
               return (
                 <button key={n} className={`net-arr-row hoverable${p?.ours ? " ours" : ""}`}
                   onClick={(e) => peek(e, { name: n, club: p?.club || team, hint: { photo: p?.photo || undefined, ovr: p?.ovr ?? undefined } })}>
-                  {p?.photo ? <img src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                  {p?.photo ? <Photo src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
                   <span><b>{n}</b><em>{p?.pos}{p?.ovr ? ` · ${p.ovr}` : ""}</em></span>
                 </button>
               );

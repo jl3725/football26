@@ -6,6 +6,7 @@ import { usePeek } from "./PlayerPeek";
 import { SvgAvatar } from "./NetShared";
 import { Skel } from "./Skeleton";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // RUMOURS — 이적설 지도. 경쟁 구단 → 표적 → 우리 클럽 ← 우리 선수 → 관심 구단 흐름으로, 선 굵기 = 열기(0~100), 색 = 단계.
 // 원천: Transfermarkt 루머(8개 리그) + 열린 이적시장 뉴스 루머(매체 적중률 가중) — /api/rumor-map, src/rumor_map.py.
@@ -170,7 +171,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
         {ins.length > 0 && <h5>TARGETS <span>영입 표적</span></h5>}
         {ins.map((x) => (
           <button key={"li" + x.player} className={`rm-li${isSel("in", x.player) ? " on" : ""}`} onClick={() => setSel({ kind: "in", x })}>
-            {x.where?.photo ? <img src={x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
+            {x.where?.photo ? <Photo src={x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
             <span><b>{x.player}</b><em>{x.from}{x.rivals.length ? ` · 경쟁 ${x.rivals.length}` : ""}</em></span>
             <Heat v={x.heat} stage={x.stage} />
           </button>
@@ -178,7 +179,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
         {outs.length > 0 && <h5>SQUAD <span>소속 선수 이적설</span></h5>}
         {outs.map((o) => (
           <button key={"lo" + o.player} className={`rm-li${isSel("out", o.player) ? " on" : ""}`} onClick={() => setSel({ kind: "out", x: o })}>
-            {o.where?.photo ? <img src={o.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
+            {o.where?.photo ? <Photo src={o.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
             <span><b>{o.player}</b><em>{o.suitors.map((s) => s.to).slice(0, 3).join(" · ")}</em></span>
             <Heat v={o.heat} stage={o.suitors[0]?.stage ?? "rumour"} />
           </button>
@@ -189,7 +190,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
         <div className="net-link-sel rm-sel">
           <div className="rm-sel-head">
             <button className="rm-who hoverable" onClick={(e) => peek(e, { name: sel.x.where?.name ?? sel.x.player, club: sel.x.where?.club ?? sel.x.from, hint: { photo: sel.x.where?.photo || undefined } })}>
-              {sel.x.where?.photo ? <img src={sel.x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
+              {sel.x.where?.photo ? <Photo src={sel.x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
               <span><b>{sel.x.player}</b>
                 <em>{sel.x.from}{sel.x.where ? ` · ${sel.x.where.league} · OVR ${sel.x.where.ovr}` : " · 8개 리그 밖"}
                   {sel.x.info.age ? ` · ${sel.x.info.age}세` : ""}{sel.x.info.pos ? ` · ${sel.x.info.pos}` : ""}{eur(sel.x.info.value) ? ` · ${eur(sel.x.info.value)}` : ""}</em></span>
@@ -219,7 +220,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
         <div className="net-link-sel rm-sel">
           <div className="rm-sel-head">
             <button className="rm-who hoverable" onClick={(e) => peek(e, { name: sel.x.where?.name ?? sel.x.player, club: team, hint: { photo: sel.x.where?.photo || undefined } })}>
-              {sel.x.where?.photo ? <img src={sel.x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
+              {sel.x.where?.photo ? <Photo src={sel.x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
               <span><b>{sel.x.player}</b><em>{team}{sel.x.where ? ` · OVR ${sel.x.where.ovr}` : ""} · 관심 구단 {sel.x.suitors.length}</em></span>
             </button>
           </div>

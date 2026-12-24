@@ -8,6 +8,7 @@ import SectionHead from "./SectionHead";
 import Info from "./Info";
 import { usePeek } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
+import Photo from "./v2/Photo";
 
 // TRANSFER WORKSPACE — 니즈 → 후보(스카우팅 풀 ☆) → SHORTLIST → 2~3명 비교·FIT·리포트 → 예산 시나리오.
 // 고정 목록은 이 브라우저에(팀별), 숫자는 열 때마다 서버가 다시 계산(/api/workspace) — 옛 숫자가 남지 않게.
@@ -123,7 +124,7 @@ export default function TransferWorkspace({ team, accent, onFit, onReport }: {
               return (
                 <div key={k} className={`tws-card${on ? " on" : ""}`} style={on ? { borderColor: accent } : undefined}>
                   <div className="tws-top peekable" onClick={(e) => peek(e, { name: p.player, club: p.club, league: p.league, hint: { photo: p.photo, ovr: p.current_ovr, age: p.age ?? undefined } })}>
-                    {p.photo ? <img src={p.photo} alt="" /> : <span className="tws-ph" />}
+                    {p.photo ? <Photo src={p.photo} alt="" /> : <span className="tws-ph" />}
                     <div className="tws-id">
                       <b>{p.player}</b>
                       <span>{p.logo ? <img src={p.logo} alt="" /> : null}{p.club} · {p.age ?? "?"}세 · {p.tm_position || p.pos}</span>

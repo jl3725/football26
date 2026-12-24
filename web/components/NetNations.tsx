@@ -6,6 +6,7 @@ import { usePeek } from "./PlayerPeek";
 import { SvgAvatar } from "./NetShared";
 import NetNational from "./NetNational";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // NATIONS — 국적(REPRESENTS) 버블: 크기 = 선수 수, 국기·FIFA 랭킹, 금색 점 = 2026 월드컵 명단 인원.
 const W = 680, H = 380;
@@ -83,7 +84,7 @@ export default function NetNations({ d, accent }: { d: NetworkData; accent: stri
               const p = byName[n];
               return (
                 <button key={n} className="net-arr-row hoverable" onClick={(e) => peek(e, { name: n, club: d.team, hint: { photo: p?.photo, ovr: p?.ovr ?? undefined, pos: p?.pos } })}>
-                  {p?.photo ? <img src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                  {p?.photo ? <Photo src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
                   <span><b>{n}</b><em>{p?.pos}{p?.ovr ? ` · ${p.ovr}` : ""}</em></span>
                   {p?.wc && <i style={{ color: "#f6c945" }}>WC</i>}
                 </button>

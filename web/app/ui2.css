@@ -32,6 +32,7 @@ html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; 
 .app[data-ui="2"] .home-nav { padding-inline: 8px; }
 .app[data-ui="2"] .team-btn { border-radius: var(--r1); background: transparent; box-shadow: none; }
 .app[data-ui="2"] .team-btn::before, .app[data-ui="2"] .team-btn::after { content: none; }
+.app[data-ui="2"] .team-btn img { filter: url(#crest); }
 .app[data-ui="2"] .team-btn .rankchip { background: transparent !important; color: var(--ink3) !important; font-family: var(--font-num); font-size: var(--t3); font-weight: 600; }
 .app[data-ui="2"] .team-btn.active { background: var(--g1); }
 .app[data-ui="2"] .team-btn.active .tn, .app[data-ui="2"] .team-btn.active .rankchip { color: var(--ink) !important; font-weight: 700; }
@@ -166,6 +167,27 @@ html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; 
   .sr-overlay.v2 .sr-cols, .sr-overlay.v2 .sr-cols.three { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 }
+
+/* ── 옛 부품 스킨 ── 아직 새로 그리지 않은 카드·칩·표를 상자 없이: 선 하나 + 여백 */
+.app[data-ui="2"] .content :is(.card, .hub-card, .kpi, .skel-card) { padding: 16px 0 0; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: var(--r0); box-shadow: none; backdrop-filter: none; overflow: visible; }
+.app[data-ui="2"] .content .card::before, .app[data-ui="2"] .content .card::after { content: none; }
+.app[data-ui="2"] .content .card:hover { transform: none; }
+.app[data-ui="2"] .content :is(.sh-t, .card h3, .card-h) { font: 800 var(--t5)/1.15 var(--font-display); letter-spacing: 0; color: var(--ink); text-transform: none; }
+.app[data-ui="2"] .content :is(.sh-kr, .sh-m, .card h3 small, .card h3 span) { font: 500 var(--t2)/1.4 var(--font-ui); letter-spacing: 0; color: var(--ink2); text-transform: none; }
+.app[data-ui="2"] .content .sh { padding: 0; border: 0; }
+.app[data-ui="2"] .content .sh::before { content: none; }
+/* 고르는 단추 — 알약 대신 글자와 밑줄 */
+.app[data-ui="2"] .content :is(.comp-seg, .season-toggle, .it-chips, .comp-filter, .chips5) { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; background: none; border: 0; border-radius: var(--r0); box-shadow: none; }
+.app[data-ui="2"] .content :is(.comp-seg button, .season-toggle .seg, .it-chips button, .comp-pill, .chips5 button) { min-height: 32px; padding: 0; background: none !important; border: 0 !important; border-radius: var(--r0); box-shadow: none; color: var(--ink2) !important; font: 500 var(--t2)/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; text-underline-offset: 7px; }
+.app[data-ui="2"] .content :is(.comp-seg button, .season-toggle .seg, .it-chips button, .comp-pill, .chips5 button):is(.active, .on, [aria-pressed="true"], [aria-selected="true"]) { color: var(--ink) !important; font-weight: 700; text-decoration: underline 2px; text-underline-offset: 7px; }
+/* 꼬리표 — 색 바탕 없이 글자 색만 */
+.app[data-ui="2"] .content :is(.mn-tag, .bdg) { padding: 0; height: auto; background: none !important; border: 0; font: 600 var(--t2)/1.3 var(--font-ui); letter-spacing: 0; }
+.app[data-ui="2"] .content .mn-legend { font-size: var(--t1); }
+/* 사진 — 배경 없는 얼굴은 원 안에, 감독처럼 TM 사진뿐이면 흑백으로 톤을 맞춘다 */
+.app[data-ui="2"] img[data-ph] { border: 0 !important; border-radius: var(--r2) !important; object-fit: cover; object-position: 50% 0; box-shadow: none; }
+.app[data-ui="2"] img[data-ph="cut"] { background: radial-gradient(circle at 50% 30%, #56605a, #252b27); }
+.app[data-ui="2"] img[data-ph="raw"] { filter: grayscale(1) contrast(1.06); background: #2a302c; }
+.app[data-ui="2"] .en-chip { font-size: var(--t1); }
 
 /* 시안 비교용 단추 — main 에 합치기 전에 지운다 */
 .ui-switch { display: block; margin: 40px 0 0 auto; padding: 10px 0; background: none; border: 0; color: #abb3ab; font: 500 13px/1.4 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

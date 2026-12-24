@@ -4,6 +4,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { LINE_COLOR, SvgAvatar, lastName } from "./NetShared";
+import Photo from "./v2/Photo";
 
 // LEADERSHIP — 주장단(위키 스쿼드 표: 주장·부주장·3·4번째) + 영향력 지도.
 // 영향력 0~100 = 9요소(각 0~1) × 가중치 합 — 가중치는 API(leadership.weights, src/team_network.INF_W)에서 받아 표시한다
@@ -21,7 +22,7 @@ function CaptainHero({ c, team, accent, armband }: { c: NetCaptain; team: string
     <button className={`net-cap-hero hoverable${off ? " off" : ""}`} style={{ ["--ac" as string]: accent }}
       onClick={(e) => peek(e, { name: c.name, club: team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
       {c.no != null && <span className="net-cap-no">{c.no}</span>}
-      {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph" />}
+      {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph" />}
       <span className="net-band">C</span>
       <div className="net-cap-txt">
         <em>CAPTAIN · 주장</em>
@@ -45,7 +46,7 @@ function CapMini({ c, team, armband }: { c: NetCaptain; team: string; armband: s
     <button className={`net-cap-mini hoverable${armband === c.name ? " wearing" : ""}`}
       onClick={(e) => peek(e, { name: c.name, club: team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
       <span className="net-band sm">{c.label}</span>
-      {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
+      {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
       <b>{c.name}</b>
       <span>{c.role_ko}{c.no != null ? ` · #${c.no}` : ""}{c.injured ? " · 결장" : ""}</span>
       {armband === c.name && <em className="net-wear">오늘 완장</em>}
@@ -143,7 +144,7 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
           <button key={c.name} className="net-core-row hoverable"
             onClick={(e) => peek(e, { name: c.name, club: d.team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
             <span className="net-rank">{i + 1}</span>
-            {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
+            {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
             <span className="net-core-name"><b>{c.name}</b><em>{c.pos}{c.captain_rank ? ` · ${c.captain_rank === 1 ? "주장" : c.captain_rank === 2 ? "부주장" : `${c.captain_rank}번째 주장`}` : ""}</em></span>
             <span className="net-comp" title={COMP.filter(([k]) => w[k]).map(([k, l]) => `${l} ${Math.round((c.components[k] ?? 0) * 100)} × ${w[k]}% = ${((c.components[k] ?? 0) * (w[k] ?? 0)).toFixed(1)}`).join(" · ")}>
               {COMP.filter(([k]) => w[k]).map(([k]) => (

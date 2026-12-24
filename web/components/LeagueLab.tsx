@@ -5,6 +5,7 @@ import { usePeek } from "./PlayerPeek";
 import { TONE } from "@/lib/meaning";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 // 리그 분석 랩(홈 LEAGUE FOCUS) — /api/league-lab/{league}, Sofascore 시즌 기록.
 // 분석가가 실제로 보는 형태로: 기대값 대비(골 vs xG·도움 vs xA), 팀 스타일 사분면, 90분당 수비 액션.
@@ -132,7 +133,7 @@ export function Playmakers({ rows, onPick, league }: { rows: LabPlaymaker[]; onP
         <div className="gb5-row" key={r.player + r.club}>
           <span className="pr5-rk">{i + 1}</span>
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league })} aria-label={`${r.player} 미리보기`}>
-            {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+            {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
           <button className="gb5-who" onClick={() => onPick(r.club, league)}>
             <b>{r.player}</b>
@@ -155,7 +156,7 @@ export function BallWinners({ rows, league }: { rows: LabBallWinner[]; league: s
     <div className="bw5">
       {rows.map((r) => (
         <button className="bw5-row" key={r.player + r.club} onClick={(e) => peek(e, { name: r.player, club: r.club, league })}>
-          <span className="pr5-ph">{r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}</span>
+          <span className="pr5-ph">{r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}</span>
           <span className="bw5-who"><b>{r.player}</b><em>{r.club_logo && <img src={r.club_logo} alt="" />}{r.club}</em></span>
           <span className="bw5-m">
             {([["TKL", r.tackles, mx.t], ["INT", r.inter, mx.i], ["REC", r.recov, mx.r]] as const).map(([k, v, m]) => (
