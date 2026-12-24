@@ -422,7 +422,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
                 {x.photo ? <Photo className="dl5-ph" src={x.photo} alt="" /> : <span className="dl5-ph" />}
                 <span className="dl5-who"><b>{x.player}</b>
                   <span className="dl5-route">{x.from || "—"}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {x.to_logo && <img src={x.to_logo} alt="" />}<em>{x.to}</em></span>
+                    <span className="dl5-to">{x.to_logo && <img src={x.to_logo} alt="" />}<em>{x.to}</em></span></span>
                 </span>
                 <span className="dl5-pos" title={x.pos}>{posShort(x.pos)}</span>
                 <b className="dl5-fee">{feeLabel(x.fee_eur, x.fee_text)}</b>
