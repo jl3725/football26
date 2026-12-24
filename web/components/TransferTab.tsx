@@ -75,10 +75,10 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
   return (
     <div className="fade">
       {/* 서브탭 토글 */}
-      <div style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
+      <div className="rc-tabs" style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
         background: hexA("#ffffff", 0.05), border: `1px solid ${hexA(accent, 0.15)}` }}>
         {([["scout", "스카우트 데스크"], ["fit", "적합도 평가"], ["sim", "감독 시뮬레이션"]] as const).map(([v, label]) => (
-          <button key={v} onClick={() => setView(v)}
+          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}
             style={{ padding: "7px 16px", borderRadius: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
               border: "none", letterSpacing: 0.2, transition: "all .15s",
               background: view === v ? accent : "transparent",
@@ -147,14 +147,14 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
 
       <div className="grid" style={{ marginTop: 16 }}>
         <div className="card">
-          <h3 style={{ color: TONE.best.c }}>▲ 영입 · IN ({data.in.length})</h3>
+          <h3 style={{ color: TONE.best.c }}>IN <small>영입 {data.in.length}</small></h3>
           <div className="tf2-list">
             {data.in.map((x, i) => <Row key={i} x={x} dir="in" team={team} />)}
             {data.in.length === 0 && <div className="mgr-meta">영입 없음</div>}
           </div>
         </div>
         <div className="card">
-          <h3 style={{ color: TONE.bad.c }}>▼ 방출 · OUT ({data.out.length})</h3>
+          <h3 style={{ color: TONE.bad.c }}>OUT <small>방출 {data.out.length}</small></h3>
           <div className="tf2-list">
             {data.out.map((x, i) => <Row key={i} x={x} dir="out" team={team} />)}
             {data.out.length === 0 && <div className="mgr-meta">방출 없음</div>}
@@ -184,7 +184,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
       {/* 드림 타깃 — 최상위급이나 티어·라이벌상 비현실 */}
       {rec && rec.longshots && rec.longshots.length > 0 && (
         <div className="card" style={{ marginTop: 16 }}>
-          <h3><Bar c={accent} />드림 타깃 <span className="rating-note">· 영입 가능성 낮음</span>{" "}
+          <h3><Bar c={accent} />DREAM TARGETS <span className="rating-note">드림 타깃 · 영입 가능성 낮음</span>{" "}
             <Info label="드림 타깃 설명">
               <p>최상위급이지만 구단 티어·라이벌 관계상 데려오기 어려운 후보입니다.</p>
               <p className="muted">현재 → 예상 = 다른 리그 선수의 지금 OVR을 이 팀 리그 수준으로 보정한 값. 스타일 적합 = 이 팀이 그 자리에 쓰는 스타일과의 유사도 0~100.</p>

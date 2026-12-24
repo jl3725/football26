@@ -43,7 +43,7 @@ const Side = ({ x, children }: { x: FixtureSide; children?: ReactNode }) => (
 );
 
 /** 노랑·하늘색을 검정과 섞으면 탁해져 바깥 띠로만 쓴다. */
-const mix = (c: string) => (inkOn(c) === "#ffffff" ? "60%" : "7%");
+export const mix = (c: string) => (inkOn(c) === "#ffffff" ? "60%" : "7%");
 
 /** 매치데이 패널 — 왼쪽 홈·오른쪽 원정, 가운데 확률. */
 function Match({ m, d, team, onOpen }: { m: Fixture; d: ThisWeek; team: string; onOpen?: () => void }) {

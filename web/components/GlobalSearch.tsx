@@ -102,7 +102,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
     const t = tier(p.ovr);
     const on = i === active;
     return (
-      <button key={`p-${p.player}-${p.squad}`} ref={(el) => { rowRefs.current[i] = el; }}
+      <button className={on ? "gs-row on" : "gs-row"} key={`p-${p.player}-${p.squad}`} ref={(el) => { rowRefs.current[i] = el; }}
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "player", p })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",
@@ -120,8 +120,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
             {p.squad} · {p.pos}{p.age ? ` · ${p.age}세` : ""}{p.nationality ? ` · ${p.nationality}` : ""} · {fmtEur(p.value_eur)}
           </div>
         </div>
-        {p.role && <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
-        <span title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: 15, fontWeight: 800, color: t.light,
+        {p.role && <span className="gs-role" style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
+        <span className="gs-ovr" title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: 15, fontWeight: 800, color: t.light,
           padding: "4px 7px", borderRadius: 8, background: hexA(t.deep, 0.3), border: `1px solid ${hexA(t.light, 0.4)}` }}>{p.ovr}</span>
       </button>
     );
@@ -129,7 +129,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
   const ClubRow = (c: Club, i: number) => {
     const on = i === active;
     return (
-      <button key={`c-${c.club}`} ref={(el) => { rowRefs.current[i] = el; }}
+      <button className={on ? "gs-row on" : "gs-row"} key={`c-${c.club}`} ref={(el) => { rowRefs.current[i] = el; }}
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "club", c })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",

@@ -362,7 +362,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded }
           placeholder="스카우트에게 질문… (예: 이 팀 여름 보강 우선순위)"
           style={{ flex: 1, padding: "10px 13px", borderRadius: 10, fontSize: 13, background: hexA("#ffffff", 0.06),
             border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
-        <button onClick={() => send()} disabled={!input.trim() || loading}
+        <button className="ask-send" onClick={() => send()} disabled={!input.trim() || loading}
           style={{ padding: "10px 20px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", border: "none",
             background: accent, color: "#0a0a0a", opacity: (!input.trim() || loading) ? 0.5 : 1 }}>보내기</button>
       </div>

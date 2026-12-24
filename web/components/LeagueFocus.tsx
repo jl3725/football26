@@ -1,9 +1,11 @@
 "use client";
+import { useContext } from "react";
 import type { LeagueLab } from "@/lib/api";
 import SectionHead from "./SectionHead";
 import { Skel } from "./Skeleton";
 import { FormBoxes } from "./MatchCard";
 import { TitleRace, GoldenBoot, TeamOfSeason, OverUnder, InjuryImpact, OVER_UNDER_INFO, INJURY_IMPACT_INFO } from "./HubPulse";
+import { V2 } from "./v2/Photo";
 import { ExpectedBoard, Playmakers, BallWinners, TeamStyleMap } from "./LeagueLab";
 import { lgEn } from "@/lib/match";
 import { liveLabel, useLiveAll } from "@/lib/live";
@@ -122,13 +124,55 @@ function StandingsFull({ lab, league, onPick }: { lab: LeagueLab; league: string
 }
 
 export default function LeagueFocus({ league, lab, onPick, full = false }: { league: string; lab: LeagueLab | null; onPick: Pick; full?: boolean }) {
-  const L = lab;
+  const L = lab, v2 = useContext(V2);
   const wait = (h: number) => <Skel h={h} r={12} />;
   const race = L?.race ?? [];
   // 공식 결과 전 라이브·방금 끝난 경기 — 우승 경쟁 그래프에 점선으로(순위표와 같은 계산)
   const live = useLiveAll();
   const lt = liveTable(L?.table, L?.pending, live, liveLabel);
   const marks = Object.fromEntries(lt.rows.filter((r) => r.live).map((r) => [r.team, r.live!]));
+  const tots = (
+    <section className="card h5-card">
+      <SectionHead title="TEAM OF THE SEASON" kr={`${lgEn(league)} 시즌 베스트 XI`}
+        info={<><p>시즌 평균 평점(포지션 평균 대비)으로 고른 베스트 XI입니다.</p><p className="muted">팀 경기 절반 이상 출전한 선수만 · 포메이션은 자동으로 고릅니다.</p></>} />
+      {!L ? wait(380) : (L.tots ?? []).length
+        ? <TeamOfSeason players={L.tots!} league={league} formation={L.tots_formation} subs={L.tots_subs ?? []} />
+        : <p className="empty5">출전 기록이 아직 부족합니다</p>}
+    </section>
+  );
+  const boot = (
+    <section className="card h5-card h5-side">
+      <SectionHead title="GOLDEN BOOT" kr="득점왕 레이스" meta="골 · xG · 골당 출전 시간" />
+      {L ? <GoldenBoot rows={L.golden_boot ?? []} onPick={onPick} /> : wait(300)}
+    </section>
+  );
+  const exp = (
+    <section className="card h5-card">
+      <SectionHead title="EXPECTED vs ACTUAL" kr="기대값 대비 결과" meta="점을 누르면 선수"
+        info={<><p><b>FINISHING</b> = 골 vs 기대 득점(xG) · <b>CREATING</b> = 도움 vs 기대 도움(xA).</p><p className="muted">대각선 위 = 기대보다 많이, 아래 = 기대보다 적게.</p></>} />
+      {L ? <ExpectedBoard finishing={L.finishing} creating={L.creating} league={league} /> : wait(280)}
+    </section>
+  );
+  const play = (
+    <section className="card h5-card h5-side">
+      <SectionHead title="PLAYMAKERS" kr="도움왕 · 찬스 메이커" meta="도움 · xA · 빅찬스 · 키패스" />
+      {L ? <Playmakers rows={L.playmakers} onPick={onPick} league={league} /> : wait(280)}
+    </section>
+  );
+  const style = (
+    <section className="card h5-card">
+      <SectionHead title="TEAM STYLE MAP" kr="팀 스타일 지도"
+        info={<><p>가로 = 경기당 xG(만든 기회의 질) · 세로 = 경기당 실점(위로 갈수록 적음).</p><p className="muted">점선 = 리그 평균 · 로고를 누르면 팀 화면.</p></>} />
+      {L ? <TeamStyleMap teams={L.team_style} onPick={onPick} league={league} /> : wait(300)}
+    </section>
+  );
+  const winners = (
+    <section className="card h5-card h5-side">
+      <SectionHead title="BALL WINNERS" kr="볼 위닝" meta="90분당 수비 액션"
+        info={<><p>90분당 태클 성공 + 인터셉트 + 볼 회수(절반 가중) 순.</p><p className="muted">TKL = 태클 성공 · INT = 인터셉트 · REC = 볼 회수.</p></>} />
+      {L ? <BallWinners rows={L.ball_winners} league={league} /> : wait(280)}
+    </section>
+  );
   return (
     <div className="h5-stack">
       {full && (
@@ -157,42 +201,19 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
           )}
         </section>
       </div>
-      <div className="h5-row">
-        <section className="card h5-card">
-          <SectionHead title="TEAM OF THE SEASON" kr={`${lgEn(league)} 시즌 베스트 XI`}
-            info={<><p>시즌 평균 평점(포지션 평균 대비)으로 고른 베스트 XI입니다.</p><p className="muted">팀 경기 절반 이상 출전한 선수만 · 포메이션은 자동으로 고릅니다.</p></>} />
-          {!L ? wait(380) : (L.tots ?? []).length
-            ? <TeamOfSeason players={L.tots!} league={league} formation={L.tots_formation} subs={L.tots_subs ?? []} />
-            : <p className="empty5">출전 기록이 아직 부족합니다</p>}
-        </section>
-        <section className="card h5-card h5-side">
-          <SectionHead title="GOLDEN BOOT" kr="득점왕 레이스" meta="골 · xG · 골당 출전 시간" />
-          {L ? <GoldenBoot rows={L.golden_boot ?? []} onPick={onPick} /> : wait(300)}
-        </section>
-      </div>
-      <div className="h5-row">
-        <section className="card h5-card">
-          <SectionHead title="EXPECTED vs ACTUAL" kr="기대값 대비 결과" meta="점을 누르면 선수"
-            info={<><p><b>FINISHING</b> = 골 vs 기대 득점(xG) · <b>CREATING</b> = 도움 vs 기대 도움(xA).</p><p className="muted">대각선 위 = 기대보다 많이, 아래 = 기대보다 적게.</p></>} />
-          {L ? <ExpectedBoard finishing={L.finishing} creating={L.creating} league={league} /> : wait(280)}
-        </section>
-        <section className="card h5-card h5-side">
-          <SectionHead title="PLAYMAKERS" kr="도움왕 · 찬스 메이커" meta="도움 · xA · 빅찬스 · 키패스" />
-          {L ? <Playmakers rows={L.playmakers} onPick={onPick} league={league} /> : wait(280)}
-        </section>
-      </div>
-      <div className="h5-row">
-        <section className="card h5-card">
-          <SectionHead title="TEAM STYLE MAP" kr="팀 스타일 지도"
-            info={<><p>가로 = 경기당 xG(만든 기회의 질) · 세로 = 경기당 실점(위로 갈수록 적음).</p><p className="muted">점선 = 리그 평균 · 로고를 누르면 팀 화면.</p></>} />
-          {L ? <TeamStyleMap teams={L.team_style} onPick={onPick} league={league} /> : wait(300)}
-        </section>
-        <section className="card h5-card h5-side">
-          <SectionHead title="BALL WINNERS" kr="볼 위닝" meta="90분당 수비 액션"
-            info={<><p>90분당 태클 성공 + 인터셉트 + 볼 회수(절반 가중) 순.</p><p className="muted">TKL = 태클 성공 · INT = 인터셉트 · REC = 볼 회수.</p></>} />
-          {L ? <BallWinners rows={L.ball_winners} league={league} /> : wait(280)}
-        </section>
-      </div>
+      {v2 ? (
+        <>
+          <div className="h5-row">{tots}<div className="h5-side">{boot}{play}</div></div>
+          <div className="h5-row half">{exp}{style}</div>
+          {winners}
+        </>
+      ) : (
+        <>
+          <div className="h5-row">{tots}{boot}</div>
+          <div className="h5-row">{exp}{play}</div>
+          <div className="h5-row">{style}{winners}</div>
+        </>
+      )}
       {full && (L?.injury_impact ?? []).length > 0 && (
         <section className="card h5-card">
           <SectionHead title="INJURY IMPACT" kr="부상 타격" meta="팀 OVR 손실" info={INJURY_IMPACT_INFO} />

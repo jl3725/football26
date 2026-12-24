@@ -4,7 +4,7 @@
 
 /* ── 뎁스 경기장 ── */
 .depth { position: relative; }
-.spot { position: absolute; transform: translate(-50%, -26px); display: flex; flex-direction: column; align-items: center; width: 150px; }
+.spot { --half: 75px; position: absolute; transform: translate(-50%, -26px); display: flex; flex-direction: column; align-items: center; width: 150px; }
 .spot > button:first-child { display: flex; flex-direction: column; align-items: center; }
 .spot > button:first-child > span:first-child { filter: drop-shadow(0 5px 6px rgb(0 0 0 / .45)); transition: transform .2s; }
 .spot > button:first-child:hover > span:first-child { transform: translateY(-3px); }
@@ -48,7 +48,7 @@
 @media (max-width: 1180px) { .top { grid-template-columns: minmax(0, 1fr); } .thin { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } .thin li:first-child { padding-top: 10px; } .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .depth { margin-inline: calc(var(--gut, 16px) * -1); }
-  .spot { width: 122px; }
+  .spot { --half: 56px; width: 112px; }
   .spot > button:first-child > span:last-child, .back, .spot em { font-size: var(--t1) !important; }
   .back b { font-size: var(--t1); }
   .line { margin-top: 36px; }

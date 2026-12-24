@@ -218,7 +218,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
         </div>
 
         <div className="card">
-          <div className="card-h">순지출 랭킹</div>
+          <div className="card-h">NET SPEND <small>순지출 순위</small></div>
           <div className="rows">
             {h.transfers.net_spend.slice(0, 7).map((n) => (
               <button className="netx" key={n.team} onClick={() => onPickTeam(n.team)}>
@@ -278,7 +278,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       <Sec en="LATEST" kr="뉴스 · 승격·강등" accent={accent} />
       <div className="home-grid">
         <div className="card">
-          <div className="card-h">헤드라인</div>
+          <div className="card-h">HEADLINES <small>헤드라인</small></div>
           <div className="rows">
             {h.news.length === 0 && <div className="mgr-meta">뉴스 없음</div>}
             {h.news.slice(0, 6).map((n, i) => (
@@ -293,7 +293,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
         {/* 시즌 중엔 다음 시즌 승격·강등이 비어 있다 — 지금 강등권 3팀과 잔류선까지 승점 차로(2026-10-20 점검) */}
         {(h.roster_next?.promoted?.length || h.roster_next?.relegated?.length) ? (
           <div className="card">
-            <div className="card-h">승격 · 강등</div>
+            <div className="card-h">UP / DOWN <small>승격 · 강등</small></div>
             <div className="stx-foot" style={{ marginTop: 0 }}>
               {nextLabel} 승격 <b style={{ color: "#4fc27f" }}>{h.roster_next?.promoted?.join(", ") || "-"}</b>
               <br />강등 <b style={{ color: "#e0556b" }}>{h.roster_next?.relegated?.join(", ") || "-"}</b>
@@ -304,7 +304,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           const safe = tb[tb.length - 4];               // 잔류 마지노선(아래에서 4번째)
           return (
             <div className="card">
-              <div className="card-h">강등권 · 지금</div>
+              <div className="card-h">RELEGATION <small>지금 강등권</small></div>
               <div className="rows">
                 {tb.slice(-3).map((t) => (
                   <div className="stx-foot" key={t.team} style={{ marginTop: 0, display: "flex", justifyContent: "space-between", gap: 8 }}>

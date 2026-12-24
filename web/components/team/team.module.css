@@ -73,7 +73,7 @@
 /* ── 원근 경기장 ── */
 .pitch { position: relative; margin-top: 14px; container-type: inline-size; }
 .pitchWait { height: 440px; margin: 14px 0 0; }
-.pitch button { position: absolute; transform: translate(-50%, -66%); display: flex; flex-direction: column; align-items: center; }
+.pitch button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; position: absolute; transform: translate(-50%, -66%); display: flex; flex-direction: column; align-items: center; }
 .pitch button > span:first-child { filter: drop-shadow(0 5px 6px rgb(0 0 0 / .45)); transition: transform .2s; }
 .pitch button:hover > span:first-child { transform: translateY(-3px); }
 .pitch button > span:last-child { position: relative; display: flex; align-items: baseline; gap: 5px; margin-top: -3px; padding: 4px 7px 4px 6px; border-radius: var(--r1); background: rgb(10 14 12 / .9); font-size: var(--t2); font-weight: 600; line-height: 1; white-space: nowrap; }
@@ -121,7 +121,13 @@
 .mid > small { font-size: var(--t2); color: var(--ink2); }
 .mid > strong { margin-top: 10px; font: 800 var(--t8)/.9 var(--font-num); }
 .mid > p { margin-top: 8px; font-size: var(--t3); font-weight: 600; }
-.mid > .say { margin-top: 14px; font-size: var(--t2); font-weight: 500; }
+.mid > .say { word-break: keep-all; text-wrap: balance; margin-top: 14px; font-size: var(--t2); font-weight: 500; }
+.poster :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.poster ul { list-style: none; }
+.poster .side { justify-content: center; }
+.poster h4 button { text-transform: inherit; }
+.poster h4 button:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.poster .go { min-height: 40px; margin-top: 20px; padding: 0 22px; border: 1px solid var(--ink3); border-radius: var(--r2); font-size: var(--t2); font-weight: 700; }
 .odds { width: 100%; margin-top: 30px; }
 .odds ul { display: grid; grid-template-columns: repeat(3, 1fr); }
 .odds li { font-size: var(--t2); color: var(--ink2); }
@@ -129,6 +135,7 @@
 .odds b i { font: 700 var(--t4)/1 var(--font-num); margin-left: 1px; }
 .odds p { display: flex; gap: 3px; margin-top: 14px; }
 .odds u { flex-basis: 0; height: 5px; border-radius: var(--r2); background: var(--ink3); }
+.odds u[data-s="0"], .odds u[data-s="2"] { background: var(--ink); }
 .odds u[data-r="W"] { background: var(--good); }
 .odds u[data-r="L"] { background: var(--weak); }
 .go { min-height: 40px; margin-top: 20px; }

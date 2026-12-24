@@ -27,7 +27,8 @@ function seats(xs: Placement[], c: typeof WIDE): P[] {
   return xs.map((_, j) => [px[j], c.vAt(py[j])]);
 }
 
-export default function Pitch({ xs, club, color }: { xs: Placement[]; club: string; color: string }) {
+/** rating = 숫자가 OVR 이 아니라 평점(시즌 베스트) — 등급 색을 쓰지 않는다. */
+export default function Pitch({ xs, club, color, rating }: { xs: Placement[]; club: string; color: string; rating?: boolean }) {
   const peek = usePeek(), [box, w] = useWidth<HTMLDivElement>(), c = w < 480 ? TALL : WIDE, uv = seats(xs, c);
   return (
     <div className={s.pitch} ref={box}>
@@ -36,9 +37,9 @@ export default function Pitch({ xs, club, color }: { xs: Placement[]; club: stri
         const real = !!a.player && a.player !== "—" && a.player !== "영입 필요", [u, v] = uv[i], [x, y] = c.at(u, v);
         return (
           <button key={a.slot + i} type="button" disabled={!real} data-out={a.injured ? "1" : undefined} style={{ left: `${(x / W) * 100}%`, top: `${(y / c.H) * 100}%`, zIndex: Math.round(v * 20) + 1 }}
-            title={real ? `${a.player} · ${a.slot}${a.injured ? " · 결장 중" : ""}` : undefined} onClick={(e) => peek(e, { name: a.player, club, hint: { photo: a.photo, ovr: a.ovr ?? undefined } })}>
-            <Face club={club} name={real ? a.player : "?"} color={color} size={Math.round(38 + 12 * c.sc(v))} />
-            <span><Ovr v={a.ovr} />{real ? surname(a.player) : "공석"}</span>
+            title={real ? `${a.player} · ${a.slot}${a.injured ? " · 결장 중" : ""}` : undefined} onClick={(e) => peek(e, { name: a.player, club: a.club ?? club, hint: { photo: a.photo, ovr: rating ? undefined : a.ovr ?? undefined } })}>
+            <Face club={a.club ?? club} name={real ? a.player : "?"} color={color} size={Math.round(38 + 12 * c.sc(v))} />
+            <span>{rating ? <b>{a.ovr?.toFixed(1)}</b> : <Ovr v={a.ovr} />}{real ? surname(a.player) : "공석"}</span>
           </button>
         );
       })}

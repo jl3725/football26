@@ -97,7 +97,7 @@ function Percentiles({ ps }: { ps: TrendPct[] }) {
         return (
           <div className={`lp5-row t-${mn.tone}`} key={p.key} title={`리그 평균 ${avg} · 리그 ${p.rank}위/${p.n}`}>
             <div className="lp5-l"><b>{p.en}</b><span>{p.kr} · 리그 평균 {avg}</span></div>
-            <div className="lp5-bar"><i /><span style={{ width: `${Math.max(3, p.pct)}%`, background: mn.bar }} /></div>
+            <div className="lp5-bar"><i /><span style={{ ["--c" as string]: mn.c, width: `${Math.max(3, p.pct)}%`, background: mn.bar }} /></div>
             <div className="lp5-v"><b style={{ color: mn.c }}>{fmtV(p)}</b><MeaningTag m={mn} sm /><em>{p.rank}위<small>/{p.n}</small></em></div>
           </div>
         );

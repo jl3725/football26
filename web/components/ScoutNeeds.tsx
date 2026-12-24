@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { fmtEur, type Needs, type PositionNeed } from "@/lib/api";
 import { tier, ageText } from "@/lib/ui";
 import { TONE, absenceWord } from "@/lib/meaning";
@@ -7,7 +7,8 @@ import { SusCard } from "./AbsenceMark";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { surname } from "@/lib/names";
-import Photo from "./v2/Photo";
+import Photo, { V2 } from "./v2/Photo";
+import { court, Ground, W } from "./v2/court";
 
 // 스카우트 데스크 — 포지션 니즈 v2(api _position_needs)를 그림으로: 피치 위 포지션마다 시급도 점(색·크기),
 // 누르면 그 포지션 근거를 아이콘 칩으로(뎁스 칸 · 이번 창 나감→영입 사진 · 부상 주 수 · 폼 · 나이·계약).
@@ -20,6 +21,7 @@ const SPOT: Record<string, [number, number]> = {
   ST: [50, 13], LW: [17, 23], RW: [83, 23], AM: [50, 33], CM: [50, 47], DM: [50, 60],
   LB: [14, 70], CB: [50, 76], RB: [86, 70], GK: [50, 91],
 };
+const COURT = court(640, 0.3);
 const last = surname;
 
 function Face({ name, photo, mark, tone, sub }: { name: string; photo?: string; mark?: string; tone?: string; sub?: string }) {
@@ -122,7 +124,7 @@ function Detail({ n, team }: { n: PositionNeed; team: string }) {
 export default function ScoutNeeds({ needs, team, accent, onRole }: {
   needs: Needs; team: string; accent: string; onRole?: (role: string) => void;   // 고른 포지션 → 아래 스카우팅 풀 필터
 }) {
-  const roles = needs.positions ?? [];
+  const v2 = useContext(V2), roles = needs.positions ?? [];
   const byRole = Object.fromEntries(roles.map((r) => [r.role, r]));
   const top = roles[0]?.role ?? "";
   const [sel, setSelRaw] = useState(top);
@@ -150,11 +152,12 @@ export default function ScoutNeeds({ needs, team, accent, onRole }: {
       </div>
       <div className="sn-grid">
         <div className="sn-pitch" role="list" aria-label="포지션별 시급도">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sn-lines" aria-hidden="true">
+          {v2 ? <Ground c={COURT} /> : <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sn-lines" aria-hidden="true">
             <rect x="3" y="3" width="94" height="94" rx="2" /><line x1="3" y1="50" x2="97" y2="50" /><circle cx="50" cy="50" r="10" />
             <rect x="28" y="3" width="44" height="13" /><rect x="28" y="84" width="44" height="13" />
-          </svg>
-          {Object.entries(SPOT).map(([role, [x, y]]) => {
+          </svg>}
+          {Object.entries(SPOT).map(([role, [x0, y0]]) => {
+            const q = COURT.at(x0 / 100, COURT.vAt(COURT.first - 20 + ((y0 - 13) / 78) * (COURT.last - COURT.first + 10))), [x, y] = v2 ? [(q[0] / W) * 100, (q[1] / COURT.H) * 100] : [x0, y0];
             const r = byRole[role];
             if (!r) return null;
             const t = TONE[LEVEL[r.level].tone];

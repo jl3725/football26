@@ -38,7 +38,7 @@ function Depth({ xs, team, color }: { xs: Bucket[]; team: string; color: string 
       {spots(xs).map(({ key, at: [row, u], b, first, rest }) => {
         const y = (tall ? 78 : 60) + row * ((c.H - (tall ? 190 : 150)) / 4), [x] = c.at(u, c.vAt(y));
         return (
-          <div key={key} className={s.spot} style={{ left: `${(x / W) * 100}%`, top: `${(y / c.H) * 100}%` }}>
+          <div key={key} className={s.spot} style={{ left: `clamp(var(--half), ${(x / W) * 100}%, calc(100% - var(--half)))`, top: `${(y / c.H) * 100}%` }}>
             <button type="button" onClick={open(first)} data-out={first.injured ? "1" : undefined}><Face club={team} name={first.player} color={color} size={tall ? 40 : 50} />
               <span data-tone={depthMeaning(b.depth).tone}><Ovr v={first.ovr} />{name(first)}</span></button>
             {rest.map((o) => <button key={o.player} type="button" onClick={open(o)} className={s.back} title={o.kind === "secondary" ? `주포지션 ${o.primary}` : undefined}><b>{o.ovr}</b> {name(o)}</button>)}

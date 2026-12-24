@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import { V2 } from "./v2/Photo";
 import { getHeatmaps, type HeatmapData, type HeatmapPlayer } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import HeatmapPitch, { heat } from "./HeatmapPitch";
 import { usePeek } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
+import { useNarrow } from "./TeamSeason";
 import EmptyState from "./EmptyState";
 import Info from "./Info";
 import { LINE_COLOR, SvgAvatar, lastName } from "./NetShared";
@@ -12,7 +14,10 @@ import { LINE_COLOR, SvgAvatar, lastName } from "./NetShared";
 // 팀 포지셔널 맵 — SHAPE · LINKS: 시즌 히트맵 평균 위치(사진) + 함께 그라운드에 있던 시간 연결선(패스 데이터 아님).
 // 선수에 마우스를 올리면 그 선수의 히트맵이 깔리고 파트너 연결만 남는다. TERRITORY: 주전 14인 히트맵 합산.
 // 공격 방향 → , 위 = 왼쪽 측면 · 아래 = 오른쪽 측면(예전엔 Sofascore 세로축 그대로라 좌우가 뒤바뀌어 있었다).
-const W = 640, H = 414, PAD = 10;
+const PAD = 10;
+// 넓은 화면 = 가로 경기장(공격 →), 휴대폰 = 세로 경기장(공격 ↑, 왼쪽 측면이 왼쪽)
+const WIDE = { W: 640, H: 414, tall: false }, TALL = { W: 374, H: 540, tall: true };
+type Field = typeof WIDE;
 
 function centroid(p: HeatmapPlayer, gw: number) {
   let sx = 0, sy = 0, sv = 0;
@@ -20,18 +25,18 @@ function centroid(p: HeatmapPlayer, gw: number) {
   return sv ? { cx: sx / sv, cy: sy / sv } : null;
 }
 
-function Pitch() {
+function Pitch({ f: { W, H, tall } }: { f: Field }) {
   const s = hexA("#ffffff", 0.22);
   const iw = W - PAD * 2, ih = H - PAD * 2;
+  const box = (deep: number, wide: number) => (tall
+    ? [[W / 2 - iw * wide / 2, PAD, iw * wide, ih * deep], [W / 2 - iw * wide / 2, H - PAD - ih * deep, iw * wide, ih * deep]]
+    : [[PAD, H / 2 - ih * wide / 2, iw * deep, ih * wide], [W - PAD - iw * deep, H / 2 - ih * wide / 2, iw * deep, ih * wide]]);
   return (
     <g stroke={s} strokeWidth="1.3" fill="none">
       <rect x={PAD} y={PAD} width={iw} height={ih} rx="4" />
-      <line x1={W / 2} y1={PAD} x2={W / 2} y2={H - PAD} />
-      <circle cx={W / 2} cy={H / 2} r={ih * 0.13} />
-      <rect x={PAD} y={H / 2 - ih * 0.3} width={iw * 0.15} height={ih * 0.6} />
-      <rect x={W - PAD - iw * 0.15} y={H / 2 - ih * 0.3} width={iw * 0.15} height={ih * 0.6} />
-      <rect x={PAD} y={H / 2 - ih * 0.13} width={iw * 0.055} height={ih * 0.26} />
-      <rect x={W - PAD - iw * 0.055} y={H / 2 - ih * 0.13} width={iw * 0.055} height={ih * 0.26} />
+      {tall ? <line x1={PAD} y1={H / 2} x2={W - PAD} y2={H / 2} /> : <line x1={W / 2} y1={PAD} x2={W / 2} y2={H - PAD} />}
+      <circle cx={W / 2} cy={H / 2} r={Math.min(iw, ih) * 0.13} />
+      {[...box(0.15, 0.6), ...box(0.055, 0.26)].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} />)}
     </g>
   );
 }
@@ -41,6 +46,8 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
   const [d, setD] = useState<HeatmapData | null>(null);
   const [view, setView] = useState<"shape" | "territory">("shape");
   const [hover, setHover] = useState<string | null>(null);
+  const v2 = useContext(V2);
+  const f = useNarrow() ? TALL : WIDE, { W, H, tall } = f;
   const [allLinks, setAllLinks] = useState(false);
   useEffect(() => {
     let a = true; setD(null);
@@ -59,7 +66,8 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
     const xi = byMin.slice(0, 11).map((p) => {
       const c = centroid(p, gw);
       if (!c) return null;
-      return { p, x: PAD + ((c.cx + 0.5) / gw) * (W - PAD * 2), y: PAD + ((c.cy + 0.5) / gh) * (H - PAD * 2) };
+      const along = (c.cx + 0.5) / gw, across = (c.cy + 0.5) / gh;      // 공격 방향 · 왼쪽 → 오른쪽 측면
+      return { p, x: PAD + (tall ? across : along) * (W - PAD * 2), y: PAD + (tall ? 1 - along : across) * (H - PAD * 2) };
     }).filter(Boolean) as { p: HeatmapPlayer; x: number; y: number }[];
     // 평균 위치가 겹치는 선수(인버티드 풀백과 수비형 미드 등)는 서로 밀어낸다 — 위치 의미는 유지할 만큼만
     const maxMin0 = Math.max(1, ...xi.map((n) => n.p.minutes));
@@ -83,7 +91,7 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
     const maxL = Math.max(1, ...links.map((e) => e.minutes));
     const maxMin = Math.max(1, ...xi.map((n) => n.p.minutes));
     return { gw, gh, territory, xi, at, links, maxL, maxMin };
-  }, [d]);
+  }, [d, W, H, tall]);
 
   if (!d) return <div style={{ maxWidth: 640, margin: "0 auto" }}><Skel h={380} r={14} /></div>;
   if (!d.available || !agg) return <EmptyState compact title="포지셔널 맵 없음" note="이번 시즌 히트맵은 아직 수집 전입니다" />;
@@ -100,7 +108,8 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
   const hp = hover ? agg.xi.find((n) => n.p.player === hover)?.p : null;
   const bg = hp ? (() => { const mx = Math.max(1, ...hp.grid); return hp.grid.map((v) => Math.round((v / mx) * 100)); })() : agg.territory;
   const partners = hover ? agg.links.filter((e) => e.a === hover || e.b === hover).sort((a, b) => b.minutes - a.minutes).slice(0, 4) : [];
-  const cw = (W - PAD * 2) / agg.gw, ch = (H - PAD * 2) / agg.gh;
+  const cw = (W - PAD * 2) / (tall ? agg.gh : agg.gw), ch = (H - PAD * 2) / (tall ? agg.gw : agg.gh);
+  const cell = (idx: number) => { const c = idx % agg.gw, r = Math.floor(idx / agg.gw); return tall ? [r, agg.gw - 1 - c] : [c, r]; };
 
   return (
     <div className="terr">
@@ -138,24 +147,24 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
         </div>
       ) : (
         <svg viewBox={`0 0 ${W} ${H}`} className="net-svg terr-svg" role="img"
-          aria-label="주전 11명의 시즌 평균 위치와 함께 뛴 시간 연결 — 공격 방향 오른쪽, 위가 왼쪽 측면">
+          aria-label={`주전 11명의 시즌 평균 위치와 함께 뛴 시간 연결 — 공격 방향 ${tall ? "위, 왼쪽이 왼쪽 측면" : "오른쪽, 위가 왼쪽 측면"}`}>
           <defs><filter id="terr-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={hp ? 9 : 11} /></filter></defs>
-          <rect x="0" y="0" width={W} height={H} rx="14" fill="#0d1712" />
+          <rect x="0" y="0" width={W} height={H} rx={v2 ? 6 : 14} fill={v2 ? "#1b4230" : "#0d1712"} />
           <g filter="url(#terr-blur)" opacity={hp ? 0.95 : 0.45}>
             {bg.map((v, idx) => (v < 8 ? null : (
-              <rect key={idx} x={PAD + (idx % agg.gw) * cw} y={PAD + Math.floor(idx / agg.gw) * ch} width={cw} height={ch} fill={heat(v)} />
+              <rect key={idx} x={PAD + cell(idx)[0] * cw} y={PAD + cell(idx)[1] * ch} width={cw} height={ch} fill={v2 ? `rgba(255,255,255,${(v / 210).toFixed(3)})` : heat(v)} />
             )))}
           </g>
-          <Pitch />
-          <text x={W - 16} y={26} textAnchor="end" fontSize="10.5" fill={hexA("#ffffff", 0.5)} fontWeight={700}>공격 →</text>
-          <text x={W / 2} y={24} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.38)} letterSpacing="1">왼쪽 측면</text>
-          <text x={W / 2} y={H - 16} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.38)} letterSpacing="1">오른쪽 측면</text>
+          <Pitch f={f} />
+          <text x={W - 16} y={26} textAnchor="end" fontSize="11" fill={hexA("#ffffff", v2 ? 0.7 : 0.5)} fontWeight={700}>공격 {tall ? "↑" : "→"}</text>
+          <text x={tall ? 16 : W / 2} y={tall ? 26 : 24} textAnchor={tall ? "start" : "middle"} fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">{tall ? "← 왼쪽 측면" : "왼쪽 측면"}</text>
+          {!tall && <text x={W / 2} y={H - 16} textAnchor="middle" fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">오른쪽 측면</text>}
           {shown.map((e) => {
             const a = agg.at[e.a], b = agg.at[e.b];
             const on = !hover || e.a === hover || e.b === hover;
             const w = e.minutes / agg.maxL;
             return <line key={e.a + e.b} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hover && on ? accent : "#ffffff"}
-              strokeOpacity={hover ? (on ? 0.95 : 0.06) : 0.18 + w * 0.5} strokeWidth={1 + w * 5.5} strokeLinecap="round" />;
+              strokeOpacity={hover ? (on ? 0.95 : 0.06) : v2 ? 0.12 + w * 0.34 : 0.18 + w * 0.5} strokeWidth={1 + w * (v2 ? 3.4 : 5.5)} strokeLinecap="round" />;
           })}
           {agg.xi.map(({ p, x, y }) => {
             const r = 14 + 7 * Math.sqrt(p.minutes / agg.maxMin);
@@ -166,10 +175,10 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
                 onEnter={() => setHover(p.player)} onLeave={() => setHover(null)}
                 onClick={(ev) => peek(ev, { name: p.player, club: team, hint: { photo: p.photo, ovr: p.ovr, pos: p.pos } })}>
                 <g transform={`translate(${r * 0.72},${-r * 0.72})`}>
-                  <rect x={-11} y={-7} width={22} height={14} rx={7} fill="#0d1712" stroke={LINE_COLOR[p.line] || "#8a94a8"} strokeWidth={1} />
-                  <text textAnchor="middle" dy="0.35em" fontSize="8" fontWeight={800} fill="#e8edf3">{p.pos.slice(0, 3)}</text>
+                  <rect x={tall ? -13 : -11} y={-7.5} width={tall ? 26 : 22} height={15} rx={7} fill="#0d1712" stroke={LINE_COLOR[p.line] || "#8a94a8"} strokeWidth={1} />
+                  <text textAnchor="middle" dy="0.35em" fontSize={tall ? 10.6 : 8} fontWeight={800} fill="#e8edf3">{p.pos.slice(0, 3)}</text>
                 </g>
-                <text y={r + 12} textAnchor="middle" fontSize="10.5" fontWeight={600} fill="#f2f5f7" stroke="#0d1712" strokeWidth={3}
+                <text y={r + 12} textAnchor="middle" fontSize={tall ? 11.5 : 10.5} fontWeight={600} fill="#f2f5f7" stroke="#0d1712" strokeWidth={3}
                   paintOrder="stroke" style={{ pointerEvents: "none" }}>{lastName(p.player)}</text>
               </SvgAvatar>
             );

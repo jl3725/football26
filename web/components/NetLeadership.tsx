@@ -1,10 +1,11 @@
 "use client";
+import { useContext } from "react";
 import type { NetCaptain, NetCore, NetworkData } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { LINE_COLOR, SvgAvatar, lastName } from "./NetShared";
-import Photo from "./v2/Photo";
+import Photo, { V2 } from "./v2/Photo";
 
 // LEADERSHIP — 주장단(위키 스쿼드 표: 주장·부주장·3·4번째) + 영향력 지도.
 // 영향력 0~100 = 9요소(각 0~1) × 가중치 합 — 가중치는 API(leadership.weights, src/team_network.INF_W)에서 받아 표시한다
@@ -55,7 +56,7 @@ function CapMini({ c, team, armband }: { c: NetCaptain; team: string; armband: s
 }
 
 function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), v2 = useContext(V2);
   const W = 400, H = 400, cx = W / 2, cy = H / 2;
   const core = [...d.leadership.core];
   const rest = d.players.filter((p) => !core.some((c) => c.name === p.name))
@@ -78,9 +79,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
       {rings.map((rg, i) => (
         <g key={i}>
           <circle cx={cx} cy={cy} r={rg.r} fill="none" stroke={hexA("#ffffff", 0.07 - i * 0.015)} strokeDasharray={i ? "3 5" : undefined} />
-          <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="8.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
+          {!v2 && <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="8.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
             {["CORE", "INNER", "OUTER"][i]}
-          </text>
+          </text>}
         </g>
       ))}
       {placed.slice(0, 3).map((q, i) => (
@@ -95,9 +96,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
             ring={cap ? "#f6c945" : LINE_COLOR[q.p.line] || "#8a94a8"} ringW={cap ? 3 : 2}
             onClick={(e) => peek(e, { name: q.p.name, club: d.team, hint: { photo: q.p.photo, ovr: q.p.ovr ?? undefined, pos: q.p.pos } })}>
             {cap ? <g transform={`translate(${q.s * 0.72},${-q.s * 0.72})`}>
-              <circle r={7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize="7.5" fontWeight={800} fill="#151515">
+              <circle r={v2 ? 9.5 : 7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize={v2 ? 11 : 7.5} fontWeight={800} fill="#151515">
                 {cap === 1 ? "C" : cap === 2 ? "VC" : `${cap}C`}</text></g> : null}
-            <text y={q.s + 11} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
+            <text y={q.s + 11} textAnchor="middle" fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
               {lastName(q.p.name)}</text>
           </SvgAvatar>
         );
@@ -152,7 +153,7 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
               ))}
             </span>
             <span className="net-why">{c.why.slice(0, 3).map((x) => <i key={x}>{x}</i>)}</span>
-            <span className="net-inf" title={`영향력 ${c.influence} / 100 — ${INF_NOTE}`}><b>{c.influence}</b><i style={{ width: `${c.influence}%`, background: accent }} /></span>
+            <span className="net-inf" title={`영향력 ${c.influence} / 100 — ${INF_NOTE}`}><b>{c.influence}</b><i style={{ flex: "none", width: Math.round(c.influence * 0.9), background: accent }} /></span>
           </button>
         ))}
       </div>

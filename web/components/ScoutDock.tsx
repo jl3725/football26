@@ -44,7 +44,7 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
       }} />
 
       {/* 드로어 */}
-      <aside style={{
+      <aside className="ask-panel" style={{
         position: "fixed", top: 0, right: 0, height: "100vh", width: "min(430px, 100vw)", zIndex: 58,
         background: "rgba(14,14,20,0.98)", backdropFilter: "blur(10px)",
         borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: open ? "-10px 0 40px rgba(0,0,0,0.45)" : "none",

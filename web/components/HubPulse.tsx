@@ -1,8 +1,11 @@
 "use client";
 import { useLiveSides } from "@/lib/standings";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { HubBoot, InjuryImpactRow, RaceTeam, ResultMatch, TableGap, TotsPlayer, TotsSub, WatchMatch } from "@/lib/api";
 import Pitch from "./Pitch";
+import { useNarrow } from "./TeamSeason";
+import Pitch2 from "./team/Pitch";
+import { CutLeague } from "@/lib/cutouts";
 import { usePeek } from "./PlayerPeek";
 import { colorsClose, compLabel, compTone, ddayLabel, lgEn, liftHex, splitKst } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
@@ -13,7 +16,7 @@ import { SS_NOTE, TONE, ssMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Info from "./Info";
 import { surname } from "@/lib/names";
-import Photo from "./v2/Photo";
+import Photo, { V2 } from "./v2/Photo";
 
 // 홈 '지금' 섹션들 — /api/hub/pulse(요청 시 계산·30분 캐시, 일정·결과는 daily_data 가 매일 갱신)
 type Pick = (team: string, league?: string) => void;
@@ -131,7 +134,8 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
     const last = t.points[t.points.length - 1] ?? 0;
     return { ...t, points: [...t.points, last + (mk.res === "W" ? 3 : mk.res === "D" ? 1 : 0)], prov: mk };
   }).sort((a, b) => (b.points[b.points.length - 1] ?? 0) - (a.points[a.points.length - 1] ?? 0)), [base, marks]);
-  const W = 640, H = 250, L = 30, R = 96, T = 14, B = 26;
+  const narrow = useNarrow();      // 휴대폰 — 통째로 줄이면 글자가 6px 가 된다. 그림 폭을 화면 폭에 맞춘다
+  const W = narrow ? 374 : 640, H = 250, L = narrow ? 22 : 30, R = narrow ? 58 : 96, T = 14, B = 26;
   const games = Math.max(1, ...teams.map((t) => t.points.length));
   const maxP = Math.max(3, ...teams.map((t) => t.points[t.points.length - 1] ?? 0));
   const yMax = Math.ceil((maxP + 1) / 5) * 5;
@@ -157,7 +161,7 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
         {Array.from({ length: yMax / 5 + 1 }, (_, k) => k * 5).map((p) => (
           <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} className="tr5-grid" /><text x={L - 8} y={y(p) + 4} className="tr5-yl">{p}</text></g>
         ))}
-        {Array.from({ length: games }, (_, k) => k + 1).map((g) => (
+        {Array.from({ length: games }, (_, k) => k + 1).filter((g) => (games - g) % Math.max(1, Math.ceil((games * 17) / (W - L - R))) === 0).map((g) => (
           <text key={g} x={x(g)} y={H - 8} className="tr5-xl">{g}</text>
         ))}
         {teams.map((t, i) => {
@@ -272,7 +276,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
 // '다음 후보' 대신 남은 상위 선수를 벤치(SUBS)로 — 2026-10-19 사용자 요청.
 const ROLE_KO: Record<string, string> = { GK: "GK", CB: "CB", LB: "LB", RB: "RB", DM: "DM", CM: "CM", AM: "AM", LW: "LW", RW: "RW", ST: "ST" };
 export function TeamOfSeason({ players, league, formation, subs = [] }: { players: TotsPlayer[]; league: string; formation?: string | null; subs?: TotsSub[] }) {
-  const peek = usePeek();
+  const peek = usePeek(), v2 = useContext(V2);
   const placements = players.map((p) => ({ slot: p.slot, player: p.player, x: p.x, y: p.y, kind: p.kind, ovr: Math.round(p.rating * 10) / 10, photo: p.photo, club: p.club }));
   // 골키퍼부터 수비·미드·공격 순(경기장 아래 → 위), 같은 줄은 왼쪽부터
   const list = [...players].sort((a, b) => (b.y - a.y) || (a.x - b.x));
@@ -285,7 +289,7 @@ export function TeamOfSeason({ players, league, formation, subs = [] }: { player
             <Info label="포메이션 고르는 법"><p>4-3-3 고정이 아니라, 시즌 평점이 좋은 선수가 가장 많이 들어가는 형태를 자동으로 고릅니다.</p></Info>
           </div>
         )}
-        <Pitch placements={placements} metric="평점" />
+        {v2 ? <CutLeague.Provider value={league}><Pitch2 xs={placements} club="" color="#79827c" rating /></CutLeague.Provider> : <Pitch placements={placements} metric="평점" />}
       </div>
       <div className="tots5-list">
         {list.map((p) => (
@@ -340,7 +344,7 @@ export function InjuryImpact({ rows, onPick }: { rows: InjuryImpactRow[]; onPick
           </span>
           <span className="ii5-bar"><i style={{ width: `${(r.loss / max) * 100}%` }} /></span>
           <span className="td down" title={`부상·결장으로 베스트 XI 평균 OVR 이 ${r.loss.toFixed(1)} 내려감`}>
-            <small style={{ font: "600 10px/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
+            <small style={{ font: "600 11px/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
           </span>
         </button>
       ))}

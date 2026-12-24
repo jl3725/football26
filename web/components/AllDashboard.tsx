@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getHomeAll, getFixtures, getHubPulse, getLeagueLab, fmtEur, feeLabel, type HomeAll, type Fixture, type HubMover, type HubPulse, type LeagueLab, type Trend, type HubSnapshot } from "@/lib/api";
 import { ResultsTicker, WatchGrid, OverUnder, InjuryImpact, OVER_UNDER_INFO, INJURY_IMPACT_INFO } from "./HubPulse";
 import LeagueFocus from "./LeagueFocus";
@@ -21,7 +21,8 @@ import SeasonOpener from "./SeasonOpener";
 import { MeaningTag } from "./Meaning";
 import { SS_NOTE, ovrMeaning, ssMeaning } from "@/lib/meaning";
 import { ageText } from "@/lib/ui";
-import Photo from "./v2/Photo";
+import Photo, { V2 } from "./v2/Photo";
+import Poster from "./team/Poster";
 
 // 무료 서버(Render)가 잠들었다 깨는 중이면 첫 요청이 시간 초과될 수 있어 15초 뒤 한 번만 더 시도한다.
 function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
@@ -143,7 +144,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const [watch, setWatch] = useState<"all" | "inj" | "con">("all");
   const [dealsMore, setDealsMore] = useState(false);
   const [xferOpen, setXferOpen] = useState(false);   // 이적시장 마감 중엔 이적·감독 섹션을 접어 둔다(홈이 13,000px 이던 것)
-  const { pins } = usePins();
+  const { pins } = usePins(), v2 = useContext(V2);
   const [opener, setOpener] = useState(false);
   const t0 = useRef(Date.now());
   useEffect(() => { let a = true; retryOnce(getHomeAll).then((x) => a && setD(x)).catch(() => {}); return () => { a = false; }; }, []);
@@ -278,7 +279,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       {pulse && <ResultsTicker results={pulse.results} onPick={onPick} />}
 
       <div className="h5-hero-row">
-        {hero ? <MatchHero m={hero} onPick={(t, l) => l && onPick(t, l)} />
+        {hero && v2 ? <Poster m={hero} onTeam={(t, l) => onPick(t, l)} /> : hero ? <MatchHero m={hero} onPick={(t, l) => l && onPick(t, l)} />
           : fx === null ? <Skel h={300} r={18} />
           : fxErr ? (
             <div className="card h5-hero-empty">
