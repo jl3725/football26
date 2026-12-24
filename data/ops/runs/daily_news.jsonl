@@ -1,6 +1,3 @@
-{"t": "2026-12-10T14:11:46+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 840.0, "run": "48562030601"}
-{"t": "2026-12-10T14:11:49+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "48562030601"}
-{"t": "2026-12-10T14:11:55+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "48562030601"}
 {"t": "2026-12-10T16:08:01+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 1213.0, "run": "48584715474"}
 {"t": "2026-12-10T16:13:59+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 358.0, "run": "48584715474"}
 {"t": "2026-12-10T16:14:01+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "48584715474"}
@@ -604,3 +601,7 @@
 {"t": "2026-12-24T12:27:44+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 9.0, "run": "51583669208"}
 {"t": "2026-12-24T12:27:45+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "51583669208"}
 {"t": "2026-12-24T12:27:49+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 4.0, "run": "51583669208"}
+{"t": "2026-12-24T14:17:49+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 431.0, "run": "51601647911"}
+{"t": "2026-12-24T14:18:00+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 10.0, "run": "51601647911"}
+{"t": "2026-12-24T14:18:02+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "51601647911"}
+{"t": "2026-12-24T14:18:07+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "51601647911"}
