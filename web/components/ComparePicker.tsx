@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { foldName, getDatabase, type DbPlayer } from "@/lib/api";
 import { tier } from "@/lib/ui";
+import Photo from "./v2/Photo";
 
 export type CmpRef = { player: string; team: string; league: string };
 
@@ -24,7 +25,7 @@ export default function ComparePicker({ exclude, onPick }: { exclude?: string; o
           {hits.map((p) => (
             <button key={`${p.player}|${p.squad}`} role="option" aria-selected={false}
               onClick={() => { onPick({ player: p.player, team: p.squad, league: p.league }); setQ(""); }}>
-              {p.photo ? <img src={p.photo} alt="" /> : <span className="cmp-pick-ph" />}
+              {p.photo ? <Photo src={p.photo} alt="" /> : <span className="cmp-pick-ph" />}
               <span><b>{p.player}</b><em>{p.squad} · {p.league} · {p.pos}</em></span>
               <b style={{ color: tier(p.ovr).light }}>{p.ovr}</b>
             </button>

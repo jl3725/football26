@@ -53,12 +53,12 @@ function FeedRow({ f }: { f: OpsFeed }) {
           <div className="ds-fails ds-down" title={f.fallback ? `원천이 막혀 있는 동안 대신 채움 — ${f.fallback}` : "원천 사이트가 막혀(차단·폐쇄·서버 오류) 기존 데이터를 유지 중 — 다시 열리면 자동으로 이어 받는다"}>
             <em>{f.fallback ? "대체 원천 사용 중" : "원천 중단"}{f.down_age_h != null ? ` · 마지막 성공 ${ago(f.down_age_h)}` : ""}</em>
             {f.fallback && <span className="ds-fallback">{f.fallback}</span>}
-            {f.down!.slice(0, 6).map((x) => <span key={x}>{x}</span>)}
+            {f.down!.slice(0, 6).map((x, i) => <span key={i}>{x}</span>)}
           </div>
         )}
         {f.failing.length > 0 && (
           <div className="ds-fails" title="단계×리그마다 가장 최근 실행이 실패한 것">
-            {f.failing.slice(0, 8).map((x) => <span key={x}>{x}</span>)}
+            {f.failing.slice(0, 8).map((x, i) => <span key={i}>{x}</span>)}
             {f.n_failing > 8 && <span>+{f.n_failing - 8}</span>}
           </div>
         )}
@@ -82,7 +82,7 @@ function AgentCard({ a }: { a: OpsAgent }) {
       <footer>
         <span>SOURCE · {a.sources.join(" · ")}</span>
         {a.checks.length > 0 && <span>CHECK · {a.checks.join(" · ")}</span>}
-        {a.extras.map((x) => <span key={x}>{x}</span>)}
+        {a.extras.map((x, i) => <span key={i}>{x}</span>)}
       </footer>
     </section>
   );

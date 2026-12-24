@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Pwa from "@/components/Pwa";
 import "./globals.css";
+import "./ui2.css";
+import "./ui2-skin.css";
+import "./blend.css";
+import "./blend-tabs.css";
 
 const title = "SCOUT.AI — Football Decision Intelligence";
 const description = "8개 유럽 리그를 연결하는 스카우팅, 영입 적합도, 스쿼드 플래닝 운영 시스템";
@@ -17,6 +22,8 @@ export function generateMetadata(): Metadata {
     title,
     description,
     applicationName: "SCOUT.AI",
+    icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-180.png" },
+    appleWebApp: { capable: true, title: "SCOUT.AI", statusBarStyle: "black" },
     openGraph: {
       type: "website",
       title,
@@ -41,7 +48,7 @@ export const viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>{children}<Pwa /></body>
     </html>
   );
 }

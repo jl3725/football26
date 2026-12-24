@@ -6,6 +6,7 @@ import { usePeek } from "./PlayerPeek";
 import { ACQ, SvgAvatar, initials, lastName } from "./NetShared";
 import Info from "./Info";
 import { LEAGUE_LIST } from "@/lib/leagues";
+import Photo from "./v2/Photo";
 
 // ORIGINS — 스쿼드가 어떻게 만들어졌나. 입단 연도별로 쌓은 타임라인(테두리 색 = 영입 방식) + 출신 리그.
 const LG_LABEL: Record<string, string> = { ...Object.fromEntries(LEAGUE_LIST.map((l) => [l.key, l.name])),
@@ -85,7 +86,7 @@ export default function NetOrigins({ d, accent }: { d: NetworkData; accent: stri
           <span className="lbl">입단일 확인 중 {undated.length}<Info label="입단일 확인 중"><p>TM 스쿼드 명단에서 입단일을 찾지 못한 선수 — 최근 등록·유스 승격 등.</p></Info></span>
           {undated.slice(0, 10).map((p) => (
             <button key={p.name} className="chip hoverable" onClick={(e) => peek(e, { name: p.name, club: d.team, hint: { photo: p.photo, ovr: p.ovr ?? undefined, pos: p.pos } })}>
-              {p.photo ? <img src={p.photo} alt="" /> : <i>{initials(p.name)}</i>}{lastName(p.name)}
+              {p.photo ? <Photo src={p.photo} alt="" /> : <i>{initials(p.name)}</i>}{lastName(p.name)}
             </button>
           ))}
           {undated.length > 10 && <em>+{undated.length - 10}</em>}
@@ -110,7 +111,7 @@ export default function NetOrigins({ d, accent }: { d: NetworkData; accent: stri
             {d.players.filter((p) => p.origin.year && p.origin.year >= now - 1 && ["transfer", "loan", "free"].includes(p.origin.acq))
               .sort((a, b) => (b.origin.fee_eur ?? 0) - (a.origin.fee_eur ?? 0)).slice(0, 10).map((p) => (
                 <button key={p.name} className="net-arr-row hoverable" onClick={(e) => peek(e, { name: p.name, club: d.team, hint: { photo: p.photo, ovr: p.ovr ?? undefined, pos: p.pos } })}>
-                  {p.photo ? <img src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                  {p.photo ? <Photo src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
                   <span><b>{p.name}</b><em>← {p.origin.from_club ?? "?"}</em></span>
                   <i style={{ color: ACQ[p.origin.acq]?.c }}>{p.origin.fee_text || ACQ[p.origin.acq]?.ko}</i>
                 </button>

@@ -8,7 +8,8 @@ import Bar from "./Bar";
 // 어느 탭/팀을 보든 접근(컨텍스트=현재 팀). ScoutChat 은 계속 마운트되어 대화 유지.
 export default function ScoutDock({ team, league, accent, onNavigate }:
   { team: string; league: string; accent: string; onNavigate?: (t: string, l?: string) => void }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), [seen, setSeen] = useState(false);
+  useEffect(() => { if (open) setSeen(true); }, [open]);
   // ⌘K / Ctrl+K 로 토글
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -44,11 +45,12 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
       }} />
 
       {/* 드로어 */}
-      <aside style={{
+      <aside className="ask-panel" aria-label="Ask Scout" aria-hidden={!open} style={{
         position: "fixed", top: 0, right: 0, height: "100vh", width: "min(430px, 100vw)", zIndex: 58,
         background: "rgba(14,14,20,0.98)", backdropFilter: "blur(10px)",
-        borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: "-10px 0 40px rgba(0,0,0,0.45)",
-        transform: open ? "translateX(0)" : "translateX(103%)", transition: "transform .26s ease",
+        borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: open ? "-10px 0 40px rgba(0,0,0,0.45)" : "none",
+        transform: open ? "translateX(0)" : "translateX(103%)", visibility: open ? "visible" : "hidden",
+        transition: open ? "transform .26s ease" : "transform .26s ease, visibility 0s .26s",
         display: "flex", flexDirection: "column",
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -59,12 +61,12 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
             width: 28, height: 28, borderRadius: 8, fontSize: 14 }}>✕</button>
         </div>
         <div style={{ flex: 1, minHeight: 0, padding: "6px 14px 14px", display: "flex", flexDirection: "column" }}>
-          {open && <ScoutChat team={team} league={league} accent={accent} onNavigate={nav} embedded />}
+          {(open || seen) && <ScoutChat open={open} team={team} league={league} accent={accent} onNavigate={nav} embedded />}
         </div>
       </aside>
 
       {/* 플로팅 버블 (FAB) */}
-      <button className="dock-fab" onClick={() => setOpen((o) => !o)} title="Ask Scout (⌘K)" aria-label="Ask Scout" style={{
+      <button className="dock-fab" data-open={open ? "1" : undefined} onClick={() => setOpen((o) => !o)} title="Ask Scout (⌘K)" aria-label="Ask Scout" style={{
         position: "fixed", right: 22, bottom: 22, zIndex: 60,
         width: 56, height: 56, borderRadius: "50%", border: "none", cursor: "pointer",
         background: `linear-gradient(135deg, ${accent}, ${hexA(accent, 0.75)})`, color: "#0a0a0a",

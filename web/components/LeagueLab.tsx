@@ -4,7 +4,9 @@ import type { LabFinish, LabCreate, LabPlaymaker, LabBallWinner, TeamStyle } fro
 import { usePeek } from "./PlayerPeek";
 import { TONE } from "@/lib/meaning";
 import Info from "./Info";
+import { useNarrow } from "./TeamSeason";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 // 리그 분석 랩(홈 LEAGUE FOCUS) — /api/league-lab/{league}, Sofascore 시즌 기록.
 // 분석가가 실제로 보는 형태로: 기대값 대비(골 vs xG·도움 vs xA), 팀 스타일 사분면, 90분당 수비 액션.
@@ -24,7 +26,7 @@ const diffWords = (d: number, fin: boolean) => {
 type Pt = { player: string; club: string; x: number; y: number; tip: string };
 function Scatter({ pts, xLabel, yLabel, league }: { pts: Pt[]; xLabel: string; yLabel: string; league: string }) {
   const peek = usePeek();
-  const W = 640, H = 300, L = 40, R = 14, T = 12, B = 36;
+  const W = useNarrow() ? 374 : 640, H = 300, L = 40, R = 14, T = 12, B = 36;
   const max = Math.max(2, Math.ceil(Math.max(...pts.map((p) => Math.max(p.x, p.y))) + 0.5));
   const step = max > 10 ? 2 : 1;
   const sx = (v: number) => L + (v / max) * (W - L - R);
@@ -60,7 +62,7 @@ function Scatter({ pts, xLabel, yLabel, league }: { pts: Pt[]; xLabel: string; y
         </g>
       ))}
       <line x1={sx(0)} y1={sy(0)} x2={sx(max)} y2={sy(max)} className="sc5-diag" />
-      <text x={sx(max) - 6} y={sy(max) + 16} className="sc5-q over" style={{ fill: TONE.good.c }}>기대 이상 ↑</text>
+      <text x={W < 640 ? L + 8 : sx(max) - 6} y={sy(max) + 16} className="sc5-q over" style={{ fill: TONE.good.c, textAnchor: W < 640 ? "start" : "end" }}>기대 이상 ↑</text>
       <text x={sx(max) - 6} y={sy(0) - 8} className="sc5-q under" style={{ fill: TONE.weak.c }}>기대 이하 ↓</text>
       <text x={(L + W - R) / 2} y={H - 4} className="sc5-axis">{xLabel}</text>
       <text x={12} y={(T + H - B) / 2} className="sc5-axis" transform={`rotate(-90 12 ${(T + H - B) / 2})`}>{yLabel}</text>
@@ -132,7 +134,7 @@ export function Playmakers({ rows, onPick, league }: { rows: LabPlaymaker[]; onP
         <div className="gb5-row" key={r.player + r.club}>
           <span className="pr5-rk">{i + 1}</span>
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league })} aria-label={`${r.player} 미리보기`}>
-            {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+            {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
           <button className="gb5-who" onClick={() => onPick(r.club, league)}>
             <b>{r.player}</b>
@@ -155,7 +157,7 @@ export function BallWinners({ rows, league }: { rows: LabBallWinner[]; league: s
     <div className="bw5">
       {rows.map((r) => (
         <button className="bw5-row" key={r.player + r.club} onClick={(e) => peek(e, { name: r.player, club: r.club, league })}>
-          <span className="pr5-ph">{r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}</span>
+          <span className="pr5-ph">{r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}</span>
           <span className="bw5-who"><b>{r.player}</b><em>{r.club_logo && <img src={r.club_logo} alt="" />}{r.club}</em></span>
           <span className="bw5-m">
             {([["TKL", r.tackles, mx.t], ["INT", r.inter, mx.i], ["REC", r.recov, mx.r]] as const).map(([k, v, m]) => (
@@ -172,8 +174,9 @@ export function BallWinners({ rows, league }: { rows: LabBallWinner[]; league: s
 
 // ── 팀 스타일 지도: 경기당 xG(공격 기회의 질) vs 경기당 실점 ──
 export function TeamStyleMap({ teams, onPick, league }: { teams: TeamStyle[]; onPick: Pick; league: string }) {
+  const narrow = useNarrow();
   if (teams.length < 3) return <p className="empty5">표본 부족</p>;
-  const W = 640, H = 330, L = 40, R = 16, T = 14, B = 36;
+  const W = narrow ? 374 : 640, H = 330, L = 40, R = 16, T = 14, B = 36;
   const xs = teams.map((t) => t.xg_pg), ys = teams.map((t) => t.ga_pg);
   const x0 = Math.max(0, Math.min(...xs) - 0.2), x1 = Math.max(...xs) + 0.2;
   const y0 = Math.max(0, Math.min(...ys) - 0.2), y1 = Math.max(...ys) + 0.2;

@@ -15,6 +15,7 @@ import WeeklyDigest from "./WeeklyDigest";
 import { LEAGUES_ACTIVE } from "@/lib/leagues";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
+import Photo from "./v2/Photo";
 
 const ESPN_CODE: Record<string, string> = Object.fromEntries(LEAGUES_ACTIVE.map((l) => [l.key, l.espn]));
 const eurM = (v: number) => (v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
@@ -192,7 +193,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             <button className="feat" onClick={() => onPickTeam(feat.to)} style={{ ["--tc" as any]: accent }}>
               <div className="feat-tag">최대어</div>
               <div className="feat-row">
-                {feat.photo ? <img className="feat-photo" src={feat.photo} alt="" />
+                {feat.photo ? <Photo className="feat-photo" src={feat.photo} alt="" />
                   : feat.to_logo && <img className="feat-logo" src={feat.to_logo} alt="" />}
                 <div className="feat-mid">
                   <div className="feat-name">{feat.player}</div>
@@ -206,7 +207,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             {deals.slice(1, 6).map((d, i) => (
               <button className="row2" key={i} onClick={() => onPickTeam(d.to)}>
                 <span className="row2-idx">{i + 2}</span>
-                {d.photo ? <img className="row2-photo" src={d.photo} alt="" />
+                {d.photo ? <Photo className="row2-photo" src={d.photo} alt="" />
                   : d.to_logo ? <img src={d.to_logo} alt="" /> : <span className="ph22" />}
                 <div className="row2-mid"><b>{d.player}</b><span>{d.from} → {d.to}</span></div>
                 <span className="row2-r teko">{feeLabel(d.fee_eur, d.fee_text)}</span>
@@ -217,7 +218,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
         </div>
 
         <div className="card">
-          <div className="card-h">순지출 랭킹</div>
+          <div className="card-h">NET SPEND <small>순지출 순위</small></div>
           <div className="rows">
             {h.transfers.net_spend.slice(0, 7).map((n) => (
               <button className="netx" key={n.team} onClick={() => onPickTeam(n.team)}>
@@ -239,7 +240,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           {h.signals.slice(0, 8).map((s, i) => (
             <button className={`sigx ${s.tone}`} key={i} onClick={() => s.team && onPickTeam(s.team)}>
               {s.photo
-                ? <span className="sigx-av"><img src={s.photo} alt="" /><em>{s.icon}</em></span>
+                ? <span className="sigx-av"><Photo src={s.photo} alt="" /><em>{s.icon}</em></span>
                 : <span className="sigx-ic">{s.icon}</span>}
               <div className="sigx-mid">
                 <b>{s.title}</b>
@@ -259,11 +260,11 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           <div className="mgr-rail">
             {h.manager_changes.map((c, i) => (
               <button className="mgx" key={i} onClick={() => onPickTeam(c.team)}>
-                {c.photo ? <img className="mgx-photo" src={c.photo} alt="" /> : <span className="mgx-ph" />}
+                {c.photo ? <Photo className="mgx-photo" src={c.photo} alt="" /> : <span className="mgx-ph" />}
                 {c.logo && <img className="mgx-logo" src={c.logo} alt="" />}
                 <div className="mgx-name">{c.current.replace(/\s*\(interim\)/i, "")}</div>
                 <div className="mgx-prev">
-                  {c.previous_photo && <img className="mgx-prev-photo" src={c.previous_photo} alt="" />}
+                  {c.previous_photo && <Photo className="mgx-prev-photo" src={c.previous_photo} alt="" />}
                   ← {c.previous.replace(/\s*\(interim\)/i, "")}
                 </div>
                 <div className="mgx-meta">{[c.formation, c.changed_at].filter(Boolean).join(" · ")}</div>
@@ -277,7 +278,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       <Sec en="LATEST" kr="뉴스 · 승격·강등" accent={accent} />
       <div className="home-grid">
         <div className="card">
-          <div className="card-h">헤드라인</div>
+          <div className="card-h">HEADLINES <small>헤드라인</small></div>
           <div className="rows">
             {h.news.length === 0 && <div className="mgr-meta">뉴스 없음</div>}
             {h.news.slice(0, 6).map((n, i) => (
@@ -292,7 +293,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
         {/* 시즌 중엔 다음 시즌 승격·강등이 비어 있다 — 지금 강등권 3팀과 잔류선까지 승점 차로(2026-10-20 점검) */}
         {(h.roster_next?.promoted?.length || h.roster_next?.relegated?.length) ? (
           <div className="card">
-            <div className="card-h">승격 · 강등</div>
+            <div className="card-h">UP / DOWN <small>승격 · 강등</small></div>
             <div className="stx-foot" style={{ marginTop: 0 }}>
               {nextLabel} 승격 <b style={{ color: "#4fc27f" }}>{h.roster_next?.promoted?.join(", ") || "-"}</b>
               <br />강등 <b style={{ color: "#e0556b" }}>{h.roster_next?.relegated?.join(", ") || "-"}</b>
@@ -303,7 +304,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           const safe = tb[tb.length - 4];               // 잔류 마지노선(아래에서 4번째)
           return (
             <div className="card">
-              <div className="card-h">강등권 · 지금</div>
+              <div className="card-h">RELEGATION <small>지금 강등권</small></div>
               <div className="rows">
                 {tb.slice(-3).map((t) => (
                   <div className="stx-foot" key={t.team} style={{ marginTop: 0, display: "flex", justifyContent: "space-between", gap: 8 }}>

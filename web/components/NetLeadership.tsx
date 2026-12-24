@@ -1,17 +1,19 @@
 "use client";
+import { useContext } from "react";
 import type { NetCaptain, NetCore, NetworkData } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { LINE_COLOR, SvgAvatar, lastName } from "./NetShared";
+import Photo, { V2 } from "./v2/Photo";
 
 // LEADERSHIP — 주장단(위키 스쿼드 표: 주장·부주장·3·4번째) + 영향력 지도.
 // 영향력 0~100 = 9요소(각 0~1) × 가중치 합 — 가중치는 API(leadership.weights, src/team_network.INF_W)에서 받아 표시한다
-const INF_NOTE = "영향력 0~100 · 팀 안 상대값 — 실력(팀 최고 OVR 대비)·출전·완장·볼 관여(파이널 서드 패스·키패스)·연결·시즌 폼·근속·경험·대표팀 가중합, 100 = 모든 요소 만점";
-const COMP: [string, string][] = [["quality", "실력"], ["minutes", "출전"], ["armband", "완장"], ["play", "볼 관여"],
+export const INF_NOTE = "영향력 0~100 · 팀 안 상대값 — 실력(팀 최고 OVR 대비)·출전·완장·볼 관여(파이널 서드 패스·키패스)·연결·시즌 폼·근속·경험·대표팀 가중합, 100 = 모든 요소 만점";
+export const COMP: [string, string][] = [["quality", "실력"], ["minutes", "출전"], ["armband", "완장"], ["play", "볼 관여"],
   ["hub", "연결"], ["form", "폼"], ["tenure", "근속"], ["experience", "경험"], ["international", "대표팀"]];
 // 요소별 색(누적 막대) — 완장은 노랑(주장 띠), 나머지는 차분한 계열
-const COMP_COLOR: Record<string, string> = { quality: "#6aa8ff", minutes: "#5fd39a", armband: "#f6c945", play: "#ff8a5c",
+export const COMP_COLOR: Record<string, string> = { quality: "#6aa8ff", minutes: "#5fd39a", armband: "#f6c945", play: "#ff8a5c",
   hub: "#b48cff", form: "#ff6b9a", tenure: "#7fd1d9", experience: "#c9a97a", international: "#9aa4b5" };
 
 function CaptainHero({ c, team, accent, armband }: { c: NetCaptain; team: string; accent: string; armband: string | null }) {
@@ -21,7 +23,7 @@ function CaptainHero({ c, team, accent, armband }: { c: NetCaptain; team: string
     <button className={`net-cap-hero hoverable${off ? " off" : ""}`} style={{ ["--ac" as string]: accent }}
       onClick={(e) => peek(e, { name: c.name, club: team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
       {c.no != null && <span className="net-cap-no">{c.no}</span>}
-      {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph" />}
+      {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph" />}
       <span className="net-band">C</span>
       <div className="net-cap-txt">
         <em>CAPTAIN · 주장</em>
@@ -45,7 +47,7 @@ function CapMini({ c, team, armband }: { c: NetCaptain; team: string; armband: s
     <button className={`net-cap-mini hoverable${armband === c.name ? " wearing" : ""}`}
       onClick={(e) => peek(e, { name: c.name, club: team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
       <span className="net-band sm">{c.label}</span>
-      {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
+      {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
       <b>{c.name}</b>
       <span>{c.role_ko}{c.no != null ? ` · #${c.no}` : ""}{c.injured ? " · 결장" : ""}</span>
       {armband === c.name && <em className="net-wear">오늘 완장</em>}
@@ -54,7 +56,7 @@ function CapMini({ c, team, armband }: { c: NetCaptain; team: string; armband: s
 }
 
 function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), v2 = useContext(V2);
   const W = 400, H = 400, cx = W / 2, cy = H / 2;
   const core = [...d.leadership.core];
   const rest = d.players.filter((p) => !core.some((c) => c.name === p.name))
@@ -77,9 +79,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
       {rings.map((rg, i) => (
         <g key={i}>
           <circle cx={cx} cy={cy} r={rg.r} fill="none" stroke={hexA("#ffffff", 0.07 - i * 0.015)} strokeDasharray={i ? "3 5" : undefined} />
-          <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="8.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
+          {!v2 && <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="8.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
             {["CORE", "INNER", "OUTER"][i]}
-          </text>
+          </text>}
         </g>
       ))}
       {placed.slice(0, 3).map((q, i) => (
@@ -94,9 +96,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
             ring={cap ? "#f6c945" : LINE_COLOR[q.p.line] || "#8a94a8"} ringW={cap ? 3 : 2}
             onClick={(e) => peek(e, { name: q.p.name, club: d.team, hint: { photo: q.p.photo, ovr: q.p.ovr ?? undefined, pos: q.p.pos } })}>
             {cap ? <g transform={`translate(${q.s * 0.72},${-q.s * 0.72})`}>
-              <circle r={7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize="7.5" fontWeight={800} fill="#151515">
+              <circle r={v2 ? 9.5 : 7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize={v2 ? 12.6 : 7.5} fontWeight={800} fill="#151515">
                 {cap === 1 ? "C" : cap === 2 ? "VC" : `${cap}C`}</text></g> : null}
-            <text y={q.s + 11} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
+            <text y={q.s + 11} textAnchor="middle" fontSize={v2 ? 12.4 : 9.5} fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
               {lastName(q.p.name)}</text>
           </SvgAvatar>
         );
@@ -106,11 +108,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
 }
 
 export default function NetLeadership({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
   const caps = d.leadership.captains;
   const main = caps[0];
   const arm = d.leadership.armband;
-  const w = d.leadership.weights ?? {};                 // 요소 가중치(%) — 서버 계산식 그대로
   return (
     <div className="net-lead">
       <div className="net-lead-l">
@@ -131,6 +131,15 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
         <h4 className="net-h">INFLUENCE MAP <Info label="영향력 지도"><p>가운데일수록 영향력이 큽니다. 금색 테두리 = 주장단.</p></Info></h4>
         <InfluenceMap d={d} accent={accent} />
       </div>
+      <CoreList d={d} accent={accent} />
+    </div>
+  );
+}
+
+/** 영향력 상위 명단 — 막대 = 요소별 기여. 새 화면(blend/network/Influence)도 같은 표를 쓴다. */
+export function CoreList({ d, accent }: { d: NetworkData; accent: string }) {
+  const peek = usePeek(), w = d.leadership.weights ?? {};                 // 요소 가중치(%) — 서버 계산식 그대로
+  return (
       <div className="net-core">
         <h4 className="net-h">LEADERSHIP CORE <span>영향력 0~100</span>
           <Info wide label="영향력 계산">
@@ -143,7 +152,7 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
           <button key={c.name} className="net-core-row hoverable"
             onClick={(e) => peek(e, { name: c.name, club: d.team, hint: { photo: c.photo, ovr: c.ovr ?? undefined, pos: c.pos } })}>
             <span className="net-rank">{i + 1}</span>
-            {c.photo ? <img src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
+            {c.photo ? <Photo src={c.photo} alt="" /> : <span className="net-cap-ph sm" />}
             <span className="net-core-name"><b>{c.name}</b><em>{c.pos}{c.captain_rank ? ` · ${c.captain_rank === 1 ? "주장" : c.captain_rank === 2 ? "부주장" : `${c.captain_rank}번째 주장`}` : ""}</em></span>
             <span className="net-comp" title={COMP.filter(([k]) => w[k]).map(([k, l]) => `${l} ${Math.round((c.components[k] ?? 0) * 100)} × ${w[k]}% = ${((c.components[k] ?? 0) * (w[k] ?? 0)).toFixed(1)}`).join(" · ")}>
               {COMP.filter(([k]) => w[k]).map(([k]) => (
@@ -151,10 +160,9 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
               ))}
             </span>
             <span className="net-why">{c.why.slice(0, 3).map((x) => <i key={x}>{x}</i>)}</span>
-            <span className="net-inf" title={`영향력 ${c.influence} / 100 — ${INF_NOTE}`}><b>{c.influence}</b><i style={{ width: `${c.influence}%`, background: accent }} /></span>
+            <span className="net-inf" title={`영향력 ${c.influence} / 100 — ${INF_NOTE}`}><b>{c.influence}</b><i style={{ flex: "none", width: Math.round(c.influence * 0.9), background: accent }} /></span>
           </button>
         ))}
       </div>
-    </div>
   );
 }

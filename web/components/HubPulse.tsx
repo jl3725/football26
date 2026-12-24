@@ -1,8 +1,11 @@
 "use client";
 import { useLiveSides } from "@/lib/standings";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { HubBoot, InjuryImpactRow, RaceTeam, ResultMatch, TableGap, TotsPlayer, TotsSub, WatchMatch } from "@/lib/api";
 import Pitch from "./Pitch";
+import { useNarrow } from "./TeamSeason";
+import Pitch2 from "./team/Pitch";
+import { CutLeague } from "@/lib/cutouts";
 import { usePeek } from "./PlayerPeek";
 import { colorsClose, compLabel, compTone, ddayLabel, lgEn, liftHex, splitKst } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
@@ -12,7 +15,9 @@ import type { LiveMark } from "@/lib/liveTable";
 import { SS_NOTE, TONE, ssMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Info from "./Info";
+import { along, useRun } from "@/lib/motion";
 import { surname } from "@/lib/names";
+import Photo, { Blend, V2 } from "./v2/Photo";
 
 // 홈 '지금' 섹션들 — /api/hub/pulse(요청 시 계산·30분 캐시, 일정·결과는 daily_data 가 매일 갱신)
 type Pick = (team: string, league?: string) => void;
@@ -130,7 +135,8 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
     const last = t.points[t.points.length - 1] ?? 0;
     return { ...t, points: [...t.points, last + (mk.res === "W" ? 3 : mk.res === "D" ? 1 : 0)], prov: mk };
   }).sort((a, b) => (b.points[b.points.length - 1] ?? 0) - (a.points[a.points.length - 1] ?? 0)), [base, marks]);
-  const W = 640, H = 250, L = 30, R = 96, T = 14, B = 26;
+  const narrow = useNarrow();      // 휴대폰 — 통째로 줄이면 글자가 6px 가 된다. 그림 폭을 화면 폭에 맞춘다
+  const W = narrow ? 374 : 640, H = 250, L = narrow ? 22 : 30, R = narrow ? 58 : 96, T = 14, B = 26;
   const games = Math.max(1, ...teams.map((t) => t.points.length));
   const maxP = Math.max(3, ...teams.map((t) => t.points[t.points.length - 1] ?? 0));
   const yMax = Math.ceil((maxP + 1) / 5) * 5;
@@ -150,13 +156,18 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
   for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 22) ends[k].y = ends[k - 1].y + 22;
   const endY = Object.fromEntries(ends.map((e) => [e.i, e.y]));
   const leader = teams[0]?.points[teams[0].points.length - 1] ?? 0;
+  const old = useContext(V2), v2 = useContext(Blend) || old, { ref, v: run, play, stop } = useRun<HTMLDivElement>(v2 ? games : 0);
+  // 되돌려 보는 동안 문장 넷이 겹치지 않게 — 높은 팀부터 19px 이상 간격
+  const runY: Record<number, number> = {};
+  if (run != null) { let top = -99; teams.map((t, i) => ({ i, y: y(along([0, ...t.points], run)) })).sort((a, b) => a.y - b.y || a.i - b.i).forEach((e) => { top = Math.max(e.y, top + 19); runY[e.i] = top; }); }
   return (
-    <div className="tr5">
+    <div className={v2 ? `tr5 v2${run == null ? "" : " run"}` : "tr5"} ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="상위 4팀 누적 승점 추이">
+        <defs><clipPath id="trc"><rect x="0" y="0" width={run == null ? W : x(run)} height={H} /></clipPath></defs>
         {Array.from({ length: yMax / 5 + 1 }, (_, k) => k * 5).map((p) => (
           <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} className="tr5-grid" /><text x={L - 8} y={y(p) + 4} className="tr5-yl">{p}</text></g>
         ))}
-        {Array.from({ length: games }, (_, k) => k + 1).map((g) => (
+        {Array.from({ length: games }, (_, k) => k + 1).filter((g) => (games - g) % Math.max(1, Math.ceil((games * 17) / (W - L - R))) === 0).map((g) => (
           <text key={g} x={x(g)} y={H - 8} className="tr5-xl">{g}</text>
         ))}
         {teams.map((t, i) => {
@@ -166,7 +177,9 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
           const lx = x(pts.length - 1), ly = y(pts[pts.length - 1]);
           return (
             <g key={t.team} className="tr5-line" style={{ ["--d" as any]: `${i * 0.12}s` }}>
-              <path d={d} stroke={colors[i]} pathLength={1} />
+              <path d={d} stroke={colors[i]} pathLength={1} clipPath={v2 ? "url(#trc)" : undefined} />
+              {run != null && <><image href={t.logo} x={x(run) - 8} y={runY[i] - 9} width={18} height={18} /><text x={x(run) + 14} y={runY[i] + 5} className="tr5-pts" fill={colors[i]}>{Math.floor(along(pts, run))}</text></>}
+              {run == null && <>
               {t.prov && (
                 <g className={`tr5-prov${t.prov.state === "in" ? " live" : ""}`}>
                   <line x1={x(off.length - 1)} y1={y(off[off.length - 1])} x2={lx} y2={ly} stroke={colors[i]} strokeDasharray="4 3" strokeWidth={2} />
@@ -176,12 +189,13 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
               <circle cx={lx} cy={ly} r={4} fill={t.prov ? "none" : colors[i]} stroke={colors[i]} strokeWidth={t.prov ? 2 : 0} />
               <line x1={lx + 6} x2={W - R + 6} y1={ly} y2={endY[i]} stroke={colors[i]} className="tr5-lead" />
               <image href={t.logo} x={W - R + 10} y={endY[i] - 9} width={18} height={18} />
-              <text x={W - R + 34} y={endY[i] + 5} className="tr5-pts" fill={colors[i]}>{pts[pts.length - 1]}</text>
+              <text x={W - R + 34} y={endY[i] + 5} className="tr5-pts" fill={colors[i]}>{pts[pts.length - 1]}</text></>}
             </g>
           );
         })}
       </svg>
       <div className="tr5-legend">
+        {v2 && games > 3 && <button type="button" className="tr5-play" onClick={() => (run == null ? play() : stop())} aria-label="1라운드부터 되돌려 보기"><svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d={run == null ? "M2 1v10l9-5z" : "M2 1h3v10H2zM7 1h3v10H7z"} /></svg>{run == null ? "PLAY" : `${Math.max(1, Math.ceil(run))}R`}</button>}
         {teams.map((t, i) => {
           const p = t.points[t.points.length - 1] ?? 0;
           return (
@@ -239,7 +253,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
         <div className="gb5-row" key={r.player + r.club}>
           <span className="pr5-rk">{i + 1}</span>
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
-            {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+            {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
           <button className="gb5-who" onClick={() => onPick(r.club, r.league)}>
             <b>{r.player}</b>
@@ -271,7 +285,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
 // '다음 후보' 대신 남은 상위 선수를 벤치(SUBS)로 — 2026-10-19 사용자 요청.
 const ROLE_KO: Record<string, string> = { GK: "GK", CB: "CB", LB: "LB", RB: "RB", DM: "DM", CM: "CM", AM: "AM", LW: "LW", RW: "RW", ST: "ST" };
 export function TeamOfSeason({ players, league, formation, subs = [] }: { players: TotsPlayer[]; league: string; formation?: string | null; subs?: TotsSub[] }) {
-  const peek = usePeek();
+  const peek = usePeek(), v2 = useContext(V2);
   const placements = players.map((p) => ({ slot: p.slot, player: p.player, x: p.x, y: p.y, kind: p.kind, ovr: Math.round(p.rating * 10) / 10, photo: p.photo, club: p.club }));
   // 골키퍼부터 수비·미드·공격 순(경기장 아래 → 위), 같은 줄은 왼쪽부터
   const list = [...players].sort((a, b) => (b.y - a.y) || (a.x - b.x));
@@ -284,7 +298,7 @@ export function TeamOfSeason({ players, league, formation, subs = [] }: { player
             <Info label="포메이션 고르는 법"><p>4-3-3 고정이 아니라, 시즌 평점이 좋은 선수가 가장 많이 들어가는 형태를 자동으로 고릅니다.</p></Info>
           </div>
         )}
-        <Pitch placements={placements} metric="평점" />
+        {v2 ? <CutLeague.Provider value={league}><Pitch2 xs={placements} club="" color="#79827c" rating /></CutLeague.Provider> : <Pitch placements={placements} metric="평점" />}
       </div>
       <div className="tots5-list">
         {list.map((p) => (
@@ -339,7 +353,7 @@ export function InjuryImpact({ rows, onPick }: { rows: InjuryImpactRow[]; onPick
           </span>
           <span className="ii5-bar"><i style={{ width: `${(r.loss / max) * 100}%` }} /></span>
           <span className="td down" title={`부상·결장으로 베스트 XI 평균 OVR 이 ${r.loss.toFixed(1)} 내려감`}>
-            <small style={{ font: "600 10px/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
+            <small style={{ font: "600 11px/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
           </span>
         </button>
       ))}

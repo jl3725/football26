@@ -11,6 +11,7 @@ import { SkelTab } from "./Skeleton";
 import SectionHead from "./SectionHead";
 import TeamTrendsBoard from "./TeamTrends";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 const LINE_LABEL: Record<string, string> = { GK: "골키퍼", DEF: "수비", MID: "미드필드", ATT: "공격" };
 const LINE_COLOR: Record<string, string> = { GK: "#7fb4f0", DEF: "#6aa6e0", MID: "#caa64e", ATT: "#d98169" };
@@ -30,7 +31,7 @@ function FactorCard({ f, kind, accent, team }: { f: Factor; kind: "s" | "w"; acc
         {f.players.map((p, i) => (
           <span className="fac-chip peekable" key={i}
             onClick={(e) => peek(e, { name: p.player, club: team, hint: { photo: p.photo, ovr: p.ovr } })}>
-            {p.photo ? <img src={p.photo} alt="" /> : <span className="fac-ph" />}
+            {p.photo ? <Photo src={p.photo} alt="" /> : <span className="fac-ph" />}
             {surname(p.player)}
           </span>
         ))}
@@ -104,7 +105,7 @@ export default function AnalyticsTab({ team, accent }: { team: string; accent: s
             {data.injuries.map((x, i) => (
               <div className="inj-row peekable" key={i}
                 onClick={(e) => peek(e, { name: x.player, club: team, hint: { photo: x.photo } })}>
-                {x.photo ? <img className="inj-photo" src={x.photo} alt="" /> : <span className="inj-photo ph" />}
+                {x.photo ? <Photo className="inj-photo" src={x.photo} alt="" /> : <span className="inj-photo ph" />}
                 <span className="inj-line" style={{ background: hexA(LINE_COLOR[x.line] || "#888", 0.22), color: LINE_COLOR[x.line] || "#aaa" }}>{x.line}</span>
                 <div className="inj-info">
                   <div className="inj-name">{x.player}</div>
@@ -148,7 +149,7 @@ export default function AnalyticsTab({ team, accent }: { team: string; accent: s
               <div className={`audit-card ${a.tone} peekable`} key={i}
                 onClick={(e) => peek(e, { name: a.player, club: team, hint: { photo: a.photo, pos: a.pos } })}>
                 <div className="audit-top">
-                  {a.photo ? <img className="audit-photo" src={a.photo} alt="" /> : <span className="audit-photo ph" />}
+                  {a.photo ? <Photo className="audit-photo" src={a.photo} alt="" /> : <span className="audit-photo ph" />}
                   <span className="audit-name">{a.player}</span>
                   <span className="audit-fee">{feeLabel(a.fee_eur, a.fee_text)}</span>
                 </div>

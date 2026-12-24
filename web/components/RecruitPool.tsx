@@ -10,6 +10,7 @@ import { SkelCards } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import { useShortlist } from "@/lib/shortlist";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 const POS_BTNS: [string, string][] = [
   ["", "전체"], ["Centre-Back", "CB"], ["Left-Back", "LB"], ["Right-Back", "RB"],
@@ -50,7 +51,7 @@ function Card({ p, accent, team }: { p: DiscoverPick; accent: string; team: stri
     <div className="card hoverable" style={{ padding: 13, cursor: "pointer" }}
       onClick={(e) => peek(e, { name: p.player, club: p.squad, league: p.source_league, hint: { photo: p.photo, ovr: p.current_ovr ?? p.ovr, pos: p.pos, age: p.age ?? undefined, value_eur: p.value_eur ?? undefined } })}>
       <div style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
-        {p.photo ? <img src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `1px solid ${hexA(accent, 0.3)}` }} />
+        {p.photo ? <Photo src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `1px solid ${hexA(accent, 0.3)}` }} />
           : <span style={{ width: 46, height: 46, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 5 }}>
@@ -200,7 +201,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
             </Info></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 5 }}>
             {([["squad", "쓸 만한 후보"], ["starter", "주전급·로테이션"], ["prospect", "유망주"], ["all", "전체"]] as const).map(([v, lbl]) => (
-              <button key={v} onClick={() => setLvl(v)} title={v === "squad" ? "팀 OVR −9 이상 + 21세 이하 유망주" : v === "starter" ? "팀 OVR −9 이상" : v === "prospect" ? "21세 이하 · 팀 수준 아래" : "수준 무관"} style={{
+              <button key={v} className="rp-f" aria-pressed={lvl === v} onClick={() => setLvl(v)} title={v === "squad" ? "팀 OVR −9 이상 + 21세 이하 유망주" : v === "starter" ? "팀 OVR −9 이상" : v === "prospect" ? "21세 이하 · 팀 수준 아래" : "수준 무관"} style={{
                 fontSize: 11, padding: "5px 0", borderRadius: 7, cursor: "pointer",
                 border: `1px solid ${lvl === v ? accent : hexA(accent, 0.2)}`,
                 background: lvl === v ? hexA(accent, 0.2) : "transparent", color: lvl === v ? accent : "inherit",
@@ -220,7 +221,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           <div style={railLabel}>포지션</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 5 }}>
             {POS_BTNS.map(([v, lbl]) => (
-              <button key={v} onClick={() => setRole(v)} style={{
+              <button key={v} className="rp-f" aria-pressed={role === v} onClick={() => setRole(v)} style={{
                 fontSize: 11, padding: "5px 0", borderRadius: 7, cursor: "pointer",
                 border: `1px solid ${role === v ? accent : hexA(accent, 0.2)}`,
                 background: role === v ? hexA(accent, 0.2) : "transparent", color: role === v ? accent : "inherit",
@@ -259,7 +260,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           {loading ? <SkelCards n={6} cols="repeat(auto-fill, minmax(280px, 1fr))" />
             : picks.length === 0 ? <div className="mgr-meta">조건에 맞는 후보 없음 · 필터를 넓혀보세요</div>
               : <>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
+                <div className="rp-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
                   {picks.slice(0, shown).map((p, i) => <Card key={i} p={p} accent={accent} team={team} />)}
                 </div>
                 {picks.length > shown && (

@@ -251,7 +251,7 @@ export type DepthPlayer = { player: string; ovr: number; minutes: number; age: n
 // 이번 시즌 리그 밖 출전 — club = 컵·유럽 대회별(code = uefa.champions·eng.league_cup …), nt = 대표팀(A매치)
 export type OtherApps = { club: { code: string; name?: string; kind: "cup" | "euro"; apps: number; min: number }[]; nt: { apps: number; min: number } | null };
 // 포지션 뎁스 옵션 — kind: primary(주포지션) · secondary(2·3포지션 = 멀티), injured: 현재 부상
-export type DepthOption = DepthPlayer & { kind?: "primary" | "secondary"; primary?: string; secondary?: string[]; injured?: boolean; absence?: Absence };
+export type DepthOption = DepthPlayer & { kind?: "primary" | "secondary"; primary?: string; secondary?: string[]; injured?: boolean; absence?: Absence; role_starts?: Record<string, number> };   // role_starts = 이번 시즌 그 자리 선발 수
 export type Bucket = { pos: string; count: number; multi?: number; depth: number; starter: DepthOption; rotation: DepthOption[] };
 // Best XI 빌더(/api/builder) — 전체 스쿼드 + 주·2·3포지션(실제로 선 자리, src/positions.py) + 부상
 export type BuilderPlayer = { player: string; ovr: number; photo: string; age: number; minutes: number; primary: string; secondary: string[];

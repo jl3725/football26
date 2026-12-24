@@ -14,6 +14,7 @@ import Bar from "./Bar";
 import { usePeek } from "./PlayerPeek";
 import { SkelTab } from "./Skeleton";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 const MODE: Record<string, { t: string; d: string }> = {
   evaluate: { t: "영입 평가 모드", d: "영입이 니즈를 메웠나" },
@@ -26,7 +27,7 @@ function Row({ x, dir, team }: { x: TransferItem; dir: "in" | "out"; team: strin
   return (
     <div className={`tf2-row ${dir} peekable`}
       onClick={(e) => peek(e, { name: x.player, club: dir === "in" ? team : x.club, hint: { photo: x.photo, pos: x.pos, age: x.age, nationality: x.nat } })}>
-      {x.photo ? <img className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
+      {x.photo ? <Photo className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
       <div className="tf2-info">
         <div className="tf2-name">{x.player}</div>
         <div className="tf2-meta">{x.pos || "-"} · {x.age || "?"}세 · {dir === "in" ? "from" : "to"} {x.club || "-"}</div>
@@ -74,14 +75,14 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
   return (
     <div className="fade">
       {/* 서브탭 토글 */}
-      <div style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
+      <div className="rc-tabs" style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
         background: hexA("#ffffff", 0.05), border: `1px solid ${hexA(accent, 0.15)}` }}>
-        {([["scout", "스카우트 데스크"], ["fit", "적합도 평가"], ["sim", "감독 시뮬레이션"]] as const).map(([v, label]) => (
-          <button key={v} onClick={() => setView(v)}
+        {([["scout", "SCOUT DESK", "스카우트 데스크"], ["fit", "FIT CHECK", "적합도 평가"], ["sim", "MANAGER SWAP", "감독 교체"]] as const).map(([v, label, ko]) => (
+          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}
             style={{ padding: "7px 16px", borderRadius: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
               border: "none", letterSpacing: 0.2, transition: "all .15s",
               background: view === v ? accent : "transparent",
-              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label}</button>
+              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label} <small style={{ fontSize: 11, fontWeight: 500, opacity: 0.75 }}>{ko}</small></button>
         ))}
       </div>
 
@@ -146,14 +147,14 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
 
       <div className="grid" style={{ marginTop: 16 }}>
         <div className="card">
-          <h3 style={{ color: TONE.best.c }}>▲ 영입 · IN ({data.in.length})</h3>
+          <h3 style={{ color: TONE.best.c }}>IN <small>영입 {data.in.length}</small></h3>
           <div className="tf2-list">
             {data.in.map((x, i) => <Row key={i} x={x} dir="in" team={team} />)}
             {data.in.length === 0 && <div className="mgr-meta">영입 없음</div>}
           </div>
         </div>
         <div className="card">
-          <h3 style={{ color: TONE.bad.c }}>▼ 방출 · OUT ({data.out.length})</h3>
+          <h3 style={{ color: TONE.bad.c }}>OUT <small>방출 {data.out.length}</small></h3>
           <div className="tf2-list">
             {data.out.map((x, i) => <Row key={i} x={x} dir="out" team={team} />)}
             {data.out.length === 0 && <div className="mgr-meta">방출 없음</div>}
@@ -183,7 +184,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
       {/* 드림 타깃 — 최상위급이나 티어·라이벌상 비현실 */}
       {rec && rec.longshots && rec.longshots.length > 0 && (
         <div className="card" style={{ marginTop: 16 }}>
-          <h3><Bar c={accent} />드림 타깃 <span className="rating-note">· 영입 가능성 낮음</span>{" "}
+          <h3><Bar c={accent} />DREAM TARGETS <span className="rating-note">드림 타깃 · 영입 가능성 낮음</span>{" "}
             <Info label="드림 타깃 설명">
               <p>최상위급이지만 구단 티어·라이벌 관계상 데려오기 어려운 후보입니다.</p>
               <p className="muted">현재 → 예상 = 다른 리그 선수의 지금 OVR을 이 팀 리그 수준으로 보정한 값. 스타일 적합 = 이 팀이 그 자리에 쓰는 스타일과의 유사도 0~100.</p>
@@ -197,7 +198,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
                   <button className={`sl-pin abs${sl.has(l.player, l.squad) ? " on" : ""}`} aria-pressed={sl.has(l.player, l.squad)}
                     title="이적 작업대 SHORTLIST 에 고정/빼기"
                     onClick={(e) => { e.stopPropagation(); sl.toggle({ player: l.player, club: l.squad, league: l.source_league || "" }); }}>{sl.has(l.player, l.squad) ? "★" : "☆"}</button>
-                  {l.photo ? <img className="rec-photo" src={l.photo} alt="" /> : <span className="rec-photo ph" />}
+                  {l.photo ? <Photo className="rec-photo" src={l.photo} alt="" /> : <span className="rec-photo ph" />}
                   <div className="rec-ovr" style={{ color: t.light }}
                     title={l.cross_league ? `현재 OVR ${l.current_ovr} (${l.source_league} 기준) → 이 팀 리그 기준 예상 ${l.ovr} · ${t.ko}` : `OVR ${l.ovr} · ${t.ko}`}>{l.ovr}</div>
                   <div className="rec-name">{l.player}</div>
@@ -223,7 +224,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
             {rec.lost_targets.map((l, i) => (
               <div className={`tf2-row${l.top_loss ? " top-loss" : ""} peekable`} key={i}
                 onClick={(e) => peek(e, { name: l.player, club: l.to, hint: { photo: l.photo, ovr: l.ovr, pos: l.pos, role: l.role } })}>
-                {l.photo ? <img className="tf2-photo" src={l.photo} alt="" /> : <span className="tf2-photo ph" />}
+                {l.photo ? <Photo className="tf2-photo" src={l.photo} alt="" /> : <span className="tf2-photo ph" />}
                 <div className="tf2-info">
                   <div className="tf2-name">{l.top_loss && <span title="가장 아까운 이탈">⭐ </span>}{l.player} <span className="lt-ovr" title={`OVR ${l.ovr} · ${tier(l.ovr).ko}`}>OVR <b style={{ color: tier(l.ovr).light }}>{l.ovr}</b> · {tier(l.ovr).ko}</span>
                     {l.role && <span className={"role-tag sm " + roleClass(l.role)}>{l.role}</span>}</div>

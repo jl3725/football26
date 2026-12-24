@@ -57,7 +57,8 @@ export const clubShort = (name: string) => (name.length <= 11 ? name : name.repl
 const COMP_EN_BY_KO: Record<string, string> = {
   "챔피언스리그": "UCL", "유로파리그": "UEL", "컨퍼런스리그": "UECL", "FA컵": "FA CUP", "EFL컵": "EFL CUP",
   "코파델레이": "COPA DEL REY", "코파 이탈리아": "COPPA ITALIA", "DFB-포칼": "DFB-POKAL", "쿠프 드 프랑스": "COUPE DE FRANCE",
-  "Taça de Portugal": "TAÇA", "KNVB Beker": "KNVB BEKER",
+  "Taça de Portugal": "TAÇA", "KNVB Beker": "KNVB BEKER", "DBU Pokalen": "DBU POKALEN", "EFL Cup": "EFL CUP", "플레이오프": "PLAYOFFS",
+  "Champions League Qualification": "UCL Q", "Europa League Qualification": "UEL Q", "Conference League Qualification": "UECL Q",
 };
 export const compEnKo = (ko: string, league?: string | null) =>
   ko === "리그" ? (lgEn(league) || "LEAGUE") : (COMP_EN_BY_KO[ko] || ko);

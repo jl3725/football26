@@ -5,6 +5,7 @@ import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
 import { Skel, SkelCards, SkelRows } from "./Skeleton";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 function WSec({ en, kr, accent, right }: { en: string; kr: string; accent: string; right?: ReactNode }) {
   return (
@@ -141,7 +142,7 @@ export default function WorldCup({ accent, onPickTeam }: { accent: string; onPic
                 <div className="wc-club-players">
                   {c.players.slice(0, 6).map((p, i) => (
                     <div className="wc-pl" key={i} title={`${p.player} · ${p.nation}`}>
-                      {p.photo ? <img src={p.photo} alt="" /> : <span className="wc-pl-ph" />}
+                      {p.photo ? <Photo src={p.photo} alt="" /> : <span className="wc-pl-ph" />}
                       <span className="wc-pl-nm">{surname(p.player)}</span>
                       {p.goals > 0 && <span className="wc-pl-g">⚽{p.goals}</span>}
                     </div>
@@ -209,7 +210,7 @@ export default function WorldCup({ accent, onPickTeam }: { accent: string; onPic
               <div className="card-h">떠오르는 신예 <span className="wc-sub">21세 이하</span></div>
               {d.rising_stars.map((c, i) => (
                 <div className="wc-imp" key={i}>
-                  {c.photo ? <img className="wc-imp-ph" src={c.photo} alt="" /> : (c.logo && <img className="wc-imp-flag" src={c.logo} alt="" />)}
+                  {c.photo ? <Photo className="wc-imp-ph" src={c.photo} alt="" /> : (c.logo && <img className="wc-imp-flag" src={c.logo} alt="" />)}
                   <div className="wc-imp-mid"><b>{c.player}</b><span>{c.nation} · {c.age}세{c.club ? " · " + c.club : ""}</span></div>
                   <span className="wc-imp-ga" style={{ color: "#5fd08c" }}>{c.goals}G {c.assists}A</span>
                 </div>
@@ -220,7 +221,7 @@ export default function WorldCup({ accent, onPickTeam }: { accent: string; onPic
               <div className="card-h">노장 투혼 <span className="wc-sub">33세 이상</span></div>
               {d.veterans.map((c, i) => (
                 <div className="wc-imp" key={i}>
-                  {c.photo ? <img className="wc-imp-ph" src={c.photo} alt="" /> : (c.logo && <img className="wc-imp-flag" src={c.logo} alt="" />)}
+                  {c.photo ? <Photo className="wc-imp-ph" src={c.photo} alt="" /> : (c.logo && <img className="wc-imp-flag" src={c.logo} alt="" />)}
                   <div className="wc-imp-mid"><b>{c.player}</b><span>{c.nation} · {c.age}세{c.club ? " · " + c.club : ""}</span></div>
                   <span className="wc-imp-ga" style={{ color: "#e0a24d" }}>{c.goals}G {c.assists}A</span>
                 </div>
@@ -314,7 +315,7 @@ export default function WorldCup({ accent, onPickTeam }: { accent: string; onPic
               <button className="wc-sqp" key={i}
                 onClick={(e) => peek(e, { name: p.player, club: p.club || undefined, league: p.league || undefined, hint: { photo: p.photo, pos: p.pos, logo: p.club_logo } })}>
                 <span className="wc-sqp-jsy">{p.jersey || "-"}</span>
-                {p.photo ? <img src={p.photo} alt="" /> : <span className="wc-sqp-ph">{p.pos}</span>}
+                {p.photo ? <Photo src={p.photo} alt="" /> : <span className="wc-sqp-ph">{p.pos}</span>}
                 <div className="wc-sqp-mid">
                   <b>{p.player}</b>
                   <span>{p.pos}{p.age ? ` · ${p.age}세` : ""}</span>

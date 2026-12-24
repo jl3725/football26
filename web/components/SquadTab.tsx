@@ -1,4 +1,5 @@
 "use client";
+import Photo from "./v2/Photo";
 import { useEffect, useState } from "react";
 import { getSquad, fmtEur, type Squad, type SquadPlayer, type DepthOption } from "@/lib/api";
 import { tier, hexA, ageText } from "@/lib/ui";
@@ -30,7 +31,7 @@ function Row({ p, team }: { p: SquadPlayer; team: string }) {
       onClick={(e) => peek(e, { name: p.player, club: team, hint: { photo: p.photo, ovr: p.ovr, pos: p.pos, age: p.age, value_eur: p.value_eur } })}>
       <span className="sq-ovr" style={{ color: t.light, borderColor: t.deep }}>{p.ovr}</span>
       <span className="sq-trend"><TrendArrow t={p.trend} ovr={p.ovr} /></span>
-      {p.photo ? <img className="sq-photo" src={p.photo} alt="" /> : <span className="sq-photo ph" />}
+      {p.photo ? <Photo className="sq-photo" src={p.photo} alt="" /> : <span className="sq-photo ph" />}
       <div className="sq-info">
         <div className="sq-name">{p.player}</div>
         <div className="sq-meta">{p.pos} · {ageText(p.age)} · {p.other_apps && (p.roster_only || p.minutes === 0)
@@ -164,7 +165,7 @@ export default function SquadTab({ team, accent }: { team: string; accent: strin
             {data.loans!.slice(0, allLoans ? undefined : 8).map((l) => (
               <div key={l.player} className="loan-card peekable"
                 onClick={(e) => peek(e, { name: l.player, club: l.club || team, hint: { photo: l.photo, ovr: l.ovr ?? undefined, pos: l.pos } })}>
-                {l.photo ? <img className="sq-photo" src={l.photo} alt="" />
+                {l.photo ? <Photo className="sq-photo" src={l.photo} alt="" />
                   : <span className="sq-photo ph loan-ini">{l.player.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}
                 <div className="sq-info">
                   <div className="sq-name">{l.player}</div>

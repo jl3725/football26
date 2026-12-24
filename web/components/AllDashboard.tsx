@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getHomeAll, getFixtures, getHubPulse, getLeagueLab, fmtEur, feeLabel, type HomeAll, type Fixture, type HubMover, type HubPulse, type LeagueLab, type Trend, type HubSnapshot } from "@/lib/api";
 import { ResultsTicker, WatchGrid, OverUnder, InjuryImpact, OVER_UNDER_INFO, INJURY_IMPACT_INFO } from "./HubPulse";
 import LeagueFocus from "./LeagueFocus";
@@ -15,12 +15,16 @@ import { usePeek } from "./PlayerPeek";
 import { usePins } from "@/lib/pins";
 import { HomeTracking } from "./Tracking";
 import WindowStrip from "./WindowStrip";
-import { lgEn } from "@/lib/match";
+import { BIG, lgEn } from "@/lib/match";
 import { seasonLongLabel, seasonStatusText } from "@/lib/season";
 import SeasonOpener from "./SeasonOpener";
 import { MeaningTag } from "./Meaning";
 import { SS_NOTE, ovrMeaning, ssMeaning } from "@/lib/meaning";
 import { ageText } from "@/lib/ui";
+import Photo, { Blend, V2 } from "./v2/Photo";
+import Home2 from "./blend/Home2";
+import MatchCover from "./blend/MatchCover";
+import Poster from "./team/Poster";
 
 // 무료 서버(Render)가 잠들었다 깨는 중이면 첫 요청이 시간 초과될 수 있어 15초 뒤 한 번만 더 시도한다.
 function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
@@ -49,7 +53,7 @@ function PlayerRow({ r, rank, onPick }: { r: Row; rank?: number; onPick: Pick })
     <div className="pr5">
       {rank != null && <span className="pr5-rk">{rank}</span>}
       <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
-        {r.photo ? <img src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
+        {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
       </button>
       <button className="pr5-who" onClick={() => onPick(r.club, r.league)} title={`${r.club} 팀 화면`}>
         <b>{r.player}</b>
@@ -142,7 +146,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const [watch, setWatch] = useState<"all" | "inj" | "con">("all");
   const [dealsMore, setDealsMore] = useState(false);
   const [xferOpen, setXferOpen] = useState(false);   // 이적시장 마감 중엔 이적·감독 섹션을 접어 둔다(홈이 13,000px 이던 것)
-  const { pins } = usePins();
+  const { pins } = usePins(), v2 = useContext(V2), blend = useContext(Blend);
   const [opener, setOpener] = useState(false);
   const t0 = useRef(Date.now());
   useEffect(() => { let a = true; retryOnce(getHomeAll).then((x) => a && setD(x)).catch(() => {}); return () => { a = false; }; }, []);
@@ -239,8 +243,11 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
     const w = m.event_id ? watchById.get(m.event_id) : undefined;
     return w ? { ...m, tags: Array.from(new Set([...(m.tags ?? []), ...w.why])) } : m;
   };
-  const hero = fx && fx.length ? withWhy(fx[0]) : null;
-  const rest = fx ? fx.slice(1, 4).map(withWhy) : [];
+  // 2.0 표지 — 오늘 열리는 빅매치가 있으면 그 경기를 먼저, 빅매치가 없는 주에는 '볼 경기' 1순위를 올린다(v1 은 점수 순 그대로)
+  const now2 = (m: Fixture) => Number(blend && m.d_day === 0 && m.big >= BIG), order = fx ? [...fx].sort((a, b) => now2(b) - now2(a)) : null;
+  const pickOne = blend && order && !order.length ? pulse?.watch[0] : undefined;
+  const hero = order && order.length ? withWhy(order[0]) : pickOne ?? null;
+  const rest = order ? order.slice(1, 4).map(withWhy) : [];
   const shownIds = new Set([hero, ...rest].map((m) => m?.event_id).filter(Boolean) as string[]);
   const watchRest = (pulse?.watch ?? []).filter((w) => !w.event_id || !shownIds.has(w.event_id));
   const s = d.summary;
@@ -249,13 +256,28 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const winKr = d.window?.window === "winter" ? "겨울" : "여름";
   const mvRows = curMv ? curMv.rows.slice(0, mvMore ? 12 : 6) : [];
 
-  return (
-    <div className="h5 fade">
+  const kpis = !s ? [] : ([
+              ...(!d.window?.is_open && pulse && pulse.results.length > 0 ? [
+                // 시즌 중엔 여름 이적 숫자 대신 이번 주 경기 — 최근 3일 결과 수·골/경기, 이변 수(2026-10-20 점검)
+                ["RESULTS · 3D", pulse.results.length, undefined,
+                  `최근 3일 경기 · 경기당 ${(pulse.results.reduce((a, r) => a + r.home.goals + r.away.goals, 0) / pulse.results.length).toFixed(2)}골`],
+                ["SHOCKS", pulse.results.filter((r) => r.upset).length, undefined, "이변 · 최근 3일",
+                  <p key="u">경기 전 이길 확률이 25% 아래였던 팀이 이긴 경기 수(최근 3일). 확률은 경기 전에 기록한 자체 모델 값(없으면 Elo 기준).</p>],
+              ] : [
+                [`${winEn} SPEND`, s.spend_eur, (v: number) => (v < 1e6 ? "€0" : fmtEur(v)), `${winKr} 이적료 · ${d.leagues.length}개 리그`],
+                ["SIGNINGS", s.signings, undefined, "영입 · 임대 제외"],
+              ]),
+              ["MANAGER CHANGES", s.manager_changes, undefined, `이번 시즌 감독 교체 · 시즌 중 ${s.manager_changes_inseason ?? 0}`],
+              ["INJURED", s.injured, undefined, `현재 부상 결장 · ${d.leagues.length}개 리그${s.suspended ? ` · 출장 정지 ${s.suspended}명 별도` : ""}`],
+            ] as [string, number, ((v: number) => string) | undefined, string, ReactNode?][]);
+  const openerEl = <>
       {opener && (
         <SeasonOpener season={d.window?.label || seasonLongLabel(d.window?.data_season_id)} seasonLong={seasonLongLabel(d.window?.data_season_id)}
           crests={d.snapshots.filter((x) => x.table[0]?.logo).map((x) => ({ logo: x.table[0].logo, team: x.table[0].team, league: x.league }))}
           stats={s} match={hero} onDone={closeOpener} spendLabel={`${winEn} SPEND`} />
       )}
+  </>;
+  const headEl = <>
       <header className="h5-head">
         <div>
           <div className="h5-eyebrow">ALL LEAGUES · {seasonLongLabel(d.window?.data_season_id)} SEASON</div>
@@ -267,17 +289,21 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
         </div>
         {switcher}
       </header>
-
+  </>;
+  const windowEl = <>
       {/* 이적시장 기간 — 맨 위 TRANSFER WINDOW 띠(열리기 2주 전엔 한 줄 예고) */}
       <WindowStrip w={d.window} spend={s?.spend_eur ?? 0} signings={s?.signings ?? 0} wire={d.buzz}
         onDeals={() => document.getElementById("top-transfers")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-
+  </>;
+  const mapEl = <>
       {leagueMap}
-
+  </>;
+  const tickerEl = <>
       {pulse && <ResultsTicker results={pulse.results} onPick={onPick} />}
-
+  </>;
+  const heroEl = <>
       <div className="h5-hero-row">
-        {hero ? <MatchHero m={hero} onPick={(t, l) => l && onPick(t, l)} />
+        {hero && v2 ? <Poster m={hero} onTeam={(t, l) => onPick(t, l)} /> : hero ? <MatchHero m={hero} onPick={(t, l) => l && onPick(t, l)} />
           : fx === null ? <Skel h={300} r={18} />
           : fxErr ? (
             <div className="card h5-hero-empty">
@@ -292,44 +318,36 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
             </span></div>}
         {s && (
           <div className="h5-kpis">
-            {([
-              ...(!d.window?.is_open && pulse && pulse.results.length > 0 ? [
-                // 시즌 중엔 여름 이적 숫자 대신 이번 주 경기 — 최근 3일 결과 수·골/경기, 이변 수(2026-10-20 점검)
-                ["RESULTS · 3D", pulse.results.length, undefined,
-                  `최근 3일 경기 · 경기당 ${(pulse.results.reduce((a, r) => a + r.home.goals + r.away.goals, 0) / pulse.results.length).toFixed(2)}골`],
-                ["SHOCKS", pulse.results.filter((r) => r.upset).length, undefined, "이변 · 최근 3일",
-                  <p key="u">경기 전 이길 확률이 25% 아래였던 팀이 이긴 경기 수(최근 3일). 확률은 경기 전에 기록한 자체 모델 값(없으면 Elo 기준).</p>],
-              ] : [
-                [`${winEn} SPEND`, s.spend_eur, (v: number) => (v < 1e6 ? "€0" : fmtEur(v)), `${winKr} 이적료 · ${d.leagues.length}개 리그`],
-                ["SIGNINGS", s.signings, undefined, "영입 · 임대 제외"],
-              ]),
-              ["MANAGER CHANGES", s.manager_changes, undefined, `이번 시즌 감독 교체 · 시즌 중 ${s.manager_changes_inseason ?? 0}`],
-              ["INJURED", s.injured, undefined, `현재 부상 결장 · ${d.leagues.length}개 리그${s.suspended ? ` · 출장 정지 ${s.suspended}명 별도` : ""}`],
-            ] as [string, number, ((v: number) => string) | undefined, string, ReactNode?][]).map(([l, v, f, m, info]) => (
+            {kpis.map(([l, v, f, m, info]) => (
               <div className="kpi5" key={l}><span className="kpi5-l">{l}</span><b className="kpi5-v"><CountUp value={v} format={f} /></b>
                 <span className="kpi5-m">{m}{info ? <Info label={`${l} 기준`}>{info}</Info> : null}</span></div>
             ))}
           </div>
         )}
       </div>
-
+  </>;
+  const trackEl = <>
       {/* ★ 내 팀 영입 후보 소식 — 후보를 둔 내 팀이 없으면 아무것도 안 그린다 */}
       <HomeTracking pins={pins} onOpen={(t, l) => onPick(t, l, "signals")} />
-
+  </>;
+  const bigEl = <>
       {rest.length > 0 && (
         <section className="h5-sec">
           <SectionHead title="BIG MATCHES" kr="이번 주 빅매치" meta={`7일 이내 · ${fx!.length}경기`} />
           <div className="h5-grid3">{rest.map((m, i) => <MatchCard key={m.event_id ?? i} m={m} onPick={(t, l) => l && onPick(t, l)} />)}</div>
         </section>
       )}
-
+  </>;
+  const recapEl = <>
       {pulse && pulse.results.length + fxToday.length > 0 && (
         <MatchRecapSec results={pulse.results} extra={fxToday} />
       )}
-
+  </>;
+  const predictEl = <>
       {/* 팬 투표 vs 우리 모델 — 누가 더 잘 맞히나 */}
       <PredictionLeague />
-
+  </>;
+  const watchEl = <>
       {watchRest.length > 0 && (
         <section className="h5-sec">
           <SectionHead title="MATCHES TO WATCH" kr="주목할 매치" meta="7일 이내"
@@ -337,7 +355,8 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           <WatchGrid items={watchRest} onPick={onPick} />
         </section>
       )}
-
+  </>;
+  const focusEl = <>
       {snap && (
         <section className="h5-sec">
           <SectionHead title="LEAGUE FOCUS" kr="리그 집중"
@@ -345,7 +364,8 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           <LeagueFocus league={snap.league} lab={lab} onPick={onPick} />
         </section>
       )}
-
+  </>;
+  const moversEl = <>
       <div className="h5-row">
         {curMv && (
           <section className="card h5-card">
@@ -362,7 +382,8 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           {pulse ? <OverUnder over={pulse.over} under={pulse.under} onPick={onPick} /> : <Skel h={260} r={12} />}
         </section>
       </div>
-
+  </>;
+  const injuryEl = <>
       <div className="h5-row">
         <section className="card h5-card">
           <SectionHead title="INJURY IMPACT" kr="부상 타격" meta="팀 OVR 손실" info={INJURY_IMPACT_INFO} />
@@ -381,13 +402,16 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           </div>
         </section>
       </div>
-
+  </>;
+  const foldEl = <>
       {!d.window?.is_open && !xferOpen && (
         <button className="h5-fold" onClick={() => setXferOpen(true)} title="이적시장 마감 중이라 접어 둠">
           <b>TRANSFERS &amp; MANAGERS</b><span>빅딜·감독·이적 소식 펼치기 ▾</span>
         </button>
       )}
-      {(d.window?.is_open || xferOpen) && <>
+  </>;
+  const marketEl = <>
+      {(d.window?.is_open || xferOpen || blend) && <>
       <div className="h5-row">
         <section className="card h5-card" id="top-transfers">
           <SectionHead title="TOP TRANSFERS" kr={`${winKr} 빅딜`} meta="이적료 순" />
@@ -395,10 +419,10 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
             {d.top_deals.slice(0, dealsMore ? 12 : 6).map((x, i) => (
               <button className="dl5" key={x.player + i} onClick={() => onPick(x.to, x.league)}>
                 <span className="pr5-rk">{i + 1}</span>
-                {x.photo ? <img className="dl5-ph" src={x.photo} alt="" /> : <span className="dl5-ph" />}
+                {x.photo ? <Photo className="dl5-ph" src={x.photo} alt="" /> : <span className="dl5-ph" />}
                 <span className="dl5-who"><b>{x.player}</b>
                   <span className="dl5-route">{x.from || "—"}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {x.to_logo && <img src={x.to_logo} alt="" />}<em>{x.to}</em></span>
+                    <span className="dl5-to">{x.to_logo && <img src={x.to_logo} alt="" />}<em>{x.to}</em></span></span>
                 </span>
                 <span className="dl5-pos" title={x.pos}>{posShort(x.pos)}</span>
                 <b className="dl5-fee">{feeLabel(x.fee_eur, x.fee_text)}</b>
@@ -413,7 +437,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           <div className="pr5-list">
             {d.manager_changes.slice(0, 7).map((c, i) => (
               <button className="mg5" key={i} onClick={() => onPick(c.team, c.league)}>
-                {c.photo ? <img className="mg5-ph" src={c.photo} alt="" /> : c.logo ? <img className="mg5-ph logo" src={c.logo} alt="" /> : <span className="mg5-ph" />}
+                {c.photo ? <Photo className="mg5-ph" src={c.photo} alt="" /> : c.logo ? <img className="mg5-ph logo" src={c.logo} alt="" /> : <span className="mg5-ph" />}
                 <span className="mg5-who"><b>{c.current}</b><span>{c.logo && <img src={c.logo} alt="" />}{c.team} · {c.previous} 후임</span></span>
                 <span className="mg5-date">{c.changed_at ? c.changed_at.slice(5).replace("-", ".") : (c.when_label ?? "")}</span>
               </button>
@@ -437,6 +461,16 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
         </div>
       </section>
       </>}
+  </>;
+  if (blend) {
+    const bar = kpis.length > 0 && <div className="mc-kpi ts5-kpis">{kpis.map(([l, v, f, m, info]) => <div key={l}><em>{l}</em><b><CountUp value={v} format={f} /></b><span>{m}{info ? <Info label={`${l} 기준`}>{info}</Info> : null}</span></div>)}</div>;
+    const cover = hero ? <MatchCover m={hero} onPick={(t, l) => l && onPick(t, l)} foot={bar} pick={!!pickOne} /> : <>{heroEl}</>;
+    return <Home2 has={{ watch: rest.length + watchRest.length > 0, recap: !!pulse && pulse.results.length + fxToday.length > 0, map: !!leagueMap, focus: !!snap }}
+      p={{ opener: openerEl, head: headEl, window: windowEl, map: mapEl, ticker: tickerEl, cover, tracking: trackEl, big: bigEl, recap: recapEl, predict: predictEl, watch: watchEl, focus: focusEl, movers: moversEl, injury: injuryEl, market: marketEl }} />;
+  }
+  return (
+    <div className="h5 fade">
+      {openerEl}{headEl}{windowEl}{mapEl}{tickerEl}{heroEl}{trackEl}{bigEl}{recapEl}{predictEl}{watchEl}{focusEl}{moversEl}{injuryEl}{foldEl}{marketEl}
     </div>
   );
 }

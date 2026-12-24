@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { useTracking } from "@/lib/tracking";
@@ -16,6 +16,9 @@ import { MatchPreviewProvider } from "@/components/MatchPreview";
 import { LiveProvider } from "@/lib/live";
 import { StandingsProvider } from "@/lib/standings";
 import { SkelTab } from "@/components/Skeleton";
+import { CrestFilter } from "@/components/v2/kit";
+import { GoTabCtx, scrollToWhenReady } from "@/lib/goTab";
+import { Blend, V2 } from "@/components/v2/Photo";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
 // 화면별 코드 나누기 — 홈·팀 탭은 열 때 받는다(첫 화면 JS 를 줄여 모바일에서 덜 무겁게, 2026-10-22).
@@ -26,9 +29,23 @@ const OverviewTab = dynamic(() => import("@/components/OverviewTab"), { loading:
 const SignalsTab = dynamic(() => import("@/components/SignalsTab"), { loading: skel });
 const AnalyticsTab = dynamic(() => import("@/components/AnalyticsTab"), { loading: skel });
 const SquadTab = dynamic(() => import("@/components/SquadTab"), { loading: skel });
+const Squad2 = dynamic(() => import("@/components/blend/Squad2"), { loading: skel });
+const Recruit2 = dynamic(() => import("@/components/blend/Recruit2"), { loading: skel });
+const Schedule2 = dynamic(() => import("@/components/blend/Schedule2"), { loading: skel });
+const Analytics2 = dynamic(() => import("@/components/blend/Analytics2"), { loading: skel });
+const Network2 = dynamic(() => import("@/components/blend/Network2"), { loading: skel });
+const Inbox2 = dynamic(() => import("@/components/blend/Inbox2"), { loading: skel });
+const News2 = dynamic(() => import("@/components/blend/News2"), { loading: skel });
 const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
+const TeamScreen = dynamic(() => import("@/components/team/TeamScreen"), { loading: skel });
+const V2_TABS = new Set<string>(["overview", "player", "squad", "schedule", "news", "signals", "analytics", "network", "transfer"]);      // 새 모양으로 옮긴 탭
+const PlayerScreen = dynamic(() => import("@/components/player/PlayerScreen"), { loading: skel });   // UI v2 시안
+const SquadScreen = dynamic(() => import("@/components/squad/SquadScreen"), { loading: skel });
+const ScheduleScreen = dynamic(() => import("@/components/schedule/ScheduleScreen"), { loading: skel });
+const NewsScreen = dynamic(() => import("@/components/news/NewsScreen"), { loading: skel });
+const InboxScreen = dynamic(() => import("@/components/inbox/InboxScreen"), { loading: skel });
 const TransferTab = dynamic(() => import("@/components/TransferTab"), { loading: skel });
 const NewsTab = dynamic(() => import("@/components/NewsTab"), { loading: skel });
 const VIEWS = [
@@ -54,18 +71,30 @@ export default function Page() {
   const [tab, setTab] = useState<TabKey>("overview");
   const [home, setHome] = useState(true); // 첫 랜딩 = 리그 홈(전역)
   const [league, setLeagueSel] = useState("EPL");
-  const [ov, setOv] = useState<Overview | null>(null);
+  // 받은 개요는 어느 팀 것인지와 함께 둔다 — 팀을 옮긴 직후 이전 팀 개요로 새 팀 화면을 한 번 그려
+  // '/api/lineup/Arsenal?league=LigaPortugal' 같은 헛요청(404)이 나가고 이전 팀 내용이 잠깐 보이던 것(2026-12-24)
+  const [got, setOv] = useState<{ of: string; d: Overview } | null>(null);
+  const ov = got && got.of === sel ? got.d : null;
   const [ctx, setCtx] = useState<Context | null>(null);
   const [loading, setLoading] = useState(false);
   // 팀 화면 실패 — 404 만 '데이터 없음', 나머지(서버가 깨는 중·5xx·시간 초과)는 '서버 응답 없음'. 예전엔 서버가 안 뜬 날
   // 모든 팀이 '이 구단의 데이터가 아직 없습니다'로 보였다(2026-10-26)
   const [ovErr, setOvErr] = useState<false | "nodata" | "down">(false);
   const [ovTry, setOvTry] = useState(0);
-  const [pendingPlayer, setPendingPlayer] = useState("");   // 전역 검색 딥링크용
+  const autoPick = useRef("");                              // 화면이 스스로 고른 첫 선수 — 뒤로 가기 기록에 쌓지 않는다
   const [urlPlayer, setUrlPlayer] = useState("");           // Player 탭에서 고른 선수 — 주소에 남겨 공유·새로고침 유지
+  const onPick = useCallback((p: string, auto: boolean) => { autoPick.current = auto ? p : ""; setUrlPlayer(p); }, []);
   const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
+  // UI v2 시안 — 이 브랜치에선 새 화면이 기본, ?ui=1 이면 예전 화면(비교용, 이 브라우저에 기억)
+  const [ui, setUi] = useState("3");
+  const pickUi = (v: string) => { setUi(v); try { localStorage.setItem("ui", v); } catch { /* 이번 화면에서만 */ } };
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("ui");
+    if (q) { pickUi(q); return; }
+    try { setUi(localStorage.getItem("ui") || "3"); } catch { /* 기본값 */ }
+  }, []);
   const [urlReady, setUrlReady] = useState(false);
 
   // 글꼴 프리셋(?font=sport|modern|classic) — 고르면 이 브라우저에 기억
@@ -94,7 +123,7 @@ export default function Page() {
         setSel(t); setHome(false);
         setTab(TABS.some((x) => x.key === tb) ? (tb as TabKey) : "overview");
         const pl = p.get("player");                       // ?tab=player&player=Bukayo Saka — 선수 바로 열기(공유 링크·QA)
-        setPendingPlayer(pl ?? ""); setUrlPlayer(pl ?? "");
+        setUrlPlayer(pl ?? "");
       } else {
         setSel(DEFAULT_TEAM[l] ?? ""); setHome(true);
         setHomeView(p.get("intl") || p.get("wc") ? "INTL" : p.has("league") ? "league" : "all");
@@ -124,7 +153,11 @@ export default function Page() {
       }
     }
     const qs = p.toString() ? `?${p.toString()}` : "";
-    if (window.location.search !== qs) window.history.pushState(null, "", qs || window.location.pathname);
+    if (window.location.search === qs) return;
+    // 선수 탭이 스스로 고른 첫 선수는 새 기록이 아니다 — 쌓으면 뒤로 가기가 '선수 없는 주소 → 다시 첫 선수'를 맴돌아 탭을 못 벗어난다
+    const now = new URLSearchParams(window.location.search);
+    const auto = !home && tab === "player" && autoPick.current === urlPlayer && now.get("tab") === "player" && now.get("team") === sel;
+    window.history[auto ? "replaceState" : "pushState"](null, "", qs || window.location.pathname);
   }, [urlReady, league, home, homeView, sel, tab, urlPlayer]);
 
   useEffect(() => {
@@ -149,13 +182,13 @@ export default function Page() {
     let alive = true;
     setLoading(true); setOvErr(false);
     getOverview(sel)
-      .then((d) => { if (alive) { setOv(d); setLoading(false); } })
+      .then((d) => { if (alive) { setOv({ of: sel, d }); setLoading(false); } })
       .catch((e) => { if (alive) { setOv(null); setOvErr((e as { status?: number })?.status === 404 ? "nodata" : "down"); setLoading(false); } });
     return () => { alive = false; };
   }, [sel, urlReady, ovTry]);
 
   // 팀 색은 팀 화면에서만 — 전체·리그 홈은 브랜드 색(예전엔 홈도 마지막 팀(아스날) 빨강으로 물들었다)
-  const accent = !home && ov ? toAccent(ov.color) : "#ff4d5e";
+  const accent = !home && got ? toAccent(got.d.color) : "#ff4d5e";
   const tracking = useTracking(home ? "" : sel);   // Inbox 탭 숫자 = 읽지 않은 영입 후보 소식(Signals 맨 위 TRACKING 과 같은 응답)
   const meta = TABS.find((t) => t.key === tab)!;
 
@@ -169,7 +202,7 @@ export default function Page() {
   // 전역 검색: 선수 클릭 → 소속팀으로 이동 + Player 탭에 그 선수 카드 표시
   const pickPlayer = (club: string, lg: string, player: string) => {
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
-    setHome(false); setSel(club); setPendingPlayer(player); setUrlPlayer(player); setTab("player"); setNavOpen(false);
+    setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false);
   };
   const leagueName = leagueNameOf(league);
   const leagueLabel = leagueLabelOf(league);
@@ -182,6 +215,19 @@ export default function Page() {
     setHomeView("league");                                 // 리그를 고르면 그 리그 홈으로(전체 홈이 아니라)
     setNavOpen(false);
   };
+
+  const changeTab = (k: TabKey) => {
+    // 탭 전환을 부드럽게 — View Transitions API(크롬·엣지·사파리 18+), 미지원·움직임 줄이기 설정이면 즉시
+    type VT = { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
+    const d = document as Document & { startViewTransition?: (cb: () => void) => VT };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (d.startViewTransition && !reduce) {
+      // 탭을 빠르게 연달아 누르면 앞 전환이 '건너뜀'으로 끝난다 — 정상 동작이라 조용히 넘긴다(콘솔 오류 방지)
+      const vt = d.startViewTransition(() => flushSync(() => setTab(k)));
+      for (const pr of [vt?.ready, vt?.finished, vt?.updateCallbackDone]) pr?.catch(() => {});
+    } else setTab(k);
+  };
+  const goTab = useCallback((k: TabKey, anchor?: string) => { setTab(k); window.scrollTo({ top: 0 }); if (anchor) scrollToWhenReady(anchor); }, []);
 
   function renderTab() {
     if (!urlReady) return <SkelTab />;
@@ -205,34 +251,39 @@ export default function Page() {
           : "이 구단의 데이터가 아직 없습니다."}</p>
       </div>
     );
-    if (tab === "overview") return ov ? <OverviewTab key={sel} ov={ov} accent={accent} /> : <SkelTab />;
+    if (tab === "overview") return !ov ? <SkelTab /> : ui === "2" ? <TeamScreen key={`${league}|${sel}`} ov={ov} accent={accent} /> : <OverviewTab key={sel} ov={ov} accent={accent} />;
     const props = { team: sel, accent };
     switch (tab) {
-      case "signals": return <SignalsTab key={sel} {...props} />;
-      case "analytics": return <AnalyticsTab key={sel} {...props} />;
-      case "squad": return <SquadTab key={sel} {...props} />;
-      case "network": return <NetworkTab key={sel} {...props} />;
-      case "schedule": return <ScheduleTab key={sel} {...props} />;
-      case "player": return <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
-      case "transfer": return <TransferTab key={sel} {...props} />;
-      case "news": return <NewsTab key={sel} {...props} />;
+      case "signals": return ui === "2" ? <InboxScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Inbox2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <SignalsTab key={sel} {...props} />;
+      case "analytics": return ui === "3" ? (ov?.team === sel ? <Analytics2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <AnalyticsTab key={sel} {...props} />;
+      case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Squad2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <SquadTab key={sel} {...props} />;
+      case "network": return ui === "3" ? (ov?.team === sel ? <Network2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <NetworkTab key={sel} {...props} />;
+      case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Schedule2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <ScheduleTab key={sel} {...props} />;
+      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={urlPlayer} onPlayer={onPick} />;
+      case "transfer": return ui === "3" ? (ov?.team === sel ? <Recruit2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <TransferTab key={sel} {...props} />;
+      case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : ui === "3" ? (ov?.team === sel ? <News2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <NewsTab key={sel} {...props} />;
       default: return null;
     }
   }
 
   const seasonLabel = ctx ? leagueSeasonLabel(league, ctx.data_season) : "";   // MLS = '2026'
   const win = ctx?.window;
+  const isV2 = ui === "2" && (home || V2_TABS.has(tab));
 
   return (
+    <V2.Provider value={isV2}>
+    <Blend.Provider value={ui === "3"}>
+    <GoTabCtx.Provider value={goTab}>
     <PeekProvider onOpenPlayer={(club, lg, p) => pickPlayer(club, lg, p)} onOpenTeam={(club, lg) => pickLeagueTeam(club, lg)}>
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : ui === "3" ? "3" : undefined} data-tab={home ? "home" : tab} style={{ ["--accent" as any]: accent }}>
+      <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
-        onSelect={(t) => { setSel(t); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }}
+        onSelect={(t) => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }}
         seasonLabel={seasonLabel} next={nextS} phase={ctx?.window?.phase} atHome={home && homeView === "league"} onHome={() => {
           setHome(true);
           setHomeView("league");                             // 사이드바 '리그 홈' = 지금 리그의 홈(전체 홈 아님)
@@ -285,20 +336,11 @@ export default function Page() {
             </div>
           </header>
 
-          {!home && <TabBar active={tab} accent={accent} onIntent={onTabIntent} badges={{ signals: tracking.nNew }} onChange={(k) => {
-            // 탭 전환을 부드럽게 — View Transitions API(크롬·엣지·사파리 18+), 미지원·움직임 줄이기 설정이면 즉시
-            type VT = { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
-            const d = document as Document & { startViewTransition?: (cb: () => void) => VT };
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (d.startViewTransition && !reduce) {
-              // 탭을 빠르게 연달아 누르면 앞 전환이 '건너뜀'으로 끝난다 — 정상 동작이라 조용히 넘긴다(콘솔 오류 방지)
-              const vt = d.startViewTransition(() => flushSync(() => setTab(k)));
-              for (const pr of [vt?.ready, vt?.finished, vt?.updateCallbackDone]) pr?.catch(() => {});
-            } else setTab(k);
-          }} />}
+          {!home && <TabBar active={tab} accent={accent} onIntent={onTabIntent} badges={{ signals: tracking.nNew }} onChange={changeTab} />}
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
+            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "합친 화면으로" : "지금 운영 화면과 비교"}</button>}
           </div>
         </div>
       </main>
@@ -310,5 +352,8 @@ export default function Page() {
     </StandingsProvider>
     </LiveProvider>
     </PeekProvider>
+    </GoTabCtx.Provider>
+    </Blend.Provider>
+    </V2.Provider>
   );
 }

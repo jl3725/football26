@@ -7,6 +7,7 @@ import { SkelCards } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 const LINE_COLOR: Record<string, string> = { GK: "#f4cf5e", DEF: "#6aa6e0", MID: "#4fc27f", ATT: "#e0707a" };
 const last = surname;
@@ -22,7 +23,7 @@ function Face({ c, size = 42, team }: { c: ChemCard; size?: number; team?: strin
     ? (e: React.MouseEvent) => { e.stopPropagation(); peek(e, { name: c.name, club: team, hint: { photo: c.photo, pos: c.pos } }); }
     : undefined;
   return c.photo
-    ? <img src={c.photo} alt="" title={c.name} onClick={onClick}
+    ? <Photo src={c.photo} alt="" title={c.name} onClick={onClick}
         style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `2px solid ${hexA(b, 0.7)}`, cursor: team ? "pointer" : undefined }} />
     : <span title={c.name} onClick={onClick}
         style={{ width: size, height: size, borderRadius: "50%", background: hexA(b, 0.18), display: "inline-block", cursor: team ? "pointer" : undefined }} />;
@@ -55,16 +56,16 @@ export default function Chemistry({ team, accent }: { team: string; accent: stri
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
         {d.duos.map((duo, i) => (
-          <div key={i} style={{ background: hexA("#ffffff", 0.03), border: `1px solid ${hexA("#ffffff", 0.08)}`, borderRadius: 12, padding: "11px 13px" }}>
+          <div className="ch-duo" key={i} style={{ background: hexA("#ffffff", 0.03), border: `1px solid ${hexA("#ffffff", 0.08)}`, borderRadius: 12, padding: "11px 13px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Face c={duo.a} team={team} />
               <span style={{ opacity: 0.4, fontSize: 14 }}>⟷</span>
               <Face c={duo.b} team={team} />
               <div style={{ marginLeft: "auto", textAlign: "right" }} title={byMin ? `함께 뛴 시간 ${duo.minutes}분 · ${CHEM_MIN_NOTE} ${duo.chem}%` : `CHEM ${duo.chem} — ${CHEM_MATCH_NOTE}`}>
                 <div className="num" style={{ fontSize: 21, fontWeight: 800, color: accent, lineHeight: 1 }}>
-                  {byMin ? <>{duo.minutes}<span style={{ fontSize: 12, opacity: 0.7 }}>′</span></> : duo.chem}
+                  {byMin ? <>{duo.minutes}<span style={{ fontSize: 12, opacity: 0.7 }}>분</span></> : duo.chem}
                 </div>
-                <div style={{ fontSize: 9, opacity: 0.5, letterSpacing: 1 }}>{byMin ? "함께 뛴 시간" : "CHEM"}</div>
+                <div className="ch-l" style={{ fontSize: 9, opacity: 0.5, letterSpacing: 1 }}>{byMin ? "함께 뛴 시간" : "CHEM"}</div>
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 600, marginTop: 8 }}>
@@ -75,7 +76,7 @@ export default function Chemistry({ team, accent }: { team: string; accent: stri
               <span>{last(duo.b.name)}</span>
             </div>
             <div style={{ height: 4, borderRadius: 2, background: hexA("#ffffff", 0.08), marginTop: 6 }}>
-              <div style={{ width: `${duo.chem}%`, height: "100%", borderRadius: 2, background: accent }} />
+              <div className="ch-bar" style={{ width: `${duo.chem}%`, height: "100%", borderRadius: 2, background: accent }} />
             </div>
           </div>
         ))}
@@ -86,7 +87,7 @@ export default function Chemistry({ team, accent }: { team: string; accent: stri
           <div style={{ fontSize: 11, opacity: 0.5, margin: "16px 0 9px" }}>삼각편대 — 셋이 함께 뛴 조합</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10 }}>
             {d.trios.map((tr, i) => (
-              <div key={i} style={{ background: hexA("#ffffff", 0.03), border: `1px solid ${hexA("#ffffff", 0.08)}`, borderRadius: 12, padding: "11px 13px", display: "flex", alignItems: "center", gap: 11 }}>
+              <div className="ch-duo" key={i} style={{ background: hexA("#ffffff", 0.03), border: `1px solid ${hexA("#ffffff", 0.08)}`, borderRadius: 12, padding: "11px 13px", display: "flex", alignItems: "center", gap: 11 }}>
                 <div style={{ display: "flex" }}>
                   {tr.players.map((p, j) => <span key={j} style={{ marginLeft: j ? -12 : 0 }}><Face c={p} size={34} team={team} /></span>)}
                 </div>

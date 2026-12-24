@@ -49,3 +49,5 @@ export function clubShort(name?: string | null, ctx: (string | null | undefined)
   }
   return base;
 }
+
+export const titleCase = (s: string) => s.split(" ").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");

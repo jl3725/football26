@@ -10,6 +10,7 @@ import { SkelPitch } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import { showNextSeason } from "@/lib/season";
 import { surname } from "@/lib/names";
+import Photo from "./v2/Photo";
 
 type Departed = { player: string; left_for: string; pos: string; photo: string };
 
@@ -68,7 +69,7 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
       {lu.bench.map((b, i) => (
         <div className="bench-chip peekable" key={i}
           onClick={(e) => peek(e, { name: b.player, club: team, hint: { photo: b.photo, ovr: b.ovr, pos: b.pos } })}>
-          {b.photo ? <img src={b.photo} alt="" /> : <span className="bench-ph" />}
+          {b.photo ? <Photo src={b.photo} alt="" /> : <span className="bench-ph" />}
           <span className="bench-name">{surname(b.player)}</span>
           <span className="bench-ovr" style={{ color: tier(b.ovr).light }} title={`OVR ${b.ovr} · ${tier(b.ovr).ko}`}>{b.ovr}</span>
         </div>
@@ -81,7 +82,7 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
       {departed.map((d, i) => (
         <div className="bench-chip peekable" key={i}
           onClick={(e) => peek(e, { name: d.player, hint: { photo: d.photo, pos: d.pos } })}>
-          {d.photo ? <img src={d.photo} alt="" /> : <span className="bench-ph" />}
+          {d.photo ? <Photo src={d.photo} alt="" /> : <span className="bench-ph" />}
           <span className="bench-name">{surname(d.player)}</span>
           <span className="bench-to">→ {d.left_for}</span>
         </div>
@@ -138,7 +139,7 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
           </div>
         )}
         {!sameXI && !emptyComp && <div>
-          <div className="proj-toggle" style={{ marginBottom: 10, visibility: "hidden" }}>
+          <div className="proj-toggle proj-sp" style={{ marginBottom: 10, visibility: "hidden" }}>
             <button>_</button>
           </div>
           {lu?.recent
@@ -156,7 +157,7 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
             {pj.diagnosis.map((d, i) => (
               <div className={`effect-row ${d.kind} peekable`} key={i}
                 onClick={(e) => peek(e, { name: d.player, club: d.kind === "loss" ? undefined : team, hint: { photo: d.photo } })}>
-                {d.photo ? <img src={d.photo} alt="" /> : <span className="effect-ph" />}
+                {d.photo ? <Photo src={d.photo} alt="" /> : <span className="effect-ph" />}
                 <div className="effect-body">
                   <div className="effect-top">
                     <span className="effect-ar">{d.kind === "loss" ? "▼" : "▲"}</span>

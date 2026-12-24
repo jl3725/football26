@@ -14,6 +14,7 @@ import NetLinks from "./NetLinks";
 import NetTies from "./NetTies";
 import NetManager from "./NetManager";
 import NetRumors from "./NetRumors";
+import Photo from "./v2/Photo";
 
 // NETWORK 탭 — 팀 지식그래프(/api/network). 선수·클럽·국가·이적·출전 관계를 다섯 렌즈로 보고,
 // 맨 위 GRAPH INSIGHTS 는 그래프 경로를 근거로 붙인 자동 요약(카드를 누르면 그 렌즈로).
@@ -50,7 +51,7 @@ function InsightTile({ i, d, on, onPick }: { i: NetInsight; d: NetworkData; on: 
           <span className="nt-vis">
             {fl && <img className="nt-flag" src={fl} alt="" />}
             {who.map((n) => (photo(n)
-              ? <img key={n} className="nt-face" src={photo(n)} alt="" title={n} />
+              ? <Photo key={n} className="nt-face" src={photo(n)} alt="" title={n} />
               : <span key={n} className="nt-face nt-ini" title={n}>{initials(n)}</span>))}
             {lg && <img className="nt-logo" src={lg} alt="" title={i.club} />}
           </span>

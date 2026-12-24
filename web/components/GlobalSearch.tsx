@@ -4,6 +4,7 @@ import { getDatabase, getNamesKo, foldName, fmtEur, type DbPlayer } from "@/lib/
 import { hexA, tier } from "@/lib/ui";
 import Icon from "./Icon";
 import { LEAGUE_LIST } from "@/lib/leagues";
+import Photo from "./v2/Photo";
 
 type Club = { club: string; league: string; logo: string };
 type Item = { kind: "club"; c: Club } | { kind: "player"; p: DbPlayer };
@@ -48,7 +49,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "/") { e.preventDefault(); setOpen(true); }
+      const at = e.target as HTMLElement | null, typing = !!at?.closest?.("input, textarea, select, [contenteditable=true]");
+      if (e.key === "/" && (e.metaKey || e.ctrlKey || !typing)) { e.preventDefault(); setOpen(true); }
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", h);
@@ -101,14 +103,14 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
     const t = tier(p.ovr);
     const on = i === active;
     return (
-      <button key={`p-${p.player}-${p.squad}`} ref={(el) => { rowRefs.current[i] = el; }}
+      <button className={on ? "gs-row on" : "gs-row"} key={`p-${p.player}-${p.squad}`} ref={(el) => { rowRefs.current[i] = el; }}
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "player", p })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",
           cursor: "pointer", borderRadius: 11, textAlign: "left",
           boxShadow: on ? `inset 3px 0 0 ${accent}` : "none", transition: "background .1s" }}>
         {p.photo
-          ? <img src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${on ? hexA(accent, 0.6) : hexA("#fff", 0.12)}` }} />
+          ? <Photo src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${on ? hexA(accent, 0.6) : hexA("#fff", 0.12)}` }} />
           : <span style={{ width: 38, height: 38, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden" }}>
@@ -119,8 +121,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
             {p.squad} · {p.pos}{p.age ? ` · ${p.age}세` : ""}{p.nationality ? ` · ${p.nationality}` : ""} · {fmtEur(p.value_eur)}
           </div>
         </div>
-        {p.role && <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
-        <span title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: 15, fontWeight: 800, color: t.light,
+        {p.role && <span className="gs-role" style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
+        <span className="gs-ovr" title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: 15, fontWeight: 800, color: t.light,
           padding: "4px 7px", borderRadius: 8, background: hexA(t.deep, 0.3), border: `1px solid ${hexA(t.light, 0.4)}` }}>{p.ovr}</span>
       </button>
     );
@@ -128,7 +130,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
   const ClubRow = (c: Club, i: number) => {
     const on = i === active;
     return (
-      <button key={`c-${c.club}`} ref={(el) => { rowRefs.current[i] = el; }}
+      <button className={on ? "gs-row on" : "gs-row"} key={`c-${c.club}`} ref={(el) => { rowRefs.current[i] = el; }}
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "club", c })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",

@@ -2182,6 +2182,9 @@ h1, .hub-hero-t, .pd-name, .tb-team h1 { letter-spacing: -0.02em; }
 
 /* 탭 전환(View Transitions API — 지원 브라우저만, 미지원은 그대로) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+::view-transition-group(hero-face) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); z-index: 9; }
+::view-transition-old(hero-face), ::view-transition-new(hero-face) { height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; }
+::view-transition-new(.cut) { clip-path: inset(0 0 12.3% 0); }   /* 포스터 아래로 잘린 만큼 — 옮겨 가는 동안 유니폼이 본문을 덮지 않게 */
 
 @media (prefers-reduced-motion: reduce) {
   .content .card, .content .hub-deals > * { animation: none !important; }
@@ -2547,6 +2550,7 @@ body {
 .dl5-route { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .dl5-route svg { color: var(--muted-2); flex-shrink: 0; }
 .dl5-route img { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; }
+.dl5-to { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .dl5-route em { font-style: normal; color: var(--txt); overflow: hidden; text-overflow: ellipsis; }
 .dl5-pos { font: 600 12.5px/1 var(--font-num); letter-spacing: 0.08em; color: var(--muted-2); text-transform: uppercase; flex-shrink: 0; }
 .dl5-fee { font: 700 20px/1 var(--font-num); min-width: 70px; text-align: right; flex-shrink: 0; }
@@ -4308,7 +4312,7 @@ LIGA’처럼 글자가 접히던 것) — 넘치면 가로로 넘긴다 */
 /* ── IN THE NEWS (선수 상세) ── */
 .pd-news { margin-top: 16px; }
 .pd-news ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-.pd-news li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pd-news li { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
 .pd-news a { color: var(--txt); text-decoration: none; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .pd-news a:hover { text-decoration: underline; }
 .pd-news li span { font-size: 11px; color: var(--muted); }
@@ -5267,3 +5271,7 @@ button.ws-kpi:hover b { color: var(--positive); }
 @media (max-width: 900px) { .wcd-col.wide { grid-column: span 1; } }
 @media (max-width: 520px) { .wcd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .wcd-col.wide { grid-column: 1 / -1; } }
 .wcd-block { margin-left: 6px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--danger); }
+
+/* 저장된 기록 알림(components/Pwa.tsx) — 서버가 늦거나 끊겼을 때만 */
+.pwa-note { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); margin: 0; padding: 0 16px; min-height: 40px; border-radius: 3px; background: #eef1eb; color: #121512; font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: 0 6px 24px rgb(0 0 0 / .4); }
+.pwa-note button { min-height: 40px; padding: 0; background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

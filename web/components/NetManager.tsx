@@ -1,14 +1,16 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { NetSpell, NetworkData } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
+import Photo, { Blend, V2 } from "./v2/Photo";
+import { useNarrow } from "./TeamSeason";
 
 // MANAGER — 감독 커리어(위키 인포박스: 감독·선수 경력) 타임라인 + 같은 클럽을 거친 현직 감독 네트워크 + 전 팀에서 함께 온 선수.
 export default function NetManager({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), narrow = useNarrow(), v2 = useContext(V2), blend = useContext(Blend);
   const m = d.manager;
   const [sel, setSel] = useState<string | null>(m.network?.[0]?.manager ?? null);
   const now = new Date().getFullYear();
@@ -52,7 +54,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
             fillOpacity={cur ? 1 : s.role || s.loan ? 0.35 : 0.65} stroke={cur ? "#fff" : "none"} strokeWidth={1} />
           {s.logo && <image href={s.logo} x={X(a) + 3} y={y + h / 2 - 7} width={14} height={14} />}
           <text x={X(a) + (s.logo ? 20 : 4)} y={y + h / 2} dy="0.35em" fontSize="9.5" fill={cur ? "#0a0d12" : "#e8edf3"} fontWeight={cur ? 800 : 600}
-            style={{ pointerEvents: "none" }}>{X(b) - X(a) > 70 ? s.club : ""}</text>
+            style={{ pointerEvents: "none" }}>{X(b) - X(a) > (blend ? s.club.length * 5.5 + 26 : 70) ? s.club : ""}</text>
         </g>
       );
     });
@@ -61,23 +63,23 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
   for (let y = Math.ceil(y0 / 5) * 5; y <= y1; y += 5) ticks.push(y);
 
   const net = (m.network ?? []).slice(0, 12);
-  const short = (n: string) => (n.length <= 14 ? n : lastName(n));
+  const short = (n: string) => (n.length <= 14 && !narrow ? n : lastName(n));
   const shared = [...new Set(net.flatMap((n) => n.shared.map((s) => s.club)))].slice(0, 10);
-  const RW = 700, RH = 420, cx = RW / 2, cy = RH / 2;
+  const RW = narrow ? 374 : 700, RH = narrow ? 620 : 420, cx = RW / 2, cy = RH / 2;
   const cpos = Object.fromEntries(shared.map((c, i) => {
     const a = -Math.PI / 2 + (2 * Math.PI * i) / shared.length;
-    return [c, { x: cx + 150 * Math.cos(a), y: cy + 105 * Math.sin(a) }];
+    return [c, { x: cx + (narrow ? 84 : 150) * Math.cos(a), y: cy + (narrow ? 140 : 105) * Math.sin(a) }];
   }));
   const mpos = net.map((n, i) => {
     const a = -Math.PI / 2 + (2 * Math.PI * (i + 0.5)) / net.length;
-    return { n, x: cx + 300 * Math.cos(a), y: cy + 185 * Math.sin(a) };
+    return { n, x: cx + (narrow ? 145 : 300) * Math.cos(a), y: cy + (narrow ? 268 : 185) * Math.sin(a) };
   });
   const cur = net.find((n) => n.manager === sel);
 
   return (
     <div className="net-mgr">
       <div className="net-mgr-head">
-        {m.photo ? <img src={m.photo} alt="" /> : <span className="net-cap-ph" />}
+        {m.photo ? <Photo src={m.photo} alt="" /> : <span className="net-cap-ph" />}
         <div>
           <em>MANAGER · 감독</em>
           <b>{m.name}</b>
@@ -99,16 +101,22 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
           <p className="muted">출처 위키백과 인포박스</p>
         </Info>
       </h4>
-      <div className="net-scroll">
-        <svg viewBox={`0 0 ${W} ${H}`} className="net-svg" style={{ minWidth: 640 }} role="img" aria-label={`${m.name} 감독·선수 경력 타임라인`}>
-          {ticks.map((t) => <g key={t}><line x1={X(t)} y1={18} x2={X(t)} y2={H - 18} stroke={hexA("#ffffff", 0.06)} />
-            <text x={X(t)} y={H - 4} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.45)}>{t}</text></g>)}
-          <text x={8} y={TOP + MH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">MANAGER</text>
-          <text x={8} y={pBase + PH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">PLAYER</text>
-          {lane(mRows, TOP, "#5b8def", MH)}
-          {lane(pRows, pBase, "#7f8a9c", PH)}
-        </svg>
-      </div>
+      {narrow ? (                                             // 폰 — 옆으로 미는 그림 대신 최근 순 목록
+        <div className="net-career">{([["MANAGER", "감독", m.managed], ["PLAYER", "선수", m.played]] as const).map(([en, ko, list]) => list?.some((s) => s.start) && (
+          <div key={en}><h5>{en} <span>{ko}</span></h5>{list.filter((s) => s.start).sort((p, q) => (q.start as number) - (p.start as number)).map((s, i) => (
+            <p key={i}><span>{s.start}{s.end === s.start ? "" : `–${s.end ?? ""}`}</span>{s.logo ? <img src={s.logo} alt="" /> : <i />}<b>{s.club}</b><em>{s.loan ? "임대" : s.role ?? ""}</em></p>))}</div>))}</div>
+      ) : (
+        <div className="net-scroll">
+          <svg viewBox={`0 0 ${W} ${H}`} className="net-svg" style={{ minWidth: 640 }} role="img" aria-label={`${m.name} 감독·선수 경력 타임라인`}>
+            {ticks.map((t) => <g key={t}><line x1={X(t)} y1={18} x2={X(t)} y2={H - 18} stroke={hexA("#ffffff", 0.06)} />
+              <text x={X(t)} y={H - 4} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.45)}>{t}</text></g>)}
+            <text x={8} y={TOP + MH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">MANAGER</text>
+            <text x={8} y={pBase + PH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">PLAYER</text>
+            {lane(mRows, TOP, v2 ? "#8b948c" : "#5b8def", MH)}
+            {lane(pRows, pBase, v2 ? "#59625b" : "#7f8a9c", PH)}
+          </svg>
+        </div>
+      )}
 
       {net.length > 0 && (
         <>
@@ -131,14 +139,14 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
             <SvgAvatar x={cx} y={cy} r={30} photo={m.photo} name={m.name || ""} ring={accent} ringW={3} />
             {shared.map((c) => (
               <SvgAvatar key={c} x={cpos[c].x} y={cpos[c].y} r={15} photo={logoOf[c]} fit="logo" name={c} ring={hexA("#ffffff", 0.25)} ringW={1.2}>
-                <text y={26} textAnchor="middle" fontSize="9" fill={hexA("#ffffff", 0.75)} stroke="#0c1016" strokeWidth={3} paintOrder="stroke"
-                  style={{ pointerEvents: "none" }}>{c.length > 14 ? c.slice(0, 13) + "…" : c}</text>
+                <text y={26} textAnchor="middle" fontSize={narrow ? 11.6 : 9} fill={hexA("#ffffff", 0.75)} stroke="#0c1016" strokeWidth={3} paintOrder="stroke"
+                  style={{ pointerEvents: "none" }}>{blend && narrow && c.length > 11 && c.includes(" ") ? c.split(/ (?=\S+$)/).map((t, i) => <tspan key={i} x={0} dy={i ? 13 : 0}>{t}</tspan>) : c.length > (blend ? 24 : 14) ? c.slice(0, 13) + "…" : c}</text>
               </SvgAvatar>
             ))}
             {mpos.map(({ n, x, y }) => (
-              <SvgAvatar key={n.manager} x={x} y={y} r={sel === n.manager ? 20 : 16} photo={n.photo} fit="cover" name={`${n.manager} · ${n.team}`}
+              <SvgAvatar key={n.manager} x={x} y={y} r={sel === n.manager ? 20 : 16} mono photo={n.photo} name={`${n.manager} · ${n.team}`}
                 ring={sel === n.manager ? "#f6c945" : hexA("#ffffff", 0.3)} ringW={sel === n.manager ? 3 : 1.5} onClick={() => setSel(n.manager)}>
-                <text y={(sel === n.manager ? 20 : 16) + 11} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.82)} stroke="#0c1016"
+                <text y={(sel === n.manager ? 20 : 16) + 11} textAnchor="middle" fontSize={narrow ? 11.6 : 9.5} fill={hexA("#ffffff", 0.82)} stroke="#0c1016"
                   strokeWidth={3} paintOrder="stroke" style={{ pointerEvents: "none" }}>{short(n.manager)}</text>
               </SvgAvatar>
             ))}
@@ -148,7 +156,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
           </div>
           {cur && (
             <div className="net-link-sel">
-              <div className="net-nat-head">{cur.photo && <img src={cur.photo} alt="" />}<b>{cur.manager}</b>
+              <div className="net-nat-head">{cur.photo && <Photo src={cur.photo} alt="" />}<b>{cur.manager}</b>
                 <em>{cur.team} · {cur.league}</em>{cur.logo && <img src={cur.logo} alt="" style={{ borderRadius: 0, objectFit: "contain" }} />}</div>
               <div className="net-chips">
                 {cur.shared.map((s) => <i key={s.club}>{s.club} — {lastName(m.name || "")} {s.mine === "managed" ? "감독" : "선수"} · {lastName(cur.manager)} {s.theirs === "managed" ? "감독" : "선수"}</i>)}
@@ -166,7 +174,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
               const p = d.players.find((x) => x.name === n);
               return (
                 <button key={n} className="net-arr-row hoverable" onClick={(e) => peek(e, { name: n, club: d.team, hint: { photo: p?.photo } })}>
-                  {p?.photo ? <img src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
+                  {p?.photo ? <Photo src={p.photo} alt="" /> : <span className="net-cap-ph sm" />}
                   <span><b>{n}</b><em>← {p?.prev_squad}</em></span>
                 </button>
               );

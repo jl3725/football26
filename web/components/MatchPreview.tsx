@@ -14,6 +14,7 @@ import { usePeek, useOpenTeam } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
 import { ReviewSections } from "./MatchReview";
 import Info from "./Info";
+import Photo from "./v2/Photo";
 
 // 매치 서랍 — 경기 카드를 누르면 열린다. 두 팀 Overview(전력·폼·핵심 선수·결장)를 불러
 // 규칙으로 '관전 포인트'를 만든다(유료 AI 없음). 데이터는 매일 자동 갱신분 그대로.
@@ -248,7 +249,7 @@ function Drawer({ m: m0, onClose }: { m: Fixture; onClose: () => void }) {
                     {ov === undefined ? <Skel h={120} r={12} /> : !ov ? <p className="pv-empty">데이터 없음</p> : ov.stars.slice(0, 3).map((p) => (
                       <button className={`pv-star fut ${futTier(p.ovr)}`} key={p.player}
                         onClick={(e) => peek(e, { name: p.player, club: side.team, league: side.league ?? undefined })}>
-                        {p.photo ? <img src={p.photo} alt="" /> : <span className="pv-ph" />}
+                        {p.photo ? <Photo src={p.photo} alt="" /> : <span className="pv-ph" />}
                         <span className="pv-star-t"><b>{p.player}</b>
                           <em>{p.pos}</em><FormPair season={p.form} recent={p.form_recent} n={p.recent_n} sm /></span>
                         <span className="pv-star-o" title={`OVR ${p.ovr} · ${ovrMeaning(p.ovr).label}`}>{p.ovr}</span>

@@ -1,0 +1,29 @@
+/* 골 장면 — 다시보기 무대 위에 덮는 근접 카메라 */
+.scene { container-type: inline-size; position: absolute; inset: 0; z-index: 991; overflow: hidden; background: #05080a; animation: in .45s ease-out; }
+@keyframes in { from { opacity: 0; transform: scale(1.12); } }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.man { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; transform-origin: 50% 100%; visibility: hidden; will-change: transform; }
+.man b { display: flex; align-items: baseline; gap: 5px; padding: 3px 7px; border-radius: 6px; background: rgb(6 9 13 / .84); color: #fff; font: 700 14px/1.1 var(--font-display); white-space: nowrap; }
+.man b small { font: 600 11px/1 var(--font-ui); color: #aeb8c4; }
+.man[data-role="s"] { z-index: 3; } .man[data-role="s"] b { background: #ffe27a; color: #14110a; } .man[data-role="a"] { z-index: 2; } .man[data-role="k"] { z-index: 1; } .man[data-role="k"] b { order: -1; font-size: 12.5px; color: #c8d2dd; }
+.chain { position: absolute; left: 50%; top: 18px; z-index: 5; display: flex; align-items: center; margin: 0; padding: 0; list-style: none; transform: translateX(-50%); white-space: nowrap; }
+.chain li { position: relative; display: grid; place-items: center; height: 34px; padding: 0 14px 0 24px; background: rgb(7 11 16 / .88); color: #fff; font: 700 14px/1 var(--font-ui); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); margin-left: -6px; }
+.chain li:first-child { padding-left: 14px; margin-left: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
+.scene[data-goal] .chain li { background: #ffe27a; color: #14110a; }
+.key { position: absolute; right: 16px; top: 24px; z-index: 5; display: flex; align-items: center; gap: 6px; margin: 0; font: 600 12px/1 var(--font-ui); color: #e4eaf0; text-shadow: 0 1px 3px #000; }
+.key i { width: 20px; border-top: 3px solid #fff; } .key i[data-est] { margin-left: 6px; border-top-style: dotted; }
+.still { display: block; width: 100%; aspect-ratio: 300 / 168; }
+
+.reel .stage + ul { margin-top: 14px; } .stage { position: relative; aspect-ratio: 1000 / 530; margin-top: 14px; overflow: hidden; border-radius: 14px; background: #05080a; }
+.goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.goals button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / .12); border-radius: 12px; background: #0b1016; color: #fff; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.goals button:hover { transform: translateY(-2px); border-color: rgb(255 255 255 / .45); } .goals button[aria-pressed="true"] { border-color: #ffe27a; box-shadow: 0 0 0 1px #ffe27a; }
+.goals button > time { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 6px; background: rgb(6 9 13 / .86); font: 800 15px/1 var(--font-num); } .goals button > svg { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: rgb(255 255 255 / .94); color: #0b1016; }
+.goals p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 12px 11px; border-top: 3px solid var(--c); } .goals p > span:last-child { display: grid; gap: 4px; min-width: 0; } .goals b { font: 700 17px/1 var(--font-display); } .goals small { font: 500 12px/1.25 var(--font-ui); color: #aab4c1; }
+@media (max-width: 640px) {
+  .stage { aspect-ratio: 4 / 5; }
+  .goals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .goals p { gap: 8px; padding: 8px 9px 10px; } .goals b { font-size: 15px; } .goals small { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .scene { animation: none; } }
+/* 폭 기준은 화면이 아니라 무대 — 홈의 리뷰 서랍도 좁다 */
+@container (max-width: 620px) { .chain { left: 0; right: 0; top: 54px; justify-content: center; transform: none; } .chain li { height: 28px; padding: 0 10px 0 17px; font-size: 12px; } .chain li:first-child { padding-left: 10px; } .key { right: 12px; top: 18px; font-size: 11px; } }

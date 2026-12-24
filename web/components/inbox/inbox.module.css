@@ -1,0 +1,54 @@
+/* 인박스 v2 — 바탕 부품은 player.module.css */
+.first.first { padding-top: 4px; border-top: 0; }
+.crest { display: grid; place-items: center; flex: none; }
+.top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; border-block: 1px solid var(--rule); }
+.top li { padding: 24px 28px; border-left: 1px solid var(--rule); }
+.top li:first-child { padding-left: 0; border-left: 0; }
+.top button { display: flex; align-items: center; gap: 20px; width: 100%; }
+.top b { display: block; margin: 5px 0; font-size: var(--t5); font-weight: 700; line-height: 1.2; word-break: keep-all; }
+.top small { display: block; font-size: var(--t2); line-height: 1.45; color: var(--ink2); word-break: keep-all; }
+.top small:first-child, .day b, .club b { position: relative; }
+.top [data-tone] small:first-child { padding-left: 14px; font-weight: 600; color: var(--ink); }
+.top [data-tone] small:first-child::before { content: ""; position: absolute; left: 0; top: .42em; width: 7px; height: 7px; border-radius: var(--r2); background: var(--dot, var(--ink3)); }
+:is(.top, .day, .club, .groups) [data-tone="good"] { --dot: var(--good); }
+:is(.top, .day, .club, .groups) [data-tone="bad"] { --dot: var(--weak); }
+.top button:hover b, .day button:hover b, .club button:not(:disabled):hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; margin-top: 44px; align-items: start; }
+.cats { flex-wrap: wrap; margin: 14px 0 6px; }
+.read { margin-left: auto !important; font-size: var(--t2) !important; text-decoration: underline !important; text-underline-offset: 4px; }
+.day { display: grid; grid-template-columns: 58px minmax(0, 1fr); border-top: 1px solid var(--rule); }
+.day:first-of-type { border-top: 0; }
+.day > time { padding-top: 24px; font: 700 var(--t4)/1 var(--font-num); color: var(--ink2); }
+.day li + li { border-top: 1px solid var(--rule); }
+.day button { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; width: 100%; min-height: 70px; padding: 8px 0; }
+.day b { display: block; font-size: var(--t3); font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.day b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 2px; border-radius: var(--r2); background: var(--dot, var(--ink3)); }
+.day small, .club small { display: block; margin-top: 2px; font-size: var(--t2); line-height: 1.45; color: var(--ink2); word-break: keep-all; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; padding: 18px 0; }
+.groups > :first-child { grid-column: 1 / -1; }
+.groups small { display: inline !important; margin-left: 4px !important; font-weight: 500; }
+.groups p { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; }
+.groups button { display: flex !important; flex-direction: column; align-items: center; gap: 7px !important; width: 62px !important; min-height: 0 !important; padding: 0 !important; }
+.groups button span:last-child { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t2); }
+.groups button:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.day em { font: 700 var(--t1)/1 var(--font-num); letter-spacing: .04em; color: var(--ink); }
+.moreBtn { min-height: 44px; font-size: var(--t2) !important; font-weight: 600 !important; text-decoration: underline !important; text-underline-offset: 4px; }
+
+.club { margin-top: 20px; }
+.club h4 { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; font: 700 var(--t4)/1 var(--font-display); }
+.club li { border-top: 1px solid var(--rule); }
+.club button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px 0; }
+.club b { font-size: var(--t3); font-weight: 700; }
+.club time { font: 500 var(--t2)/1 var(--font-num); color: var(--ink3); }
+
+@media (max-width: 1180px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .top li { padding: 16px 0; border-left: 0; }
+  .top li + li { border-top: 1px solid var(--rule); }
+  .top b { font-size: var(--t4); }
+  .day { grid-template-columns: 46px minmax(0, 1fr); }
+  .day > time { font-size: var(--t3); }
+  .day button { gap: 12px; }
+}

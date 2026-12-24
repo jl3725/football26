@@ -11,7 +11,8 @@ import Info from "./Info";
 const COMP_KO: Record<string, string> = { quality: "실력", minutes: "출전", armband: "완장", play: "볼 관여", hub: "연결",
   form: "폼", tenure: "근속", experience: "경험", international: "대표팀" };
 
-export default function PlayerInfluence({ team, player, accent }: { team: string; player: string; accent: string }) {
+/** 팀 영향력 표에서 이 선수 줄 — d: null = 받는 중. */
+export function useInfluence(team: string, player: string) {
   const [d, setD] = useState<InfluenceData | null>(null);
   const league = activeLeague();          // 선수 화면(getPlayerDetail)과 같은 리그
   useEffect(() => {
@@ -25,11 +26,15 @@ export default function PlayerInfluence({ team, player, accent }: { team: string
     load(2);
     return () => { a = false; if (timer) clearTimeout(timer); };
   }, [team, league]);
-  if (d === null) return <div className="pd-inf"><Skel w="60%" h={14} /><Skel w="100%" h={30} style={{ marginTop: 8 }} /></div>;
-  const ps = d.players ?? {};
+  const ps = d?.players ?? {};
   const key = ps[player] ? player : Object.keys(ps).find((k) => foldName(k) === foldName(player));
-  const p = key ? ps[key] : undefined;
-  if (!d.available || !p || !d.n) return null;
+  return { d, p: d?.available && d.n && key ? ps[key] : undefined };
+}
+
+export default function PlayerInfluence({ team, player, accent }: { team: string; player: string; accent: string }) {
+  const { d, p } = useInfluence(team, player);
+  if (d === null) return <div className="pd-inf"><Skel w="60%" h={14} /><Skel w="100%" h={30} style={{ marginTop: 8 }} /></div>;
+  if (!p || !d.n) return null;
   const mean = influenceMeaning(p.rank, d.n);
   const why = p.why.filter((x) => x !== p.role_ko);     // 완장 칩(C · 주장)과 겹치는 근거는 빼고
   const w = Object.entries(d.weights ?? {}).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${COMP_KO[k] ?? k} ${v}`).join(" · ");

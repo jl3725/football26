@@ -758,7 +758,9 @@ def ovr_parts_of_row(row) -> dict:
         prev_gk_save_pct=row.get("prev_gk_save_pct"), prev_gk_cs_pct=row.get("prev_gk_cs_pct"),
         prev_value=row.get("prev_market_value_eur"), moved=_moved(row),
         hist_ss_rating=row.get("hist_ss_rating"), hist_minutes=row.get("hist_minutes"),
-        hist_league_level=_prev_level(row, "hist_league"), **_x_args(row), _parts=parts)
+        hist_league_level=_prev_level(row, "hist_league"),
+        # 팀 성적 — ovr_of_row 와 같은 입력. 구성에만 TEAM FORM 이 빠져 합계가 실제 OVR 과 달랐다(브루노 90.0 ↔ 89, 쿠냐 86.1 ↔ 84)
+        team_resid=row.get("_team_resid"), team_games=row.get("_team_games"), **_x_args(row), _parts=parts)
     return {"ovr": ovr, "parts": [part(k, v) for k, v in parts] + position_parts(row)}
 
 

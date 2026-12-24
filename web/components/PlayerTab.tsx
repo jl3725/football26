@@ -3,7 +3,7 @@ import OvrBreakdown from "./OvrBreakdown";
 import ScoutTake from "./ScoutTake";
 import JustPlayedStrip from "./JustPlayed";
 import FormPair, { RecentStrip } from "./FormPair";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData } from "@/lib/api";
 import { tier, hexA, roleClass, futTier } from "@/lib/ui";
 import { lgEn } from "@/lib/match";
@@ -22,6 +22,8 @@ import PlayerNews from "./PlayerNews";
 import PlayerInfluence from "./PlayerInfluence";
 import ScoutReport from "./ScoutReport";
 import Info from "./Info";
+import Player2 from "./blend/Player2";
+import Photo, { Blend } from "./v2/Photo";
 
 // 실제 기록 값 — 라벨에 '%' 가 있으면 비율(0~100), 그 외(/90·xA)는 90분당.
 // 계약 남은 기간 — ' (1년 8개월 남음)'
@@ -110,6 +112,7 @@ function PosChips({ d }: { d: PlayerDetail }) {
 }
 
 function Detail({ team, player, accent, heatmap }: { team: string; player: string; accent: string; heatmap: HeatmapData | null }) {
+  const blend = useContext(Blend);
   const [d, setD] = useState<PlayerDetail | null>(null);
   const [sim, setSim] = useState<SimilarResult[]>([]);
   const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 8개 리그 | 같은 리그
@@ -132,6 +135,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
     getSimilar(player, undefined, simScope).then((x) => a && setSim(x.results)).catch(() => {});
     return () => { a = false; };
   }, [player, simScope]);
+  if (!d && blend) return <div className="p2 skel-stack" aria-busy="true"><Skel h={446} r={20} /><Skel w="80%" h={42} r={21} /><Skel h={150} r={14} /><Skel h={560} r={16} /></div>;
   if (!d) return (
     <div className="card">
       <div className="skel-row" style={{ padding: 8 }}>
@@ -146,8 +150,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   // 백분위 지표를 보여 줄 만큼 뛰었나(2분 뛴 선수 레이더 0 문제) — 서버 판정(template.enough: 전 대회 + 안정화로 섞은 지난 시즌 분)
   const sampleMin = d.template?.eff_minutes ?? d.minutes;
   const enough = d.template?.enough ?? sampleMin >= (d.is_gk ? 300 : 450);
-  return (
-    <div className="card pd-card">
+  const head = <>
       <div className="pd-head" style={{ background: `linear-gradient(120deg, ${hexA(d.color, 0.28)}, transparent)` }}>
         {d.photo ? <img className="pd-photo" src={d.photo} alt="" /> : <span className="pd-photo ph" />}
         <div className="pd-id" style={{ flex: 1 }}>
@@ -175,7 +178,11 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
         </div>
         <PdFacts d={d} />
       </div>
+  </>;
+  const trend = <>
       <TrendLine t={d.trend} ovr={d.ovr} />
+  </>;
+  const spark = <>
       {d.ovr_history && d.ovr_history.length >= 2 && (() => {      // OVR 추이 — 시즌 기록(바뀐 날만)을 계단선으로
         const hs = d.ovr_history, vals = hs.map((x) => x.ovr);
         const mn = Math.min(...vals), mx = Math.max(...vals), rng = Math.max(2, mx - mn);
@@ -200,8 +207,14 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           </div>
         );
       })()}
+  </>;
+  const just = <>
       <JustPlayedStrip d={d} />
+  </>;
+  const take = <>
       <ScoutTake t={d.scout_take} />
+  </>;
+  const form = <>
       {(d.form != null || d.recent) && (
         <div className="pd-form">
           <div className="pd-form-h"><b>FORM</b><span>시즌 vs 최근 5경기</span>
@@ -220,7 +233,11 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           )}
         </div>
       )}
+  </>;
+  const ovr = <>
       <OvrBreakdown ovr={d.ovr} parts={d.ovr_parts} ratings={d.ratings} />
+  </>;
+  const badges = <>
       {d.badges.length > 0 && (
         <div className="pd-badges">
           {d.badges.map((b, i) => (
@@ -230,6 +247,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           ))}
         </div>
       )}
+  </>;
+  const usage = <>
       {d.comp_usage && (
         <div className="pd-comp">
           <div className="pd-comp-head">
@@ -263,7 +282,11 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           )}
         </div>
       )}
+  </>;
+  const influence = <>
       <PlayerInfluence team={d.team || team} player={d.player} accent={accent} />
+  </>;
+  const value = <>
       {d.value_history && d.value_history.length >= 2 && new Set(d.value_history.map((x) => x.value_eur)).size > 1 && (() => {   // 값이 하나뿐이면 평평한 줄만 남는다
         const vs = d.value_history, vals = vs.map((x) => x.value_eur);
         const mn = Math.min(...vals), mx = Math.max(...vals), rng = mx - mn || 1;
@@ -284,6 +307,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           </div>
         );
       })()}
+  </>;
+  const tabs = <>
       {(d.template?.tabs?.length ?? 0) > 1 && (
         <div className="pd-tpl-tabs">
           <span className="pd-tpl-tabs-h">POSITION <small>포지션별 레이더</small></span>
@@ -292,6 +317,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
               onClick={() => setTplFor({ p: player, t: tb.key })}>{tb.roles.join("·")} <b>{tb.ovr}</b></button>))}</span>
         </div>
       )}
+  </>;
+  const tplHead = <>
       {d.template ? (
         <div className="pd-tpl">
           <span className="pd-tpl-k">{d.template.en}</span>
@@ -324,6 +351,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           <Info label="백분위 기준"><p>리그 경기 기준 · 컵·유럽 제외</p></Info>
         </div>
       )}
+  </>;
+  const visual = <>
       {/* 요약 그림 두 장을 나란히(레이더 = 능력 모양, 히트맵 = 뛰는 자리) — 예전엔 각각 한 줄을 다 차지해 양옆이 비었다 */}
       {(enough || (hm && heatmap)) && (
         <div className="pd-visual">
@@ -341,6 +370,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           )}
         </div>
       )}
+  </>;
+  const sample = <>
       {!enough && (
         <div className="pd-sample">표본 부족 · {d.is_gk ? 300 : 450}′ 이상부터 표시
           <Info label="표본 기준">
@@ -349,6 +380,8 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           </Info>
         </div>
       )}
+  </>;
+  const cats = <>
       {enough && <div className="pd-body">
         <div className="pd-cats">
           {d.categories.map((c, i) => {
@@ -371,9 +404,11 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           })}
         </div>
       </div>}
+  </>;
+  const similar = <>
       {(sim.length > 0 || simScope === "league") && (
         <div className="pd-similar">
-          <div className="pd-sim-title" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><span>스타일 유사 선수
+          <div className="pd-sim-title pd-sim-h" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{blend && <b className="sh-t">SIMILAR</b>}<span>스타일 유사 선수
               <Info label="유사도 기준">
                 <p><b>% = 유사도</b> — 플레이 스타일 + 기록, 100 = 판박이</p>
                 <p className="muted">기록은 리그 수준 보정</p>
@@ -399,13 +434,20 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           </div>
         </div>
       )}
+  </>;
+  const news = <>
       <PlayerNews player={player} club={team} />
+  </>;
+  if (blend) return <Player2 d={d} team={team} accent={accent} parts={{ chips: <PosChips d={d} />, just, form, badges, usage, influence, tabs, tpl: tplHead, visual, sample, cats, news, similar: sim.length > 0 || simScope === "league" ? similar : null }} />;
+  return (
+    <div className="card pd-card">
+      {head}{trend}{spark}{just}{take}{form}{ovr}{badges}{usage}{influence}{value}{tabs}{tplHead}{visual}{sample}{cats}{similar}{news}
     </div>
   );
 }
 
 export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
-  team: string; accent: string; initialPlayer?: string; onPlayer?: (p: string) => void;   // 고른 선수 → 주소(공유 링크)
+  team: string; accent: string; initialPlayer?: string; onPlayer?: (p: string, auto: boolean) => void;   // 고른 선수 → 주소(공유 링크). auto = 화면이 스스로 고른 첫 선수
 }) {
   const [data, setData] = useState<Players | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -430,17 +472,17 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
   useEffect(() => {
     let a = true;
     setData(null); setSel(null); setCmp(null); setCmpExt(null);
-    getPlayers(team).then((d) => {
-      if (!a) return;
-      setData(d);
-      // 딥링크(전역 검색)로 지정된 선수가 스쿼드에 있으면 그걸 선택, 없으면 첫 선수
-      // 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
-      const hit = initialPlayer && d.players.find((p) => foldName(p.player) === foldName(initialPlayer));
-      setSel((hit ? hit.player : d.players[0]?.player) ?? null);
-    }).catch(() => {});
+    getPlayers(team).then((d) => { if (a) setData(d); }).catch(() => {});
     return () => { a = false; };
-  }, [team, initialPlayer]);
-  useEffect(() => { if (sel) onPlayer?.(sel); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
+  }, [team]);
+  // 주소의 선수를 따라간다(검색·공유 링크·뒤로 가기) — 스쿼드에 없으면 첫 선수. 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
+  const auto = useRef(false);
+  useEffect(() => {
+    if (!data) return;
+    const hit = initialPlayer && data.players.find((p) => foldName(p.player) === foldName(initialPlayer));
+    auto.current = !hit; setSel((hit ? hit.player : data.players[0]?.player) ?? null);
+  }, [data, initialPlayer]);
+  useEffect(() => { if (sel) onPlayer?.(sel, auto.current); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
   if (!data) return (
     <div className="player-layout skel-wrap">
       <SkelCards n={8} cols="repeat(2, 1fr)" />
@@ -452,7 +494,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
   const onCard = (name: string) => {
     if (cmpMode) { if (name !== sel) { setCmp(name === cmp ? null : name); setCmpExt(null); } }
     else {
-      setSel(name);
+      auto.current = false; setSel(name);
       // 모바일(가로 띠 목록)에선 상세가 아래에 있으므로 고른 선수 상세로 내려 준다
       if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) {
         setTimeout(() => document.querySelector(".pl-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -484,7 +526,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
                 {cmpMode && (isA || isB) && <span style={{ position: "absolute", top: 4, left: 5, fontSize: 10, fontWeight: 800, color: isA ? accent : CB }}>{isA ? "A" : "B"}</span>}
                 <span className="pl-ovr" style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}<TrendArrow t={p.trend} ovr={p.ovr} /></span>
                 {p.big_match && <span className="pl-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
-                {p.photo ? <img className="pl-photo" src={p.photo} alt="" /> : <span className="pl-photo ph" />}
+                {p.photo ? <Photo className="pl-photo" src={p.photo} alt="" /> : <span className="pl-photo ph" />}
                 <div className="pl-name">{p.player}</div>
                 <div className="pl-pos">{p.pos} · {p.age > 0 ? p.age : "—"} · <span style={{ color: t.light, fontWeight: 600 }}>{t.ko}</span></div>
                 {p.role && <span className={"pl-role role-tag sm " + roleClass(p.role)}>{p.role}</span>}
