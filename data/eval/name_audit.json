@@ -318,16 +318,16 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 1
+   "minutes": 2
   },
   "s365_ratings": {
    "total": 456,
    "exact": 448,
-   "rule": 6,
-   "ambiguous": 1,
+   "rule": 7,
+   "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 3
   }
  },
  "LaLiga 2026_2027": {
@@ -341,10 +341,10 @@
   },
   "espn_lineups": {
    "total": 641,
-   "exact": 502,
-   "rule": 36,
+   "exact": 504,
+   "rule": 40,
    "ambiguous": 1,
-   "orphan": 103,
+   "orphan": 97,
    "orphans": [
     {
      "squad": "Celta Vigo",
@@ -374,11 +374,6 @@
     {
      "squad": "Málaga",
      "name": "Eneko Jauregui",
-     "starts": 1
-    },
-    {
-     "squad": "Celta Vigo",
-     "name": "Ángel Arcos",
      "starts": 1
     },
     {
@@ -447,11 +442,6 @@
      "starts": 0
     },
     {
-     "squad": "Racing Santander",
-     "name": "Jorge Castellanos Del Olmo",
-     "starts": 0
-    },
-    {
      "squad": "Villarreal",
      "name": "Willy Kambwala",
      "starts": 0
@@ -470,13 +460,23 @@
      "squad": "Levante",
      "name": "Alberto Calatrava Ragull",
      "starts": 0
+    },
+    {
+     "squad": "Levante",
+     "name": "Manel Usedo Domingo",
+     "starts": 0
+    },
+    {
+     "squad": "Levante",
+     "name": "Pablo Cuñat",
+     "starts": 0
     }
    ]
   },
   "espn_lineups_cups": {
    "total": 571,
-   "exact": 536,
-   "rule": 1,
+   "exact": 537,
+   "rule": 0,
    "ambiguous": 0,
    "orphan": 34,
    "orphans": [
@@ -940,7 +940,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 6
+   "minutes": 4
   },
   "s365_ratings": {
    "total": 421,
@@ -949,7 +949,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 3
+   "minutes": 2
   }
  },
  "SerieA 2026_2027": {
@@ -963,10 +963,10 @@
   },
   "espn_lineups": {
    "total": 687,
-   "exact": 572,
+   "exact": 573,
    "rule": 17,
    "ambiguous": 0,
-   "orphan": 98,
+   "orphan": 97,
    "orphans": [
     {
      "squad": "Como",
@@ -987,11 +987,6 @@
      "squad": "Lecce",
      "name": "Francisco Esteban Sánchez",
      "starts": 2
-    },
-    {
-     "squad": "Inter",
-     "name": "Leonardo Bovio",
-     "starts": 0
     },
     {
      "squad": "Inter",
@@ -1091,6 +1086,11 @@
     {
      "squad": "Venezia",
      "name": "Marko Farji",
+     "starts": 0
+    },
+    {
+     "squad": "Lecce",
+     "name": "Hjalte Morel Lærke",
      "starts": 0
     }
    ]
@@ -1267,7 +1267,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 5
   },
   "s365_ratings": {
    "total": 499,
@@ -1276,7 +1276,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 6
   }
  },
  "Ligue1 2026_2027": {
@@ -1616,10 +1616,10 @@
   },
   "espn_lineups": {
    "total": 583,
-   "exact": 505,
+   "exact": 506,
    "rule": 26,
    "ambiguous": 2,
-   "orphan": 52,
+   "orphan": 51,
    "orphans": [
     {
      "squad": "Nacional",
@@ -1849,16 +1849,16 @@
    "ambiguous": 3,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 3
   },
   "s365_ratings": {
-   "total": 455,
+   "total": 454,
    "exact": 449,
    "rule": 4,
-   "ambiguous": 1,
+   "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 14
   }
  },
  "Eredivisie 2026_2027": {
@@ -1872,10 +1872,10 @@
   },
   "espn_lineups": {
    "total": 580,
-   "exact": 511,
-   "rule": 15,
+   "exact": 513,
+   "rule": 16,
    "ambiguous": 0,
-   "orphan": 54,
+   "orphan": 51,
    "orphans": [
     {
      "squad": "Feyenoord",
@@ -2075,8 +2075,8 @@
   },
   "espn_subs": {
    "total": 445,
-   "exact": 433,
-   "rule": 12,
+   "exact": 434,
+   "rule": 11,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
@@ -2104,7 +2104,7 @@
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 1
+   "minutes": 0
   },
   "s365_ratings": {
    "total": 444,
@@ -2362,9 +2362,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 446,
+   "total": 444,
    "exact": 393,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -3658,13 +3658,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {
@@ -6090,7 +6090,7 @@
   }
  },
  "_meta": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "season": "2026_2027"
  }
 }
