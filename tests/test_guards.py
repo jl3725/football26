@@ -44,14 +44,21 @@ def test_watchdog_issue_lifecycle(monkeypatch) -> None:
 
     monkeypatch.setattr(watchdog, "gh", fake_gh)
     fail = {"season": [], "news": ["번역률 0%"]}
-    watchdog.file_issue(fail)                       # 실패 → 이슈 생성
+    seen: dict[str, dict] = {}
+
+    def day(res, today):                            # main() 이 하는 순서 그대로 — 어제 기억과 견줘 새 문제를 가른다
+        nonlocal seen
+        calls.clear()
+        seen, new, old = watchdog.split_new(res, seen, today)
+        watchdog.file_issue(res, new, old)
+
+    day(fail, "2026-12-01")                         # 실패 → 이슈 생성
     assert any(m == "POST" and p == "issues" for m, p, _ in calls)
-    calls.clear()
-    watchdog.file_issue(fail)                       # 같은 실패 → 본문만 갱신, 댓글 없음
+    day(fail, "2026-12-02")                         # 같은 실패 → 본문만 갱신, 댓글 없음
     assert [p for m, p, _ in calls if m == "POST"] == []
-    calls.clear()
-    watchdog.file_issue({"season": [], "news": []})  # 전부 정상 → 댓글 후 닫기
-    assert ("PATCH", "issues/7", {"state": "closed"}) in calls
+    day({"season": [], "news": []}, "2026-12-03")   # 전부 정상 → 댓글 후 닫기
+    assert ("POST", "issues/7/comments") in [(m, p) for m, p, _ in calls]
+    assert any(m == "PATCH" and p == "issues/7" and j["state"] == "closed" for m, p, j in calls)
 
 
 def test_build_season_retries_failed_step_and_followers(monkeypatch, tmp_path) -> None:
