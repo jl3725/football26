@@ -96,9 +96,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
             ring={cap ? "#f6c945" : LINE_COLOR[q.p.line] || "#8a94a8"} ringW={cap ? 3 : 2}
             onClick={(e) => peek(e, { name: q.p.name, club: d.team, hint: { photo: q.p.photo, ovr: q.p.ovr ?? undefined, pos: q.p.pos } })}>
             {cap ? <g transform={`translate(${q.s * 0.72},${-q.s * 0.72})`}>
-              <circle r={v2 ? 9.5 : 7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize={v2 ? 11 : 7.5} fontWeight={800} fill="#151515">
+              <circle r={v2 ? 9.5 : 7.5} fill="#f6c945" /><text textAnchor="middle" dy="0.35em" fontSize={v2 ? 12.6 : 7.5} fontWeight={800} fill="#151515">
                 {cap === 1 ? "C" : cap === 2 ? "VC" : `${cap}C`}</text></g> : null}
-            <text y={q.s + 11} textAnchor="middle" fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
+            <text y={q.s + 11} textAnchor="middle" fontSize={v2 ? 12.4 : 9.5} fill={hexA("#ffffff", 0.82)} style={{ pointerEvents: "none" }}>
               {lastName(q.p.name)}</text>
           </SvgAvatar>
         );

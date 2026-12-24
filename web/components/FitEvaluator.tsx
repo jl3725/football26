@@ -70,20 +70,20 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
   return (
     <div className="fade">
       <div className="card">
-        <h3><Bar c={accent} />적합도 평가</h3>
+        <h3><Bar c={accent} />FIT CHECK <small>적합도 평가</small></h3>
         {/* 입력 */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
-          <input value={cand} onChange={(e) => setCand(e.target.value)} list="fit-cands"
+          <input className="tool-in" value={cand} onChange={(e) => setCand(e.target.value)} list="fit-cands"
             onKeyDown={(e) => e.key === "Enter" && evaluate()} placeholder="후보 선수명 (예: Bruno Guimarães)"
             style={{ flex: "1 1 240px", minWidth: 0, padding: "8px 11px", borderRadius: 8, fontSize: 13,
               background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
           <datalist id="fit-cands">{suggestions.map((s, i) => <option key={i} value={s.player} />)}</datalist>
-          <select value={role} onChange={(e) => setRole(e.target.value)}
+          <select className="tool-in" value={role} onChange={(e) => setRole(e.target.value)}
             style={{ padding: "8px 11px", borderRadius: 8, fontSize: 13, background: hexA("#ffffff", 0.06),
               border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>
             {ROLES.map(([v, k]) => <option key={v} value={v} style={{ color: "#111" }}>{k}</option>)}
           </select>
-          <button onClick={() => evaluate()} disabled={!cand.trim() || loading}
+          <button className="tool-go" onClick={() => evaluate()} disabled={!cand.trim() || loading}
             style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer",
               border: "none", background: accent, color: "#0a0a0a", opacity: (!cand.trim() || loading) ? 0.5 : 1 }}>
             {loading ? "평가 중…" : "평가"}
@@ -94,7 +94,7 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
           <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
             <span style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center" }}>추천 후보</span>
             {suggestions.slice(0, 8).map((s, i) => (
-              <button key={i} onClick={() => pick(s)} style={{ fontSize: 11, padding: "3px 9px", borderRadius: 10,
+              <button className="tool-chip" key={i} onClick={() => pick(s)} style={{ fontSize: 11, padding: "3px 9px", borderRadius: 10,
                 cursor: "pointer", background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>
                 {surname(s.player)}
               </button>

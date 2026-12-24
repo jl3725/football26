@@ -77,12 +77,12 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
       {/* 서브탭 토글 */}
       <div className="rc-tabs" style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
         background: hexA("#ffffff", 0.05), border: `1px solid ${hexA(accent, 0.15)}` }}>
-        {([["scout", "스카우트 데스크"], ["fit", "적합도 평가"], ["sim", "감독 시뮬레이션"]] as const).map(([v, label]) => (
+        {([["scout", "SCOUT DESK", "스카우트 데스크"], ["fit", "FIT CHECK", "적합도 평가"], ["sim", "MANAGER SWAP", "감독 교체"]] as const).map(([v, label, ko]) => (
           <button key={v} aria-pressed={view === v} onClick={() => setView(v)}
             style={{ padding: "7px 16px", borderRadius: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
               border: "none", letterSpacing: 0.2, transition: "all .15s",
               background: view === v ? accent : "transparent",
-              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label}</button>
+              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label} <small style={{ fontSize: 11, fontWeight: 500, opacity: 0.75 }}>{ko}</small></button>
         ))}
       </div>
 

@@ -5,6 +5,7 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
+import { useNarrow } from "./TeamSeason";
 import Photo from "./v2/Photo";
 
 // TIES — 지난 시즌 라인업(함께 선발 5경기+)으로 본 '전 소속 동료'. 왼쪽 = 우리 선수, 오른쪽 = 그 동료가 지금 뛰는 클럽.
@@ -12,7 +13,7 @@ import Photo from "./v2/Photo";
 const KIND = { former: { c: "#f0a35a", ko: "영입생의 전 소속 동료" }, alumni: { c: "#6aa6e0", ko: "작년 팀 동료(떠남)" } } as const;
 
 export default function NetTies({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), narrow = useNarrow();
   const ti = d.ties;
   const [sel, setSel] = useState<string | null>(ti.clubs[0]?.club ?? null);
   const photo = useMemo(() => Object.fromEntries(d.players.map((p) => [p.name, p.photo])), [d]);
@@ -23,7 +24,7 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
     return [...s.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n).slice(0, 14);
   }, [clubs]);
   if (!ti.clubs.length && !ti.reunions.length) return <p className="net-empty">지난 시즌 라인업으로 이어진 다른 클럽 동료가 없습니다</p>;
-  const W = 700, RowL = 38, RowR = 44;
+  const W = narrow ? 374 : 700, RowL = 38, RowR = 44, fs = narrow ? 11.6 : 10.5, LX = narrow ? 90 : 110, RX = W - (narrow ? 112 : 130), max = narrow ? 13 : 16;
   const H = Math.max(ours.length * RowL, clubs.length * RowR) + 40;
   const ly = (i: number) => 24 + i * ((H - 48) / Math.max(1, ours.length - 1 || 1));
   const ry = (i: number) => 24 + i * ((H - 48) / Math.max(1, clubs.length - 1 || 1));
@@ -57,22 +58,22 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
           {clubs.map((c, ci) => c.ties.map((t, k) => {
             const i = li[t.ours];
             if (i == null) return null;
-            const x1 = 130, y1 = ly(i), x2 = W - 150, y2 = ry(ci);
+            const x1 = LX + 20, y1 = ly(i), x2 = RX - 20, y2 = ry(ci);
             const on = !sel || sel === c.club;
             return <path key={c.club + k} d={`M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`} fill="none"
               stroke={KIND[t.kind === "alumni" ? "alumni" : "former"].c} strokeOpacity={on ? 0.85 : 0.12} strokeWidth={0.8 + (t.starts / maxS) * 4} />;
           }))}
           {ours.map((n, i) => (
-            <SvgAvatar key={n} x={110} y={ly(i)} r={14} photo={photo[n]} name={n} ring={hexA("#ffffff", 0.3)}
+            <SvgAvatar key={n} x={LX} y={ly(i)} r={14} photo={photo[n]} name={n} ring={hexA("#ffffff", 0.3)}
               onClick={(e) => peek(e, { name: n, club: d.team, hint: { photo: photo[n] } })}>
-              <text x={-20} textAnchor="end" dy="0.35em" fontSize="10.5" fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n)}</text>
+              <text x={-20} textAnchor="end" dy="0.35em" fontSize={fs} fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n)}</text>
             </SvgAvatar>
           ))}
           {clubs.map((c, ci) => (
-            <SvgAvatar key={c.club} x={W - 130} y={ry(ci)} r={sel === c.club ? 19 : 16} photo={c.logo} fit="logo" name={`${c.club} · 동료 ${c.ties.length}명`}
+            <SvgAvatar key={c.club} x={RX} y={ry(ci)} r={sel === c.club ? 19 : 16} photo={c.logo} fit="logo" name={`${c.club} · 동료 ${c.ties.length}명`}
               ring={sel === c.club ? accent : hexA("#ffffff", 0.22)} ringW={sel === c.club ? 3 : 1.5} onClick={() => setSel(c.club)}>
-              <text x={24} dy="0.35em" fontSize="10.5" fill={hexA("#ffffff", sel === c.club ? 0.95 : 0.75)} style={{ pointerEvents: "none" }}>
-                {c.club.length > 16 ? c.club.slice(0, 15) + "…" : c.club} <tspan fill={hexA("#ffffff", 0.45)}>{c.ties.length}</tspan></text>
+              <text x={24} dy="0.35em" fontSize={fs} fill={hexA("#ffffff", sel === c.club ? 0.95 : 0.75)} style={{ pointerEvents: "none" }}>
+                {c.club.length > max ? c.club.slice(0, max - 1) + "…" : c.club} <tspan fill={hexA("#ffffff", 0.45)}>{c.ties.length}</tspan></text>
             </SvgAvatar>
           ))}
         </svg>

@@ -156,9 +156,9 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
             )))}
           </g>
           <Pitch f={f} />
-          <text x={W - 16} y={26} textAnchor="end" fontSize="11" fill={hexA("#ffffff", v2 ? 0.7 : 0.5)} fontWeight={700}>공격 {tall ? "↑" : "→"}</text>
-          <text x={tall ? 16 : W / 2} y={tall ? 26 : 24} textAnchor={tall ? "start" : "middle"} fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">{tall ? "← 왼쪽 측면" : "왼쪽 측면"}</text>
-          {!tall && <text x={W / 2} y={H - 16} textAnchor="middle" fontSize={v2 ? 11 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">오른쪽 측면</text>}
+          <text x={W - 16} y={26} textAnchor="end" fontSize={v2 ? 11.6 : 11} fill={hexA("#ffffff", v2 ? 0.7 : 0.5)} fontWeight={700}>공격 {tall ? "↑" : "→"}</text>
+          <text x={tall ? 16 : W / 2} y={tall ? 26 : 24} textAnchor={tall ? "start" : "middle"} fontSize={v2 ? 11.6 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">{tall ? "← 왼쪽 측면" : "왼쪽 측면"}</text>
+          {!tall && <text x={W / 2} y={H - 16} textAnchor="middle" fontSize={v2 ? 11.6 : 9.5} fill={hexA("#ffffff", v2 ? 0.6 : 0.38)} letterSpacing="1">오른쪽 측면</text>}
           {shown.map((e) => {
             const a = agg.at[e.a], b = agg.at[e.b];
             const on = !hover || e.a === hover || e.b === hover;
@@ -176,7 +176,7 @@ export default function TeamTerritory({ team, accent }: { team: string; accent: 
                 onClick={(ev) => peek(ev, { name: p.player, club: team, hint: { photo: p.photo, ovr: p.ovr, pos: p.pos } })}>
                 <g transform={`translate(${r * 0.72},${-r * 0.72})`}>
                   <rect x={tall ? -13 : -11} y={-7.5} width={tall ? 26 : 22} height={15} rx={7} fill="#0d1712" stroke={LINE_COLOR[p.line] || "#8a94a8"} strokeWidth={1} />
-                  <text textAnchor="middle" dy="0.35em" fontSize={tall ? 10.6 : 8} fontWeight={800} fill="#e8edf3">{p.pos.slice(0, 3)}</text>
+                  <text textAnchor="middle" dy="0.35em" fontSize={tall ? 11.6 : 8} fontWeight={800} fill="#e8edf3">{p.pos.slice(0, 3)}</text>
                 </g>
                 <text y={r + 12} textAnchor="middle" fontSize={tall ? 11.5 : 10.5} fontWeight={600} fill="#f2f5f7" stroke="#0d1712" strokeWidth={3}
                   paintOrder="stroke" style={{ pointerEvents: "none" }}>{lastName(p.player)}</text>

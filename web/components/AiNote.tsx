@@ -28,7 +28,7 @@ export default function AiNote({ text, lines, at, label = "AI SUMMARY", sub, che
         </span>
       </div>
       {text && (clamp ? <Clamp text={text} lines={clamp} style={BODY} /> : <p>{text}</p>)}
-      {lines && lines.length > 0 && <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>}
+      {lines && lines.length > 0 && <ul>{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
     </div>
   );
 }

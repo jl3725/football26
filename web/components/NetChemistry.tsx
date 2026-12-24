@@ -5,13 +5,14 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import Chemistry from "./Chemistry";
 import Info from "./Info";
+import { useNarrow } from "./TeamSeason";
 import { LINE_COLOR, LINE_KO, SvgAvatar, lastName } from "./NetShared";
 
 // CHEMISTRY — 실제로 함께 그라운드에 있던 시간(라인업·교체)으로 만든 관계망. 선 굵기 = 함께 뛴 분,
 // 가운데 = 많이 연결된 허브. 선수에 마우스를 올리면 그 선수의 파트너만 남긴다.
-const W = 680, H = 470;
 
-function layout(names: string[], edges: { a: string; b: string; minutes: number }[]) {
+function layout(names: string[], edges: { a: string; b: string; minutes: number }[], W: number, H: number) {
+  const k = W < 500 ? 0.6 : 1;                               // 폰 — 선 길이도 줄여 세로로 긴 그림에 맞춘다
   const N = names.length;
   const idx: Record<string, number> = {};
   names.forEach((n, i) => (idx[n] = i));
@@ -31,7 +32,7 @@ function layout(names: string[], edges: { a: string; b: string; minutes: number 
       const i = idx[e.a], j = idx[e.b];
       if (i == null || j == null) continue;
       const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const L = 95 + (1 - e.minutes / maxM) * 140;
+      const L = (95 + (1 - e.minutes / maxM) * 140) * k;
       const f = (d - L) * 0.012, ux = dx / d, uy = dy / d;
       fx[i] += ux * f; fy[i] += uy * f; fx[j] -= ux * f; fy[j] -= uy * f;
     }
@@ -46,7 +47,7 @@ function layout(names: string[], edges: { a: string; b: string; minutes: number 
 }
 
 export default function NetChemistry({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), narrow = useNarrow(), W = narrow ? 374 : 680, H = narrow ? 490 : 470;
   const [strong, setStrong] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const players = useMemo(() => Object.fromEntries(d.players.map((p) => [p.name, p])), [d]);
@@ -54,7 +55,7 @@ export default function NetChemistry({ d, accent }: { d: NetworkData; accent: st
   const linked = new Set(edges.flatMap((e) => [e.a, e.b]));
   const nodes = d.chemistry.nodes.filter((n) => n.minutes >= 90 && linked.has(n.name));
   const loose = d.chemistry.nodes.filter((n) => n.minutes >= 90 && !linked.has(n.name));
-  const g = useMemo(() => layout(nodes.map((n) => n.name), edges), [d, strong]); // eslint-disable-line react-hooks/exhaustive-deps
+  const g = useMemo(() => layout(nodes.map((n) => n.name), edges, W, H), [d, strong, W]); // eslint-disable-line react-hooks/exhaustive-deps
   const maxMin = Math.max(1, ...nodes.map((n) => n.minutes));
   const nbr = useMemo(() => {
     if (!hover) return null;
@@ -99,14 +100,14 @@ export default function NetChemistry({ d, accent }: { d: NetworkData; accent: st
           {nodes.map((n) => {
             const i = g.idx[n.name];
             const p = players[n.name];
-            const r = 12 + 10 * Math.sqrt(n.minutes / maxMin);
+            const r = 12 + (narrow ? 7 : 10) * Math.sqrt(n.minutes / maxMin);
             const cap = p?.captain_rank;
             return (
               <SvgAvatar key={n.name} x={g.pos[i].x} y={g.pos[i].y} r={r} photo={p?.photo} name={`${n.name} · ${n.minutes}분 · 허브 ${n.hub_rank}위`}
                 ring={cap ? "#f6c945" : LINE_COLOR[p?.line || "MID"]} ringW={cap ? 3 : 2} dim={!!nbr && !nbr.has(n.name)}
                 onEnter={() => setHover(n.name)} onLeave={() => setHover(null)}
                 onClick={(e) => peek(e, { name: n.name, club: d.team, hint: { photo: p?.photo, ovr: p?.ovr ?? undefined, pos: p?.pos } })}>
-                <text y={r + 11} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n.name)}</text>
+                <text y={r + 11} textAnchor="middle" fontSize={narrow ? 11.6 : 9.5} fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n.name)}</text>
               </SvgAvatar>
             );
           })}

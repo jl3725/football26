@@ -51,13 +51,13 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
   return (
     <div className="fade">
       <div className="card">
-        <h3><Bar c={accent} />감독 교체 시뮬레이션</h3>
+        <h3><Bar c={accent} />MANAGER SWAP <small>감독 교체 시뮬레이션</small></h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
-          <input value={mgr} onChange={(e) => setMgr(e.target.value)}
+          <input className="tool-in" value={mgr} onChange={(e) => setMgr(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && run()} placeholder="새 감독명 또는 클럽명 (예: Hansi Flick / Barcelona)"
             style={{ flex: "1 1 260px", minWidth: 0, padding: "8px 11px", borderRadius: 8, fontSize: 13,
               background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
-          <button onClick={() => run()} disabled={!mgr.trim() || loading}
+          <button className="tool-go" onClick={() => run()} disabled={!mgr.trim() || loading}
             style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer",
               border: "none", background: accent, color: "#0a0a0a", opacity: (!mgr.trim() || loading) ? 0.5 : 1 }}>
             {loading ? "시뮬 중…" : "시뮬레이션"}
@@ -66,7 +66,7 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
           <span style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center" }}>스타일 예시</span>
           {QUICK.filter((q) => q !== team).map((q) => (
-            <button key={q} onClick={() => { setMgr(q); run(q); }}
+            <button className="tool-chip" key={q} onClick={() => { setMgr(q); run(q); }}
               style={{ fontSize: 11, padding: "3px 9px", borderRadius: 10, cursor: "pointer",
                 background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>{q}</button>
           ))}

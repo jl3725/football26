@@ -54,6 +54,9 @@ jobs:
         # 화면 코드(web·api)에 "25/26" 같은 시즌 문구가 박히면 실패 — 시즌은 /api/context 에서 받는다
         run: python scripts/check_season_literals.py
 
+      - name: 새 모양 스킨 — 원본과 같은지·예전 화면으로 새는 규칙이 없는지
+        run: python scripts/build_ui2_skin.py --check
+
       - name: Test
         run: pytest
 
