@@ -172,11 +172,24 @@ def scout(s: pd.DataFrame) -> list[dict]:
     return sorted(out, key=lambda x: -abs(x["off"]))
 
 
-def golden(s: pd.DataFrame) -> list[str]:
-    """data/eval/golden.csv — kind=range(lo≤값≤hi) | pair(a 값 ≥ b 값). 위반만 돌려준다."""
+def known_exceptions(path: Path | None = None) -> dict[tuple[str, str, str], dict]:
+    """data/eval/known_exceptions.csv — 사용자가 알고 넘어가기로 한 범위 기준 차이. 기준(golden)은 그대로 두고,
+    값이 allow_lo~allow_hi 안이면 '알려진 예외'로만 적는다. 더 벗어나면 다시 위반이다."""
+    path = path or EVAL_DIR / "known_exceptions.csv"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as fh:
+        return {(r["league"], r["player"], r["metric"]): r for r in csv.DictReader(fh) if r["kind"] == "range"}
+
+
+def golden(s: pd.DataFrame, known: list[dict] | None = None, exceptions: dict | None = None) -> list[str]:
+    """data/eval/golden.csv — kind=range(lo≤값≤hi) | pair(a 값 ≥ b 값). 위반만 돌려준다.
+    알려진 예외에 든 위반은 결과에서 빼고 known 에 모은다(resolved=True 는 기준 안으로 돌아와 예외를 지워도 되는 것)."""
     path = EVAL_DIR / "golden.csv"
     if not path.exists():
         return []
+    exc = known_exceptions() if exceptions is None else exceptions
+    known = [] if known is None else known
     # 같은 리그 동명 행(이적 전 팀 잔류 행 등)은 출전이 많은 쪽
     look = {(r.league, r.player): r for r in s.sort_values("minutes").itertuples()}
     bad = []
@@ -188,7 +201,12 @@ def golden(s: pd.DataFrame) -> list[str]:
                 continue
             va = getattr(a, g["metric"])
             if g["kind"] == "range":
-                if not (float(g["lo"]) <= va <= float(g["hi"])):
+                x = exc.get((g["league"], g["player"], g["metric"]))
+                ok = float(g["lo"]) <= va <= float(g["hi"])
+                if x and (ok or float(x["allow_lo"]) <= va <= float(x["allow_hi"])):
+                    known.append({"player": g["player"], "metric": g["metric"], "value": float(va), "lo": g["lo"], "hi": g["hi"],
+                                  "review": x["review"], "reason": x["reason"], "resolved": ok})
+                elif not ok:
                     bad.append(f"[범위] {g['player']} {g['metric']}={va} (기대 {g['lo']}~{g['hi']}) — {g['note']}")
             elif g["kind"] == "pair":
                 b = look.get((g["league_b"], g["player_b"]))
@@ -205,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="latest")
     ap.add_argument("--compare", default="")
     ap.add_argument("--show", default="", help="쉼표로 구분한 선수 이름 — 전후 값 출력")
-    ap.add_argument("--check", action="store_true", help="golden 위반이 있으면 종료코드 1")
+    ap.add_argument("--check", action="store_true", help="golden 위반이 있으면 종료코드 1(알려진 예외는 제외)")
     ap.add_argument("--audit-json", default="", help="자동 점검 결과를 JSON 으로(watchdog 이 읽음)")
     ap.add_argument("--no-snapshot", action="store_true", help="ratings_<tag>.csv 를 남기지 않음")
     args = ap.parse_args(argv)
@@ -222,10 +240,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"== 평점 평가 [{args.tag}] 선수 {len(s)}명")
     for k, v in rep.items():
         print(f"  {k:28} {v}" + (f"\n  {'':28} (이전 {prep[k]})" if prev is not None else ""))
-    bad = golden(s)
-    print(f"  기준 선수 위반 {len(bad)}건")
+    known: list[dict] = []
+    bad = golden(s, known)
+    print(f"  기준 선수 위반 {len(bad)}건 · 알려진 예외 {len(known)}건")
     for b in bad:
         print("   ", b)
+    for k in known:
+        print(f"    (예외) {k['player']} {k['metric']}={k['value']:g} (기대 {k['lo']}~{k['hi']}) — "
+              + ("기준 안으로 돌아옴, 예외를 지워도 됨" if k["resolved"] else f"{k['reason']} · 다시 볼 날 {k['review']}"))
     sc = scout(s)
     far = [x for x in sc if abs(x["off"]) >= 3]
     print(f"  스카우트 기준 이탈 {len(sc)}건 (3 이상 {len(far)}건)")
@@ -241,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audit_json:
         Path(args.audit_json).write_text(json.dumps(
             {"date": dt.date.today().isoformat(), "model": rv3.MODEL_VERSION, "players": len(s),
-             "golden": bad, "scout": sc, "scout_far": far, "audit": au}, ensure_ascii=False, indent=1),
+             "golden": bad, "golden_known": known, "scout": sc, "scout_far": far, "audit": au}, ensure_ascii=False, indent=1),
             encoding="utf-8")
     if args.show:
         names = [n.strip() for n in args.show.split(",")]

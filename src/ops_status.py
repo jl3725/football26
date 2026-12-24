@@ -105,6 +105,7 @@ def build_status(now: dt.datetime | None = None, entries: list[dict] | None = No
     if WATCHDOG_JSON.exists():
         try:
             wd = json.loads(WATCHDOG_JSON.read_text(encoding="utf-8"))
+            wd.pop("seen", None)                          # 새 문제 판정용 기억 — 화면엔 안 쓴다
         except (OSError, json.JSONDecodeError):
             wd = None
     counts = {s: sum(1 for a in agents for f in a["feeds"] if f["state"] == s) for s in RANK}
