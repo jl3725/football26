@@ -9,7 +9,7 @@ import { useNarrow } from "./TeamSeason";
 import Photo from "./v2/Photo";
 
 // LINKS — 이 팀을 가운데 둔 클럽 관계망. 선 종류 = 관계(영입·방출·떠난 선수가 지금 뛰는 클럽·이적설), 굵기 = 건수.
-const KINDS: { k: keyof Pick<NetLink, "in" | "out" | "alumni" | "rumor_in" | "rumor_out">; en: string; ko: string; c: string; dash?: string }[] = [
+export const KINDS: { k: keyof Pick<NetLink, "in" | "out" | "alumni" | "rumor_in" | "rumor_out">; en: string; ko: string; c: string; dash?: string }[] = [
   { k: "in", en: "IN", ko: "영입", c: "#4fc27f" },
   { k: "out", en: "OUT", ko: "방출", c: "#ff6b7d" },
   { k: "alumni", en: "ALUMNI", ko: "떠난 선수 현 소속", c: "#6aa6e0" },
@@ -17,7 +17,7 @@ const KINDS: { k: keyof Pick<NetLink, "in" | "out" | "alumni" | "rumor_in" | "ru
   { k: "rumor_out", en: "RUMOR OUT", ko: "이적설", c: "#e8a25c", dash: "4 4" },
 ];
 // 연결 점수(src/team_network.links) = 영입·방출 건당 2 + 떠난 선수가 지금 뛰는 곳 1.5 + 이적설 0.8 — 높을수록 가까운 클럽
-const WEIGHT_NOTE = "연결 점수 = 영입·방출 건당 2 + 떠난 선수(현 소속) 1.5 + 이적설 0.8 · 높을수록 가까운 클럽";
+export const WEIGHT_NOTE = "연결 점수 = 영입·방출 건당 2 + 떠난 선수(현 소속) 1.5 + 이적설 0.8 · 높을수록 가까운 클럽";
 const short = (s: string) => (s.length > 14 ? s.split(" ").slice(0, 2).join(" ").slice(0, 14) : s);
 
 export default function NetLinks({ d, accent }: { d: NetworkData; accent: string }) {

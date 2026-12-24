@@ -12,10 +12,10 @@ import Photo from "./v2/Photo";
 // + 선수 폼(OVR 2주 변화) + 선발 제외 감지. 중요도 상위 3건 = BRIEFING, 나머지는 분류 필터·새 소식(읽음) 표시.
 // 예전엔 6가지 신호를 분류 카드로만 보여 '지금 무엇이 중요한지'가 안 보였다(2026-10-15 사용자 요청).
 
-const TONE: Record<string, string> = { good: "#3ecf8e", bad: "#ff6b7d", warn: "#f4cf5e", info: "#6aa6e0" };
-const CATS: [string, string][] = [["all", "전체"], ["match", "경기"], ["form", "폼"], ["injury", "부상"], ["squad", "선수단"],
+export const TONE: Record<string, string> = { good: "#3ecf8e", bad: "#ff6b7d", warn: "#f4cf5e", info: "#6aa6e0" };
+export const CATS: [string, string][] = [["all", "전체"], ["match", "경기"], ["form", "폼"], ["injury", "부상"], ["squad", "선수단"],
   ["contract", "계약"], ["value", "시장가치"], ["manager", "감독"]];
-const CAT_EN: Record<string, string> = { match: "MATCH", form: "FORM", injury: "INJURY", squad: "SQUAD", contract: "CONTRACT", value: "VALUE", manager: "MANAGER" };
+export const CAT_EN: Record<string, string> = { match: "MATCH", form: "FORM", injury: "INJURY", squad: "SQUAD", contract: "CONTRACT", value: "VALUE", manager: "MANAGER" };
 
 export function useRead(team: string) {
   const key = `inbox_read_${team}`;

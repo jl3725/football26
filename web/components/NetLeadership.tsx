@@ -9,11 +9,11 @@ import Photo, { V2 } from "./v2/Photo";
 
 // LEADERSHIP — 주장단(위키 스쿼드 표: 주장·부주장·3·4번째) + 영향력 지도.
 // 영향력 0~100 = 9요소(각 0~1) × 가중치 합 — 가중치는 API(leadership.weights, src/team_network.INF_W)에서 받아 표시한다
-const INF_NOTE = "영향력 0~100 · 팀 안 상대값 — 실력(팀 최고 OVR 대비)·출전·완장·볼 관여(파이널 서드 패스·키패스)·연결·시즌 폼·근속·경험·대표팀 가중합, 100 = 모든 요소 만점";
-const COMP: [string, string][] = [["quality", "실력"], ["minutes", "출전"], ["armband", "완장"], ["play", "볼 관여"],
+export const INF_NOTE = "영향력 0~100 · 팀 안 상대값 — 실력(팀 최고 OVR 대비)·출전·완장·볼 관여(파이널 서드 패스·키패스)·연결·시즌 폼·근속·경험·대표팀 가중합, 100 = 모든 요소 만점";
+export const COMP: [string, string][] = [["quality", "실력"], ["minutes", "출전"], ["armband", "완장"], ["play", "볼 관여"],
   ["hub", "연결"], ["form", "폼"], ["tenure", "근속"], ["experience", "경험"], ["international", "대표팀"]];
 // 요소별 색(누적 막대) — 완장은 노랑(주장 띠), 나머지는 차분한 계열
-const COMP_COLOR: Record<string, string> = { quality: "#6aa8ff", minutes: "#5fd39a", armband: "#f6c945", play: "#ff8a5c",
+export const COMP_COLOR: Record<string, string> = { quality: "#6aa8ff", minutes: "#5fd39a", armband: "#f6c945", play: "#ff8a5c",
   hub: "#b48cff", form: "#ff6b9a", tenure: "#7fd1d9", experience: "#c9a97a", international: "#9aa4b5" };
 
 function CaptainHero({ c, team, accent, armband }: { c: NetCaptain; team: string; accent: string; armband: string | null }) {
@@ -108,11 +108,9 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
 }
 
 export default function NetLeadership({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek();
   const caps = d.leadership.captains;
   const main = caps[0];
   const arm = d.leadership.armband;
-  const w = d.leadership.weights ?? {};                 // 요소 가중치(%) — 서버 계산식 그대로
   return (
     <div className="net-lead">
       <div className="net-lead-l">
@@ -133,6 +131,15 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
         <h4 className="net-h">INFLUENCE MAP <Info label="영향력 지도"><p>가운데일수록 영향력이 큽니다. 금색 테두리 = 주장단.</p></Info></h4>
         <InfluenceMap d={d} accent={accent} />
       </div>
+      <CoreList d={d} accent={accent} />
+    </div>
+  );
+}
+
+/** 영향력 상위 명단 — 막대 = 요소별 기여. 새 화면(blend/network/Influence)도 같은 표를 쓴다. */
+export function CoreList({ d, accent }: { d: NetworkData; accent: string }) {
+  const peek = usePeek(), w = d.leadership.weights ?? {};                 // 요소 가중치(%) — 서버 계산식 그대로
+  return (
       <div className="net-core">
         <h4 className="net-h">LEADERSHIP CORE <span>영향력 0~100</span>
           <Info wide label="영향력 계산">
@@ -157,6 +164,5 @@ export default function NetLeadership({ d, accent }: { d: NetworkData; accent: s
           </button>
         ))}
       </div>
-    </div>
   );
 }

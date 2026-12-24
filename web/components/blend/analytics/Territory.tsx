@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { getHeatmaps, type HeatmapData, type HeatmapPlayer, type Overview } from "@/lib/api";
+import { useGoTab } from "@/lib/goTab";
 import { surname } from "@/lib/names";
-import Info from "../../Info";
 import { usePeek } from "../../PlayerPeek";
-import SectionHead from "../../SectionHead";
+import SectionHead, { Chevron } from "../../SectionHead";
 import { Skel } from "../../Skeleton";
 import { FieldGround, TABTV, TALLTV, TV } from "../../v2/field";
 import { Face, useWidth } from "../../v2/kit";
@@ -14,7 +14,7 @@ const LINE: Record<string, string> = { GK: "#f4cf5e", DEF: "#6aa6e0", MID: "#4fc
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0), hot = (v: number) => `rgb(255 ${Math.round(226 - 1.3 * v)} ${Math.round(110 - 0.7 * v)})`;
 
 export default function Territory({ ov }: { ov: Overview }) {
-  const [d, setD] = useState<HeatmapData | null | undefined>(undefined), [view, setView] = useState<"shape" | "zone">("shape"), [all, setAll] = useState(false), [sel, setSel] = useState(""), [box, w] = useWidth<HTMLDivElement>(1000), peek = usePeek();
+  const [d, setD] = useState<HeatmapData | null | undefined>(undefined), [view, setView] = useState<"shape" | "zone">("shape"), [sel, setSel] = useState(""), [box, w] = useWidth<HTMLDivElement>(1000), peek = usePeek(), go = useGoTab();
   useEffect(() => { let a = true; setD(undefined); setSel(""); getHeatmaps(ov.team).then((x) => a && setD(x.available && x.players.length ? x : null)).catch(() => a && setD(null)); return () => { a = false; }; }, [ov.team]);
   const f = w < 560 ? TALLTV : w < 820 ? TABTV : TV, k = w / f.W, size = w < 560 ? 40 : w < 820 ? 46 : 58;
   const m = useMemo(() => {
@@ -29,13 +29,13 @@ export default function Territory({ ov }: { ov: Overview }) {
   }, [d, f, k, size, w]);
   if (d === null) return null;
   const at = (n: string) => m!.men.find((o) => o.p.player === n)!, mates = (n: string) => m!.links.filter((e) => e.a === n || e.b === n).sort((a, b) => b.minutes - a.minutes), on = sel && m?.men.some((o) => o.p.player === sel) ? sel : "";
-  const keep = new Set(m?.men.flatMap((o) => mates(o.p.player).slice(0, 2).map((e) => e.a + e.b)) ?? []), show = m?.links.filter((e) => (on ? e.a === on || e.b === on : all ? e.minutes >= 180 : keep.has(e.a + e.b))) ?? [], top = Math.max(1, ...(m?.links ?? []).map((e) => e.minutes)), grid = m ? (on ? at(on).p.grid : m.team) : [], gm = Math.max(1, ...grid);
+  const show = on ? mates(on).slice(0, 4) : [], top = Math.max(1, ...(m?.links ?? []).map((e) => e.minutes)), grid = m ? (on ? at(on).p.grid : m.team) : [], gm = Math.max(1, ...grid);
   const cell = (i: number) => { const c = i % m!.gw, r = Math.floor(i / m!.gw); return ([[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]] as const).map(([a, b]) => f.at(a / m!.gw, b / m!.gh).map((n) => n.toFixed(1)).join(",")).join(" "); };
   const near = on ? mates(on).slice(0, 4) : [], me: HeatmapPlayer | null = on ? at(on).p : null, pal = (e: { a: string; b: string }) => (e.a === on ? e.b : e.a);
   return (
     <section className="card tr2" id="an-territory" aria-label="팀 활동 지도">
-      <SectionHead title="TERRITORY" kr="팀 활동 지도" meta="평균 위치 · 연결 · 활동 구역" info={<><p>자리 = 시즌 활동 구역의 평균, 바탕 색 = 오래 머문 구역(주전 14명 합산). 선 = 함께 그라운드에 있던 시간(패스 아님), 굵을수록 김.</p><p><b>핵심 연결</b> = 선수마다 가장 오래 함께 뛴 2명. 선수를 누르면 그 선수의 활동 구역과 짝만 표시.</p><p className="muted">출처: Sofascore 시즌 히트맵</p></>}
-        right={<div className="am-t" role="group" aria-label="보기">{([["shape", "SHAPE", "위치·연결"], ["zone", "ZONES", "구역 비중"]] as const).map(([v, en, ko]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setSel(""); }}>{en}<em>{ko}</em></button>)}</div>} />
+      <SectionHead title="TERRITORY" kr="팀 활동 지도" meta="평균 위치 · 활동 구역" info={<><p>자리 = 시즌 활동 구역의 평균, 바탕 색 = 오래 머문 구역(주전 14명 합산). </p><p>선수를 누르면 그 선수의 활동 구역과 가장 오래 함께 뛴 4명(선 = 함께 그라운드에 있던 시간).</p><p className="muted">출처: Sofascore 시즌 히트맵</p></>}
+        right={<div className="am-t" role="group" aria-label="보기">{([["shape", "SHAPE", "평균 위치"], ["zone", "ZONES", "구역 비중"]] as const).map(([v, en, ko]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setSel(""); }}>{en}<em>{ko}</em></button>)}</div>} />
       <div className="tr2-f" ref={box} style={{ aspectRatio: `${f.W} / ${f.H}` }}>
         {!m ? <Skel h={360} r={14} /> : <><FieldGround f={f} />
           <svg viewBox={`0 0 ${f.W} ${f.H}`} aria-hidden="true"><defs><filter id="tr2-b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={f.tall ? 12 : 15} /></filter></defs>
@@ -48,7 +48,7 @@ export default function Territory({ ov }: { ov: Overview }) {
       </div>
       {m && (view === "zone" ? <div className="tr2-r">{([["앞뒤", DEEP, m.deep], ["좌우", SIDE, m.side]] as const).map(([h, ls, vs]) => <p key={h}><b>{h}</b><span>{ls.map((l, i) => <i key={l} style={{ flexGrow: vs[i], opacity: 0.4 + (vs[i] / Math.max(...vs)) * 0.6 }}><em>{l} {vs[i]}%</em></i>)}</span></p>)}</div>
         : <div className="tr2-p">{me ? <><button type="button" className="tr2-w" onClick={(e) => peek(e, { name: me.player, club: ov.team, hint: { photo: me.photo, ovr: me.ovr, pos: me.pos } })}><Face club={ov.team} league={ov.league} name={me.player} size={42} /><span><b>{surname(me.player)}</b><small>{me.pos} · {me.minutes.toLocaleString()}분</small></span></button><p>함께 오래 뛴 선수</p><ul>{near.map((e) => <li key={pal(e)}><button type="button" onClick={() => setSel(pal(e))}><Face club={ov.team} league={ov.league} name={pal(e)} size={30} /><span>{surname(pal(e))}<small>{e.minutes.toLocaleString()}분</small></span></button></li>)}</ul></>
-          : <><p>선수를 누르면 개인 활동 구역</p><div className="am-t" role="group" aria-label="연결 범위">{([[false, "핵심 연결"], [true, "전체 180분+"]] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={all === v} onClick={() => setAll(v)}>{l}</button>)}</div><Info label="연결 기준"><p>연결 {show.length}개 · 함께 그라운드에 있던 시간 기준</p></Info></>}</div>)}
+          : <><p>선수를 누르면 개인 활동 구역</p>{go && <button type="button" className="sh-a" onClick={() => go("network")}>함께 뛴 관계 · NETWORK<Chevron /></button>}</>}</div>)}
     </section>
   );
 }

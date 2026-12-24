@@ -8,36 +8,36 @@ import Info from "./Info";
 import { SkelCards } from "./Skeleton";
 
 // 종류·이적 단계 이름 — 영어 위주 + 작은 한글(src/news_classify.py 의 kind·stage)
-const KIND: Record<string, [string, string]> = {
+export const KIND: Record<string, [string, string]> = {
   transfer: ["TRANSFER", "이적"], injury: ["INJURY", "부상"], match: ["MATCH", "경기"],
   interview: ["QUOTES", "인터뷰"], official: ["OFFICIAL", "구단 발표"], other: ["NEWS", "기타"],
 };
 const STAGES = ["interest", "talks", "agreed", "done"] as const;
-const STAGE: Record<string, [string, string]> = {
+export const STAGE: Record<string, [string, string]> = {
   interest: ["INTEREST", "관심"], talks: ["TALKS", "협상"], agreed: ["AGREED", "합의"], done: ["DONE", "확정"], denied: ["DENIED", "부인"],
 };
-const md = (d?: string) => (d ? d.slice(5, 10).replace("-", "/") : "");
-const pct = (x: number) => `${Math.round(x * 100)}%`;
+export const md = (d?: string) => (d ? d.slice(5, 10).replace("-", "/") : "");
+export const pct = (x: number) => `${Math.round(x * 100)}%`;
 // 단계별 실제 성사율(지난 닫힌 이적시장의 루머 vs 실제 이적, src/news_reliability.py)
-const stageNote = (stage: string, track?: NewsTrack | null) => {
+export const stageNote = (stage: string, track?: NewsTrack | null) => {
   const st = track?.stages?.[stage];
   if (!st) return "관심 → 협상 → 합의 → 확정";
   return stage === "denied"
     ? `지난 닫힌 이적시장에서 '부인' 보도 ${st.n}건 중 ${pct(st.rate)}가 맞았다(실제로 안 옮김, ${st.hits}/${st.n})`
     : `지난 닫힌 이적시장에서 '${STAGE[stage]?.[1] ?? stage}' 보도 ${st.n}건 중 ${pct(st.rate)}가 실제 성사(${st.hits}/${st.n})`;
 };
-const outletRate = (name: string, track?: NewsTrack | null) => {
+export const outletRate = (name: string, track?: NewsTrack | null) => {
   const o = track?.outlets?.[name];
   return o && !o.few ? o : null;
 };
 
-function KindTag({ k }: { k: string }) {
+export function KindTag({ k }: { k: string }) {
   const [en, ko] = KIND[k] ?? KIND.other;
   return <span className={`nw-kind k-${k}`} title={ko}>{en}</span>;
 }
 
 // 이적 단계 막대 — 관심 → 협상 → 합의 → 확정(부인은 빨간 표시)
-function StageMeter({ stage, track }: { stage: string; track?: NewsTrack | null }) {
+export function StageMeter({ stage, track }: { stage: string; track?: NewsTrack | null }) {
   if (!stage) return null;
   if (stage === "denied") return <span className="nw-stage s-denied" title={stageNote(stage, track)}>DENIED <em>부인</em></span>;
   const at = STAGES.indexOf(stage as (typeof STAGES)[number]);
@@ -125,7 +125,7 @@ function ArticleCard({ a, accent, track }: { a: Article; accent: string; track?:
 // SOURCE TRACK RECORD — 이 팀 뉴스에 나온 매체·기자의 이적 루머 적중률 + 단계별 실제 성사율.
 // 기자 = 기사에 출처로 인용된 기자·블루스카이 기자 본인 글(src/news_classify·news_wires). 판정은 닫힌 이적시장만이라
 // 기자 표본이 쌓이면(첫 판정 2027-02) 저절로 나타난다.
-function TrackRecord({ track, names, jnames }: { track: NewsTrack; names: string[]; jnames: string[] }) {
+export function TrackRecord({ track, names, jnames }: { track: NewsTrack; names: string[]; jnames: string[] }) {
   const rows = names.map((n) => [n, track.outlets[n]] as const).filter(([, o]) => o && !o.few)
     .sort((a, b) => b[1]!.score - a[1]!.score);
   const jrows = jnames.map((n) => [n, track.journalists?.[n]] as const).filter(([, o]) => o && !o.few)

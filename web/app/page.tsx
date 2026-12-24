@@ -33,6 +33,9 @@ const Squad2 = dynamic(() => import("@/components/blend/Squad2"), { loading: ske
 const Recruit2 = dynamic(() => import("@/components/blend/Recruit2"), { loading: skel });
 const Schedule2 = dynamic(() => import("@/components/blend/Schedule2"), { loading: skel });
 const Analytics2 = dynamic(() => import("@/components/blend/Analytics2"), { loading: skel });
+const Network2 = dynamic(() => import("@/components/blend/Network2"), { loading: skel });
+const Inbox2 = dynamic(() => import("@/components/blend/Inbox2"), { loading: skel });
+const News2 = dynamic(() => import("@/components/blend/News2"), { loading: skel });
 const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
@@ -251,14 +254,14 @@ export default function Page() {
     if (tab === "overview") return !ov ? <SkelTab /> : ui === "2" ? <TeamScreen key={`${league}|${sel}`} ov={ov} accent={accent} /> : <OverviewTab key={sel} ov={ov} accent={accent} />;
     const props = { team: sel, accent };
     switch (tab) {
-      case "signals": return ui === "2" ? <InboxScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <SignalsTab key={sel} {...props} />;
+      case "signals": return ui === "2" ? <InboxScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Inbox2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <SignalsTab key={sel} {...props} />;
       case "analytics": return ui === "3" ? (ov?.team === sel ? <Analytics2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <AnalyticsTab key={sel} {...props} />;
       case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Squad2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <SquadTab key={sel} {...props} />;
-      case "network": return <NetworkTab key={sel} {...props} />;
+      case "network": return ui === "3" ? (ov?.team === sel ? <Network2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <NetworkTab key={sel} {...props} />;
       case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Schedule2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <ScheduleTab key={sel} {...props} />;
       case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={urlPlayer} onPlayer={onPick} />;
       case "transfer": return ui === "3" ? (ov?.team === sel ? <Recruit2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <TransferTab key={sel} {...props} />;
-      case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : <NewsTab key={sel} {...props} />;
+      case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : ui === "3" ? (ov?.team === sel ? <News2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <NewsTab key={sel} {...props} />;
       default: return null;
     }
   }

@@ -6,7 +6,9 @@ import { usePeek } from "../PlayerPeek";
 import { useGoTab } from "@/lib/goTab";
 import SectionHead from "../SectionHead";
 import { Skel } from "../Skeleton";
+import Icon from "../Icon";
 import { Face } from "../v2/kit";
+import { MSG_ICON } from "./kit";
 
 type Item = { id: string; tone: string; tag: string; title: string; detail: string; who: string[]; icon?: string };
 const KIND: Record<string, string> = { risk: "FITNESS", youth: "YOUTH", veteran: "VETERAN", match_last: "LAST MATCH" };
@@ -25,7 +27,7 @@ function pick(msgs: InboxMsg[], week: ThisWeek | null): Item[] {
     if (seen.has(m.cat)) continue;
     seen.add(m.cat);
     const [head, ...more] = m.title.split(" — ");
-    out.push({ id: m.id, tone: m.tone, tag: KIND[m.type] ?? TAG[m.cat] ?? m.cat.toUpperCase(), title: m.player ? `${surname(m.player)} ${head}` : head, detail: [...more, m.detail].filter(Boolean).join(" · "), who: m.player ? [m.player] : [], icon: m.icon });
+    out.push({ id: m.id, tone: m.tone, tag: KIND[m.type] ?? TAG[m.cat] ?? m.cat.toUpperCase(), title: m.player ? `${surname(m.player)} ${head}` : head, detail: [...more, m.detail].filter(Boolean).join(" · "), who: m.player ? [m.player] : [], icon: MSG_ICON[m.type] ?? "bell" });
   }
   return out;
 }
@@ -41,7 +43,7 @@ export default function Briefing({ team, league, week }: { team: string; league:
       {wait ? <Skel h={92} r={12} /> : (
         <ul data-n={items.length}>{items.map((x) => (
           <li key={x.id} data-tone={x.tone}>
-            {x.who.length ? <span className="br2-f">{x.who.map((p) => <button key={p} type="button" aria-label={`${p} 요약 보기`} onClick={(e) => peek(e, { name: p, club: team })}><Face club={team} league={league} name={p} size={44} /></button>)}</span> : <span className="br2-i" aria-hidden="true">{x.icon}</span>}
+            {x.who.length ? <span className="br2-f">{x.who.map((p) => <button key={p} type="button" aria-label={`${p} 요약 보기`} onClick={(e) => peek(e, { name: p, club: team })}><Face club={team} league={league} name={p} size={44} /></button>)}</span> : <span className="br2-i" aria-hidden="true"><Icon name={x.icon ?? "bell"} size={22} color="var(--k)" /></span>}
             <div><em>{x.tag}</em><b>{x.title}</b><p>{x.detail}</p></div>
           </li>))}</ul>)}
     </section>

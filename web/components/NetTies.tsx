@@ -1,19 +1,19 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { NetworkData } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
 import { useNarrow } from "./TeamSeason";
-import Photo from "./v2/Photo";
+import Photo, { Blend } from "./v2/Photo";
 
 // TIES — 지난 시즌 라인업(함께 선발 5경기+)으로 본 '전 소속 동료'. 왼쪽 = 우리 선수, 오른쪽 = 그 동료가 지금 뛰는 클럽.
 // 주황 = 영입생이 전 소속에서 함께 뛴 동료, 파랑 = 작년 우리 팀 동료가 떠나 지금 뛰는 곳. 재회 = 다른 팀에서 함께 뛰다 지금 우리 팀.
 const KIND = { former: { c: "#f0a35a", ko: "영입생의 전 소속 동료" }, alumni: { c: "#6aa6e0", ko: "작년 팀 동료(떠남)" } } as const;
 
 export default function NetTies({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek(), narrow = useNarrow();
+  const peek = usePeek(), narrow = useNarrow(), blend = useContext(Blend), big = blend && !narrow;
   const ti = d.ties;
   const [sel, setSel] = useState<string | null>(ti.clubs[0]?.club ?? null);
   const photo = useMemo(() => Object.fromEntries(d.players.map((p) => [p.name, p.photo])), [d]);
@@ -24,9 +24,9 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
     return [...s.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n).slice(0, 14);
   }, [clubs]);
   if (!ti.clubs.length && !ti.reunions.length) return <p className="net-empty">지난 시즌 라인업으로 이어진 다른 클럽 동료가 없습니다</p>;
-  const W = narrow ? 374 : 700, RowL = 38, RowR = 44, fs = narrow ? 11.6 : 10.5, LX = narrow ? 90 : 110, RX = W - (narrow ? 112 : 130), max = narrow ? 13 : 16;
+  const W = narrow ? 374 : 700, RowL = big ? 64 : 38, RowR = big ? 52 : 44, fs = narrow ? 11.6 : 10.5, LX = narrow ? 90 : 110, RX = W - (narrow ? (blend ? 142 : 112) : 130), max = big ? 24 : narrow ? (blend ? 17 : 13) : 16;
   const H = Math.max(ours.length * RowL, clubs.length * RowR) + 40;
-  const ly = (i: number) => 24 + i * ((H - 48) / Math.max(1, ours.length - 1 || 1));
+  const ly = (i: number) => (big ? 32 : 24) + i * ((H - (big ? 60 : 48)) / Math.max(1, ours.length - 1 || 1));
   const ry = (i: number) => 24 + i * ((H - 48) / Math.max(1, clubs.length - 1 || 1));
   const li = Object.fromEntries(ours.map((n, i) => [n, i]));
   const cur = clubs.find((c) => c.club === sel);
@@ -58,15 +58,15 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
           {clubs.map((c, ci) => c.ties.map((t, k) => {
             const i = li[t.ours];
             if (i == null) return null;
-            const x1 = LX + 20, y1 = ly(i), x2 = RX - 20, y2 = ry(ci);
+            const x1 = LX + (big ? 26 : 20), y1 = ly(i), x2 = RX - 20, y2 = ry(ci);
             const on = !sel || sel === c.club;
             return <path key={c.club + k} d={`M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`} fill="none"
               stroke={KIND[t.kind === "alumni" ? "alumni" : "former"].c} strokeOpacity={on ? 0.85 : 0.12} strokeWidth={0.8 + (t.starts / maxS) * 4} />;
           }))}
           {ours.map((n, i) => (
-            <SvgAvatar key={n} x={LX} y={ly(i)} r={14} photo={photo[n]} name={n} ring={hexA("#ffffff", 0.3)}
+            <SvgAvatar key={n} x={LX} y={ly(i)} r={big ? 21 : 14} photo={photo[n]} name={n} ring={hexA("#ffffff", 0.3)}
               onClick={(e) => peek(e, { name: n, club: d.team, hint: { photo: photo[n] } })}>
-              <text x={-20} textAnchor="end" dy="0.35em" fontSize={fs} fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n)}</text>
+              <text x={big ? -30 : -20} textAnchor="end" dy="0.35em" fontSize={fs} fill={hexA("#ffffff", 0.85)} style={{ pointerEvents: "none" }}>{lastName(n)}</text>
             </SvgAvatar>
           ))}
           {clubs.map((c, ci) => (
@@ -88,7 +88,7 @@ export default function NetTies({ d, accent }: { d: NetworkData; accent: string 
                 <span className="net-tie-mid" style={{ color: KIND[t.kind === "alumni" ? "alumni" : "former"].c }}>
                   <i>{t.starts}경기 함께</i><em>{t.from_club}{t.links && t.links > 1 ? ` · 소속 선수 ${t.links}명과` : ""}</em></span>
                 {t.mate_photo ? <Photo src={t.mate_photo} alt="" /> : <span className="net-cap-ph sm" />}
-                <span className="net-tie-n"><b>{lastName(t.ours)} ↔ {t.mate}</b><em>{t.mate_ovr ? `OVR ${t.mate_ovr}` : ""}</em></span>
+                <span className="net-tie-n"><b>{blend ? lastName(t.mate) : `${lastName(t.ours)} ↔ ${t.mate}`}</b><em>{[blend && `${lastName(t.ours)} 동료`, t.mate_ovr && `OVR\u00a0${t.mate_ovr}`].filter(Boolean).join(" · ")}</em></span>
               </button>
             ))}
           </div>

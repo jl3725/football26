@@ -5,12 +5,12 @@ import { hexA } from "@/lib/ui";
 import { usePeek } from "./PlayerPeek";
 import { SvgAvatar, lastName } from "./NetShared";
 import Info from "./Info";
-import Photo, { V2 } from "./v2/Photo";
+import Photo, { Blend, V2 } from "./v2/Photo";
 import { useNarrow } from "./TeamSeason";
 
 // MANAGER — 감독 커리어(위키 인포박스: 감독·선수 경력) 타임라인 + 같은 클럽을 거친 현직 감독 네트워크 + 전 팀에서 함께 온 선수.
 export default function NetManager({ d, accent }: { d: NetworkData; accent: string }) {
-  const peek = usePeek(), narrow = useNarrow(), v2 = useContext(V2);
+  const peek = usePeek(), narrow = useNarrow(), v2 = useContext(V2), blend = useContext(Blend);
   const m = d.manager;
   const [sel, setSel] = useState<string | null>(m.network?.[0]?.manager ?? null);
   const now = new Date().getFullYear();
@@ -54,7 +54,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
             fillOpacity={cur ? 1 : s.role || s.loan ? 0.35 : 0.65} stroke={cur ? "#fff" : "none"} strokeWidth={1} />
           {s.logo && <image href={s.logo} x={X(a) + 3} y={y + h / 2 - 7} width={14} height={14} />}
           <text x={X(a) + (s.logo ? 20 : 4)} y={y + h / 2} dy="0.35em" fontSize="9.5" fill={cur ? "#0a0d12" : "#e8edf3"} fontWeight={cur ? 800 : 600}
-            style={{ pointerEvents: "none" }}>{X(b) - X(a) > 70 ? s.club : ""}</text>
+            style={{ pointerEvents: "none" }}>{X(b) - X(a) > (blend ? s.club.length * 5.5 + 26 : 70) ? s.club : ""}</text>
         </g>
       );
     });
@@ -140,7 +140,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
             {shared.map((c) => (
               <SvgAvatar key={c} x={cpos[c].x} y={cpos[c].y} r={15} photo={logoOf[c]} fit="logo" name={c} ring={hexA("#ffffff", 0.25)} ringW={1.2}>
                 <text y={26} textAnchor="middle" fontSize={narrow ? 11.6 : 9} fill={hexA("#ffffff", 0.75)} stroke="#0c1016" strokeWidth={3} paintOrder="stroke"
-                  style={{ pointerEvents: "none" }}>{c.length > 14 ? c.slice(0, 13) + "…" : c}</text>
+                  style={{ pointerEvents: "none" }}>{blend && narrow && c.length > 11 && c.includes(" ") ? c.split(/ (?=\S+$)/).map((t, i) => <tspan key={i} x={0} dy={i ? 13 : 0}>{t}</tspan>) : c.length > (blend ? 24 : 14) ? c.slice(0, 13) + "…" : c}</text>
               </SvgAvatar>
             ))}
             {mpos.map(({ n, x, y }) => (

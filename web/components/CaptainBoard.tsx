@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import SectionHead from "./SectionHead";
 import { getCaptains, type Captain } from "@/lib/api";
 import { usePeek } from "./PlayerPeek";
+import { useGoTab } from "@/lib/goTab";
 import Photo from "./v2/Photo";
 
 // Overview LEADERSHIP — 주장단(위키백과 스쿼드 표: 주장·부주장·3·4번째, 8개 리그). 주장이 결장하면 완장을 찬 선수를 표시.
@@ -10,7 +11,7 @@ import Photo from "./v2/Photo";
 const LABEL: Record<number, string> = { 1: "C", 2: "VC", 3: "3C", 4: "4C", 5: "5C", 6: "6C" };
 
 export default function CaptainBoard({ team, accent }: { team: string; accent: string }) {
-  const peek = usePeek();
+  const peek = usePeek(), go = useGoTab();
   const [caps, setCaps] = useState<Captain[]>([]);
   const [src, setSrc] = useState<string | undefined>();
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function CaptainBoard({ team, accent }: { team: string; accent: s
 
   return (
     <div className="card" style={{ marginTop: 16, ["--ac" as string]: accent }}>
-      <SectionHead title="LEADERSHIP" kr="주장단" meta="영향력 → NETWORK"
+      <SectionHead title="LEADERSHIP" kr="주장단" meta={go ? undefined : "영향력 → NETWORK"} action="영향력" onAction={go ? () => go("network") : undefined}
         info={<>
           <p>출처: {src === "wikipedia" ? "Wikipedia 스쿼드 표(주장·부주장·3·4번째 주장)" : "공식 주장 · 경기 기록"}.</p>
           <p>주장이 결장하면 완장을 찰 선수를 표시합니다.</p>

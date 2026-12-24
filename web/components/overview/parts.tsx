@@ -228,7 +228,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
                   <div className="star-ovr" style={{ color: tt.light }} title={`OVR ${st.ovr} · ${tt.ko}`}>
                     {st.ovr}<TrendArrow t={st.trend} ovr={st.ovr} />
                   </div>
-                  <div className="star-name">{st.player}</div>
+                  <div className="star-name"><span className="nm-f">{st.player}</span><span className="nm-s">{surname(st.player)}</span></div>
                   <div className="star-meta">{st.pos}</div>
                   <FormPair season={st.form} recent={st.form_recent} n={st.recent_n} sm />
                   <div className="star-ga">{st.goals}G {st.assists}A</div>
