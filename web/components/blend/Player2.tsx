@@ -1,11 +1,12 @@
 "use client";
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { activeLeague, fmtEur, type PlayerDetail } from "@/lib/api";
 import { useCutouts } from "@/lib/cutouts";
 import { liftHex } from "@/lib/match";
-import { ovrBand, signTone, ssMeaning } from "@/lib/meaning";
+import { formMeaning, ovrBand, signTone, ssMeaning } from "@/lib/meaning";
 import { seen } from "@/lib/motion";
 import { playerStory, signed, type PlayerStory } from "@/lib/playerStory";
+import { roleName, type RoleName } from "@/lib/roleName";
 import { hexA, tier } from "@/lib/ui";
 import Info from "../Info";
 import { MeaningTag } from "../Meaning";
@@ -13,19 +14,22 @@ import { contractLeft, glyphs, ym } from "../player/format";
 import SectionHead from "../SectionHead";
 import Photo from "../v2/Photo";
 import Jump from "./Jump";
+import Take from "./Take";
 
 // 선수 화면 2.0 — v1 의 색·정보는 그대로, 순서를 팬의 질문으로 바꾼다.
-//   누구인가(표지) → 한줄평 → 왜 이 점수인가 → 요즘 어떤가 → 어떤 선수인가 → 이번 시즌 기록 → 비슷한 선수 → 뉴스
-export type PlayerParts = Record<"chips" | "just" | "take" | "form" | "badges" | "usage" | "influence" | "tabs" | "tpl" | "visual" | "sample" | "cats" | "similar" | "news", ReactNode>;
-const JUMP: [string, string, string][] = [["pl-now", "NOW", "지금"], ["pl-why", "WHY", "이유"], ["pl-form", "FORM", "폼"], ["pl-style", "STYLE", "스타일"], ["pl-season", "SEASON", "기록"], ["pl-alike", "SIMILAR", "닮은 선수"], ["pl-news", "NEWS", "뉴스"]];
+//   누구인가(표지) → 강점·약점(한줄평은 작은 줄) → 왜 이 점수인가 → 요즘 어떤가 → 어떤 선수인가 → 이번 시즌 기록 → 비슷한 선수 → 뉴스
+export type PlayerParts = Record<"chips" | "just" | "form" | "badges" | "usage" | "influence" | "tabs" | "tpl" | "visual" | "sample" | "cats" | "similar" | "news", ReactNode>;
+const JUMP: [string, string, string][] = [["pl-now", "PROFILE", "프로필"], ["pl-why", "OVR", "구성"], ["pl-form", "FORM", "폼"], ["pl-style", "STYLE", "스타일"], ["pl-season", "SEASON", "기록"], ["pl-alike", "SIMILAR", "비슷한 선수"], ["pl-news", "NEWS", "뉴스"]];
 
 export default function Player2({ d, team, accent, parts }: { d: PlayerDetail; team: string; accent: string; parts: PlayerParts }) {
   const story = useMemo(() => playerStory(d), [d]), form = d.form != null || !!d.recent;
+  const first = useRef<{ p: string; r: RoleName | null } | null>(null);   // 역할명은 처음 받은 대표 포지션 기준 — 아래 포지션·기간 단추를 눌러도 표지는 그대로
+  if (first.current?.p !== d.player) first.current = { p: d.player, r: roleName(d) };
   return (
     <div className="p2" key={d.player}>
-      <div id="pl-now"><Cover d={d} team={team} story={story} chips={parts.chips} /></div>
+      <div id="pl-now"><Cover d={d} team={team} role={first.current.r} chips={parts.chips} /></div>
       <Jump items={JUMP} skip={[...(story ? [] : ["pl-why"]), ...(form ? [] : ["pl-form"]), ...(parts.similar ? [] : ["pl-alike"])]} />
-      {parts.just}{parts.badges}{parts.take}
+      {parts.just}{parts.badges}<Take t={d.scout_take} />
       {story && <div id="pl-why"><Why d={d} story={story} accent={accent} /></div>}
       {form && <section id="pl-form" className="card p2-s p2-form">{parts.form}</section>}
       <section id="pl-style" className="card p2-s"><SectionHead title="STYLE" kr="플레이 스타일" />{parts.tabs}{parts.tpl}{parts.visual}{parts.sample}{parts.cats}</section>
@@ -36,9 +40,9 @@ export default function Player2({ d, team, accent, parts }: { d: PlayerDetail; t
   );
 }
 
-/** 선수 표지 — 이름 앞에 선수, 왼쪽에 결론 한 줄, 오른쪽에 OVR, 아래 띠에 출전·골·도움·몸값·계약. */
-function Cover({ d, team, story, chips }: { d: PlayerDetail; team: string; story: PlayerStory | null; chips: ReactNode }) {
-  const t = tier(d.ovr), cut = useCutouts(activeLeague())(team, d.player), [bad, setBad] = useState(""), full = cut?.full && cut.full !== bad ? cut.full : "";
+/** 선수 표지 — 이름 앞에 선수, 왼쪽에 역할명·팀 내 지위·폼, 오른쪽에 OVR, 아래 띠에 출전·골·도움·시장가치·계약. */
+function Cover({ d, team, role, chips }: { d: PlayerDetail; team: string; role: RoleName | null; chips: ReactNode }) {
+  const fm = d.form != null ? formMeaning(d.form) : null, t = tier(d.ovr), cut = useCutouts(activeLeague())(team, d.player), [bad, setBad] = useState(""), full = cut?.full && cut.full !== bad ? cut.full : "";
   const log = d.season_log?.available ? d.season_log : null, all = log && log.by_comp.length > 1 ? log.total : null, vh = d.value_history ?? [], v0 = vh[0]?.value_eur, dv = v0 && d.value_eur ? Math.round(((d.value_eur - v0) / v0) * 100) : 0;
   const played = log?.matches.filter((m) => m.minutes > 0).length, shut = d.is_gk ? log?.matches.filter((m) => m.minutes >= 60 && m.has_stats && m.conceded === 0).length : undefined;
   const cells: { k: string; v: ReactNode; s: ReactNode }[] = [
@@ -56,8 +60,11 @@ function Cover({ d, team, story, chips }: { d: PlayerDetail; team: string; story
         : cut?.head ? <img className="pc-face" data-hero="round" src={cut.head} alt="" /> : d.photo ? <Photo className="pc-face" data-hero="round" src={d.photo} alt="" /> : null}
       <div className="pc-l">
         <p className="cv-eye">{[d.positions?.length ? d.main_pos ?? "" : d.pos, d.age > 0 ? `${d.age}세` : "", d.nationality].filter(Boolean).join(" · ")}</p>
-        {story && <p className="cv-head" data-tone={story.tone}><span>{story.head[0]}</span><b>{story.head[1]}</b></p>}
-        {story && story.subs.length > 0 && <p className="cv-sub">{story.subs.map((x) => <span key={x.key}>{x.ko} {signed(x.v)}</span>)}</p>}
+        {role && <p className="cv-role"><b>{role.en}</b><span>{role.ko}{role.by && <Info label="역할명 기준"><p>역할명 = 같은 포지션 {d.template?.n}명과 비교해 가장 두드러진 지표 묶음</p><p>{role.by.label} 평균 백분위 <b>{role.by.pct}</b></p></Info>}</span></p>}
+        <dl className="cv-fx">
+          {d.comp_usage?.role && <div title={d.comp_usage.role_evidence}><dt>STATUS</dt><dd>{d.comp_usage.role}</dd></div>}
+          {fm && <div><dt>FORM</dt><dd><b style={{ color: fm.c }}>{d.form}</b>{fm.label}</dd></div>}
+        </dl>
       </div>
       <div className="pc-r">
         <div className="ovr-badge pd-ovr2" style={{ borderColor: hexA(t.light, 0.5) }} title={`OVR ${d.ovr} · ${t.ko} (${ovrBand(d.ovr).range}) — ${ovrBand(d.ovr).desc}`}>
@@ -72,15 +79,15 @@ function Cover({ d, team, story, chips }: { d: PlayerDetail; team: string; story
   );
 }
 
-/** 왜 이 점수인가 — 몸값 기준점에서 시작해 단계마다 오르내린 끝이 지금 OVR. 칸을 누르면 그 단계의 뜻. */
+/** OVR 구성 — 시장가치 기준점에서 시작해 단계마다 오르내린 끝이 지금 OVR. 칸을 누르면 그 단계의 뜻. */
 function Why({ d, story, accent }: { d: PlayerDetail; story: PlayerStory; accent: string }) {
   const { base, steps, lo, hi, ovr } = story, top = [...steps].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0], [on, setOn] = useState("");
   const pc = (v: number) => ((v - lo) / (hi - lo)) * 100, cur = [base, ...steps].find((s) => s.key === (on || top?.key)) ?? base, band = ovrBand(ovr);
   const bar = (from: number, to: number) => ({ "--lo": `${pc(Math.min(from, to))}%`, "--sz": `${pc(Math.max(from, to)) - pc(Math.min(from, to))}%`, "--at": `${pc(to)}%` }) as CSSProperties;
   return (
     <section className="card p2-s p2-why" aria-labelledby="p2-why">
-      <SectionHead title={`WHY ${ovr}`} kr="몸값에서 OVR까지" meta={`${steps.length}단계`}
-        info={<><p><b>OVR</b> = 시장가치로 정한 기준점 + 경기력·나이·포지션 보정.</p><p>30세 이상은 몸값이 나이로 깎여 실력을 덜 말해 주므로 나이만큼 &apos;평점이 말하는 수준&apos;을 섞고, 21세 이하는 출전이 쌓이기 전까지 기준점 쪽으로 당깁니다.</p><p className="muted">칸을 누르면 그 단계의 뜻</p></>} />
+      <SectionHead title="OVR BREAKDOWN" kr="OVR 구성" meta={`시장가치 기준점에서 ${steps.length}단계`}
+        info={<><p><b>OVR</b> = 시장가치로 정한 기준점 + 경기력·나이·포지션 보정.</p><p>30세 이상은 시장가치가 나이로 깎이는 만큼 평점 수준을 섞어 보정, 21세 이하는 출전이 쌓이기 전까지 기준점 쪽으로 보정.</p><p className="muted">칸을 누르면 그 단계의 뜻</p></>} />
       <ol className="wf" ref={seen} style={{ "--n": steps.length + 2 } as CSSProperties}>
         <li style={bar(lo, base.to)} data-end="1"><button type="button" aria-pressed={cur.key === base.key} onClick={() => setOn(base.key)}><span className="wf-t"><i /><b>{base.v.toFixed(1)}</b></span><span className="wf-n">{base.ko}</span></button></li>
         {steps.map((s) => <li key={s.key} style={bar(s.from, s.to)} data-dir={s.v > 0 ? "up" : "dn"}><button type="button" aria-pressed={cur.key === s.key} onClick={() => setOn(s.key)}><span className="wf-t"><i /><b>{signed(s.v)}</b></span><span className="wf-n">{s.ko}</span></button></li>)}

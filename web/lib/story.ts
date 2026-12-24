@@ -1,18 +1,20 @@
 import type { Overview, TableRow, TeamSeason } from "./api";
 
-// 팀의 한 줄 이야기 — 전력(OVR) → 찬스(xG) → 득점 → 수비 → 순위 다섯 단계의 리그 순위를 이어, 어디서 순위가 새거나 버티는지 찾는다.
+// 순위 분석 — 전력(OVR) → 찬스(xG) → 득점 → 수비 → 순위 다섯 단계의 리그 순위와, 순위를 가른 지표 셋(말로 된 결론은 만들지 않는다).
 // 전부 리그 표(/api/team-season table)와 시즌 기록에서 계산 — 구단별 문구는 없다.
 export type StageKey = "ovr" | "xg" | "gf" | "ga" | "pts";
 export type Stage = { key: StageKey; en: string; ko: string; ranks: Record<string, number>; mine: number; value: string };
 export type LeakBar = { label: string; v: number; text: string; on?: boolean; sub?: string };
 export type Leak = { key: string; en: string; ko: string; good: boolean; big: string; unit: string; note: string; short: string; bars: LeakBar[]; sev: number; scale?: number };
-export type TeamStory = { n: number; stages: Stage[]; head: [string, string]; tone: "good" | "bad" | "even"; leaks: Leak[]; played: number };
+export type TeamStory = { n: number; stages: Stage[]; leaks: Leak[]; played: number };
 
 /** 같은 값은 같은 순위(1 + 나보다 나은 팀 수) — 화면의 다른 순위 표기와 맞는다. */
 const rankBy = (t: TableRow[], f: (r: TableRow) => number | null, high = true) => {
   const xs = t.map((r) => [r.team, f(r)] as const).filter((x): x is readonly [string, number] => x[1] != null);
   return Object.fromEntries(xs.map(([team, v]) => [team, 1 + xs.filter(([, w]) => (high ? w > v + 1e-9 : w < v - 1e-9)).length]));
 };
+/** 리그 순위의 색 — 위 30% 초록, 65% 까지 노랑, 그 아래 빨강(순위 분석 선·표지 공용). */
+export const rankTone = (r: number, n: number) => (r <= n * 0.3 ? "#68e0a5" : r <= n * 0.65 ? "#e9c46a" : "#ff7285");
 const per = (v: number, r: TableRow) => v / Math.max(1, r.played);
 
 export function teamStory(ov: Overview, d: TeamSeason | null | undefined): TeamStory | null {
@@ -27,13 +29,7 @@ export function teamStory(ov: Overview, d: TeamSeason | null | undefined): TeamS
     { key: "pts", en: "TABLE", ko: "순위", ranks: Object.fromEntries(t.map((r) => [r.team, r.rank])), mine: me.rank, value: `승점 ${me.points}` }];
   const stages = all.filter((x): x is Stage => !!x), r = Object.fromEntries(stages.map((s) => [s.key, s.mine])) as Partial<Record<StageKey, number>>;
   const step = Math.max(5, Math.round(n * 0.25)), top = Math.max(3, Math.round(n * 0.15)), T = me.rank, O = r.ovr ?? T, X = r.xg ?? 99, F = r.gf!, C = r.ga!, best = Math.min(O, X);
-  const [head, tone]: [[string, string], TeamStory["tone"]] =
-    T - best >= step ? [[`${X <= O ? "찬스는" : "전력은"} ${best}위`, `순위는 ${T}위`], "bad"]
-    : O - T >= step ? [[`전력은 ${O}위`, `순위는 ${T}위`], "good"]
-    : T <= top && F <= top && C <= top ? [["공수 모두", "선두권"], "good"]
-    : C - F >= step ? [[`득점은 ${F}위`, `수비는 ${C}위`], "bad"]
-    : F - C >= step ? [[`수비는 ${C}위`, `득점은 ${F}위`], T <= n / 2 ? "even" : "bad"]
-    : [[`전력 ${O}위`, `순위 ${T}위`], T <= top ? "good" : "even"];
+  const tone = T - best >= step ? "bad" : O - T >= step ? "good" : T <= top && F <= top && C <= top ? "good" : C - F >= step ? "bad" : F - C >= step ? (T <= n / 2 ? "even" : "bad") : T <= top ? "good" : "even";
 
   const leaks: Leak[] = [], half = (n + 1) / 2, far = (k: number) => Math.abs(k - half) / half;
   if (me.xg_pg != null) {
@@ -65,5 +61,5 @@ export function teamStory(ov: Overview, d: TeamSeason | null | undefined): TeamS
   const down = tone === "bad" || (tone === "even" && T > half), lead = pool.filter((x) => x.good !== down), rest = pool.filter((x) => x.good === down);
   const pick = [...lead.slice(0, 2), ...rest.slice(0, 1)];
   for (const x of pool) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
-  return { n, stages, head, tone, leaks: pick.slice(0, 3), played: me.played };
+  return { n, stages, leaks: pick.slice(0, 3), played: me.played };
 }

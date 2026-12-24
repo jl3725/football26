@@ -15,7 +15,7 @@ import Why from "./Why";
 // 팀 Overview 2.0 — v1 의 색·카드·정보는 그대로 두고 순서를 팬의 질문으로 바꾼다.
 //   지금 어떤가(표지) → 무슨 일이 있나(브리핑) → 왜 이 순위인가 → 다음 경기 → 누가 뛰나 → 기록 → 구단
 export type Parts = Record<"ticker" | "strength" | "profile" | "scoring" | "manager" | "club" | "stars" | "extra" | "lineup" | "captain", ReactNode>;
-const JUMP: [string, string, string][] = [["ov-now", "NOW", "지금"], ["ov-why", "WHY", "이유"], ["ov-next", "NEXT", "다음 경기"], ["ov-squad", "SQUAD", "선수단"], ["ov-data", "DATA", "기록"], ["ov-club", "CLUB", "구단"]];
+const JUMP: [string, string, string][] = [["ov-now", "SUMMARY", "요약"], ["ov-why", "ANALYSIS", "순위 분석"], ["ov-next", "NEXT", "다음 경기"], ["ov-squad", "SQUAD", "선수단"], ["ov-data", "STATS", "기록"], ["ov-club", "CLUB", "구단"]];
 
 export default function Overview2({ ov, season, accent, form, liveRow, pin, parts }: {
   ov: Overview; season: TeamSeason | null | undefined; accent: string; form: string[]; liveRow: LiveTableRow | undefined; pin: ReactNode; parts: Parts;
@@ -30,7 +30,7 @@ export default function Overview2({ ov, season, accent, form, liveRow, pin, part
       <div id="ov-now"><Cover ov={ov} season={season} story={story} week={week} form={form} live={live} pin={pin} /></div>
       <Jump items={JUMP} skip={[...(story || season === undefined ? [] : ["ov-why"]), ...(week === null || (week && !hasWeek) ? ["ov-next"] : [])]} />
       <Briefing team={ov.team} league={ov.league} week={week} />
-      {season === undefined ? <Wait id="ov-why" title="WHY" kr="전력에서 순위까지"><div className="why-g"><Skel h={380} r={12} /><div className="ov2-w"><Skel h={118} r={12} /><Skel h={118} r={12} /><Skel h={118} r={12} /></div></div></Wait> : season && story && <div id="ov-why"><Why ov={ov} season={season} story={story} next={week?.opponent?.team} /></div>}
+      {season === undefined ? <Wait id="ov-why" title="LEAGUE POSITION" kr="순위 분석"><div className="why-g"><Skel h={380} r={12} /><div className="ov2-w"><Skel h={118} r={12} /><Skel h={118} r={12} /><Skel h={118} r={12} /></div></div></Wait> : season && story && <div id="ov-why"><Why ov={ov} season={season} story={story} next={week?.opponent?.team} /></div>}
       {week === undefined ? <Wait id="ov-next" title="MATCHDAY" kr="다음 경기"><Skel h="auto" r={14} style={{ aspectRatio: "1000 / 530" }} /></Wait> : hasWeek && <Matchday team={ov.team} league={ov.league} d={week!} accent={accent} />}
       <SeasonSnapshot d={season} team={ov.team} league={ov.league} color={ov.color} bare />
       <div id="ov-squad" className="ov2-g">{parts.lineup}{parts.stars}<div className="ov2-lead">{parts.captain}{parts.manager}</div></div>

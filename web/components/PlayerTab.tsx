@@ -438,7 +438,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   const news = <>
       <PlayerNews player={player} club={team} />
   </>;
-  if (blend) return <Player2 d={d} team={team} accent={accent} parts={{ chips: <PosChips d={d} />, just, take, form, badges, usage, influence, tabs, tpl: tplHead, visual, sample, cats, news, similar: sim.length > 0 || simScope === "league" ? similar : null }} />;
+  if (blend) return <Player2 d={d} team={team} accent={accent} parts={{ chips: <PosChips d={d} />, just, form, badges, usage, influence, tabs, tpl: tplHead, visual, sample, cats, news, similar: sim.length > 0 || simScope === "league" ? similar : null }} />;
   return (
     <div className="card pd-card">
       {head}{trend}{spark}{just}{take}{form}{ovr}{badges}{usage}{influence}{value}{tabs}{tplHead}{visual}{sample}{cats}{similar}{news}
