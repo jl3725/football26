@@ -1,4 +1,5 @@
 "use client";
+import { seen } from "@/lib/motion";
 import type { HeatmapData, HeatmapPlayer, MetricBar, PlayerDetail } from "@/lib/api";
 import { pctMeaning } from "@/lib/meaning";
 import Info from "../Info";
@@ -52,7 +53,7 @@ export function Details({ d, basis, comps, onBasis, onComps }: { d: PlayerDetail
   );
   return (
     <>
-      <div className={s.cats}>{d.categories.map((c) => (
+      <div className={s.cats} ref={seen}>{d.categories.map((c) => (
         <div key={c.name}><h4>{c.name}<b className={c.avg == null ? "" : s[toneOf(pctMeaning(c.avg)) ?? ""]}>{c.avg ?? "—"}</b></h4>
           <ul>{c.metrics.map((m) => <Metric key={m.label} m={m} />)}</ul></div>))}</div>
       {t && <p className={s.basis}>기준 {opt("대회 범위", comps, [["all", "전 대회"], ["league", "리그만"]], onComps)}{opt("시즌 범위", basis, [["blend", "안정화"], ["season", "이번 시즌만"]], onBasis)}

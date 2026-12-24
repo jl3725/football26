@@ -40,16 +40,17 @@ function Tags({ tags, accent, outline }: { tags: string[]; accent: string; outli
 export default function ManagerSimPanel({ team, accent }: { team: string; accent: string }) {
   const [mgr, setMgr] = useState("");
   const [res, setRes] = useState<ManagerSim | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
 
   const run = (m = mgr) => {
     if (!m.trim()) return;
-    setLoading(true); setRes(null);
-    getManagerSim(team, m.trim()).then(setRes).catch(() => setRes(null)).finally(() => setLoading(false));
+    setLoading(true); setRes(null); setFail(false);
+    getManagerSim(team, m.trim()).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
 
   return (
     <div className="fade">
+      {fail && <p className="tool-fail" role="alert">응답 없음 <button type="button" onClick={() => run()}>다시 시도</button></p>}
       <div className="card">
         <h3><Bar c={accent} />MANAGER SWAP <small>감독 교체 시뮬레이션</small></h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>

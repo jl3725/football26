@@ -1,0 +1,44 @@
+"use client";
+import k from "./kit.module.css";
+
+// 중계 카메라 각도의 경기장 — 두 팀이 함께 선다. l = 길이(0 홈 골문 → 1 원정 골문), t = 폭(0 먼 쪽 → 1 가까운 쪽).
+// 넓은 화면은 본부석 시점(가로), 폰은 홈 골문 뒤 시점(세로). 선·골대·선수가 모두 같은 at() 을 쓴다.
+type P = [number, number];
+const L = 105, T = 68, R = 9.15, SPOT = 11, ARC = Math.acos(5.5 / R);
+
+function field(W: number, H: number, A: number, top: number, bot: number, near: number, tall: boolean) {
+  const sc = (v: number) => 1 / (1 + (1 - v) * A), far = sc(0), BOT = H - bot;
+  const at = (l: number, t: number): P => { const [u, v] = tall ? [t, 1 - l] : [l, t]; return [W / 2 + (u - 0.5) * near * sc(v), BOT - ((BOT - top) * (1 - sc(v))) / (1 - far)]; };
+  const pts = (xs: P[]) => xs.map(([l, t]) => at(l, t).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const box = (l0: number, t0: number, l1: number, t1: number) => pts([[l0, t0], [l1, t0], [l1, t1], [l0, t1]]);
+  const arc = (c: number, a0: number, a1: number) => pts(Array.from({ length: 41 }, (_, i): P => { const a = a0 + ((a1 - a0) * i) / 40; return [c + (R / L) * Math.cos(a), 0.5 + (R / T) * Math.sin(a)]; }));
+  const net = (l: number) => {                                                   // 골대 — 기둥 높이 2.44m 를 그 자리 축척으로
+    const [x0, y0] = at(l, 0.5 - 3.66 / T), [x1, y1] = at(l, 0.5 + 3.66 / T), h = (v: number) => (2.44 / (tall ? T : L)) * near * sc(v) * 1.15, v0 = tall ? 1 - l : 0.446, v1 = tall ? 1 - l : 0.554;
+    return `${x0},${y0} ${x0},${y0 - h(v0)} ${x1},${y1 - h(v1)} ${x1},${y1}`;
+  };
+  return { W, H, tall, at, sc: (l: number, t: number) => sc(tall ? 1 - l : t), top, nets: [net(0), net(1)],
+    grass: Array.from({ length: 18 }, (_, i) => box((i - 2) / 14, -0.07, (i - 1) / 14, 1.4)),
+    lines: [box(0, 0, 1, 1), pts([[0.5, 0], [0.5, 1]]), arc(0.5, 0, 2 * Math.PI), arc(SPOT / L, -ARC, ARC), arc(1 - SPOT / L, Math.PI - ARC, Math.PI + ARC),
+      pts([[0, 0.204], [0.157, 0.204], [0.157, 0.796], [0, 0.796]]), pts([[1, 0.204], [0.843, 0.204], [0.843, 0.796], [1, 0.796]]),
+      pts([[0, 0.365], [0.052, 0.365], [0.052, 0.635], [0, 0.635]]), pts([[1, 0.365], [0.948, 0.365], [0.948, 0.635], [1, 0.635]])] };
+}
+export const TV = field(1000, 530, 0.42, 96, 22, 975, false), TALLTV = field(600, 1150, 0.13, 104, 24, 580, true);
+export type Field = typeof TV;
+
+export function FieldGround({ f }: { f: Field }) {
+  return (
+    <svg className={k.court} viewBox={`0 0 ${f.W} ${f.H}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="fg-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#05080a" /><stop offset="1" stopColor="#0d1512" /></linearGradient>
+        <radialGradient id="fg-lamp" cx=".5" cy="0" r=".9"><stop offset="0" stopColor="#eafff0" stopOpacity=".2" /><stop offset="1" stopColor="#eafff0" stopOpacity="0" /></radialGradient>
+        <radialGradient id="fg-edge" cx=".5" cy=".55" r=".72"><stop offset=".55" stopColor="#04100a" stopOpacity="0" /><stop offset="1" stopColor="#04100a" stopOpacity=".78" /></radialGradient>
+        <clipPath id="fg-turf"><rect x="0" y={f.tall ? 0 : f.top - 14} width={f.W} height={f.H} /></clipPath>
+      </defs>
+      <rect width={f.W} height={f.H} fill="url(#fg-sky)" />
+      <g clipPath="url(#fg-turf)">{f.grass.map((g, i) => <polygon key={i} points={g} className={i % 2 ? k.grassB : k.grassA} />)}</g>
+      <rect width={f.W} height={f.H} fill="url(#fg-edge)" /><rect width={f.W} height={f.H} fill="url(#fg-lamp)" />
+      <g className={k.chalk}>{f.lines.map((l, i) => (i ? <polyline key={i} points={l} /> : <polygon key={i} points={l} />))}</g>
+      <g className={k.net}>{f.nets.map((n) => <polyline key={n} points={n} />)}</g>
+    </svg>
+  );
+}

@@ -7,6 +7,7 @@ import { MeaningTag } from "./Meaning";
 import Bar from "./Bar";
 import Info from "./Info";
 import Photo from "./v2/Photo";
+import Md from "./v2/Md";
 
 type Msg = { role: "user" | "assistant"; text: string; data?: Scout };
 
@@ -268,9 +269,13 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
   return null;
 }
 
-export default function ScoutChat({ team, league, accent, onNavigate, embedded }:
-  { team: string; league: string; accent: string; onNavigate?: (t: string, l?: string) => void; embedded?: boolean }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+// 대화는 이 브라우저 창 안에서만 이어진다(sessionStorage 최근 24개) — 예전엔 닫거나 새로고침하면 사라졌다
+const KEEP = "scout_msgs";
+const recall = (): Msg[] => { try { return JSON.parse(sessionStorage.getItem(KEEP) || "[]") as Msg[]; } catch { return []; } };
+
+export default function ScoutChat({ team, league, accent, onNavigate, embedded, open }:
+  { open?: boolean; team: string; league: string; accent: string; onNavigate?: (t: string, l?: string) => void; embedded?: boolean }) {
+  const [msgs, setMsgs] = useState<Msg[]>(recall);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState("");
@@ -278,7 +283,8 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded }
   const [pw, setPw] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setToken(localStorage.getItem("scout_token") || ""); }, []);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, loading]);
+  useEffect(() => { try { sessionStorage.setItem(KEEP, JSON.stringify(msgs.slice(-24))); } catch { /* 저장 공간 없음 — 이 화면에서만 */ } }, [msgs]);
+  useEffect(() => { if (open !== false) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msgs, loading, open]);
 
   const send = (q = input, tok = token) => {
     const text = q.trim();
@@ -307,7 +313,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded }
           <h3><Bar c={accent} />Ask Scout <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.5 }}>· {team}</span></h3>
         </div>
       )}
-      {embedded && team && <div style={{ fontSize: 10.5, opacity: 0.5, padding: "8px 2px" }}>현재 팀 <b>{team}</b></div>}
+      {embedded && (team || msgs.length > 0) && <div className="ask-top"><span>{team && <>현재 팀 <b>{team}</b></>}</span>{msgs.length > 0 && <button type="button" onClick={() => setMsgs([])}>새 대화</button>}</div>}
 
       {/* 메시지 */}
       <div style={{ flex: 1, overflowY: "auto", paddingRight: 4 }}>
@@ -327,7 +333,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded }
                   규칙 기반
                 </span>
               )}
-              <span style={{ whiteSpace: "pre-wrap" }}>{m.text}</span>
+              {m.role === "assistant" ? <Md text={m.text} /> : <span style={{ whiteSpace: "pre-wrap" }}>{m.text}</span>}
               {m.data && <ResultCard d={m.data} accent={accent} onNavigate={onNavigate} />}
             </div>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { seen } from "@/lib/motion";
 import type { MatchReview, ReviewSide } from "@/lib/api";
 import { surname } from "@/lib/names";
 import Clamp from "../Clamp";
@@ -18,7 +19,7 @@ export const events = (rv: MatchReview): Ev[] => [
 const minute = (t: string) => t.replace(/'\+(\d+)'/, "+$1′").replace(/'/g, "′");
 
 /** 득점·퇴장 — 가운데 분을 두고 홈은 왼쪽, 원정은 오른쪽. */
-export function Timeline({ rv }: { rv: MatchReview }) {
+export function Timeline({ rv, onJump }: { rv: MatchReview; onJump?: (minute: string) => void }) {
   const xs = events(rv), peek = usePeek(), half = rv.ht ? xs.findIndex((e) => e.m > 45 && !e.minute.startsWith("45'")) : -1;
   if (!xs.length) return <p className={p.note}>득점 없는 경기</p>;
   const club = { home: rv.home.team, away: rv.away.team };
@@ -27,7 +28,7 @@ export function Timeline({ rv }: { rv: MatchReview }) {
       {xs.map((e, i) => (
         <li key={i} data-side={e.side} data-kind={e.kind} data-ht={i === half ? `전반 ${rv.ht!.home}–${rv.ht!.away}` : undefined}>
           <button type="button" onClick={(ev) => peek(ev, { name: e.who, club: club[e.side] })}><b>{surname(e.who)}</b><small>{e.sub}</small></button>
-          <time>{minute(e.minute)}</time></li>))}
+          {onJump ? <time><button type="button" onClick={() => onJump(e.minute)} aria-label={`${minute(e.minute)} 장면으로`}>{minute(e.minute)}</button></time> : <time>{minute(e.minute)}</time>}</li>))}
     </ol>
   );
 }
@@ -37,7 +38,7 @@ const LOW = new Set(["foulsCommitted", "offsides", "yellowCards", "redCards"]);
 export function Stats({ rv }: { rv: MatchReview }) {
   const f = (v: number, k: string) => (k === "int" ? String(Math.round(v)) : `${Math.round(v)}%`);
   return (
-    <ul className={s.stats}>
+    <ul className={s.stats} ref={seen}>
       {rv.stats.map((x) => {
         const top = x.fmt === "int" ? Math.max(x.h, x.a, 1) : 100, win = x.h === x.a ? "" : (x.h > x.a) !== LOW.has(x.key) ? "h" : "a";
         return <li key={x.key} data-win={win}><b>{f(x.h, x.fmt)}</b><p><i style={{ width: `${(x.h / top) * 100}%` }} /></p><span>{x.label}</span><p><i style={{ width: `${(x.a / top) * 100}%` }} /></p><b>{f(x.a, x.fmt)}</b></li>;

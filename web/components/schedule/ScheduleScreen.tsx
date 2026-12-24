@@ -15,6 +15,7 @@ import p from "../player/player.module.css";
 import Pitch from "../team/Pitch";
 import t from "../team/team.module.css";
 import { Badge, Mean } from "../v2/kit";
+import Replay, { clockOf } from "./Replay";
 import Story, { events, Stats, Timeline } from "./Review";
 import s from "./schedule.module.css";
 
@@ -70,6 +71,15 @@ function Game({ team, logo, color, m, league, fx }: { team: string; logo: string
     let a = true; setD(undefined); getMatch(team, m.event_id).then((x) => a && setD(x)).catch(() => a && setD(null));
     return () => { a = false; };
   }, [team, m.event_id, m.has_lineup, over]);
+  // 다시보기 — 상대도 다루는 구단이면 두 팀 선발을 함께 세운다
+  const [od, setOd] = useState<MatchDetail | null>(null), [jump, setJump] = useState<{ at: number } | null>(null), foe = rv ? (home ? rv.away : rv.home) : null;
+  useEffect(() => {
+    setOd(null); setJump(null);
+    if (!over || !m.event_id || !foe?.league) return;
+    let a = true; getMatch(foe.team, m.event_id, foe.league).then((x) => a && setOd(x)).catch(() => {});
+    return () => { a = false; };
+  }, [over, m.event_id, foe?.team, foe?.league]);
+  const both = rv && d && od && Math.min(d.placements.length, od.placements.length) > 9;
   const r = rv ?? undefined, them = r ? (home ? r.away : r.home) : fx ? (home ? fx.away : fx.home) : null;
   const me: Team = { team, logo, color, line: over ? m.formation ?? "" : "" }, opp: Team = { team: m.opponent, logo: m.opp_logo, color: them?.color || "#59635c" };
   const [h, a] = home ? [me, opp] : [opp, me], [gh, ga] = home ? [m.gf, m.ga] : [m.ga, m.gf], [dt, tm = ""] = day(m);
@@ -90,14 +100,16 @@ function Game({ team, logo, color, m, league, fx }: { team: string; logo: string
         <Side x={a}>{goals("away")}</Side>
       </div>
       {over && (r === undefined && rv !== null ? <div className={p.wait} style={{ height: 420, margin: "28px 0 0" }} /> : (
+        <>
+        {both && <Replay rv={rv} home={home ? d : od} away={home ? od : d} jump={jump} />}
         <div className={s.after}>
           <div>
-            {d ? <Pitch xs={d.placements} club={team} color={color} /> : d === undefined ? <div className={`${p.wait} ${t.pitchWait}`} /> : <p className={p.note}>선발 기록 없음</p>}
+            {both ? <Story rv={rv} /> : d ? <Pitch xs={d.placements} club={team} color={color} /> : d === undefined ? <div className={`${p.wait} ${t.pitchWait}`} /> : <p className={p.note}>선발 기록 없음</p>}
             {!!d?.subs.length && <ul className={s.subs}>{d.subs.map((x, i) => <li key={i}><time>{x.minute.replace(/'/g, "′")}</time><button type="button" onClick={(e) => peek(e, { name: x.player_in, club: team })}>{surname(x.player_in)}</button><i>{surname(x.player_out)}</i></li>)}</ul>}
           </div>
-          <div>{r ? <><Story rv={r} /><Timeline rv={r} /></> : <p className={p.note}>경기 기록 없음</p>}</div>
+          <div>{r ? <>{!both && <Story rv={r} />}<Timeline rv={r} onJump={both ? (x) => setJump({ at: clockOf(x) }) : undefined} /></> : <p className={p.note}>경기 기록 없음</p>}</div>
           {r && r.stats.length > 0 && <div className={s.wide}><div className={s.vs}><b>{r.home.team}</b><span>경기 기록</span><b>{r.away.team}</b></div><Stats rv={r} /></div>}
-        </div>))}
+        </div></>))}
     </>
   );
 }

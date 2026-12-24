@@ -4,6 +4,7 @@ import { getInbox, type Fixture, type Inbox, type InboxMsg, type Signal } from "
 import { CutLeague } from "@/lib/cutouts";
 import { useMatchPreview } from "@/lib/matchPreview";
 import { surname } from "@/lib/names";
+import { goTab } from "@/lib/nav";
 import Info from "../Info";
 import { usePeek } from "../PlayerPeek";
 import { isRecent, useRead } from "../SignalsTab";
@@ -15,6 +16,8 @@ import s from "./inbox.module.css";
 
 // 인박스(v2) — 중요한 셋을 크게, 나머지는 날짜로 묶은 시간 줄. 아이콘 대신 얼굴·문장, 색은 좋고 나쁨 점 하나.
 const CATS: [string, string][] = [["", "전체"], ["match", "경기"], ["form", "폼"], ["injury", "부상"], ["squad", "선수단"], ["contract", "계약"], ["value", "시장가치"], ["manager", "감독"]];
+/** 선수·경기가 붙지 않은 팀 소식을 눌렀을 때 — 그 이야기의 근거가 있는 탭. */
+const WHERE: Record<string, string> = { form: "schedule", match: "schedule", injury: "squad", squad: "squad", contract: "squad", value: "squad", manager: "network" };
 const NOW = "지금";
 /** 같은 제목이 둘 이상인 선수 메모 묶음(많은 것부터). */
 const groups = (xs: InboxMsg[]) => { const g = new Map<string, InboxMsg[]>(); for (const m of xs) if (m.player && !m.date) g.set(m.title, [...(g.get(m.title) ?? []), m]); return [...g].filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length); };
@@ -38,6 +41,7 @@ export default function InboxScreen({ team, logo, accent, league }: { team: stri
     mark(m.id);
     if (m.action?.kind === "match" && m.action.fixture) preview?.(m.action.fixture as Fixture);
     else if (m.action?.kind === "player" && m.action.name) peek(e, { name: m.action.name, club: team, hint: { photo: m.photo } });
+    else if (WHERE[m.cat]) goTab(WHERE[m.cat]);
   };
   const mark1 = (m: InboxMsg, size: number) => {
     const f = m.action?.kind === "match" ? (m.action.fixture as Fixture | null) : null;

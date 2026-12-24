@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Pwa from "@/components/Pwa";
 import "./globals.css";
 import "./ui2.css";
 import "./ui2-skin.css";
@@ -19,6 +20,8 @@ export function generateMetadata(): Metadata {
     title,
     description,
     applicationName: "SCOUT.AI",
+    icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-180.png" },
+    appleWebApp: { capable: true, title: "SCOUT.AI", statusBarStyle: "black" },
     openGraph: {
       type: "website",
       title,
@@ -37,13 +40,13 @@ export function generateMetadata(): Metadata {
 
 export const viewport = {
   colorScheme: "dark",
-  themeColor: "#07090d",
+  themeColor: "#121512",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>{children}<Pwa /></body>
     </html>
   );
 }

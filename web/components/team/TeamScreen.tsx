@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { seen } from "@/lib/motion";
 import { feeLabel, fmtEur, getCaptains, getInbox, type Captain, type InboxMsg, type Overview } from "@/lib/api";
 import { idxMeaning } from "@/lib/meaning";
 import { CutLeague } from "@/lib/cutouts";
@@ -79,7 +80,7 @@ function Profile({ xs }: { xs: { key: string; kr: string; value: number; rank: n
     <section aria-labelledby="tm-prof">
       <div className={p.head}><h3 id="tm-prof">PROFILE <span>잘하는 것부터</span></h3>
         <Info wide label="경기 내용 기준"><p>실제 경기 기록으로 본 리그 안 위치 0~99. 흰 눈금 = 50(리그 평균)</p><p>▲▼ = 지난 시즌 순위 대비 3계단 이상</p></Info></div>
-      <ul className={s.prof}>{[...xs].sort((a, b) => b.value - a.value).map((a) => {
+      <ul className={s.prof} ref={seen}>{[...xs].sort((a, b) => b.value - a.value).map((a) => {
         const m = idxMeaning(a.value), d = a.prev_rank ? a.prev_rank - a.rank : 0;
         return (
           <li key={a.key} data-tone={m.tone}><h4>{a.kr}<b>{a.rank}위{Math.abs(d) >= 3 && <i>{d > 0 ? "▲" : "▼"}{Math.abs(d)}</i>}</b></h4>

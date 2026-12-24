@@ -15,6 +15,7 @@ import type { LiveMark } from "@/lib/liveTable";
 import { SS_NOTE, TONE, ssMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Info from "./Info";
+import { along, useRun } from "@/lib/motion";
 import { surname } from "@/lib/names";
 import Photo, { V2 } from "./v2/Photo";
 
@@ -155,9 +156,14 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
   for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 22) ends[k].y = ends[k - 1].y + 22;
   const endY = Object.fromEntries(ends.map((e) => [e.i, e.y]));
   const leader = teams[0]?.points[teams[0].points.length - 1] ?? 0;
+  const v2 = useContext(V2), { ref, v: run, play, stop } = useRun<HTMLDivElement>(v2 ? games : 0);
+  // 되돌려 보는 동안 문장 넷이 겹치지 않게 — 높은 팀부터 19px 이상 간격
+  const runY: Record<number, number> = {};
+  if (run != null) { let top = -99; teams.map((t, i) => ({ i, y: y(along([0, ...t.points], run)) })).sort((a, b) => a.y - b.y || a.i - b.i).forEach((e) => { top = Math.max(e.y, top + 19); runY[e.i] = top; }); }
   return (
-    <div className="tr5">
+    <div className={v2 ? `tr5 v2${run == null ? "" : " run"}` : "tr5"} ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="상위 4팀 누적 승점 추이">
+        <defs><clipPath id="trc"><rect x="0" y="0" width={run == null ? W : x(run)} height={H} /></clipPath></defs>
         {Array.from({ length: yMax / 5 + 1 }, (_, k) => k * 5).map((p) => (
           <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} className="tr5-grid" /><text x={L - 8} y={y(p) + 4} className="tr5-yl">{p}</text></g>
         ))}
@@ -171,7 +177,9 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
           const lx = x(pts.length - 1), ly = y(pts[pts.length - 1]);
           return (
             <g key={t.team} className="tr5-line" style={{ ["--d" as any]: `${i * 0.12}s` }}>
-              <path d={d} stroke={colors[i]} pathLength={1} />
+              <path d={d} stroke={colors[i]} pathLength={1} clipPath={v2 ? "url(#trc)" : undefined} />
+              {run != null && <><image href={t.logo} x={x(run) - 8} y={runY[i] - 9} width={18} height={18} /><text x={x(run) + 14} y={runY[i] + 5} className="tr5-pts" fill={colors[i]}>{Math.floor(along(pts, run))}</text></>}
+              {run == null && <>
               {t.prov && (
                 <g className={`tr5-prov${t.prov.state === "in" ? " live" : ""}`}>
                   <line x1={x(off.length - 1)} y1={y(off[off.length - 1])} x2={lx} y2={ly} stroke={colors[i]} strokeDasharray="4 3" strokeWidth={2} />
@@ -181,12 +189,13 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
               <circle cx={lx} cy={ly} r={4} fill={t.prov ? "none" : colors[i]} stroke={colors[i]} strokeWidth={t.prov ? 2 : 0} />
               <line x1={lx + 6} x2={W - R + 6} y1={ly} y2={endY[i]} stroke={colors[i]} className="tr5-lead" />
               <image href={t.logo} x={W - R + 10} y={endY[i] - 9} width={18} height={18} />
-              <text x={W - R + 34} y={endY[i] + 5} className="tr5-pts" fill={colors[i]}>{pts[pts.length - 1]}</text>
+              <text x={W - R + 34} y={endY[i] + 5} className="tr5-pts" fill={colors[i]}>{pts[pts.length - 1]}</text></>}
             </g>
           );
         })}
       </svg>
       <div className="tr5-legend">
+        {v2 && games > 3 && <button type="button" className="tr5-play" onClick={() => (run == null ? play() : stop())} aria-label="1라운드부터 되돌려 보기"><svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d={run == null ? "M2 1v10l9-5z" : "M2 1h3v10H2zM7 1h3v10H7z"} /></svg>{run == null ? "PLAY" : `${Math.max(1, Math.ceil(run))}R`}</button>}
         {teams.map((t, i) => {
           const p = t.points[t.points.length - 1] ?? 0;
           return (

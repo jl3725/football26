@@ -17,11 +17,11 @@ export function duoInk(a: string, b: string): [string, string] {
   return [x, !near ? y : x === "#eef1eb" ? "#8d97a8" : "#eef1eb"];
 }
 
-function Half({ d, side, meta }: { d: PlayerDetail; side: "l" | "r"; meta: string }) {
-  const cut = useCutouts(d.league)(d.team, d.player), [bad, setBad] = useState(""), bust = cut?.full && cut.full !== bad ? cut.full : "", last = surname(d.player);
+function Half({ d, side, meta, full }: { d: PlayerDetail; side: "l" | "r"; meta: string; full: boolean }) {
+  const cut = useCutouts(d.league)(d.team, d.player), [bad, setBad] = useState(""), bust = full && cut?.full && cut.full !== bad ? cut.full : "", head = !bust && cut?.head && cut.head !== bad ? cut.head : "", last = surname(d.player);
   return (
     <div className={s.half} data-side={side} style={{ "--club": clubBg(d.color), "--on": inkOn(d.color), "--n": glyphs(last) } as CSSProperties}>
-      {bust ? <img src={bust} alt="" onError={() => setBad(bust)} /> : cut !== undefined && <span className={s.halfDisc}><Face club={d.team} league={d.league} name={d.player} size={168} /></span>}
+      {bust ? <img src={bust} alt="" onError={() => setBad(bust)} /> : head ? <img data-head src={head} alt="" onError={() => setBad(head)} /> : cut !== undefined && <span className={s.halfDisc}><Face club={d.team} league={d.league} name={d.player} size={168} /></span>}
       <div><b>{d.ovr}</b><h2>{last}</h2><p>{meta}</p><p>{fmtEur(d.value_eur)}</p></div>
     </div>
   );
@@ -30,9 +30,10 @@ function Half({ d, side, meta }: { d: PlayerDetail; side: "l" | "r"; meta: strin
 /** 맞대결 포스터 — 비교하는 동안 맨 위 띠를 대신한다. */
 export default function Versus({ a, b, children }: { a: PlayerDetail; b: PlayerDetail; children?: ReactNode }) {
   const meta = (d: PlayerDetail) => [d.pos, ageText(d.age), a.team !== b.team ? d.team : ""].filter(Boolean).join(" · ");
+  const ca = useCutouts(a.league)(a.team, a.player), cb = useCutouts(b.league)(b.team, b.player), full = !!ca?.full && !!cb?.full;      // 상반신은 둘 다 있을 때만 — 섞으면 한쪽이 작아 보인다
   return (
     <header className={s.versus} data-same={a.team === b.team ? "1" : undefined} aria-label={`${a.player} · ${b.player} 비교`}>
-      <Half d={a} side="l" meta={meta(a)} /><em>VS</em><Half d={b} side="r" meta={meta(b)} />
+      <Half d={a} side="l" full={full} meta={meta(a)} /><em>VS</em><Half d={b} side="r" full={full} meta={meta(b)} />
       <div className={s.acts}>{children}</div>
     </header>
   );

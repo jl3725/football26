@@ -1,6 +1,7 @@
 "use client";
 // 전역 PlayerPeek — 화면 어디서든 선수 이름/토큰/칩 클릭 → 미니 프로필 팝오버.
 // 데이터: getDatabase() 세션 캐시로 즉시 표시 → getPlayerDetail 로 G/A·계약·시장가 추이 보강.
+import { morph } from "@/lib/morph";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import FormPair, { RecentStrip, fmToSs } from "./FormPair";
 import { compEn, lgEn } from "@/lib/match";
@@ -265,7 +266,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
             <div className="peek-actions">
               {club && onOpenPlayer && (
                 <button className="primary" style={{ background: `linear-gradient(120deg, ${tc.light}, ${tc.deep})` }}
-                  onClick={() => { onOpenPlayer(club, league || activeLeague(), name); close(); }}>
+                  onClick={(e) => morph(() => { onOpenPlayer(club, league || activeLeague(), name); close(); }, e.currentTarget.closest(".peek")?.querySelector<HTMLElement>(".peek-photo") ?? null, "[data-hero]")}>
                   프로필 열기
                 </button>
               )}

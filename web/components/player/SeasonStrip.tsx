@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { seen } from "@/lib/motion";
 import type { PlayerDetail, SeasonLogComp, SeasonLogMatch } from "@/lib/api";
 import { formMeaning, ssMeaning } from "@/lib/meaning";
 import { fmToSs } from "../FormPair";
@@ -79,7 +80,7 @@ export default function SeasonStrip({ d }: { d: PlayerDetail }) {
       </div>
 
       <div className={s.strip} ref={box} onMouseLeave={() => setHover(null)} onKeyDown={key} role="group" aria-label="경기별 평점">
-        <div className={s.cols} style={{ "--cols": ms.length, "--up": `${UP}px`, "--dn": `${DN}px`, "--top": `${top}px` } as CSSProperties}>
+        <div className={s.cols} ref={seen} style={{ "--cols": ms.length, "--up": `${UP}px`, "--dn": `${DN}px`, "--top": `${top}px` } as CSSProperties}>
           {ms.map((x, i) => {
             const r = x.rating ?? 0, v = r ? Math.max(-DN, Math.min(UP, (r - MID) * PX)) : 0;
             const month = i === 0 || x.date.slice(5, 7) !== ms[i - 1].date.slice(5, 7) ? `${Number(x.date.slice(5, 7))}월` : "";

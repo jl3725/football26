@@ -14,6 +14,7 @@
 .court { display: block; width: 100%; height: auto; border-radius: var(--r1); }
 .grassA { fill: #17402d; }
 .grassB { fill: #1b4a34; }
+.net { fill: rgb(255 255 255 / .07); stroke: rgb(255 255 255 / .85); stroke-width: 2.4; stroke-linejoin: round; }
 .chalk { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.5; stroke-linejoin: round; }
 
 .fold { border-bottom: 1px solid var(--rule); }

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { foldName, getHeatmaps, getPlayerDetail, getPlayers, type HeatmapData, type PlayerCard, type PlayerDetail, type Players } from "@/lib/api";
 import { influenceMeaning, ovrBand } from "@/lib/meaning";
+import { morph } from "@/lib/morph";
 import { surname } from "@/lib/names";
 import { useInfluence } from "../PlayerInfluence";
 import Compare from "./Compare";
@@ -21,7 +22,7 @@ import s from "./player.module.css";
 const LINES: [string, string][] = [["GK", "GK"], ["DEF", "DF"], ["MID", "MF"], ["ATT", "FW"]];
 
 // 명단 — FUT 카드 23장 대신 포지션 줄로 묶은 팀 시트. ↑ ↓(폰은 옆으로 밀기)로 옮긴다.
-function Roster({ cards, club, color, cur, b, onPick }: { cards: PlayerCard[]; club: string; color: string; cur: string; b?: string | null; onPick: (p: string) => void }) {
+function Roster({ cards, club, color, cur, b, onPick }: { cards: PlayerCard[]; club: string; color: string; cur: string; b?: string | null; onPick: (p: string, face: HTMLElement | null) => void }) {
   const nav = useRef<HTMLElement>(null);
   const groups = useMemo(() => {
     const g = LINES.map(([k, l]) => ({ l, xs: cards.filter((c) => c.line === k) }));
@@ -46,7 +47,7 @@ function Roster({ cards, club, color, cur, b, onPick }: { cards: PlayerCard[]; c
       {groups.map((g) => (
         <div key={g.l}><h3>{g.l}</h3>
           {g.xs.map((p) => (
-            <button key={p.player} type="button" aria-current={p.player === cur} data-b={p.player === b ? "1" : undefined} title={p.player} onClick={() => onPick(p.player)}>
+            <button key={p.player} type="button" aria-current={p.player === cur} data-b={p.player === b ? "1" : undefined} title={p.player} onClick={(e) => onPick(p.player, e.currentTarget.querySelector<HTMLElement>("img"))}>
               <Face club={club} name={p.player} color={color} size={28} /><span>{surname(p.player)}</span><b style={{ color: ovrBand(p.ovr).c }}>{p.ovr}</b>
             </button>))}
         </div>))}
@@ -99,7 +100,7 @@ export default function PlayerScreen({ team, league, accent, player, onPlayer }:
     if (on) u.searchParams.set("report", "1"); else u.searchParams.delete("report");
     window.history.replaceState(null, "", u.toString());
   };
-  const pick = (p: string) => { if (cmp) setB(p === name ? null : p); else onPlayer(p); };
+  const pick = (p: string, face: HTMLElement | null) => { if (cmp) setB(p === name ? null : p); else if (p !== name) morph(() => onPlayer(p), face, "[data-hero]"); };
 
   if (fail && !card) return <Failed onRetry={() => { setFail(false); setAgain((n) => n + 1); }} />;
   if (!card || !list) return <div className={s.screen}><div className={`${s.wait} ${s.waitMast}`} /></div>;

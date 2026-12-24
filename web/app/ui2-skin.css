@@ -279,6 +279,10 @@
 
 .app[data-ui="2"] .content .h5-row > .card { margin-top: 0 !important; }
 .app[data-ui="2"] .content .tr5 { border-top: 0; }
+.app[data-ui="2"] .content .tr5.v2 .tr5-line path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; filter: none; }
+.app[data-ui="2"] .content :is(.tr5.v2 .tr5-line :is(circle, image, text), .tr5.v2 .tr5-lead) { animation: none; opacity: 1; }
+.app[data-ui="2"] .content .tr5-legend .tr5-play { min-width: 64px; min-height: 32px; margin-right: 6px; font: 700 var(--t3)/1 var(--font-display); }
+.app[data-ui="2"] .content .tr5-play svg { width: 11px; height: 11px; }
 .app[data-ui="2"] .content :is(.sigx-av em, .tb5 small, .tb5-gap) { font-size: var(--t1); }
 .app[data-ui="2"] .content .tots5-pitch { max-width: none; margin: 0; }
 .app[data-ui="2"] .content .tk5-item { background: none !important; }
@@ -453,6 +457,9 @@
   .app[data-ui="2"] .content .net-core-row .net-why { display: none; }
 }
 
+.app[data-ui="2"] .content .tool-fail { margin: 0 0 16px; padding: 12px 0; border-block: 1px solid var(--rule); font-size: var(--t3); }
+.app[data-ui="2"] .content .tool-fail button { margin-left: 10px; min-height: 32px; background: none; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
 /* ── 떠 있는 창(선수 요약·경기 프리뷰·검색·Ask Scout) ── */
 body:has(.app[data-ui="2"]) .peek { background: var(--g1); border: 1px solid var(--rule); border-radius: var(--r1); box-shadow: 0 24px 60px rgb(0 0 0 / .55); backdrop-filter: none; }
 body:has(.app[data-ui="2"]) .peek-band, body:has(.app[data-ui="2"]) .peek::before, body:has(.app[data-ui="2"]) .peek::after { content: none; display: none; }
@@ -524,6 +531,14 @@ body:has(.app[data-ui="2"]) .ask-send { background: var(--ink) !important; color
   body:has(.app[data-ui="2"]) .pv-head { padding-inline: 18px; }
   body:has(.app[data-ui="2"]) .pv-body { padding-inline: 18px; }
 }
+body:has(.app[data-ui="2"]) .ask-top { display: flex; justify-content: space-between; align-items: center; min-height: 36px; font-size: var(--t2); color: var(--ink2); }
+body:has(.app[data-ui="2"]) .ask-top button { min-height: 32px; padding: 0; background: none; border: 0; color: var(--ink); font-size: var(--t2); text-decoration: underline; text-underline-offset: 4px; }
+body:has(.app[data-ui="2"]) .md { font-size: var(--t3); line-height: 1.62; }
+body:has(.app[data-ui="2"]) .md-p { margin: 0 0 8px; }
+body:has(.app[data-ui="2"]) .md-ul { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+body:has(.app[data-ui="2"]) .md-ul li { position: relative; padding-left: 14px; }
+body:has(.app[data-ui="2"]) .md-ul li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 2px; background: var(--ink3); }
+
 body:has(.app[data-ui="2"]) :is(img[src*="teamlogos"], img[src*="wappen"], svg image[href*="teamlogos"], svg image[href*="wappen"]) { filter: url(#crest); }
 @media (max-width: 640px) {
   body:has(.app[data-ui="2"]) .gs-role { display: none !important; }

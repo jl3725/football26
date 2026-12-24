@@ -29,7 +29,7 @@ export default function Masthead({ team, card, d, color, children }: { team: str
   return (
     <header className={s.mast} data-light={ink !== "#ffffff" ? "1" : undefined}
       style={{ "--club": clubBg(color), "--on": ink, "--n": glyphs(last) } as CSSProperties}>
-      {bust ? <img className={s.bust} src={bust} alt="" onError={() => setBroken(bust)} /> : cut !== undefined && <span className={s.disc}><Face club={team} name={card.player} size={188} /></span>}
+      {bust ? <img data-hero="cut" className={s.bust} src={bust} alt="" onError={() => setBroken(bust)} /> : cut !== undefined && <span data-hero="round" className={s.disc}><Face club={team} name={card.player} size={188} /></span>}
       <div className={s.id}>
         <p className={s.kick}>{[d?.main_pos || card.pos, age > 0 ? `${age}세` : "", nat].filter(Boolean).join(" · ")}</p>
         <h2 className={s.name}>{!lastFirst && small}<b>{last}</b>{lastFirst && small}</h2>

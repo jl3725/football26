@@ -49,7 +49,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "/") { e.preventDefault(); setOpen(true); }
+      const at = e.target as HTMLElement | null, typing = !!at?.closest?.("input, textarea, select, [contenteditable=true]");
+      if (e.key === "/" && (e.metaKey || e.ctrlKey || !typing)) { e.preventDefault(); setOpen(true); }
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", h);

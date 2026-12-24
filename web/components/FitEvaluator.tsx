@@ -54,12 +54,12 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
   const [cand, setCand] = useState("");
   const [role, setRole] = useState("");
   const [res, setRes] = useState<Fit | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
 
   const evaluate = (c = cand, r = role) => {
     if (!c.trim()) return;
-    setLoading(true); setRes(null);
-    getFit(c.trim(), team, r).then(setRes).catch(() => setRes(null)).finally(() => setLoading(false));
+    setLoading(true); setRes(null); setFail(false);
+    getFit(c.trim(), team, r).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
   const pick = (s: { player: string; role: string }) => {
     setCand(s.player); if (s.role) setRole(s.role);
@@ -69,6 +69,7 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
 
   return (
     <div className="fade">
+      {fail && <p className="tool-fail" role="alert">응답 없음 <button type="button" onClick={() => evaluate()}>다시 시도</button></p>}
       <div className="card">
         <h3><Bar c={accent} />FIT CHECK <small>적합도 평가</small></h3>
         {/* 입력 */}

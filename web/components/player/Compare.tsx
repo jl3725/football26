@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { seen } from "@/lib/motion";
 import { activeLeague, fmtEur, getPlayerDetail, type MetricBar, type PlayerDetail } from "@/lib/api";
 import { surname } from "@/lib/names";
 import Info from "../Info";
@@ -11,7 +12,7 @@ import { duoInk, Overlay, type Pair } from "./Versus";
 // 리그가 다르면 두 선수 모두 8개 리그 같은 템플릿 기준(peers=all)으로 받아 같은 잣대로 놓는다.
 function Wings({ rows }: { rows: Pair[] }) {
   return (
-    <ul className={s.pairs}>{rows.map((r) => (
+    <ul className={s.pairs} ref={seen}>{rows.map((r) => (
       <li key={r.label}>
         <i>{r.ra}</i><strong className={r.a > r.b ? s.win : ""}>{r.a}</strong>
         <span className={s.wing} data-win={r.a > r.b ? "1" : undefined}><u style={{ width: `${r.a}%` }} /></span>
