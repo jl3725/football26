@@ -114,30 +114,53 @@ function RecentRow({ m, team, live }: { m: ResultMatch; team: string; live?: Liv
   );
 }
 
-export function SeasonSnapshot({ d, team, league, color }: { d: TeamSeason | null | undefined; team: string; league: string; color: string }) {
-  const c = liftHex(color || "#e0475b");
+/** 지금 이 팀의 순위·승점·최근 경기 — 공식 결과(매일 아침) 전엔 라이브 스코어로 덮어쓴다(/live-scores, ESPN 30초). 표지와 시즌 흐름이 같이 쓴다. */
+export function useNow(d: TeamSeason | null | undefined, team: string) {
   const live = useLiveAll();
-  const liveRows = liveTable(d?.table, d?.pending, live, liveLabel);
+  const lv = liveTable(d?.table, d?.pending, live, liveLabel);
   // LAST 5 맨 앞 — 이 팀의 미반영 경기(전 대회) 중 진행 중·방금 끝난 것
   const liveRecent: { m: ResultMatch; e: LiveEvent }[] = (d?.team_pending ?? []).flatMap((f) => {
     const e = f.event_id ? live[f.event_id] : undefined;
     if (!e || e.state === "pre") return [];
     return [{ m: { ...f, home: { ...f.home, goals: Number(e.home.score ?? 0) }, away: { ...f.away, goals: Number(e.away.score ?? 0) }, upset: "" } as unknown as ResultMatch, e }];
   });
-  if (d === undefined) return <section className="card h5-card"><Skel h={260} r={12} /></section>;
   if (!d || !d.standing) return null;
-  // 공식 결과(매일 아침) 전 라이브 스코어로 순위·승점·전적·LAST 5 를 덮어쓴다(/live-scores, ESPN 30초)
-  const lv = liveRows;
   const mine = lv.rows.find((r) => r.team === team);
   const base = d.standing;
   const s = mine?.live ? { ...base, rank: mine.rank, played: mine.played, won: mine.won, drawn: mine.drawn, lost: mine.lost,
     gf: mine.gf, ga: mine.ga, gd: mine.gd, points: mine.points } : base;
   const lead = d.refs.find((r) => r.label === "1위");
   const leadPts = lv.rows[0]?.live && lv.rows[0].team !== team ? lv.rows[0].points : (lead ? (lead.path[lead.path.length - 1] ?? 0) : 0);
-  const gap = Math.max(0, leadPts - s.points);
+  return { s, mine, gap: Math.max(0, leadPts - s.points), liveRecent };
+}
+
+/** 순위·승점·득실·xG 숫자 네 칸 — 예전 SEASON SNAPSHOT 안에 있던 것. 2.0 은 팀 표지 아래 띠로 쓴다. */
+export function SeasonKpis({ d, now }: { d: TeamSeason; now: NonNullable<ReturnType<typeof useNow>> }) {
+  const { s, mine, gap } = now;
+  return (
+    <div className="ts5-kpis">
+      <div><em>POSITION</em><b style={{ color: rankMeaning(s.rank, d.n).c }}>{s.rank}<small>/{d.n}</small>
+        {mine?.live && mine.move ? <i className={`lv5-mv ${mine.move > 0 ? "up" : "down"}`}>{mine.move > 0 ? "▲" : "▼"}{Math.abs(mine.move)}</i> : null}</b>
+        <span>{s.rank === 1 ? "선두" : `1위와 ${gap}점 차`}</span></div>
+      <div><em>POINTS</em><b>{s.points}</b><span>{s.won}승 {s.drawn}무 {s.lost}패</span></div>
+      <div title="득점 : 실점"><em>GOALS</em><b>{s.gf}<small>:{s.ga}</small></b><span>득실 {s.gd > 0 ? `+${s.gd}` : s.gd}</span></div>
+      <div title="xG = 슈팅 위치·상황으로 본 '기대 득점'. 높을수록 좋은 찬스를 많이 만든다">
+        <em>xG / GAME</em>
+        <b style={d.xg_rank ? { color: rankMeaning(d.xg_rank, d.n).c } : undefined}>{d.xg_pg != null ? d.xg_pg.toFixed(2) : "—"}</b>
+        <span>{d.xg_rank ? `${d.xg_rank}위${d.xg_avg != null ? ` · 리그 평균 ${d.xg_avg.toFixed(2)}` : ""}` : "경기당 기대 득점"}</span>
+      </div>
+    </div>
+  );
+}
+
+export function SeasonSnapshot({ d, team, league, color, bare = false }: { d: TeamSeason | null | undefined; team: string; league: string; color: string; bare?: boolean }) {
+  const c = liftHex(color || "#e0475b"), now = useNow(d, team);
+  if (d === undefined) return <section className="card h5-card ts5">{bare && <SectionHead title="SEASON RUN" kr="승점 흐름 · 최근 경기" />}<Skel h={260} r={12} /></section>;
+  if (!d || !now) return null;
+  const { s, mine, liveRecent } = now;
   return (
     <section className="card h5-card ts5">
-      <SectionHead title="SEASON SNAPSHOT" kr="이번 시즌 현황"
+      <SectionHead title={bare ? "SEASON RUN" : "SEASON SNAPSHOT"} kr={bare ? "승점 흐름 · 최근 경기" : "이번 시즌 현황"}
         meta={mine?.live ? <span className="lv5-meta"><i className="live-dot" />{mine.live.state === "in" ? `LIVE ${mine.live.label}` : "종료"} · 잠정</span>
           : `${lgEn(league)} · 리그 ${s.played}경기`}
         info={<>
@@ -149,18 +172,7 @@ export function SeasonSnapshot({ d, team, league, color }: { d: TeamSeason | nul
         </>} />
       <div className="ts5-grid">
         <div className="ts5-main">
-          <div className="ts5-kpis">
-            <div><em>POSITION</em><b style={{ color: rankMeaning(s.rank, d.n).c }}>{s.rank}<small>/{d.n}</small>
-              {mine?.live && mine.move ? <i className={`lv5-mv ${mine.move > 0 ? "up" : "down"}`}>{mine.move > 0 ? "▲" : "▼"}{Math.abs(mine.move)}</i> : null}</b>
-              <span>{s.rank === 1 ? "선두" : `1위와 ${gap}점 차`}</span></div>
-            <div><em>POINTS</em><b>{s.points}</b><span>{s.won}승 {s.drawn}무 {s.lost}패</span></div>
-            <div title="득점 : 실점"><em>GOALS</em><b>{s.gf}<small>:{s.ga}</small></b><span>득실 {s.gd > 0 ? `+${s.gd}` : s.gd}</span></div>
-            <div title="xG = 슈팅 위치·상황으로 본 '기대 득점'. 높을수록 좋은 찬스를 많이 만든다">
-              <em>xG / GAME</em>
-              <b style={d.xg_rank ? { color: rankMeaning(d.xg_rank, d.n).c } : undefined}>{d.xg_pg != null ? d.xg_pg.toFixed(2) : "—"}</b>
-              <span>{d.xg_rank ? `${d.xg_rank}위${d.xg_avg != null ? ` · 리그 평균 ${d.xg_avg.toFixed(2)}` : ""}` : "경기당 기대 득점"}</span>
-            </div>
-          </div>
+          {!bare && <SeasonKpis d={d} now={now} />}
           <PointsChart me={d.path} refs={d.refs} color={c}
             prov={mine?.live ? { pts: mine.points, live: mine.live.state === "in" } : null} />
         </div>

@@ -24,7 +24,20 @@ function field(W: number, H: number, A: number, top: number, bot: number, near: 
 }
 export const TV = field(1000, 530, 0.42, 96, 22, 975, false), TALLTV = field(600, 1150, 0.13, 104, 24, 580, true),
   MIDTV = field(600, 820, 0.17, 84, 22, 580, true);                              // 460~620px 칸(경기 상세 옆 칸) — 세로 시점 그대로 한 화면에 들어오는 비율
+export const LONGTV = field(600, 1290, 0.13, 104, 24, 580, true);                // 폰에서 두 팀 22명 — 줄마다 얼굴·이름이 안 겹치는 길이
+export const TABTV = field(1000, 690, 0.36, 92, 24, 975, false);                  // 태블릿 폭 — 다섯 줄 수비도 이름이 안 가리는 높이
 export type Field = typeof TV;
+/** 한 줄에 선 선수끼리 최소 간격 — 스리백처럼 가운데 몰린 줄은 이름이 겹쳐서 좌우로 벌린다. */
+export function spread<T extends { x: number; y: number }>(xs: T[], gap = 22): T[] {
+  const rows: T[][] = [];
+  for (const p of [...xs].sort((a, b) => a.y - b.y)) { const r = rows[rows.length - 1]; if (r && p.y - r[0].y < 6) r.push(p); else rows.push([p]); }
+  return rows.flatMap((r) => { const s = [...r].sort((a, b) => a.x - b.x), tight = s.some((p, i) => i > 0 && p.x - s[i - 1].x < gap); return tight ? s.map((p, i) => ({ ...p, x: 50 + (i - (s.length - 1) / 2) * Math.min(gap, 84 / Math.max(1, s.length - 1)) })) : s; });
+}
+/** 포메이션 자리(x 0~100 좌우, y 87 골키퍼 → 17 최전방) → 두 팀이 함께 선 경기장의 자리. */
+export function seat(f: Field, home: boolean, x: number, y: number) {
+  const own = 0.035 + (Math.max(0, 87 - y) / 70) * 0.425, across = 0.5 + (x / 100 - 0.5) * 0.98;
+  return { l: home ? own : 1 - own, t: f.tall === home ? across : f.tall ? 1 - across : home ? across : 1 - across };
+}
 
 export function FieldGround({ f }: { f: Field }) {
   return (

@@ -49,3 +49,7 @@ export function lineInk(hex: string): string {
   for (let i = 0; i < 12 && (luminance(out()) + 0.05) / 0.057 < 4.5; i++) c = c.map((v) => v + (255 - v) * 0.12);
   return out();
 }
+
+/** 비슷한 색끼리 붙으면(빨강 대 빨강) 원정은 흰 유니폼. */
+const hexRgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) || 0);
+export const kits = (h: string, a: string) => { const x = hexRgb(h), y = hexRgb(a); return Math.hypot(...x.map((v, i) => v - y[i])) < 120 ? [h, "#d9ddd6"] : [h, a]; };

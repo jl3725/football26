@@ -4,9 +4,9 @@ import { foldName, type MatchDetail, type MatchReview, type ReviewSide } from "@
 import { surname } from "@/lib/names";
 import Info from "../Info";
 import { usePeek } from "../PlayerPeek";
-import { clubBg, luminance } from "../player/format";
+import { clubBg, kits, luminance } from "../player/format";
 import p from "../player/player.module.css";
-import { FieldGround, MIDTV, TALLTV, TV } from "../v2/field";
+import { FieldGround, MIDTV, seat, TALLTV, TV } from "../v2/field";
 import { Badge, Face, useWidth } from "../v2/kit";
 import r from "./replay.module.css";
 
@@ -35,10 +35,6 @@ function stepsOf(rv: MatchReview, d: Record<ReviewSide, MatchDetail>): Step[] {
 /** 큰 굵은 글자 전용 — 흰색 대비 3 이상이면 흰색. */
 const ink = (h: string) => (1.05 / (luminance(h) + 0.05) >= 3 ? "#ffffff" : "#0d0f0d");
 const Ball = () => <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4" fill="#fff" /><path fill="#101411" d="m8 4.600 3 2.200-1.150 3.500h-3.700L5 6.800z" /></svg>;
-/** 비슷한 색끼리 붙으면(빨강 대 빨강) 원정은 흰 유니폼. */
-const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) || 0);
-const kits = (h: string, a: string) => { const x = rgb(h), y = rgb(a); return Math.hypot(...x.map((v, i) => v - y[i])) < 120 ? [h, "#d9ddd6"] : [h, a]; };
-
 export default function Replay({ rv, home, away, jump }: { rv: MatchReview; home: MatchDetail; away: MatchDetail; jump: { at: number } | null }) {
   const [box, w] = useWidth<HTMLDivElement>(960), f = w < 460 ? TALLTV : w < 620 ? MIDTV : TV, peek = usePeek();
   const steps = useMemo(() => stepsOf(rv, { home, away }), [rv, home, away]), end = Math.max(90, Math.ceil(steps[steps.length - 1]?.at ?? 0));
@@ -87,7 +83,7 @@ export default function Replay({ rv, home, away, jump }: { rv: MatchReview; home
       let who = a.player, off = false, came = false;
       past.forEach((x) => { if (x.side !== s) return; if (x.kind === "sub" && same(x.out!, who)) { who = x.who; came = true; } if (x.kind === "red" && same(x.who, who)) off = true; });
       const goals = past.filter((x) => x.kind === "goal" && x.note !== "자책골" && x.side === s && same(x.who, who)).length;
-      const own = 0.035 + (Math.max(0, 87 - a.y) / 70) * 0.425, l = s === "home" ? own : 1 - own, across = 0.5 + (a.x / 100 - 0.5) * 0.98, t = f.tall === (s === "home") ? across : f.tall ? 1 - across : s === "home" ? across : 1 - across;
+      const { l, t } = seat(f, s === "home", a.x, a.y);
       return { key: `${s}${i}`, s, who, off, came, goals, yellow: past.some((x) => x.kind === "yellow" && x.side === s && same(x.who, who)), photo: came ? undefined : a.photo, l, t };
     });
   });

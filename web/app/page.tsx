@@ -253,7 +253,7 @@ export default function Page() {
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : ui === "3" ? "3" : undefined} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : ui === "3" ? "3" : undefined} data-tab={home ? "home" : tab} style={{ ["--accent" as any]: accent }}>
       <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />

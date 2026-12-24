@@ -11,7 +11,7 @@ import Photo from "../v2/Photo";
 // 이전 화면에 얹는 배경 없는 선수 사진 — 자리·정보는 이전 화면 그대로, 사진만 바꾼다.
 
 /** 팀 상단 — 핵심 선수 다섯이 나란히. 상반신(EPL)은 다섯 모두 있을 때만, 아니면 모두 얼굴로(섞으면 크기가 들쭉날쭉). */
-export function HeroSquad({ team, league, stars }: { team: string; league: string; stars: Star[] }) {
+export function HeroSquad({ team, league, stars, out }: { team: string; league: string; stars: Star[]; out?: Map<string, string> }) {
   const cut = useCutouts(league), peek = usePeek(), top = stars.slice(0, 5);
   const row = [3, 1, 0, 2, 4].map((k) => top[k]).filter(Boolean) as Star[], cuts = row.map((x) => cut(team, x.player));
   if (row.length < 3 || cuts.some((c) => c === undefined)) return <div className="hsq" aria-hidden="true" />;
@@ -22,7 +22,7 @@ export function HeroSquad({ team, league, stars }: { team: string; league: strin
         <li key={x.player} data-far={Math.abs(k - (row.length >> 1))}>
           <button type="button" onClick={(e) => peek(e, { name: x.player, club: team, hint: { photo: x.photo, ovr: x.ovr, pos: x.pos } })}>
             {bust ? <img src={cuts[k]!.bust} alt="" /> : cuts[k]?.head ? <img src={cuts[k]!.head} alt="" /> : <i>{surname(x.player).slice(0, 2)}</i>}
-            <span><b style={{ color: tier(x.ovr).light }}>{x.ovr}</b>{surname(x.player)}</span>
+            <span><b style={{ color: tier(x.ovr).light }}>{x.ovr}</b>{surname(x.player)}{out?.has(x.player) && <em title={`결장 — ${out.get(x.player)}`}>✚</em>}</span>
           </button>
         </li>))}
     </ul>
