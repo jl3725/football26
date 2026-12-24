@@ -60,15 +60,20 @@ jobs:
       - name: Test
         run: pytest
 
+      # 아래 세 검사는 앞 단계가 실패해도 끝까지 돈다 — 평점 기준 하나가 빨간 동안 전문가 기대치·Ask Scout 검사가
+      # 한 번도 실행되지 않고 있었다(2026-12-23). 알고 넘어가기로 한 차이는 data/eval/known_exceptions.csv 에 적는다
       - name: Rating guard (사용자 기준 선수 golden.csv)
+        if: ${{ !cancelled() }}
         # 평점 공식을 바꿔 사용자가 정한 기대치(Raya ≥ Verbruggen, Costa ≤ 88 등)를 깨면 실패
         run: python scripts/eval_ratings.py --tag ci --check --no-snapshot
 
       - name: Expert expectations (영향력·주장·포지션·유사 선수 — golden_expectations.csv)
+        if: ${{ !cancelled() }}
         # 2026-10-19~20 사용자 지적(야말 메인 주장, 마갈량이스 영향력 1위, 흐비차 CM, 사카~만잠비, 홀란 6골)이 다시 생기면 실패
         run: python scripts/eval_expectations.py --check
 
       - name: Ask Scout questions (무료 규칙 라우터 — scout_questions.csv)
+        if: ${{ !cancelled() }}
         # 한글·영문 질문 40개의 의도·팀·리그·포지션·선수. 라우터·한글 이름 사전·선수 표가 바뀌어 질문을 잘못 읽으면 실패
         run: python scripts/eval_scout.py --check
 

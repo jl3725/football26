@@ -1,14 +1,14 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,347,281,0.81,0.81,3031,agreed:88/103 denied:7/9 done:105/113 interest:45/69 talks:36/53,False
+all,ALL,348,282,0.81,0.81,3102,agreed:88/103 denied:7/9 done:105/113 interest:46/70 talks:36/53,False
 journalist,Charles Erb,1,1,1.0,0.848,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.848,0,done:1/1,True
 journalist,The Athletic,2,0,0.0,0.54,0,interest:0/2,True
-outlet,Pasión Fútbol,4,4,1.0,0.905,17,agreed:1/1 done:1/1 interest:2/2,False
-outlet,MLSsoccer.com,3,3,1.0,0.891,4,done:2/2 talks:1/1,False
+outlet,Pasión Fútbol,5,5,1.0,0.916,19,agreed:1/1 done:1/1 interest:3/3,False
+outlet,MLSsoccer.com,3,3,1.0,0.892,4,done:2/2 talks:1/1,False
 outlet,Marca,34,30,0.882,0.875,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,False
-outlet,Sky.de,2,2,1.0,0.873,2,done:2/2,True
-outlet,Tu Futbolero,2,2,1.0,0.873,36,agreed:1/1 done:1/1,True
-outlet,懂球帝,2,2,1.0,0.873,282,done:1/1 talks:1/1,True
+outlet,Sky.de,2,2,1.0,0.874,2,done:2/2,True
+outlet,Tu Futbolero,2,2,1.0,0.874,37,agreed:1/1 done:1/1,True
+outlet,懂球帝,2,2,1.0,0.874,284,done:1/1 talks:1/1,True
 outlet,ESPN,62,54,0.871,0.867,15,agreed:13/13 denied:3/3 done:26/27 interest:6/11 talks:6/8,False
 outlet,Sport,8,7,0.875,0.853,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BVM Sports,1,1,1.0,0.848,0,done:1/1,True
@@ -24,7 +24,7 @@ outlet,Penticton Herald,1,1,1.0,0.848,0,done:1/1,True
 outlet,TechnoSports Media Group,1,1,1.0,0.848,0,agreed:1/1,True
 outlet,Tribuna.com,1,1,1.0,0.848,88,interest:1/1,True
 outlet,Wisevoter,1,1,1.0,0.848,20,done:1/1,True
-outlet,roundtable.io,1,1,1.0,0.848,45,agreed:1/1,True
+outlet,roundtable.io,1,1,1.0,0.848,46,agreed:1/1,True
 outlet,BBC Sport,104,83,0.798,0.799,6,agreed:28/31 denied:2/2 done:15/15 interest:18/28 talks:20/28,False
 outlet,The Guardian,67,49,0.731,0.736,4,agreed:18/21 denied:2/4 done:11/13 interest:14/20 talks:4/9,False
 outlet,Mundo Deportivo,45,31,0.689,0.699,11,agreed:9/14 done:19/23 interest:2/5 talks:1/3,False
