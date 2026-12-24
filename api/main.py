@@ -6415,6 +6415,20 @@ _INBOX_CAT = {"injury_new": ("injury", 70), "injury_return": ("injury", 45), "ma
               "contract": ("contract", 42), "resign": ("contract", 28)}
 
 
+def _out_now(team: str, league: str) -> set[str] | None:
+    """지금 결장 중인 선수(정규화 이름). 결장 표가 없으면 None — 판단하지 않는다."""
+    return None if _injuries_table(league) is None else set(_active_injuries(team, league))
+
+
+def _injury_over(sig: dict, signals_: list[dict], out_now: set[str] | None, norm) -> bool:
+    """'부상 발생' 신호가 이미 끝난 일인가 — 그 뒤 '부상 복귀' 신호가 있거나, 지금 결장 명단에 없다.
+    2026-12-24: 아스날 브리핑 첫 줄이 '핵심 선수 부상 라야·주비멘디·사카'였는데 셋 다 복귀해 결장은 0명이었다."""
+    k, d = norm(sig.get("player")), str(sig.get("date") or "")
+    if any(x["type"] == "injury_return" and norm(x.get("player")) == k and str(x.get("date") or "") >= d for x in signals_):
+        return out_now is None or k not in out_now            # 돌아왔다가 다시 다친 선수는 결장 명단이 이긴다
+    return out_now is not None and k not in out_now
+
+
 @app.get("/api/inbox/{team}")
 @_memo(ttl=900)
 def inbox(team: str, league: str = ACTIVE_LEAGUE):
@@ -6451,10 +6465,14 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
                 action={"kind": "player", "name": (nxt or caps[0])["name"]})
     except Exception:  # noqa: BLE001 — 주장 정보는 보조
         pass
+    out_now = _out_now(team, league)
     for s in base["signals"]:
         cat, pr = _INBOX_CAT.get(s["type"], ("squad", 25))
         key = ovr_of.get(ps.norm_name(s.get("player"))) or 0
-        if s["type"] == "injury_new" and key >= key_cut:
+        over = s["type"] == "injury_new" and _injury_over(s, base["signals"], out_now, ps.norm_name)
+        if over:                                                  # 이미 돌아온 부상은 지난 소식 — 목록에만 남긴다
+            pr, s = 20, {**s, "tone": "info", "title": "지난 부상"}
+        elif s["type"] == "injury_new" and key >= key_cut:
             pr, s = 85, {**s, "title": "핵심 선수 부상"}
         if s["type"] == "manager":
             try:
@@ -6464,7 +6482,9 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
         if s.get("date"):
             try:
                 age = (today - datetime.date.fromisoformat(s["date"][:10])).days
-                if 0 <= age <= 3:
+                if over:
+                    pass
+                elif 0 <= age <= 3:
                     pr += 8                                       # 최근 일
                 elif age > 21 and cat in ("injury", "value"):
                     pr -= 15
