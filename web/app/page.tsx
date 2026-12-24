@@ -29,6 +29,7 @@ const SquadTab = dynamic(() => import("@/components/SquadTab"), { loading: skel 
 const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
+const PlayerScreen = dynamic(() => import("@/components/player/PlayerScreen"), { loading: skel });   // UI v2 시안
 const TransferTab = dynamic(() => import("@/components/TransferTab"), { loading: skel });
 const NewsTab = dynamic(() => import("@/components/NewsTab"), { loading: skel });
 const VIEWS = [
@@ -66,6 +67,14 @@ export default function Page() {
   const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
+  // UI v2 시안 — 이 브랜치에선 새 화면이 기본, ?ui=1 이면 예전 화면(비교용, 이 브라우저에 기억)
+  const [ui, setUi] = useState("2");
+  const pickUi = (v: string) => { setUi(v); try { localStorage.setItem("ui", v); } catch { /* 이번 화면에서만 */ } };
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("ui");
+    if (q) { pickUi(q); return; }
+    try { setUi(localStorage.getItem("ui") || "2"); } catch { /* 기본값 */ }
+  }, []);
   const [urlReady, setUrlReady] = useState(false);
 
   // 글꼴 프리셋(?font=sport|modern|classic) — 고르면 이 브라우저에 기억
@@ -213,7 +222,7 @@ export default function Page() {
       case "squad": return <SquadTab key={sel} {...props} />;
       case "network": return <NetworkTab key={sel} {...props} />;
       case "schedule": return <ScheduleTab key={sel} {...props} />;
-      case "player": return <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
+      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
       case "transfer": return <TransferTab key={sel} {...props} />;
       case "news": return <NewsTab key={sel} {...props} />;
       default: return null;
@@ -228,7 +237,7 @@ export default function Page() {
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={!home && tab === "player" && ui === "2" ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
@@ -299,6 +308,7 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
+            {!home && tab === "player" && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
           </div>
         </div>
       </main>

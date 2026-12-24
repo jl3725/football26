@@ -47,7 +47,7 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
       <aside style={{
         position: "fixed", top: 0, right: 0, height: "100vh", width: "min(430px, 100vw)", zIndex: 58,
         background: "rgba(14,14,20,0.98)", backdropFilter: "blur(10px)",
-        borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: "-10px 0 40px rgba(0,0,0,0.45)",
+        borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: open ? "-10px 0 40px rgba(0,0,0,0.45)" : "none",
         transform: open ? "translateX(0)" : "translateX(103%)", transition: "transform .26s ease",
         display: "flex", flexDirection: "column",
       }}>
@@ -64,7 +64,7 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
       </aside>
 
       {/* 플로팅 버블 (FAB) */}
-      <button className="dock-fab" onClick={() => setOpen((o) => !o)} title="Ask Scout (⌘K)" aria-label="Ask Scout" style={{
+      <button className="dock-fab" data-open={open ? "1" : undefined} onClick={() => setOpen((o) => !o)} title="Ask Scout (⌘K)" aria-label="Ask Scout" style={{
         position: "fixed", right: 22, bottom: 22, zIndex: 60,
         width: 56, height: 56, borderRadius: "50%", border: "none", cursor: "pointer",
         background: `linear-gradient(135deg, ${accent}, ${hexA(accent, 0.75)})`, color: "#0a0a0a",

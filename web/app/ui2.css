@@ -1,0 +1,104 @@
+/* UI v2 — '경기 기록지'. .app[data-ui="2"] 안에서만 산다(지금은 선수 화면 시안). 예전 화면은 그대로.
+   규칙: 상자 대신 선과 여백 · 빛 번짐/그림자 없음 · 구단 색은 맨 위 띠 한 곳 · 색은 '특히 좋음/나쁨' 두 가지만
+   글자 9단계(--t1~--t9) · 모서리 3단계(--r0~--r2) — 새 CSS 는 이 값만 쓴다. */
+.app[data-ui="2"] {
+  --g0: #121512; --g1: #1b1f1b; --rule: #2d332e; --ink: #eef1eb; --ink2: #abb3ab; --ink3: #858e86;
+  --good: #86dda6; --weak: #f2a45c;
+  --t1: 11px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 22px; --t6: 28px; --t7: 40px; --t8: 64px; --t9: 112px;
+  --r0: 0px; --r1: 3px; --r2: 999px;
+  --line: var(--rule); --muted: var(--ink2); --txt: var(--ink); --bg: var(--g0);
+  background: var(--g0); color: var(--ink); position: relative;
+}
+html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; }
+.app[data-ui="2"] .app-atmosphere { display: none; }
+.app[data-ui="2"]::before, .app[data-ui="2"]::after { content: none; }
+/* ⓘ — 얇은 동그라미 하나 */
+.app[data-ui="2"] .info-i { width: 16px; height: 16px; margin: 0; border: 1px solid currentColor; border-radius: var(--r2); background: none; color: inherit; opacity: .7; font: 600 var(--t1)/1 var(--font-ui); box-shadow: none; }
+.app[data-ui="2"] .info-i:hover, .app[data-ui="2"] .info-i[aria-expanded="true"] { opacity: 1; }
+.app[data-ui="2"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r1); }
+
+/* 왼쪽 목록 — 배경·빛 없이 선 하나 */
+.app[data-ui="2"] .side { background: var(--g0); border-right: 1px solid var(--rule); backdrop-filter: none; box-shadow: none; }
+.app[data-ui="2"] .side::before, .app[data-ui="2"] .side::after { content: none; }
+.app[data-ui="2"] .brand-orb, .app[data-ui="2"] .brand-sub, .app[data-ui="2"] .brand-version,
+.app[data-ui="2"] .home-nav-mark, .app[data-ui="2"] .home-nav-dot, .app[data-ui="2"] .competition-mark { display: none; }
+.app[data-ui="2"] .brand { border: 0; padding: 4px 8px 12px; }
+.app[data-ui="2"] .brand-name { font-family: var(--font-display); font-size: var(--t5); font-weight: 800; letter-spacing: 0; }
+.app[data-ui="2"] .brand-name span { color: inherit; }
+.app[data-ui="2"] .competition-select-wrap, .app[data-ui="2"] .home-nav {
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: var(--r0); box-shadow: none;
+}
+.app[data-ui="2"] .home-nav { padding-inline: 8px; }
+.app[data-ui="2"] .team-btn { border-radius: var(--r1); background: transparent; box-shadow: none; }
+.app[data-ui="2"] .team-btn::before, .app[data-ui="2"] .team-btn::after { content: none; }
+.app[data-ui="2"] .team-btn .rankchip { background: transparent !important; color: var(--ink3) !important; font-family: var(--font-num); font-size: var(--t3); font-weight: 600; }
+.app[data-ui="2"] .team-btn.active { background: var(--g1); }
+.app[data-ui="2"] .team-btn.active .tn, .app[data-ui="2"] .team-btn.active .rankchip { color: var(--ink) !important; font-weight: 700; }
+.app[data-ui="2"] .team-btn .pts { font-family: var(--font-num); font-size: var(--t3); font-weight: 600; color: var(--ink2); }
+/* 순위 구역(유럽·강등)은 칸 색 대신 왼쪽 가는 줄 — 아래 범례와 같은 색 */
+.app[data-ui="2"] .side-label, .app[data-ui="2"] .home-nav-sub, .app[data-ui="2"] .zone-legend span { font-size: var(--t1); }
+.app[data-ui="2"] .team-btn[class*="z-"] { border-radius: var(--r0); box-shadow: inset 2px 0 0 var(--zone, transparent); }
+.app[data-ui="2"] .team-btn.z-title { --zone: #f4cf5e; }
+.app[data-ui="2"] .team-btn.z-ucl { --zone: #4a86ff; }
+.app[data-ui="2"] .team-btn.z-uel { --zone: #ff8a3d; }
+.app[data-ui="2"] .team-btn.z-ecl { --zone: #2fbfa0; }
+.app[data-ui="2"] .team-btn.z-rel { --zone: #e5637a; }
+
+/* 위쪽 — 팀 이름·검색·메뉴를 한 줄씩. '32px 붉은 상자' 대신 글자와 밑줄 */
+.app[data-ui="2"] .workspace-shell { padding-top: 0; }
+.app[data-ui="2"] .workspace-rail { display: none; }
+.app[data-ui="2"] .workspace-kicker, .app[data-ui="2"] .tb-path, .app[data-ui="2"] .tb-live,
+.app[data-ui="2"] .search-caption { display: none; }
+.app[data-ui="2"] .workspace-header { grid-template-columns: minmax(0, 1fr) minmax(200px, 280px); align-items: center; min-height: 64px; margin: 0; padding-right: 116px; gap: 24px; }
+.app[data-ui="2"] .topbar { margin: 0; }
+.app[data-ui="2"] .tb-team { gap: 10px; }
+.app[data-ui="2"] .tb-team > img { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r0); background: none; }
+.app[data-ui="2"] .tb-team h1 { font-family: var(--font-display); font-size: var(--t5); font-weight: 700; letter-spacing: 0; line-height: 1.1; }
+.app[data-ui="2"] .global-search-trigger { min-height: 36px !important; padding: 6px 2px !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--rule) !important; border-radius: var(--r0) !important; box-shadow: none; }
+.app[data-ui="2"] .global-search-trigger:hover { border-bottom-color: var(--ink) !important; }
+.app[data-ui="2"] .global-search-trigger > span { font-size: var(--t2) !important; opacity: .75 !important; }
+.app[data-ui="2"] .global-search-trigger kbd { display: none; }
+.app[data-ui="2"] .tabbar { position: static; width: 100%; gap: 22px; margin: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: var(--r0); box-shadow: none; backdrop-filter: none; }
+.app[data-ui="2"] .tab { min-height: 44px; padding: 0; background: none !important; border: 0; border-radius: var(--r0); box-shadow: none !important; color: var(--ink2); font-family: var(--font-display); font-size: var(--t3); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.app[data-ui="2"] .tab .ti { display: none !important; }
+.app[data-ui="2"] .tab:hover { color: var(--ink); }
+.app[data-ui="2"] .tab.active { color: var(--ink); }
+.app[data-ui="2"] .tab.active::after { content: ""; position: absolute; inset: auto 0 0 0; width: auto; height: 3px; background: var(--ink); border-radius: var(--r0); box-shadow: none; }
+.app[data-ui="2"] .tab-badge { position: static; margin-left: 4px; padding: 0; min-width: 0; height: auto; background: none; color: var(--weak); box-shadow: none; font-size: var(--t1); }
+
+/* 채팅 — 내용을 가리며 떠 있던 버튼을 맨 위 줄로(스크롤하면 같이 올라간다, ⌘K 는 그대로) */
+.app[data-ui="2"] .dock-fab {
+  position: absolute !important; top: 14px !important; right: clamp(20px, 3.2vw, 52px) !important; bottom: auto !important;
+  width: 100px !important; height: 36px !important; border-radius: var(--r1) !important; border: 1px solid var(--rule) !important;
+  background: transparent !important; color: var(--ink) !important; box-shadow: none !important; transform: none !important; opacity: 1 !important; pointer-events: auto !important;
+}
+.app[data-ui="2"] .dock-fab[data-open="1"] { display: none !important; }
+.app[data-ui="2"] .dock-fab:hover { border-color: var(--ink) !important; }
+.app[data-ui="2"] .dock-fab svg { display: none; }
+.app[data-ui="2"] .dock-fab::after { content: "ASK SCOUT"; font: 700 var(--t3)/1 var(--font-display); letter-spacing: .02em; }
+
+@media (max-width: 1180px) { .app[data-ui="2"] .dock-fab { right: 24px !important; } }
+@media (max-width: 900px) {
+  /* 폰 — 메뉴·팀 이름·검색·채팅을 한 줄에. 예전엔 네 줄이 화면 1/3 을 썼다 */
+  .app[data-ui="2"] .workspace-shell { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 4px; padding: 0 18px 60px; }
+  .app[data-ui="2"] .workspace-rail { display: flex; margin: 0; min-height: 56px; }
+  .app[data-ui="2"] .workspace-rail .statusbar { display: none; }
+  .app[data-ui="2"] .mobile-nav-toggle { width: 44px; height: 44px; flex-basis: 44px; margin-left: -12px; border: 0; background: none; border-radius: var(--r0); }
+  .app[data-ui="2"] .mobile-nav-toggle span { width: 20px; height: 2px; background: var(--ink); }
+  .app[data-ui="2"] .workspace-header { grid-template-columns: minmax(0, 1fr) 44px; gap: 0; min-height: 56px; padding-right: 58px; }
+  .app[data-ui="2"] .workspace-shell > .tabbar, .app[data-ui="2"] .workspace-shell > .content { grid-column: 1 / -1; min-width: 0; }
+  .app[data-ui="2"] .global-search-trigger { justify-content: center; height: 44px; border: 0 !important; }
+  .app[data-ui="2"] .global-search-trigger > span { display: none; }
+  .app[data-ui="2"] .global-search-trigger svg { width: 20px; height: 20px; }
+  .app[data-ui="2"] .dock-fab { top: 10px !important; right: 18px !important; width: 50px !important; }
+  .app[data-ui="2"] .dock-fab::after { content: "ASK"; }
+  .app[data-ui="2"] .tabbar { gap: 20px; }
+}
+@media (max-width: 620px) {
+  .app[data-ui="2"] .workspace-shell { padding-inline: 16px; }
+  .app[data-ui="2"] .dock-fab { right: 16px !important; }
+  .app[data-ui="2"] .tb-team h1 { font-size: var(--t4); }
+}
+
+/* 시안 비교용 단추 — main 에 합치기 전에 지운다 */
+.ui-switch { display: block; margin: 40px 0 0 auto; padding: 10px 0; background: none; border: 0; color: #abb3ab; font: 500 13px/1.4 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
