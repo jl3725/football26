@@ -8,6 +8,7 @@ import { Skel } from "../Skeleton";
 import { SeasonSnapshot } from "../TeamSeason";
 import Briefing from "./Briefing";
 import Cover from "./Cover";
+import Jump from "./Jump";
 import Matchday from "./Matchday";
 import Why from "./Why";
 
@@ -27,7 +28,7 @@ export default function Overview2({ ov, season, accent, form, liveRow, pin, part
     <div className="fade ov2">
       {parts.ticker}
       <div id="ov-now"><Cover ov={ov} season={season} story={story} week={week} form={form} live={live} pin={pin} /></div>
-      <Jump skip={[...(story || season === undefined ? [] : ["ov-why"]), ...(week === null || (week && !hasWeek) ? ["ov-next"] : [])]} />
+      <Jump items={JUMP} skip={[...(story || season === undefined ? [] : ["ov-why"]), ...(week === null || (week && !hasWeek) ? ["ov-next"] : [])]} />
       <Briefing team={ov.team} league={ov.league} week={week} />
       {season === undefined ? <Wait id="ov-why" title="WHY" kr="전력에서 순위까지"><div className="why-g"><Skel h={380} r={12} /><div className="ov2-w"><Skel h={118} r={12} /><Skel h={118} r={12} /><Skel h={118} r={12} /></div></div></Wait> : season && story && <div id="ov-why"><Why ov={ov} season={season} story={story} next={week?.opponent?.team} /></div>}
       {week === undefined ? <Wait id="ov-next" title="MATCHDAY" kr="다음 경기"><Skel h="auto" r={14} style={{ aspectRatio: "1000 / 530" }} /></Wait> : hasWeek && <Matchday team={ov.team} league={ov.league} d={week!} accent={accent} />}
@@ -52,19 +53,4 @@ function Near({ children }: { children: ReactNode }) {
     o.observe(e); return () => o.disconnect();
   }, [on]);
   return <div ref={ref} className="ov2-g" style={on ? undefined : { minHeight: "100vh" }}>{on ? children : <Skel h={260} r={14} />}</div>;
-}
-
-/** 길잡이 — 긴 화면을 접지 않고 한 번에 건너뛴다. 지금 보는 구획에 불이 들어온다. */
-function Jump({ skip }: { skip: string[] }) {
-  const [at, setAt] = useState("ov-now"), items = JUMP.filter(([id]) => !skip.includes(id));
-  useEffect(() => {
-    let raf = 0;
-    const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { let c = "ov-now"; for (const [id] of JUMP) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < window.innerHeight * 0.38) c = id; } setAt(c); }); };
-    f(); window.addEventListener("scroll", f, { passive: true }); return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", f); };
-  }, []);
-  return (
-    <nav className="ov2-j" aria-label="이 화면 안에서 이동">
-      {items.map(([id, en, ko]) => <a key={id} href={`#${id}`} aria-current={at === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><b>{en}</b><span>{ko}</span></a>)}
-    </nav>
-  );
 }
