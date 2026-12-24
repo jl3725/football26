@@ -55,6 +55,12 @@
 .cap b { display: block; margin: 3px 0 2px; font: 800 var(--t7)/.95 var(--font-display); text-transform: uppercase; }
 .cap p span { font-size: var(--t2); opacity: .85; }
 
+.skip { position: absolute; right: 18px; bottom: 18px; z-index: 997; display: flex; gap: 8px; }
+.stage[data-hot="home"] .skip { right: auto; left: 18px; }
+.stage .skip button { min-height: 38px; padding: 0 14px; border: 1px solid rgb(255 255 255 / .3); border-radius: 8px; background: rgb(7 11 16 / .86); color: #fff; font: 700 13px/1 var(--font-ui); cursor: pointer; }
+.stage .skip button:hover { border-color: #fff; }
+.stage[data-scene] .shout { z-index: 992; top: 74%; font-size: clamp(90px, 17vw, 210px); animation: shoutOnce 1.25s ease-out both; }
+@keyframes shoutOnce { 0% { opacity: 0; scale: .5; } 18% { opacity: .62; scale: 1; } 60% { opacity: .5; } 100% { opacity: 0; scale: 1.08; } }
 .stage .big { position: absolute; left: 50%; top: 58%; z-index: 994; display: grid; place-items: center; width: 84px; height: 84px; border: 0; border-radius: var(--r2); background: var(--ink) !important; color: var(--g0) !important; box-shadow: 0 6px 30px rgb(0 0 0 / .45); transform: translate(-50%, -50%); transition: transform .18s; cursor: pointer; }
 .stage .big:hover { transform: translate(-50%, -50%) scale(1.07); }
 .big svg { width: 46px; height: 46px; }
@@ -99,4 +105,5 @@
   .ctl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .go { order: 2; }
 }
+@media (max-width: 640px) { .skip, .stage[data-hot="home"] .skip { left: auto; right: 12px; bottom: 84px; } .stage[data-scene] .cap[data-side="home"] { top: auto; bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { .stage *, .stage::after { animation: none !important; transition: none !important; } }
