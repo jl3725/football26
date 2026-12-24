@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23T15:17:57+00:00",
+ "checked": "2026-12-24T15:11:07+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -7,16 +7,13 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-23T11:45) https://github.com/jl3725/football26/actions/runs/51324107535",
-   "match_watch.yml 최근 실행 failure (2026-12-22T23:38) https://github.com/jl3725/football26/actions/runs/51199662939",
-   "ci.yml 최근 실행 failure (2026-12-23T06:20) https://github.com/jl3725/football26/actions/runs/51264791806"
+   "daily_data.yml 최근 실행 failure (2026-12-24T11:52) https://github.com/jl3725/football26/actions/runs/51579204106"
   ],
   "news": [],
   "tm_agent": [],
   "coverage": [],
   "rating_history": [],
   "ratings": [
-   "사용자 기준 위반: [범위] Myles Lewis-Skelly ovr=80 (기대 81~84) — 사용자 기준 2026-10-15 — 82~83 예상(80 낮음)",
    "스카우트 기준 이탈: Jeremy Doku 89 (기대 82~86)"
   ],
   "names": [],
@@ -31,13 +28,33 @@
    "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 14경기분 · 일정 17경기(가운데 값 3경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 16경기(가운데 값 9경기 늦음)"
   ],
-  "digest": [
-   "AI 주간 서술 낡음 1개 리그: BelgianProLeague(2026-12-19) — src/ai_notes.py run_digest 검증·예산 확인"
-  ],
+  "digest": [],
   "managers": [
    "감독이 떠났는데 후임을 못 찾은 팀 4: Lommel Lee Johnson, Westerlo Issame Charaï, Zulte Waregem Michael Beale, Çorum FK Burak Yılmaz"
   ],
   "scout_answers": []
  },
- "ai_cause": "**workflows**\n- 외부 데이터 소스(fotmob, uefa 등)와의 통신 오류로 인해 코드 75번 에러가 다수 발생한 것으로 추정됩니다. (daily_data 단계별 실행 기록)\n- 네트워크 연결 상태를 점검하고, 해당 API들의 응답 형식이 변경되었는지 확인이 필요합니다. (lite_league, fotmob_ratings 등 전체 단계)\n**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- 데이터 수집 워크플로우(daily_data)의 반복적인 코드 75번 에러로 인해 통계 업데이트가 지연되고 있습니다. (lite_league, fotmob_ratings 등 전체 단계)\n- 워크플로우의 정상화가 선행되어야 하며, 이후 데이터 누락분을 수동으로 보정해야 할 것으로 보입니다. (추정)\n**digest**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**managers**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)"
+ "ai_cause": "**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `daily_data` 워크플로우의 여러 단계(lite_league, fotmob_ratings 등)가 코드 75로 실패하여 데이터 수집이 중단된 상태입니다. (lite_league 외 다수 단계)\n- 코드 75 오류가 발생한 각 단계의 실행 로그를 확인하여 외부 API 연결 문제나 타임아웃 여부를 먼저 점검해야 합니다. (lite_league, fotmob_ratings 등 추정)\n**managers**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**workflows**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)",
+ "seen": {
+  "workflows|daily_data.yml 최근 실행 failure (#)": {
+   "first": "2026-12-24",
+   "last": "2026-12-24"
+  },
+  "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
+   "first": "2026-12-24",
+   "last": "2026-12-24"
+  },
+  "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2026-12-24"
+  },
+  "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2026-12-24"
+  },
+  "managers|감독이 떠났는데 후임을 못 찾은 팀 # lommel lee johnson, westerlo issame charaï, zulte waregem michael beale, çorum fk burak yılmaz": {
+   "first": "2026-12-24",
+   "last": "2026-12-24"
+  }
+ }
 }
