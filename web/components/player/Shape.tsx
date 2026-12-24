@@ -10,7 +10,7 @@ export default function Shape({ d, color }: { d: PlayerDetail; color: string }) 
   const [box, w] = useWidth<HTMLDivElement>(480);
   const xs = d.categories.flatMap((c) => c.metrics).slice(0, 12), n = xs.length, ink = lineInk(color);
   if (n < 3) return null;
-  const W = Math.min(w, 560), narrow = W < 420, far = n > 9 ? 20 : 0, H = (narrow ? 340 : 440) + far * 2, R = narrow ? 98 : 154, cx = W / 2, cy = H / 2 + 4;
+  const W = Math.min(w, 560), narrow = W < 420, far = n > 9 ? 20 : 0, H = (narrow ? 340 : 440) + far * 2, R = narrow ? Math.min(98, W * 0.25) : Math.min(154, W * 0.285), cx = W / 2, cy = H / 2 + 4;
   const at = (i: number, r: number) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const; };
   const ring = (q: number) => xs.map((_, i) => at(i, R * q).map((v) => v.toFixed(1)).join(",")).join(" ");
   return (

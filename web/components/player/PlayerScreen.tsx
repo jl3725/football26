@@ -5,6 +5,7 @@ import { influenceMeaning, ovrBand } from "@/lib/meaning";
 import { surname } from "@/lib/names";
 import { useInfluence } from "../PlayerInfluence";
 import Compare from "./Compare";
+import Versus from "./Versus";
 import ComparePicker, { type CmpRef } from "../ComparePicker";
 import JustPlayedStrip from "../JustPlayed";
 import ScoutReport from "../ScoutReport";
@@ -66,6 +67,7 @@ export default function PlayerScreen({ team, league, accent, player, onPlayer }:
   const [tpl, setTpl] = useState<{ p: string; t: string } | null>(null);
   const [cmp, setCmp] = useState(false);
   const [b, setB] = useState<CmpRef | string | null>(null);
+  const [pair, setPair] = useState<[PlayerDetail, PlayerDetail] | null>(null);
   const [report, setReport] = useState(false);
 
   useEffect(() => { setReport(new URLSearchParams(window.location.search).get("report") === "1"); }, []);
@@ -102,18 +104,18 @@ export default function PlayerScreen({ team, league, accent, player, onPlayer }:
   if (fail && !card) return <Failed onRetry={() => { setFail(false); setAgain((n) => n + 1); }} />;
   if (!card || !list) return <div className={s.screen}><div className={`${s.wait} ${s.waitMast}`} /></div>;
   const bName = typeof b === "string" ? b : b?.player;
+  const endCmp = <button type="button" aria-pressed={cmp} onClick={() => { setCmp((x) => !x); setB(null); setPair(null); }}><span>COMPARE <i>{cmp ? "비교 끝내기" : "선수 비교"}</i></span></button>;
   return (
     <CutLeague.Provider value={league}><div className={s.screen}>
       <Roster cards={cards} club={team} color={list.color} cur={name} b={bName} onPick={pick} />
-      <Masthead key={`m-${name}`} team={team} card={card} d={d} color={list.color}>
-        <button type="button" onClick={() => openReport(true)}><span>REPORT <i>한 장 리포트</i></span></button>
-        <button type="button" aria-pressed={cmp} onClick={() => { setCmp((x) => !x); setB(null); }}><span>COMPARE <i>{cmp ? "비교 끝내기" : "선수 비교"}</i></span></button>
-      </Masthead>
+      {cmp && pair ? <Versus a={pair[0]} b={pair[1]}>{endCmp}</Versus> : <Masthead key={`m-${name}`} team={team} card={card} d={d} color={list.color}>
+        <button type="button" onClick={() => openReport(true)}><span>REPORT <i>한 장 리포트</i></span></button>{endCmp}
+      </Masthead>}
       <div className={s.body} key={cmp ? "cmp" : `b-${name}`}>
         {cmp ? (
           <>
             <ComparePicker exclude={name} onPick={setB} />
-            {b && bName ? <Compare team={team} a={name} b={bName} bTeam={typeof b === "string" ? undefined : b.team} bLeague={typeof b === "string" ? undefined : b.league} />
+            {b && bName ? <Compare team={team} a={name} b={bName} bTeam={typeof b === "string" ? undefined : b.team} bLeague={typeof b === "string" ? undefined : b.league} onPair={setPair} />
               : <p className={s.note}>{name}과(와) 비교할 선수 — 명단에서 고르거나 다른 클럽 선수 검색</p>}
           </>
         ) : fail && !d ? <Failed onRetry={() => setAgain((n) => n + 1)} /> : !d ? (

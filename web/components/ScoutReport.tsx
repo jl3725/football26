@@ -1,9 +1,13 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { fmtEur, getScoutReport, type ScoutMetric, type ScoutReport as Report } from "@/lib/api";
 import { tier } from "@/lib/ui";
 import { pctMeaning } from "@/lib/meaning";
+import { CutLeague } from "@/lib/cutouts";
+import Masthead from "./player/Masthead";
+import Shape from "./player/Shape";
+import { Face } from "./v2/kit";
 import { RecentStrip } from "./FormPair";
 import FairPriceSection from "./FairPrice";
 import Radar from "./Radar";
@@ -56,6 +60,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
   league?: string; buyer?: string }) {   // league — 다른 리그 선수(이적 작업대 후보)면 그 리그 · buyer — 사는 구단(적정 이적료)
   const [r, setR] = useState<Report | null>(null);
   const [err, setErr] = useState(false);
+  const lg = useContext(CutLeague);
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => { setHost(document.body); }, []);     // body 바로 아래에 — 사이드바 위로, 인쇄 때 앱 화면만 숨기기 쉽게
   useEffect(() => {
@@ -76,7 +81,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
   const risk = r ? RISK[r.availability.risk] : null;
   if (!host) return null;
   return createPortal(
-    <div className={`sr-overlay${v2 ? " v2" : ""}`} role="dialog" aria-modal="true" aria-label={`${player} 스카우팅 리포트`}>
+    <CutLeague.Provider value={league ?? lg}><div className={`sr-overlay${v2 ? " v2" : ""}`} role="dialog" aria-modal="true" aria-label={`${player} 스카우팅 리포트`}>
       <div className="sr-bar">
         <span className="sr-bar-t">SCOUT REPORT <em>스카우팅 리포트</em></span>
         <span className="sr-bar-a">
@@ -88,7 +93,8 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
       {!r && !err && <div className="sr-page"><Skel h={110} r={14} /><SkelRows n={8} /></div>}
       {r && d && t && risk && (
         <article className="sr-page">
-          <header className="sr-head" style={{ borderColor: accent }}>
+          {v2 ? <Masthead team={d.team} d={d} color={d.color} card={{ player: d.player, pos: d.pos, line: d.line, age: d.age, nationality: d.nationality, value_eur: d.value_eur, ovr: d.ovr, photo: d.photo, role: d.comp_usage?.role ?? "", big_match: false, comps: [] }} />
+          : <header className="sr-head" style={{ borderColor: accent }}>
             {d.photo ? <img className="sr-photo" src={d.photo} alt="" /> : <span className="sr-photo ph" />}
             <div className="sr-id">
               <h1>{d.player}</h1>
@@ -98,7 +104,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
             <div className="sr-ovr" style={{ color: t.light, borderColor: t.light }}>
               <b>{d.ovr}</b><span>OVR</span><em>{t.ko}</em>
             </div>
-          </header>
+          </header>}
 
           <section className="sr-sec sr-verdict">
             <h2>VERDICT <em>판단 요약</em></h2>
@@ -106,7 +112,8 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
           </section>
 
           {r.enough ? (
-            <div className="sr-cols">
+            <div className="sr-cols sr-look">
+              {v2 && <Shape d={d} color={d.color} />}
               <section className="sr-sec"><h2>STRENGTHS <em>강점 · 같은 포지션 백분위</em></h2><MetricRows items={r.strengths} tone="up" /></section>
               <section className="sr-sec"><h2>WEAKNESSES <em>약점</em></h2><MetricRows items={r.weaknesses} tone="down" /></section>
             </div>
@@ -115,7 +122,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
           )}
 
           <div className="sr-cols three">
-            {r.enough && d.radar?.length > 0 && (
+            {!v2 && r.enough && d.radar?.length > 0 && (
               <section className="sr-sec sr-radar"><h2>PROFILE <em>{d.template ? `${d.template.ko} 템플릿 · ${d.template.scope === "리그" ? "같은 리그" : "8개 리그"} ${d.template.n}명` : "능력 모양"}</em></h2><Radar data={d.radar} color={accent} scale="pct" /></section>
             )}
             <section className="sr-sec">
@@ -196,7 +203,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
                 <thead><tr><th className="l">선수</th><th className="l">클럽</th><th>리그</th><th>나이</th><th>가치</th><th>유사도</th></tr></thead>
                 <tbody>{r.similar.map((s) => (
                   <tr key={`${s.player}-${s.squad}`}>
-                    <td className="l"><b>{s.player}</b>{s.cheaper && <span className="sr-tag c-cheap">더 쌈</span>}</td>
+                    <td className="l">{v2 && <Face club={s.squad} league={s.league} name={s.player} size={30} />}<b>{s.player}</b>{s.cheaper && <span className="sr-tag c-cheap">더 쌈</span>}</td>
                     <td className="l">{s.squad}</td><td>{s.league ?? "-"}</td><td>{s.age || "-"}</td><td>{fmtEur(s.value_eur)}</td><td>{s.score}%</td>
                   </tr>
                 ))}</tbody>
@@ -218,6 +225,6 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
           </footer>
         </article>
       )}
-    </div>
+    </div></CutLeague.Provider>
   , host);
 }

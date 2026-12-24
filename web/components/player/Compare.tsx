@@ -1,16 +1,14 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { activeLeague, fmtEur, getPlayerDetail, type MetricBar, type PlayerDetail } from "@/lib/api";
 import { surname } from "@/lib/names";
-import { ageText } from "@/lib/ui";
 import Info from "../Info";
 import { metricName, rawText } from "./format";
 import s from "./player.module.css";
+import { duoInk, Overlay, type Pair } from "./Versus";
 
-// 비교 — 레이더 두 장을 겹치면 어느 쪽이 얼마나 나은지 읽기 어렵다. 지표마다 가운데 이름에서 양쪽으로 막대를 뻗는다.
+// 비교 — 맞대결 포스터(위) → 겹친 레이더로 모양 차이 → 지표마다 양쪽으로 뻗는 막대로 정확한 차이.
 // 리그가 다르면 두 선수 모두 8개 리그 같은 템플릿 기준(peers=all)으로 받아 같은 잣대로 놓는다.
-type Pair = { label: string; a: number; b: number; ra?: string; rb?: string };
-
 function Wings({ rows }: { rows: Pair[] }) {
   return (
     <ul className={s.pairs}>{rows.map((r) => (
@@ -24,17 +22,17 @@ function Wings({ rows }: { rows: Pair[] }) {
   );
 }
 
-export default function Compare({ team, a, b, bTeam, bLeague }: { team: string; a: string; b: string; bTeam?: string; bLeague?: string }) {
+export default function Compare({ team, a, b, bTeam, bLeague, onPair }: { team: string; a: string; b: string; bTeam?: string; bLeague?: string; onPair: (p: [PlayerDetail, PlayerDetail] | null) => void }) {
   const [got, setGot] = useState<{ key: string; a: PlayerDetail; b: PlayerDetail } | null>(null);
   const [fail, setFail] = useState(false);
   const lg = activeLeague(), cross = !!bLeague && bLeague !== lg, key = `${a}|${b}|${bTeam ?? ""}`;
   useEffect(() => {
-    let ok = true; setFail(false);
+    let ok = true; setFail(false); onPair(null);
     const peers = cross ? "all" : "auto";
     Promise.all([getPlayerDetail(team, a, lg, "blend", "all", peers), getPlayerDetail(bTeam ?? team, b, bLeague ?? lg, "blend", "all", peers)])
-      .then(([x, y]) => ok && setGot({ key, a: x, b: y })).catch(() => ok && setFail(true));
+      .then(([x, y]) => { if (ok) { setGot({ key, a: x, b: y }); onPair([x, y]); } }).catch(() => ok && setFail(true));
     return () => { ok = false; };
-  }, [team, a, b, bTeam, bLeague, lg, cross, key]);
+  }, [team, a, b, bTeam, bLeague, lg, cross, key, onPair]);
   if (fail) return <p className={s.note}>비교 자료 응답 없음 — 잠시 뒤 다시 선택</p>;
   if (got?.key !== key) return <div aria-busy="true"><div className={s.wait} style={{ height: 96 }} /><div className={s.wait} style={{ height: 420 }} /></div>;
   const { a: x, b: y } = got;
@@ -53,15 +51,14 @@ export default function Compare({ team, a, b, bTeam, bLeague }: { team: string; 
     u == null || v == null ? null : (
       <li key={label}><strong className={better && u > v ? s.win : ""}>{u ? f(u) : none}</strong><span>{label}</span><strong className={better && v > u ? s.win : ""}>{v ? f(v) : none}</strong></li>
     );
-  const side = (d: PlayerDetail) => (
-    <div><b>{d.ovr}</b><h3>{surname(d.player)}</h3>
-      <p>{[d.pos, ageText(d.age), d.team !== team || cross ? d.team : "", cross && d.league ? `${d.league} 수준 ${d.league_level ?? "—"}` : ""].filter(Boolean).join(" · ")}</p></div>
-  );
+  const rows = same ? groups.flatMap((g) => g.rows) : axes, ink = duoInk(x.color, y.color), won = (k: 1 | -1) => rows.filter((r) => (r.a - r.b) * k > 0).length;
   return (
     <>
-      <section className={s.duel} aria-label={`${x.player} · ${y.player} 비교`}>{side(x)}<em>VS</em>{side(y)}</section>
-      <section className={s.sec} aria-labelledby="cp-num">
+      <div className={s.versusTop} style={{ "--ca": ink[0], "--cb": ink[1] } as CSSProperties}>
+      <Overlay rows={rows} ink={ink} />
+      <section aria-labelledby="cp-num">
         <div className={s.head}><h3 id="cp-num">NUMBERS <span>이번 시즌</span></h3></div>
+        <p className={s.keys}><span>{surname(x.player)}</span><span>{surname(y.player)}</span></p>
         <ul className={`${s.pairs} ${s.plain}`}>
           {num("평점", x.ss_rating, y.ss_rating, (v) => v.toFixed(2))}
           {cross && num("평점(EPL 환산)", x.rating_epl, y.rating_epl, (v) => v.toFixed(2))}
@@ -73,14 +70,15 @@ export default function Compare({ team, a, b, bTeam, bLeague }: { team: string; 
           {num("득점", x.goals, y.goals, String, 1, "0")}
           {num("도움", x.assists, y.assists, String, 1, "0")}
         </ul>
-      </section>
-      <section className={s.sec} aria-labelledby="cp-pct">
+      </section></div>
+      <section className={s.sec} aria-labelledby="cp-pct" style={{ "--ca": ink[0], "--cb": ink[1] } as CSSProperties}>
         <div className={s.head}>
           <h3 id="cp-pct">PROFILE <span>{same ? `${x.template!.ko} 백분위` : "포지션이 다른 두 선수 — 공통 항목"}{cross ? " · 8개 리그 기준" : ""}</span></h3>
           <Info label="비교 기준">
-            <p><b>막대 길이</b> — 같은 포지션 대비 백분위(100 = 1등). 밝은 쪽이 앞선 선수.</p>
+            <p><b>막대 길이</b> — 같은 포지션 대비 백분위(100 = 1등). 진한 쪽이 앞선 선수.</p>
             {cross && <p>리그가 달라 두 선수 모두 8개 리그 같은 포지션과 비교. &lsquo;○○ 기준 OVR&rsquo; = 그 리그로 옮길 때 예상(더 센 리그로 갈 때만 레벨 차 × 0.1 할인, 30세 이상 −1).</p>}
           </Info>
+          {rows.length > 0 && <p className={s.form}><span>{surname(x.player)} 우위 <b>{won(1)}</b></span><span>{surname(y.player)} 우위 <b>{won(-1)}</b></span></p>}
         </div>
         {same ? groups.map((g) => <div key={g.name}><h4 className={s.sub}>{g.name}</h4><Wings rows={g.rows} /></div>) : <Wings rows={axes} />}
         {!axes.length && !groups.length && <p className={s.note}>출전이 적어 비교할 세부 지표 없음</p>}
