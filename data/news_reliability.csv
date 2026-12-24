@@ -1,10 +1,10 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,349,283,0.811,0.811,3147,agreed:88/103 denied:7/9 done:105/113 interest:46/70 talks:37/54,False
+all,ALL,350,284,0.811,0.811,3154,agreed:88/103 denied:7/9 done:106/114 interest:46/70 talks:37/54,False
 journalist,Charles Erb,1,1,1.0,0.849,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.849,0,done:1/1,True
 journalist,The Athletic,2,0,0.0,0.541,0,interest:0/2,True
 outlet,Pasión Fútbol,5,5,1.0,0.916,19,agreed:1/1 done:1/1 interest:3/3,False
-outlet,MLSsoccer.com,3,3,1.0,0.892,4,done:2/2 talks:1/1,False
+outlet,MLSsoccer.com,4,4,1.0,0.906,5,done:3/3 talks:1/1,False
 outlet,Marca,34,30,0.882,0.875,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,False
 outlet,Sky.de,2,2,1.0,0.874,2,done:2/2,True
 outlet,Tu Futbolero,2,2,1.0,0.874,39,agreed:1/1 done:1/1,True
