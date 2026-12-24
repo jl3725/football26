@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import json
@@ -334,6 +335,16 @@ def change_rows(rows: list[dict], current: dict[str, str]) -> list[dict]:
             continue
         out[t] = {**r, "team": t, "previous_manager": a or "Vacant", "detected_manager": now or "Vacant"}
     return list(out.values())
+
+
+def last_manager(path: Path, team: str) -> str:
+    """공석인 팀의 마지막 감독 — 프로필에 전임 이름이 없을 때 교체 기록(manager_changes)에서. 없으면 ''."""
+    if not path.exists():
+        return ""
+    with path.open(encoding="utf-8", newline="") as f:
+        r = change_rows([x for x in csv.DictReader(f) if x.get("team") == team], {team: ""})
+    last = r[0]["previous_manager"] if r else ""
+    return "" if last.lower() in VACANT or "|" in last or "=" in last else last     # '|league =' = 예전 파싱 오류
 
 
 class Blocked(RuntimeError):
@@ -663,9 +674,9 @@ def main() -> int:
                 n["교체"] += 1
                 print(f"  {lg:18} {team:24} 감독 교체(위키 문서 둘): {r['changed_from'] or '공석'} → {r['name']}")
             d[team] = q = apply(p, r, today)
-            if is_vacant(q) and not q.get("vacant"):
-                last = q.get("previous_name", "")
-                d[team] = {"name": "", "vacant": True, "previous_name": last, "vacant_since": q.get("change_detected_at", "")[:10] or today}
+            if is_vacant(q) and (not q.get("vacant") or q.get("name") or not q.get("previous_name")):
+                last = q.get("previous_name", "") or last_manager(data_path("manager_changes", lg), team)
+                d[team] = {"name": "", "vacant": True, "previous_name": last, "vacant_since": q.get("vacant_since") or q.get("change_detected_at", "")[:10] or today}
             n["떠남"] += bool(q.get("departed"))
             n["소개"] += bool(q.get("bio_ko"))
             n["소개 없음"] += not q.get("bio_ko") and not is_vacant(q)
