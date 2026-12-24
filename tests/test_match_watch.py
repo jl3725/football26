@@ -57,3 +57,13 @@ def test_already_done_in_data_and_postponed_ignored() -> None:
     f = fx([("a", "2026-10-24T10:00Z", True), ("p", "2026-10-24T10:00Z", False)])
     d = w.decide(f, {"a": "post", "p": "postponed"}, T0)
     assert d["refresh"] == [] and not w.busy(d) and d["next_kick"] is None
+
+
+def test_one_league_with_foreign_ids_does_not_stop_the_watch(tmp_path, monkeypatch) -> None:
+    """365Scores 번호('s365:…')가 섞인 리그가 있어도 나머지 리그는 계속 감시한다."""
+    head = "comp_code,kickoff,status,event_id\n"
+    (tmp_path / "A.csv").write_text(head + "eng.1,2026-10-24T14:00Z,scheduled,401.0\neng.1,2026-10-24T14:00Z,scheduled,\n", encoding="utf-8")
+    (tmp_path / "B.csv").write_text(head + "sui.1,2026-10-24T14:00Z,scheduled,s365:4738752\nuefa.champions,2026-10-24T19:00Z,scheduled,402\n", encoding="utf-8")
+    monkeypatch.setattr(mw, "LEAGUES", ["A", "B"])
+    monkeypatch.setattr(mw, "data_path", lambda stem, lg: tmp_path / f"{lg}.csv")
+    assert sorted(mw.load_fixtures(T0)["event_id"]) == ["401", "402"]
