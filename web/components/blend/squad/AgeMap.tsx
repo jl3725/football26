@@ -39,7 +39,7 @@ export default function AgeMap({ ov }: { ov: Overview }) {
   const tot = ps.reduce((n, p) => n + p.minutes, 0) || 1, s = ov.age_summary, avg0 = s?.wavg ?? ps.reduce((n, p) => n + p.age * p.minutes, 0) / tot;
   const men = useMemo(() => {
     const big = (p: P) => Math.max(0, Math.min(1, (p.ovr - 65) / 25)), sh = (p: P) => Math.min(1, p.minutes / mx);
-    return tall ? place(ps, (p) => [sx(sh(p)), ax(p.age)], [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [14, 0], [-14, 0], [12, 9], [-12, -9], [18, -8], [-18, 8]], (p) => 11 + big(p) * 5, true, w)
+    return tall ? place(ps, (p) => [sx(sh(p)), ax(p.age)], [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [14, 0], [-14, 0], [12, 9], [-12, -9], [18, -8], [-18, 8]], (p) => 11 + big(p) * 5, true, w, [[w - 84, ax(avg0) - 27, w, ax(avg0) - 3]])
       : place(ps, (p) => [ax(p.age), sx(sh(p))], [0, 0.26, -0.26, 0.42, -0.42].flatMap((k) => [0, 7, -7, 14, -14].map((d): [number, number] => [k * yr, d])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), (p) => 14 + big(p) * 10, false, w, [[ax(avg0) + 4, H - B - 27, ax(avg0) + 78, H - B - 4], [64, H - 54, 138, H - 38], [64, 44, 124, 60]]);
   }, [ps, mx, w, tall, avg0]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!ps.length) return null;

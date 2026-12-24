@@ -139,7 +139,7 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
           </div>
         )}
         {!sameXI && !emptyComp && <div>
-          <div className="proj-toggle" style={{ marginBottom: 10, visibility: "hidden" }}>
+          <div className="proj-toggle proj-sp" style={{ marginBottom: 10, visibility: "hidden" }}>
             <button>_</button>
           </div>
           {lu?.recent

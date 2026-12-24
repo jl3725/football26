@@ -50,7 +50,7 @@ export default function Medical({ ov }: { ov: Overview }) {
       {(ov.injury_returns ?? []).length > 0 && <p className="mdc-r"><b>RETURNED</b>{ov.injury_returns!.map((r) => <span key={r.player}>{titleCase(r.player)} {r.date.slice(5).replace("-", "/")}</span>)}<Info label="복귀 판정"><p>부상 시작 뒤 실제로 출전한 선수는 복귀로 봄(날짜 = 그 출전).</p></Info></p>}
       {an && missed > 0 && (
         <div className="mdc-s"><h4>SEASON ABSENCES <span>이번 시즌 부상 결장 {missed}경기</span>{missed < 5 && <span> · 표본 적음</span>}</h4>
-          <div className="mdc-p" role="img" aria-label={LINE.map(([k, ko]) => `${ko} ${an.line_share[k] || 0}%`).join(", ")}>{LINE.map(([k, ko, c]) => (an.line_share[k] || 0) > 0 && <i key={k} style={{ flexGrow: an.line_share[k], background: c }}>{an.line_share[k] >= 9 && <b>{ko} {an.line_share[k]}%</b>}</i>)}</div>
+          <div className="mdc-p" data-tall={side ? undefined : "1"} role="img" aria-label={LINE.map(([k, ko]) => `${ko} ${an.line_share[k] || 0}%`).join(", ")}>{LINE.map(([k, ko, c]) => (an.line_share[k] || 0) > 0 && <i key={k} style={{ flexGrow: an.line_share[k], background: c }}>{an.line_share[k] >= 9 && <b>{!side && k === "GK" ? "GK" : ko} {an.line_share[k]}%</b>}</i>)}</div>
           <ul>{an.injuries.map((x) => <li key={x.player}><button type="button" onClick={(e) => peek(e, { name: x.player, club: ov.team, hint: { photo: x.photo } })}><Face club={ov.team} league={ov.league} name={x.player} size={32} /><span><b>{x.player}</b><small>{x.injury || "부상"} · {x.days_out}일</small><i><i style={{ width: `${(x.games_missed / top) * 100}%`, background: LINE.find(([k]) => k === x.line)?.[2] ?? "#8a94a3" }} /></i></span><strong>{x.games_missed}<small>경기</small></strong></button></li>)}</ul>
         </div>)}
     </section>
