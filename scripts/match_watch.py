@@ -62,7 +62,11 @@ def load_fixtures(now: dt.datetime) -> pd.DataFrame:
             frames.append(pd.read_csv(p, usecols=["comp_code", "kickoff", "status", "event_id"]))
     if not frames:
         return pd.DataFrame(columns=["event_id", "comp_code", "kickoff", "done"])
-    d = pd.concat(frames).dropna(subset=["event_id", "kickoff"])
+    d = pd.concat(frames)
+    # ESPN 경기 번호만 — 365Scores 로 대신 채운 리그(스위스)는 's365:…' 라 ESPN 전광판에서 찾을 수 없다.
+    # 숫자라고 믿고 바꾸다가 그 한 리그 때문에 전 리그 감시가 이틀 멈췄다(2026-12-22~24)
+    d["event_id"] = pd.to_numeric(d["event_id"], errors="coerce")
+    d = d.dropna(subset=["event_id", "kickoff"])
     d["event_id"] = d["event_id"].astype("int64").astype(str)
     d["kickoff"] = pd.to_datetime(d["kickoff"], utc=True, errors="coerce")
     d = d[(d["kickoff"] >= pd.Timestamp(now) - pd.Timedelta(hours=30)) & (d["kickoff"] <= pd.Timestamp(now) + pd.Timedelta(hours=30))]
