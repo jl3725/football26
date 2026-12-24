@@ -1,4 +1,5 @@
 target_club,player,pos_detail,age,current_club,market_value_eur,probability,date
+Arsenal,Facundo Herrera,Centre-Back,20,CA Boca Juniors,14000000.0,,24/12/2026
 Arsenal,Phil Foden,Attacking Midfield,26,Manchester City,60000000.0,,22/12/2026
 Arsenal,Givairo Read,Right-Back,20,Feyenoord Rotterdam,30000000.0,,22/12/2026
 Arsenal,Ethan Nwaneri,Attacking Midfield,19,Borussia Dortmund,30000000.0,,20/12/2026
@@ -10,7 +11,7 @@ Arsenal,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,15/12/2026
 Arsenal,Mo Missanga,Left Winger,18,Oxford United,200000.0,,15/12/2026
 Arsenal,Zé Lucas,Defensive Midfield,18,Cruzeiro Esporte Clube,12000000.0,,15/12/2026
 Arsenal,Leon Scarlett,Left Winger,17,Queens Park Rangers,500000.0,,14/12/2026
-Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,40,13/12/2026
+Arsenal,Erling Haaland,Centre-Forward,26,Manchester City,220000000.0,37,13/12/2026
 Arsenal,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,12/12/2026
 Arsenal,Abde Ezzalzouli,Left Winger,25,Real Betis Balompié,50000000.0,,11/12/2026
 Arsenal,Alisson,Right Winger,21,Shakhtar Donetsk,22000000.0,,09/12/2026
@@ -23,7 +24,6 @@ Arsenal,Ryan Augusto,Right-Back,19,Red Bull Bragantino,3000000.0,,03/12/2026
 Arsenal,Joane Gadou,Centre-Back,19,Borussia Dortmund,45000000.0,,27/11/2026
 Arsenal,Carlos Forbs,Right Winger,22,Club Brugge KV,28000000.0,,26/11/2026
 Arsenal,Kevin Schade,Left Winger,25,Brentford FC,55000000.0,,25/11/2026
-Arsenal,Jamal Musiala,Attacking Midfield,23,FC Bayern Munich,50000000.0,,23/11/2026
 Aston Villa,Djibril Coulibaly,Defensive Midfield,18,OGC Nice,15000000.0,,22/12/2026
 Aston Villa,Nicolas Raskin,Defensive Midfield,25,Rangers FC,15000000.0,,16/12/2026
 Aston Villa,Tatsuhiro Sakamoto,Right Winger,30,Coventry City,5000000.0,,15/12/2026
@@ -104,7 +104,6 @@ Crystal Palace,Joachim Andersen,Centre-Back,30,Fulham FC,13000000.0,,16/12/2026
 Crystal Palace,Germán Valera,Left Winger,24,Elche CF,7000000.0,,10/12/2026
 Crystal Palace,Gustavo Caballero,Left Winger,25,Santos FC,1000000.0,,06/12/2026
 Crystal Palace,Jack Moylan,Attacking Midfield,25,Cardiff City,9000000.0,,05/12/2026
-Crystal Palace,Richarlison,Centre-Forward,29,Tottenham Hotspur,10000000.0,,01/12/2026
 Crystal Palace,Ivan Toney,Centre-Forward,30,Al-Ahli SFC,18000000.0,,25/11/2026
 Crystal Palace,Bartosz Mazurek,Central Midfield,19,Red Bull Salzburg,25000000.0,,09/11/2026
 Crystal Palace,Conor Gallagher,Central Midfield,26,Tottenham Hotspur,30000000.0,,08/11/2026
@@ -162,6 +161,7 @@ Leeds United,Zaidu,Left-Back,29,FC Porto,5000000.0,,29/10/2026
 Leeds United,Igor Paixão,Left Winger,26,Olympique Marseille,35000000.0,,17/10/2026
 Leeds United,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,14/10/2026
 Leeds United,Estéban Lepaul,Centre-Forward,26,Stade Rennais FC,45000000.0,,12/10/2026
+Liverpool,Facundo Herrera,Centre-Back,20,CA Boca Juniors,14000000.0,,24/12/2026
 Liverpool,Jerónimo Gómez Mattar,Attacking Midfield,18,CA Newell's Old Boys,3500000.0,,22/12/2026
 Liverpool,Arthur Avom,Central Midfield,22,FC Lorient,20000000.0,,21/12/2026
 Liverpool,Thom van Bergen,Attacking Midfield,22,FC Groningen,9000000.0,,16/12/2026
@@ -186,7 +186,6 @@ Liverpool,Konstantinos Tzolakis,Goalkeeper,24,Hull City,30000000.0,,28/10/2026
 Liverpool,Lennart Karl,Attacking Midfield,18,FC Bayern Munich,60000000.0,,27/10/2026
 Liverpool,Luka Vušković,Centre-Back,19,Brighton & Hove Albion,75000000.0,,25/10/2026
 Liverpool,David Otorbi,Right Winger,19,Valencia CF,10000000.0,,25/10/2026
-Liverpool,Tarik Muharemović,Centre-Back,23,Leeds United,55000000.0,,25/10/2026
 Manchester City,Holmes Júnior,Centre-Back,17,Girona FC,10000000.0,,22/12/2026
 Manchester City,Pio Esposito,Centre-Forward,21,Inter Milan,70000000.0,,07/12/2026
 Manchester City,Malo Gusto,Right-Back,23,Chelsea FC,32000000.0,,11/11/2026
@@ -199,6 +198,7 @@ Manchester City,Mathis Albert,Left Winger,17,Borussia Dortmund,8000000.0,,16/10/
 Manchester City,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,14/10/2026
 Manchester City,Jules Koundé,Right-Back,28,FC Barcelona,50000000.0,,06/10/2026
 Manchester City,Niko Ilicevic,Attacking Midfield,16,Eintracht Frankfurt,10000000.0,,06/10/2026
+Manchester Utd,Darwin Núñez,Centre-Forward,27,Al-Diriyah FC,16000000.0,,24/12/2026
 Manchester Utd,Éder Militão,Centre-Back,28,Real Madrid,14000000.0,,22/12/2026
 Manchester Utd,Gregor Kobel,Goalkeeper,29,Borussia Dortmund,40000000.0,,21/12/2026
 Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,60000000.0,58,21/12/2026
@@ -223,7 +223,6 @@ Manchester Utd,Ilya Zabarnyi,Centre-Back,24,Paris Saint-Germain,45000000.0,,07/1
 Manchester Utd,Archie Brown,Left-Back,24,Fenerbahce,22000000.0,,07/12/2026
 Manchester Utd,Roberto Fernández,Centre-Forward,24,RCD Espanyol Barcelona,30000000.0,,02/12/2026
 Manchester Utd,Malik Tillman,Attacking Midfield,24,Bayer 04 Leverkusen,30000000.0,54,02/12/2026
-Manchester Utd,Oliver Provstgaard,Centre-Back,23,SS Lazio,35000000.0,,01/12/2026
 Newcastle United,Anis Hadj Moussa,Right Winger,24,Feyenoord Rotterdam,32000000.0,,21/12/2026
 Newcastle United,John Stones,Centre-Back,32,Inter Milan,7000000.0,,21/12/2026
 Newcastle United,Maxi Araújo,Left-Back,26,Sporting CP,40000000.0,,19/12/2026
@@ -258,9 +257,9 @@ Nottingham Forest,Gustavo Martins,Centre-Back,24,Grêmio Foot-Ball Porto Alegren
 Nottingham Forest,Andrés Gómez,Left Winger,24,Clube de Regatas Vasco da Gama,15000000.0,,11/11/2026
 Nottingham Forest,Phil Neumann,Centre-Back,29,Birmingham City,4000000.0,,10/11/2026
 Nottingham Forest,Otávio,Goalkeeper,20,Cruzeiro Esporte Clube,15000000.0,,23/10/2026
+Sunderland,Danny Welbeck,Centre-Forward,36,Chelsea FC,3000000.0,,24/12/2026
 Sunderland,Olwethu Makhanya,Centre-Back,22,Rangers FC,12000000.0,,09/12/2026
 Sunderland,Jack Moylan,Attacking Midfield,25,Cardiff City,9000000.0,,05/12/2026
-Sunderland,Richarlison,Centre-Forward,29,Tottenham Hotspur,10000000.0,,01/12/2026
 Sunderland,Sydie Peck,Central Midfield,22,Sheffield United,18000000.0,,13/11/2026
 Sunderland,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,11/11/2026
 Sunderland,Kevin Viveros,Centre-Forward,26,Club Athletico Paranaense,22000000.0,,29/09/2026
