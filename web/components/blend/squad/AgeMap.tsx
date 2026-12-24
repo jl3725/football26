@@ -12,19 +12,20 @@ type P = Overview["squad_ratings"][number];
 const A0 = 16, BAND = [["u23", "U23", "#4fc27f"], ["prime", "24–29", "#6aa6e0"], ["vet", "30+", "#e0a05e"]] as const;
 const tone = (a: number) => (a <= 23 ? "#4fc27f" : a <= 29 ? "#6aa6e0" : "#e0a05e");
 const season = (s: string, n: number) => { const m = /^(\d\d)\/(\d\d)$/.exec(s); return m ? `${String((+m[1] + n) % 100).padStart(2, "0")}/${String((+m[2] + n) % 100).padStart(2, "0")}` : /^\d{4}$/.test(s) ? String(+s + n) : `+${n}`; };
-type Dot = { p: P; x: number; y: number; r: number; label: false | "on" | "left" };
+type Dot = { p: P; x: number; y: number; r: number; label: false | "on" | "top" | "right" | "left" };
 
 /** 겹치면 나이 반 칸 안에서만 옮긴다 — 나이·출전 비중이 잘못 읽히지 않게. 이름은 얼굴·다른 이름과 겹치면 생략. */
-function place(ps: P[], at: (p: P) => [number, number], shift: [number, number][], rad: (p: P) => number, beside: boolean, W: number): Dot[] {
+function place(ps: P[], at: (p: P) => [number, number], shift: [number, number][], rad: (p: P) => number, beside: boolean, W: number, keep: number[][] = []): Dot[] {
   const out: Dot[] = [];
   for (const p of [...ps].sort((a, b) => b.minutes - a.minutes)) {
     const [x, y] = at(p), r = rad(p); let best = shift[0], bad = Infinity;
     for (const t of shift) { const hit = out.reduce((n, q) => n + Math.max(0, (q.r + r) * 0.92 - Math.hypot(q.x - x - t[0], q.y - y - t[1])), 0); if (hit < bad - 0.5) { bad = hit; best = t; } if (hit === 0) break; }
     out.push({ p, x: x + best[0], y: y + best[1], r, label: false });
   }
-  const box = out.map((d) => [d.x - d.r + 2, d.y - d.r + 2, d.x + d.r - 2, d.y + d.r - 2]);
+  const box = [...keep, ...out.map((d) => [d.x - d.r + 2, d.y - d.r + 2, d.x + d.r - 2, d.y + d.r - 2])];
   for (const d of out) {
-    const w = surname(d.p.player).length * 6.6 + 4, tries: [Dot["label"], number[]][] = beside ? [["on", [d.x + d.r + 2, d.y - 7, d.x + d.r + 2 + w, d.y + 7]], ["left", [d.x - d.r - 2 - w, d.y - 7, d.x - d.r - 2, d.y + 7]]] : [["on", [d.x - w / 2, d.y + d.r + 1, d.x + w / 2, d.y + d.r + 14]]];
+    const w = surname(d.p.player).length * 6.6 + 4, tries: [Dot["label"], number[]][] = beside ? [["on", [d.x + d.r + 2, d.y - 7, d.x + d.r + 2 + w, d.y + 7]], ["left", [d.x - d.r - 2 - w, d.y - 7, d.x - d.r - 2, d.y + 7]]] : [["on", [d.x - w / 2, d.y + d.r + 1, d.x + w / 2, d.y + d.r + 14]],
+      ["top", [d.x - w / 2, d.y - d.r - 17, d.x + w / 2, d.y - d.r - 3]], ["right", [d.x + d.r + 3, d.y - 7, d.x + d.r + 3 + w, d.y + 7]], ["left", [d.x - d.r - 3 - w, d.y - 7, d.x - d.r - 3, d.y + 7]]];
     for (const [k, b] of tries) { if (b[0] < 2 || b[2] > W - 2 || box.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; box.push(b); d.label = k; break; }
   }
   return out;
@@ -35,13 +36,14 @@ export default function AgeMap({ ov }: { ov: Overview }) {
   const ps = useMemo(() => (ov.squad_ratings ?? []).filter((p) => p.age > 14), [ov]), mx = Math.max(1, (ov.standing?.played ?? 0) * 90, ...ps.map((p) => p.minutes)), A1 = Math.max(37, ...ps.map((p) => p.age)) + 4;
   const L = tall ? 40 : 54, R = tall ? 14 : 20, T = tall ? 30 : 40, B = tall ? 20 : 32, H = tall ? 26 * (A1 - A0) + T + B : 470, yr = tall ? (H - T - B) / (A1 - A0) : (w - L - R) / (A1 - A0);
   const ax = (a: number) => (tall ? T : L) + (a - A0) * yr, sx = (v: number) => (tall ? L + 14 + v * (w - L - R - 34) : T + (1 - v) * (H - T - B - 24) + 4);
+  const tot = ps.reduce((n, p) => n + p.minutes, 0) || 1, s = ov.age_summary, avg0 = s?.wavg ?? ps.reduce((n, p) => n + p.age * p.minutes, 0) / tot;
   const men = useMemo(() => {
     const big = (p: P) => Math.max(0, Math.min(1, (p.ovr - 65) / 25)), sh = (p: P) => Math.min(1, p.minutes / mx);
     return tall ? place(ps, (p) => [sx(sh(p)), ax(p.age)], [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [14, 0], [-14, 0], [12, 9], [-12, -9], [18, -8], [-18, 8]], (p) => 11 + big(p) * 5, true, w)
-      : place(ps, (p) => [ax(p.age), sx(sh(p))], [0, 0.26, -0.26, 0.42, -0.42].flatMap((k) => [0, 7, -7, 14, -14].map((d): [number, number] => [k * yr, d])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), (p) => 14 + big(p) * 10, false, 1e4);
-  }, [ps, mx, w, tall]);   // eslint-disable-line react-hooks/exhaustive-deps
+      : place(ps, (p) => [ax(p.age), sx(sh(p))], [0, 0.26, -0.26, 0.42, -0.42].flatMap((k) => [0, 7, -7, 14, -14].map((d): [number, number] => [k * yr, d])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), (p) => 14 + big(p) * 10, false, w, [[ax(avg0) + 4, H - B - 27, ax(avg0) + 78, H - B - 4], [64, H - 54, 138, H - 38], [64, 44, 124, 60]]);
+  }, [ps, mx, w, tall, avg0]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!ps.length) return null;
-  const tot = ps.reduce((n, p) => n + p.minutes, 0) || 1, s = ov.age_summary, avg = (s?.wavg ?? ps.reduce((n, p) => n + p.age * p.minutes, 0) / tot) + dt;
+  const avg = avg0 + dt;
   const share = (lo: number, hi: number) => Math.round((100 * ps.filter((p) => p.age + dt >= lo && p.age + dt <= hi).reduce((n, p) => n + p.minutes, 0)) / tot);
   const parts = [dt || !s ? share(0, 23) : s.u23, dt || !s ? share(24, 29) : s.prime, dt || !s ? share(30, 99) : s.vet], old = ps.filter((p) => p.minutes >= mx / 2 && p.age + dt >= 30);
   const at = (a: number, z: number): CSSProperties => (tall ? { top: ax(a), height: z * yr, left: L, right: R } : { left: ax(a), width: z * yr, top: T, bottom: B });
@@ -66,7 +68,7 @@ export default function AgeMap({ ov }: { ov: Overview }) {
         {men.map((d) => { const a = d.p.age + dt, sh = dt * yr; return (
           <button key={d.p.player} type="button" className="am-p" style={{ left: d.x + (tall ? 0 : sh), top: d.y + (tall ? sh : 0), "--k": tone(a), zIndex: Math.round(d.r) } as CSSProperties} title={`${d.p.player} · ${ageText(a)} · 출전 ${Math.round((d.p.minutes / mx) * 100)}% (${d.p.minutes.toLocaleString()}′) · OVR ${d.p.ovr}`}
             onClick={(e) => peek(e, { name: d.p.player, club: ov.team, hint: { photo: d.p.photo, ovr: d.p.ovr, age: d.p.age } })}>
-            <Face club={ov.team} league={ov.league} name={d.p.player} color={tone(a)} size={d.r * 2} />{d.label && <span data-left={d.label === "left" ? "1" : undefined}>{surname(d.p.player)}</span>}</button>); })}
+            <Face club={ov.team} league={ov.league} name={d.p.player} color={tone(a)} size={d.r * 2} />{d.label && <span data-at={d.label}>{surname(d.p.player)}</span>}</button>); })}
       </div>
     </section>
   );
