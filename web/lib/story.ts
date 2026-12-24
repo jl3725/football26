@@ -52,7 +52,7 @@ export function teamStory(ov: Overview, d: TeamSeason | null | undefined): TeamS
   const mix = d.goal_mix, a = mix?.prev, b = mix?.cur;
   if (a && b && a.games >= 10 && b.games >= 6) {
     const p = a.set_piece / a.games, q = b.set_piece / b.games;
-    if (Math.abs(p - q) >= 0.08) leaks.push({ key: "set", en: "SET PIECES", ko: "세트피스 득점", good: q > p, big: `${b.set_piece}`, unit: "골", note: `지난 시즌 ${a.set_piece}골 · ${a.games}경기`, short: `세트피스 ${a.set_piece}골 → ${b.set_piece}골`,
+    if (Math.abs(p - q) >= 0.08) leaks.push({ key: "set", en: "SET PIECES", ko: "세트피스 득점", good: q > p, big: `${b.set_piece}`, unit: `골 / ${b.games}경기`, note: `지난 시즌 ${a.set_piece}골 / ${a.games}경기`, short: `세트피스 경기당 ${p.toFixed(2)} → ${q.toFixed(2)}골`,
       bars: [{ label: "지난 시즌", v: p, text: `경기당 ${p.toFixed(2)}` }, { label: "이번 시즌", v: q, text: `경기당 ${q.toFixed(2)}`, on: true }], sev: Math.abs(p - q) / 0.35 });
   }
   for (const x of d.profile) {

@@ -19,7 +19,7 @@ export function HeroSquad({ team, league, stars, out }: { team: string; league: 
   return (
     <ul className="hsq" data-bust={bust ? "1" : undefined}>
       {row.map((x, k) => (
-        <li key={x.player} data-far={Math.abs(k - (row.length >> 1))}>
+        <li key={x.player} data-far={Math.abs(k - (row.length >> 1))} data-long={surname(x.player).length > 11 ? "1" : undefined}>
           <button type="button" onClick={(e) => peek(e, { name: x.player, club: team, hint: { photo: x.photo, ovr: x.ovr, pos: x.pos } })}>
             {bust ? <img src={cuts[k]!.bust} alt="" /> : cuts[k]?.head ? <img src={cuts[k]!.head} alt="" /> : <i>{surname(x.player).slice(0, 2)}</i>}
             <span><b style={{ color: tier(x.ovr).light }}>{x.ovr}</b>{surname(x.player)}{out?.has(x.player) && <em title={`결장 — ${out.get(x.player)}`}>✚</em>}</span>

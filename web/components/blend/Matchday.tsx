@@ -11,6 +11,7 @@ import { clubBg, kits } from "../player/format";
 import { useOpenTeam, usePeek } from "../PlayerPeek";
 import SectionHead from "../SectionHead";
 import { AbsList, Rotation, WeekAlerts, XiChanges } from "../ThisWeek";
+import { TrendArrow } from "../Trend";
 import { FieldGround, MIDTV, seat, spread, LONGTV, TABTV, TV } from "../v2/field";
 import { Face, useWidth } from "../v2/kit";
 
@@ -38,7 +39,7 @@ export default function Matchday({ team, league, d, accent }: { team: string; le
   return (
     <section className="card md" id="ov-next" aria-label="다음 경기">
       <SectionHead title="MATCHDAY" kr="다음 경기" meta={n7 ? `7일 ${n7}경기` : undefined}
-        info={<><p><b>예상 선발</b> = {d.xi.basis}. 결장 자리는 같은 세부 포지션에서 OVR 이 가장 높은 선수</p><p><b>LINE BATTLE</b> = 마주 서는 줄의 예상 선발 평균 OVR</p><p>경기 카드를 누르면 프리뷰</p></>} />
+        info={<><p><b>예상 선발</b> = {d.xi.basis}. 결장 자리는 같은 세부 포지션에서 OVR 이 가장 높은 선수</p><p><b>▲▼</b> = 2주 전 대비 OVR 변화(흐린 색은 지난 시즌 대비)</p><p><b>LINE BATTLE</b> = 마주 서는 줄의 예상 선발 평균 OVR</p><p>경기 카드를 누르면 프리뷰</p></>} />
       <WeekAlerts d={d} n7={n7} />
       <div className="md-r">
         {both || (wait && m && d.xi.placements.length > 9) ? <Field m={m} team={team} league={league} opp={opp!.team} oppLeague={opp!.league!} us={d.xi} them={both ? o!.xi : null} home={home} />
@@ -79,7 +80,7 @@ function Field({ m, team, league, opp, oppLeague, us, them, home }: { m: ThisWee
         return (
           <button key={t + p.player} type="button" className="md-man" data-new={p.changed ? "1" : undefined} style={{ left: `${(x / f.W) * 100}%`, top: `${(y / f.H) * 100}%`, zIndex: Math.round(y / 2) + 2 }} title={`${p.player}${p.changed ? " · 결장 대체" : ""}`}
             onClick={(e) => peek(e, { name: p.player, club: t, hint: { photo: p.photo, ovr: p.ovr ?? undefined } })}>
-            <Face club={t} league={lg} name={p.player} color={liftHex(h ? hc : ac)} size={Math.round(f.tall ? 34 : (22 + 26 * z) * Math.min(1.1, w / 980))} />
+            <span className="md-fc"><Face club={t} league={lg} name={p.player} color={liftHex(h ? hc : ac)} size={Math.round(f.tall ? 34 : (22 + 26 * z) * Math.min(1.1, w / 980))} />{p.ovr != null && p.trend && <span className="ptok-trend"><TrendArrow t={p.trend} ovr={p.ovr} /></span>}</span>
             {b && <i style={{ background: b.c }}>{p.ovr}</i>}<span>{surname(p.player)}</span>
           </button>);
       })}
