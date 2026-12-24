@@ -12,12 +12,12 @@ import { TopRated, useTopRated } from "./JustPlayed";
 import { usePeek } from "./PlayerPeek";
 
 // 라이브 상태 배지·가운데 스코어 — 진행 중이면 빨간 LIVE·경기 시간, 끝났으면 FT(일정은 하루 갱신이라 화면이 먼저 안다)
-function StateBadge({ m, lv }: { m: Fixture; lv?: LiveEvent }) {
+export function StateBadge({ m, lv }: { m: Fixture; lv?: LiveEvent }) {
   if (lv?.state === "in") return <span className="bdg live"><i />LIVE {liveLabel(lv)}</span>;
   if (lv?.state === "post") return <span className="bdg ft">{liveLabel(lv)}</span>;
   return <span className={`bdg ${m.d_day <= 1 ? "hot" : "neutral"}`}>{ddayLabel(m.d_day)}</span>;
 }
-function Center({ lv, time, date, cls, sub }: { lv?: LiveEvent; time: string; date: string; cls: string; sub?: string }) {
+export function Center({ lv, time, date, cls, sub }: { lv?: LiveEvent; time: string; date: string; cls: string; sub?: string }) {
   if (lv && lv.state !== "pre") {
     const h = lv.home.score ?? "0", a = lv.away.score ?? "0";
     return (

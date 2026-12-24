@@ -63,7 +63,10 @@ export default function Page() {
   const [tab, setTab] = useState<TabKey>("overview");
   const [home, setHome] = useState(true); // 첫 랜딩 = 리그 홈(전역)
   const [league, setLeagueSel] = useState("EPL");
-  const [ov, setOv] = useState<Overview | null>(null);
+  // 받은 개요는 어느 팀 것인지와 함께 둔다 — 팀을 옮긴 직후 이전 팀 개요로 새 팀 화면을 한 번 그려
+  // '/api/lineup/Arsenal?league=LigaPortugal' 같은 헛요청(404)이 나가고 이전 팀 내용이 잠깐 보이던 것(2026-12-24)
+  const [got, setOv] = useState<{ of: string; d: Overview } | null>(null);
+  const ov = got && got.of === sel ? got.d : null;
   const [ctx, setCtx] = useState<Context | null>(null);
   const [loading, setLoading] = useState(false);
   // 팀 화면 실패 — 404 만 '데이터 없음', 나머지(서버가 깨는 중·5xx·시간 초과)는 '서버 응답 없음'. 예전엔 서버가 안 뜬 날
@@ -171,13 +174,13 @@ export default function Page() {
     let alive = true;
     setLoading(true); setOvErr(false);
     getOverview(sel)
-      .then((d) => { if (alive) { setOv(d); setLoading(false); } })
+      .then((d) => { if (alive) { setOv({ of: sel, d }); setLoading(false); } })
       .catch((e) => { if (alive) { setOv(null); setOvErr((e as { status?: number })?.status === 404 ? "nodata" : "down"); setLoading(false); } });
     return () => { alive = false; };
   }, [sel, urlReady, ovTry]);
 
   // 팀 색은 팀 화면에서만 — 전체·리그 홈은 브랜드 색(예전엔 홈도 마지막 팀(아스날) 빨강으로 물들었다)
-  const accent = !home && ov ? toAccent(ov.color) : "#ff4d5e";
+  const accent = !home && got ? toAccent(got.d.color) : "#ff4d5e";
   const tracking = useTracking(home ? "" : sel);   // Inbox 탭 숫자 = 읽지 않은 영입 후보 소식(Signals 맨 위 TRACKING 과 같은 응답)
   const meta = TABS.find((t) => t.key === tab)!;
 
