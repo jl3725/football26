@@ -10,7 +10,7 @@ import s from "./team.module.css";
 const WIDE = { ...court(500, 0.5), gap: 0.23, step: 98, zig: 13, wing: 0 }, TALL = { ...court(690, 0.26), gap: 0.255, step: 132, zig: 20, wing: 18 };
 
 /** 선수 자리 — 줄(수비·중원·공격)을 화면에서 같은 간격으로 두어 앞줄 얼굴이 뒷줄 이름을 덮지 않는다. */
-function seats(xs: Placement[], c: typeof WIDE): P[] {
+export function seats(xs: Placement[], c: typeof WIDE): P[] {
   const px = xs.map((a) => a.x / 100), py = xs.map(() => 0), rows: number[][] = [];
   xs.map((_, j) => j).sort((a, b) => xs[a].y - xs[b].y).forEach((j) => { const r = rows[rows.length - 1]; if (r && xs[j].y - xs[r[0]].y < 9) r.push(j); else rows.push([j]); });
   const n = rows.length - 1, step = Math.min(c.step, (c.last - c.first) / Math.max(1, n));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { useTracking } from "@/lib/tracking";
@@ -17,7 +17,7 @@ import { LiveProvider } from "@/lib/live";
 import { StandingsProvider } from "@/lib/standings";
 import { SkelTab } from "@/components/Skeleton";
 import { CrestFilter } from "@/components/v2/kit";
-import { V2 } from "@/components/v2/Photo";
+import { Blend, V2 } from "@/components/v2/Photo";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
 // 화면별 코드 나누기 — 홈·팀 탭은 열 때 받는다(첫 화면 JS 를 줄여 모바일에서 덜 무겁게, 2026-10-22).
@@ -70,18 +70,19 @@ export default function Page() {
   // 모든 팀이 '이 구단의 데이터가 아직 없습니다'로 보였다(2026-10-26)
   const [ovErr, setOvErr] = useState<false | "nodata" | "down">(false);
   const [ovTry, setOvTry] = useState(0);
-  const [pendingPlayer, setPendingPlayer] = useState("");   // 전역 검색 딥링크용
+  const autoPick = useRef("");                              // 화면이 스스로 고른 첫 선수 — 뒤로 가기 기록에 쌓지 않는다
   const [urlPlayer, setUrlPlayer] = useState("");           // Player 탭에서 고른 선수 — 주소에 남겨 공유·새로고침 유지
+  const onPick = useCallback((p: string, auto: boolean) => { autoPick.current = auto ? p : ""; setUrlPlayer(p); }, []);
   const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
   // UI v2 시안 — 이 브랜치에선 새 화면이 기본, ?ui=1 이면 예전 화면(비교용, 이 브라우저에 기억)
-  const [ui, setUi] = useState("2");
+  const [ui, setUi] = useState("3");
   const pickUi = (v: string) => { setUi(v); try { localStorage.setItem("ui", v); } catch { /* 이번 화면에서만 */ } };
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("ui");
     if (q) { pickUi(q); return; }
-    try { setUi(localStorage.getItem("ui") || "2"); } catch { /* 기본값 */ }
+    try { setUi(localStorage.getItem("ui") || "3"); } catch { /* 기본값 */ }
   }, []);
   const [urlReady, setUrlReady] = useState(false);
 
@@ -111,7 +112,7 @@ export default function Page() {
         setSel(t); setHome(false);
         setTab(TABS.some((x) => x.key === tb) ? (tb as TabKey) : "overview");
         const pl = p.get("player");                       // ?tab=player&player=Bukayo Saka — 선수 바로 열기(공유 링크·QA)
-        setPendingPlayer(pl ?? ""); setUrlPlayer(pl ?? "");
+        setUrlPlayer(pl ?? "");
       } else {
         setSel(DEFAULT_TEAM[l] ?? ""); setHome(true);
         setHomeView(p.get("intl") || p.get("wc") ? "INTL" : p.has("league") ? "league" : "all");
@@ -141,7 +142,11 @@ export default function Page() {
       }
     }
     const qs = p.toString() ? `?${p.toString()}` : "";
-    if (window.location.search !== qs) window.history.pushState(null, "", qs || window.location.pathname);
+    if (window.location.search === qs) return;
+    // 선수 탭이 스스로 고른 첫 선수는 새 기록이 아니다 — 쌓으면 뒤로 가기가 '선수 없는 주소 → 다시 첫 선수'를 맴돌아 탭을 못 벗어난다
+    const now = new URLSearchParams(window.location.search);
+    const auto = !home && tab === "player" && autoPick.current === urlPlayer && now.get("tab") === "player" && now.get("team") === sel;
+    window.history[auto ? "replaceState" : "pushState"](null, "", qs || window.location.pathname);
   }, [urlReady, league, home, homeView, sel, tab, urlPlayer]);
 
   useEffect(() => {
@@ -186,7 +191,7 @@ export default function Page() {
   // 전역 검색: 선수 클릭 → 소속팀으로 이동 + Player 탭에 그 선수 카드 표시
   const pickPlayer = (club: string, lg: string, player: string) => {
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
-    setHome(false); setSel(club); setPendingPlayer(player); setUrlPlayer(player); setTab("player"); setNavOpen(false);
+    setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false);
   };
   const leagueName = leagueNameOf(league);
   const leagueLabel = leagueLabelOf(league);
@@ -230,7 +235,7 @@ export default function Page() {
       case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : <SquadTab key={sel} {...props} />;
       case "network": return <NetworkTab key={sel} {...props} />;
       case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <ScheduleTab key={sel} {...props} />;
-      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
+      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={urlPlayer} onPlayer={onPick} />;
       case "transfer": return <TransferTab key={sel} {...props} />;
       case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : <NewsTab key={sel} {...props} />;
       default: return null;
@@ -243,16 +248,17 @@ export default function Page() {
 
   return (
     <V2.Provider value={isV2}>
+    <Blend.Provider value={ui === "3"}>
     <PeekProvider onOpenPlayer={(club, lg, p) => pickPlayer(club, lg, p)} onOpenTeam={(club, lg) => pickLeagueTeam(club, lg)}>
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={isV2 ? "2" : ui === "3" ? "3" : undefined} style={{ ["--accent" as any]: accent }}>
       <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
-        onSelect={(t) => { setSel(t); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }}
+        onSelect={(t) => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }}
         seasonLabel={seasonLabel} next={nextS} phase={ctx?.window?.phase} atHome={home && homeView === "league"} onHome={() => {
           setHome(true);
           setHomeView("league");                             // 사이드바 '리그 홈' = 지금 리그의 홈(전체 홈 아님)
@@ -319,7 +325,7 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
+            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "합친 화면으로" : "지금 운영 화면과 비교"}</button>}
           </div>
         </div>
       </main>
@@ -331,6 +337,7 @@ export default function Page() {
     </StandingsProvider>
     </LiveProvider>
     </PeekProvider>
+    </Blend.Provider>
     </V2.Provider>
   );
 }

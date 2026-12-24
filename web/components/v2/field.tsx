@@ -22,7 +22,8 @@ function field(W: number, H: number, A: number, top: number, bot: number, near: 
       pts([[0, 0.204], [0.157, 0.204], [0.157, 0.796], [0, 0.796]]), pts([[1, 0.204], [0.843, 0.204], [0.843, 0.796], [1, 0.796]]),
       pts([[0, 0.365], [0.052, 0.365], [0.052, 0.635], [0, 0.635]]), pts([[1, 0.365], [0.948, 0.365], [0.948, 0.635], [1, 0.635]])] };
 }
-export const TV = field(1000, 530, 0.42, 96, 22, 975, false), TALLTV = field(600, 1150, 0.13, 104, 24, 580, true);
+export const TV = field(1000, 530, 0.42, 96, 22, 975, false), TALLTV = field(600, 1150, 0.13, 104, 24, 580, true),
+  MIDTV = field(600, 820, 0.17, 84, 22, 580, true);                              // 460~620px 칸(경기 상세 옆 칸) — 세로 시점 그대로 한 화면에 들어오는 비율
 export type Field = typeof TV;
 
 export function FieldGround({ f }: { f: Field }) {

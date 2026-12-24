@@ -1,4 +1,5 @@
 "use client";
+import Photo from "./v2/Photo";
 import { Fragment, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { fmtEur, getScoutReport, type ScoutMetric, type ScoutReport as Report } from "@/lib/api";
@@ -95,7 +96,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
         <article className="sr-page">
           {v2 ? <Masthead team={d.team} d={d} color={d.color} card={{ player: d.player, pos: d.pos, line: d.line, age: d.age, nationality: d.nationality, value_eur: d.value_eur, ovr: d.ovr, photo: d.photo, role: d.comp_usage?.role ?? "", big_match: false, comps: [] }} />
           : <header className="sr-head" style={{ borderColor: accent }}>
-            {d.photo ? <img className="sr-photo" src={d.photo} alt="" /> : <span className="sr-photo ph" />}
+            {d.photo ? <Photo className="sr-photo" src={d.photo} alt="" /> : <span className="sr-photo ph" />}
             <div className="sr-id">
               <h1>{d.player}</h1>
               <p>{[d.team, d.pos, d.age > 0 ? `${d.age}세` : "", d.nationality].filter(Boolean).join(" · ")}</p>

@@ -3,7 +3,7 @@ import OvrBreakdown from "./OvrBreakdown";
 import ScoutTake from "./ScoutTake";
 import JustPlayedStrip from "./JustPlayed";
 import FormPair, { RecentStrip } from "./FormPair";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData } from "@/lib/api";
 import { tier, hexA, roleClass, futTier } from "@/lib/ui";
 import { lgEn } from "@/lib/match";
@@ -22,6 +22,8 @@ import PlayerNews from "./PlayerNews";
 import PlayerInfluence from "./PlayerInfluence";
 import ScoutReport from "./ScoutReport";
 import Info from "./Info";
+import { PlayerBust } from "./blend/Cutouts";
+import Photo, { Blend } from "./v2/Photo";
 
 // 실제 기록 값 — 라벨에 '%' 가 있으면 비율(0~100), 그 외(/90·xA)는 90분당.
 // 계약 남은 기간 — ' (1년 8개월 남음)'
@@ -110,6 +112,7 @@ function PosChips({ d }: { d: PlayerDetail }) {
 }
 
 function Detail({ team, player, accent, heatmap }: { team: string; player: string; accent: string; heatmap: HeatmapData | null }) {
+  const blend = useContext(Blend);
   const [d, setD] = useState<PlayerDetail | null>(null);
   const [sim, setSim] = useState<SimilarResult[]>([]);
   const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 8개 리그 | 같은 리그
@@ -149,7 +152,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   return (
     <div className="card pd-card">
       <div className="pd-head" style={{ background: `linear-gradient(120deg, ${hexA(d.color, 0.28)}, transparent)` }}>
-        {d.photo ? <img className="pd-photo" src={d.photo} alt="" /> : <span className="pd-photo ph" />}
+        {blend ? <PlayerBust key={d.player} team={team} player={d.player} photo={d.photo} /> : d.photo ? <img className="pd-photo" src={d.photo} alt="" /> : <span className="pd-photo ph" />}
         <div className="pd-id" style={{ flex: 1 }}>
           <div className="pd-name">{d.player}</div>
           {/* 빈 정보는 숨긴다 — 나이 0·국적 없음이 'DF · 0세 · '로 찍히던 194명(2026-10-20 점검) */}
@@ -405,7 +408,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
 }
 
 export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
-  team: string; accent: string; initialPlayer?: string; onPlayer?: (p: string) => void;   // 고른 선수 → 주소(공유 링크)
+  team: string; accent: string; initialPlayer?: string; onPlayer?: (p: string, auto: boolean) => void;   // 고른 선수 → 주소(공유 링크). auto = 화면이 스스로 고른 첫 선수
 }) {
   const [data, setData] = useState<Players | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -430,17 +433,17 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
   useEffect(() => {
     let a = true;
     setData(null); setSel(null); setCmp(null); setCmpExt(null);
-    getPlayers(team).then((d) => {
-      if (!a) return;
-      setData(d);
-      // 딥링크(전역 검색)로 지정된 선수가 스쿼드에 있으면 그걸 선택, 없으면 첫 선수
-      // 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
-      const hit = initialPlayer && d.players.find((p) => foldName(p.player) === foldName(initialPlayer));
-      setSel((hit ? hit.player : d.players[0]?.player) ?? null);
-    }).catch(() => {});
+    getPlayers(team).then((d) => { if (a) setData(d); }).catch(() => {});
     return () => { a = false; };
-  }, [team, initialPlayer]);
-  useEffect(() => { if (sel) onPlayer?.(sel); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
+  }, [team]);
+  // 주소의 선수를 따라간다(검색·공유 링크·뒤로 가기) — 스쿼드에 없으면 첫 선수. 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
+  const auto = useRef(false);
+  useEffect(() => {
+    if (!data) return;
+    const hit = initialPlayer && data.players.find((p) => foldName(p.player) === foldName(initialPlayer));
+    auto.current = !hit; setSel((hit ? hit.player : data.players[0]?.player) ?? null);
+  }, [data, initialPlayer]);
+  useEffect(() => { if (sel) onPlayer?.(sel, auto.current); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
   if (!data) return (
     <div className="player-layout skel-wrap">
       <SkelCards n={8} cols="repeat(2, 1fr)" />
@@ -452,7 +455,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
   const onCard = (name: string) => {
     if (cmpMode) { if (name !== sel) { setCmp(name === cmp ? null : name); setCmpExt(null); } }
     else {
-      setSel(name);
+      auto.current = false; setSel(name);
       // 모바일(가로 띠 목록)에선 상세가 아래에 있으므로 고른 선수 상세로 내려 준다
       if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) {
         setTimeout(() => document.querySelector(".pl-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -484,7 +487,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
                 {cmpMode && (isA || isB) && <span style={{ position: "absolute", top: 4, left: 5, fontSize: 10, fontWeight: 800, color: isA ? accent : CB }}>{isA ? "A" : "B"}</span>}
                 <span className="pl-ovr" style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}<TrendArrow t={p.trend} ovr={p.ovr} /></span>
                 {p.big_match && <span className="pl-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
-                {p.photo ? <img className="pl-photo" src={p.photo} alt="" /> : <span className="pl-photo ph" />}
+                {p.photo ? <Photo className="pl-photo" src={p.photo} alt="" /> : <span className="pl-photo ph" />}
                 <div className="pl-name">{p.player}</div>
                 <div className="pl-pos">{p.pos} · {p.age > 0 ? p.age : "—"} · <span style={{ color: t.light, fontWeight: 600 }}>{t.ko}</span></div>
                 {p.role && <span className={"pl-role role-tag sm " + roleClass(p.role)}>{p.role}</span>}

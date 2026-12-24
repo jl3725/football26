@@ -17,7 +17,7 @@ import { MeaningTag } from "./Meaning";
 import Info from "./Info";
 import { along, useRun } from "@/lib/motion";
 import { surname } from "@/lib/names";
-import Photo, { V2 } from "./v2/Photo";
+import Photo, { Blend, V2 } from "./v2/Photo";
 
 // 홈 '지금' 섹션들 — /api/hub/pulse(요청 시 계산·30분 캐시, 일정·결과는 daily_data 가 매일 갱신)
 type Pick = (team: string, league?: string) => void;
@@ -156,7 +156,7 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
   for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 22) ends[k].y = ends[k - 1].y + 22;
   const endY = Object.fromEntries(ends.map((e) => [e.i, e.y]));
   const leader = teams[0]?.points[teams[0].points.length - 1] ?? 0;
-  const v2 = useContext(V2), { ref, v: run, play, stop } = useRun<HTMLDivElement>(v2 ? games : 0);
+  const old = useContext(V2), v2 = useContext(Blend) || old, { ref, v: run, play, stop } = useRun<HTMLDivElement>(v2 ? games : 0);
   // 되돌려 보는 동안 문장 넷이 겹치지 않게 — 높은 팀부터 19px 이상 간격
   const runY: Record<number, number> = {};
   if (run != null) { let top = -99; teams.map((t, i) => ({ i, y: y(along([0, ...t.points], run)) })).sort((a, b) => a.y - b.y || a.i - b.i).forEach((e) => { top = Math.max(e.y, top + 19); runY[e.i] = top; }); }

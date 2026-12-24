@@ -1,0 +1,96 @@
+/* 합친 화면(data-ui="3") — 색·카드·정보 배치는 이전 화면 그대로, 새 부품(배경 없는 사진·원근 경기장·다시보기)만 얹는다.
+   새 부품이 쓰는 값(--g0…)을 이전 화면의 남색 팔레트로 맞춰 준다. */
+.app[data-ui="3"], body:has(.app[data-ui="3"]) {
+  --g0: #0a0e15; --g1: #151c28; --rule: rgb(255 255 255 / .1); --ink: #f2f5f7; --ink2: #aab4c2; --ink3: #7f8a99; --good: #68e0a5; --weak: #ff7285;
+  --t1: 11px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 22px; --t6: 28px; --t7: 40px; --t8: 64px; --t9: 112px;
+  --r0: 8px; --r1: 14px; --r2: 999px;
+}
+.app[data-ui="3"] img[data-ph="cut"] { object-fit: cover; object-position: 50% 0; background: radial-gradient(circle at 50% 25%, #3b4658, #161d29); }
+
+/* ── 팀 상단 ── 이전 히어로(엠블럼·승무패 칩·OVR 상자)에 핵심 선수 다섯을 세운다 */
+.app[data-ui="3"] .hero.has-squad { display: grid; grid-template-columns: minmax(0, 1fr) 488px auto; gap: 12px; min-height: 252px; padding-block: 0; }
+.app[data-ui="3"] .hero.has-squad > .hero-logo { display: none; }   /* 바로 위 제목과 바탕 무늬에 같은 문장이 있다 */
+.app[data-ui="3"] .hero.has-squad > * { align-self: center; }
+.app[data-ui="3"] .hero.has-squad > .hsq { align-self: end; }
+.app[data-ui="3"] .hero.has-squad h1 { font-size: min(66px, calc(334px / (var(--n) * .47))); text-wrap: balance; }
+.app[data-ui="3"] .hero.has-squad .form-row { flex-wrap: wrap; row-gap: 8px; }
+.app[data-ui="3"] .hero.has-squad .hero-mark { right: auto; left: 34%; width: 340px; height: 340px; opacity: .09; }
+.hsq { display: flex; justify-content: center; align-items: flex-end; min-height: 236px; margin: 0; padding: 0; list-style: none; }
+.hsq li { position: relative; flex: 0 1 auto; margin-inline: -24px; }
+/* 쌓임 순서는 사진에만 준다 — 줄에 주면 이름표가 옆 선수 몸에 가린다 */
+.hsq img { position: relative; z-index: 1; } .hsq li[data-far="0"] img { z-index: 3; } .hsq li[data-far="1"] img { z-index: 2; }
+.hsq button { display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.hsq img { display: block; height: 156px; width: auto; max-width: none; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .55)); transition: transform .22s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 100%; }
+.hsq li[data-far="0"] img { height: 222px; } .hsq li[data-far="1"] img { height: 186px; }
+.hsq button:hover img { transform: scale(1.05); }
+.hsq span { position: absolute; z-index: 5; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 5px; padding: 3px 8px; border: 1px solid rgb(255 255 255 / .12); border-radius: 8px; background: rgb(8 12 19 / .82); backdrop-filter: blur(6px); font: 700 13px/1.2 var(--font-display); white-space: nowrap; }
+.hsq span b { font: 800 15px/1 var(--font-num); }
+.hsq:not([data-bust]) { gap: 6px; padding-bottom: 20px; }
+.hsq:not([data-bust]) li { margin-inline: 0; }
+.hsq:not([data-bust]) button { display: grid; justify-items: center; }
+.hsq:not([data-bust]) img, .hsq i { width: 74px; height: 74px; border: 2px solid rgb(255 255 255 / .14); border-radius: 50%; object-fit: cover; object-position: 50% 0; background: radial-gradient(circle at 50% 25%, #45536a, #151c28); filter: none; }
+.hsq:not([data-bust]) li[data-far="0"] img { width: 108px; height: 108px; } .hsq:not([data-bust]) li[data-far="1"] img { width: 90px; height: 90px; }
+.hsq:not([data-bust]) span { position: relative; left: auto; bottom: auto; transform: none; margin-top: -9px; }
+.hsq i { display: grid; place-items: center; font: 700 20px/1 var(--font-display); font-style: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .hsq li { animation: hsq .6s cubic-bezier(.2, .8, .2, 1) backwards; } .hsq li[data-far="1"] { animation-delay: .08s; } .hsq li[data-far="2"] { animation-delay: .16s; }
+  @keyframes hsq { from { opacity: 0; transform: translateY(34px); } }
+}
+@media (max-width: 1240px) { .app[data-ui="3"] .hero.has-squad { grid-template-columns: minmax(0, 1fr) auto; padding-top: 24px; } .app[data-ui="3"] .hero.has-squad > .hsq { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 760px) {
+  .app[data-ui="3"] .hero.has-squad { grid-template-columns: auto 1fr !important; grid-template-areas: "logo badge" "text text" "squad squad" !important; padding: 18px 16px 0; }
+  .app[data-ui="3"] .hero.has-squad > .hsq { grid-area: squad; grid-column: 1 / -1; grid-row: 3; min-height: 150px; }
+  .app[data-ui="3"] .hero.has-squad > .hero-logo { display: block; }
+  .hsq li { margin-inline: -15px; }
+  .hsq[data-bust] img { height: 100px; } .hsq[data-bust] li[data-far="0"] img { height: 146px; } .hsq[data-bust] li[data-far="1"] img { height: 120px; }
+  .hsq[data-bust] li[data-far="2"] span { font-size: 0; gap: 0; }
+  .hsq span { bottom: 8px; padding: 2px 6px; font-size: 11.5px; } .hsq span b { font-size: 13px; }
+  .hsq:not([data-bust]) img, .hsq i { width: 54px; height: 54px; } .hsq:not([data-bust]) li[data-far="0"] img { width: 78px; height: 78px; } .hsq:not([data-bust]) li[data-far="1"] img { width: 64px; height: 64px; }
+}
+
+/* ── 선수 상단 ── */
+.app[data-ui="3"] .pd-head:has(> .pd-bust) { position: relative; min-height: 190px; padding-left: 214px; margin-bottom: 8px; border-radius: 14px; overflow: hidden; }
+.app[data-ui="3"] .pd-bust { position: absolute; left: -4px; bottom: -34px; width: 224px; height: 224px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 20px rgb(0 0 0 / .5)); }
+.app[data-ui="3"] .pd-head > .pd-photo { width: 92px; height: 92px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .14); }
+.app[data-ui="3"] .pd-head .pd-name { font-size: 38px; }
+@media (max-width: 560px) {
+  .app[data-ui="3"] .pd-head:has(> .pd-bust) { min-height: 0; padding: 16px; grid-template-columns: 92px minmax(0, 1fr) auto; }
+  .app[data-ui="3"] .pd-bust { position: static; grid-area: photo; width: 116px; height: 104px; margin: -16px 0 -10px -16px; object-fit: cover; object-position: 50% 0; }
+  .app[data-ui="3"] .pd-head > .pd-photo { width: 60px; height: 60px; }
+  .app[data-ui="3"] .pd-head .pd-name { font-size: 26px; }
+}
+
+/* ── 원근 경기장 ── 표식(등급 색 테두리·OVR·추세·결장)은 이전 것 그대로 */
+.pitch2.deep { aspect-ratio: auto; border-radius: 14px; border-color: rgb(255 255 255 / .1); }
+.pitch2.deep > svg { display: block; width: 100%; height: auto; border-radius: 0; }
+.pitch2.deep .ptok { transform: translate(-50%, -62%) scale(var(--s, 1)); }
+.pitch2.deep .ptok-face { width: clamp(36px, 10.5cqw, 52px); height: clamp(36px, 10.5cqw, 52px); border-width: 2px; background: #10161f; box-shadow: 0 6px 14px rgb(0 0 0 / .5); }
+.pitch2.deep .ptok-name { padding: 2px 7px; border-radius: 6px; background: rgb(6 10 16 / .72); font-size: clamp(11px, 2.3cqw, 13px); max-width: none !important; flex-wrap: nowrap; }
+.pitch2.deep .ptok-name:has(.ptok-out) { flex-wrap: wrap; }
+
+/* ── 다시보기(경기 리뷰 안) ── 서랍은 .app 밖에 그려지기도 해서 body 기준 */
+body:has(.app[data-ui="3"]) section[aria-labelledby="rp-h"] { margin-top: 0; }
+body:has(.app[data-ui="3"]) section[aria-labelledby="rp-h"] button[aria-pressed] { justify-content: center; border: 1px solid var(--rule); border-radius: 10px; background: rgb(255 255 255 / .06); color: var(--ink); cursor: pointer; }
+body:has(.app[data-ui="3"]) section[aria-labelledby="rp-h"] button[aria-pressed]:hover { background: rgb(255 255 255 / .12); }
+.app[data-ui="3"] .tr5-play, .tr5.v2 .tr5-play { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 64px; margin-right: 6px; font: 700 15px/1 var(--font-display); }
+.tr5-play svg { width: 11px; height: 11px; }
+.app[data-ui="3"] .tr5.v2 .tr5-line path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+.app[data-ui="3"] .tr5.v2 .tr5-line :is(circle, image, text), .app[data-ui="3"] .tr5.v2 .tr5-lead { animation: none; opacity: 1; }
+
+/* ── 고친 기능의 모양(Ask Scout 답변·도구 실패 안내) ── */
+.md { font-size: 13.5px; line-height: 1.62; }
+.md-p { margin: 0 0 8px; } .md-p:last-child { margin: 0; }
+.md-ul { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.md-ul li { position: relative; padding-left: 14px; }
+.md-ul li::before { content: ""; position: absolute; left: 0; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.ask-top { display: flex; justify-content: space-between; align-items: center; min-height: 34px; font-size: 12px; color: var(--muted); }
+.ask-top button, .tool-fail button { min-height: 32px; padding: 0; background: none; border: 0; color: var(--txt); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.tool-fail { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 13px; }
+.tool-fail button { margin-left: 10px; }
+
+/* ── 폰 글자 하한 11px ── 배지·꼬리표가 8.5~10.5px 이었다(데스크톱은 이전 크기 그대로) */
+@media (max-width: 760px) {
+  .app[data-ui="3"] :is(.mn-tag, .mn-tag.sm, .role-tag, .role-tag.sm, .role-bm, .ptok-ovr, .ptok-inj, .unit-perf, .unit-ko, .ovr-cap, .ovr-spark-k, .hero-form-k, .comp-badge, .sc-next, .ib-far, .rv5-sides span),
+  .app[data-ui="3"] :is(.chip em, .chip i, .fp-i em, .stat .l, .info-item .l, .unit-rec .lbl, .mn-legend :is(b, span), .gmx-l em, .gmx-bar i, .gmx-leg span, .net-cap-txt em, .ts5-op em, .mc5-pair small, .slog-row.h span, .rv5-pred em, .rv5-star em, .seg5-n) { font-size: 11px; }
+  .app[data-ui="3"] .ptok-trend .trend { font-size: 10.5px; }
+}

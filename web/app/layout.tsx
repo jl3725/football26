@@ -4,6 +4,7 @@ import Pwa from "@/components/Pwa";
 import "./globals.css";
 import "./ui2.css";
 import "./ui2-skin.css";
+import "./blend.css";
 
 const title = "SCOUT.AI — Football Decision Intelligence";
 const description = "8개 유럽 리그를 연결하는 스카우팅, 영입 적합도, 스쿼드 플래닝 운영 시스템";
@@ -40,7 +41,7 @@ export function generateMetadata(): Metadata {
 
 export const viewport = {
   colorScheme: "dark",
-  themeColor: "#121512",
+  themeColor: "#07090d",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -79,7 +79,7 @@
 .track > i[data-kind="red"] { background: #ff4b3e; width: 9px; height: 13px; margin-left: -4px; }
 .track > i[data-kind="red"][data-side="home"] { top: 13px; }
 .track > i[data-kind="red"][data-side="away"] { top: 37px; }
-.track > u { position: absolute; top: 6px; bottom: 6px; width: 1px; background: var(--rule); font: 600 11px/1 var(--font-num); color: var(--ink3); text-decoration: none; text-indent: 6px; }
+.track > u { position: absolute; top: -8px; bottom: 6px; width: 1px; background: var(--rule); font: 600 11px/1 var(--font-num); color: var(--ink3); text-decoration: none; text-indent: 6px; }
 .track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .track input::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 40px; border-radius: 2px; background: var(--ink); }
 .track input::-moz-range-thumb { width: 4px; height: 40px; border: 0; border-radius: 2px; background: var(--ink); }

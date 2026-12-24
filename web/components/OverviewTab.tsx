@@ -18,7 +18,10 @@ import OverviewSignals from "./OverviewSignals";
 import IdentityCard from "./IdentityCard";
 import { usePeek } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { HeroSquad } from "./blend/Cutouts";
+import Photo, { Blend } from "./v2/Photo";
+import { glyphs } from "./player/format";
 import { TrendArrow } from "./Trend";
 import ThisWeek from "./ThisWeek";
 import { usePins } from "@/lib/pins";
@@ -115,7 +118,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
   const heroForm = lr?.live?.state === "post" ? lr.form : ov.form;
   const info = ov.info || {};
   const snap = ov.snapshot;
-  const peek = usePeek();
+  const peek = usePeek(), blend = useContext(Blend), squad = blend && ov.stars.length >= 3;
   const [more, setMore] = useState(false);
   useEffect(() => { try { setMore(localStorage.getItem("ov_more") === "1"); } catch { /* 저장소 차단 */ } }, []);
   const toggleMore = (v: boolean) => { setMore(v); try { localStorage.setItem("ov_more", v ? "1" : "0"); } catch { /* 무시 */ } };
@@ -130,7 +133,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
         : <TransferTicker tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} label={`${ov.data_season} 이적`} />}
 
       {/* HERO */}
-      <div className="hero" style={{ background: `linear-gradient(120deg, ${hexA(ov.color, 0.30)}, ${hexA(ov.color, 0.03)} 55%, transparent)` }}>
+      <div className={squad ? "hero has-squad" : "hero"} style={{ ["--n" as string]: Math.max(...ov.team.split(" ").map(glyphs)), background: squad ? `linear-gradient(115deg, ${hexA(ov.color, 0.34)}, ${hexA(ov.color, 0.10)} 52%, ${hexA(ov.color, 0.24)})` : `linear-gradient(120deg, ${hexA(ov.color, 0.30)}, ${hexA(ov.color, 0.03)} 55%, transparent)` }}>
         <div className="hero-glow" style={{ background: `radial-gradient(circle, ${hexA(accent, 0.5)}, transparent 70%)` }} />
         {ov.logo && <img className="hero-mark" src={ov.logo} alt="" aria-hidden="true" />}
         {ov.logo && <img className="hero-logo" src={ov.logo} alt="" />}
@@ -147,6 +150,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
             <PinButton team={ov.team} league={ov.league} logo={ov.logo} />
           </div>
         </div>
+        {squad && <HeroSquad team={ov.team} league={ov.league} stars={ov.stars} />}
         <div className="ovr-badge" style={{ borderColor: hexA(t.light, 0.5) }}>
           <div className="teko ovr-n" style={{ color: t.light }}>{ov.ovr.overall}</div>
           <div className="ovr-cap" style={{ color: t.light }}>{t.name}</div>
@@ -286,7 +290,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
                 <div className={`star-card hoverable fut ${futTier(st.ovr)}`} key={i} style={{ cursor: "pointer" }}
                   onClick={(e) => peek(e, { name: st.player, club: ov.team, hint: { photo: st.photo, ovr: st.ovr, pos: st.pos, role: st.role, big_match: st.big_match } })}>
                   {st.big_match && <span className="star-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
-                  {st.photo ? <img src={st.photo} alt="" /> : <span className="star-ph" />}
+                  {st.photo ? <Photo src={st.photo} alt="" /> : <span className="star-ph" />}
                   <div className="star-ovr" style={{ color: tt.light }} title={`OVR ${st.ovr} · ${tt.ko}`}>
                     {st.ovr}<TrendArrow t={st.trend} ovr={st.ovr} />
                   </div>
@@ -327,7 +331,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
               <div className="leader peekable" key={i}
                 onClick={(e) => peek(e, { name: ld.player, club: ov.team, hint: { photo: ld.photo } })}>
                 <div className="leader-lbl" style={{ color: accent }}>{ld.label}</div>
-                {ld.photo ? <img src={ld.photo} alt="" /> : <span className="leader-ph" />}
+                {ld.photo ? <Photo src={ld.photo} alt="" /> : <span className="leader-ph" />}
                 <div className="leader-name">{surname(ld.player)}</div>
                 <div className="leader-val teko">{ld.value}</div>
               </div>
@@ -343,7 +347,7 @@ export default function OverviewTab({ ov, accent }: { ov: Overview; accent: stri
             {ov.injuries.map((x, i) => (
               <div className="tf2-row peekable" key={i}
                 onClick={(e) => peek(e, { name: x.player, club: ov.team, hint: { photo: x.photo, pos: x.pos } })}>
-                {x.photo ? <img className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
+                {x.photo ? <Photo className="tf2-photo" src={x.photo} alt="" /> : <span className="tf2-photo ph" />}
                 <div className="tf2-info">
                   <div className="tf2-name">{x.player}</div>
                   <div className="tf2-meta">{x.pos ? `${x.pos} · ` : ""}{x.injury || "부상"}

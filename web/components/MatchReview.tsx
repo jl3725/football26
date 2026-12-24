@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import ReviewReplay from "./blend/ReviewReplay";
+import { Blend } from "./v2/Photo";
 import { getReview, type Fixture, type MatchReview, type ResultMatch, type ReviewSide } from "@/lib/api";
 import { compLabel, compTone, splitKst } from "@/lib/match";
 import { liveLabel, useLiveAll, type LiveEvent } from "@/lib/live";
@@ -92,7 +94,7 @@ function StatBars({ rv, hc, ac }: { rv: MatchReview; hc: string; ac: string }) {
 
 // 매치 서랍 안 리뷰 — 헤드라인·요약·타임라인·기록·데이터 기준 수훈 선수·예측 적중
 export function ReviewSections({ m, inPlay, hc, ac }: { m: Fixture; inPlay: boolean; hc: string; ac: string }) {
-  const rv = useReview(m.event_id, m.comp_code, inPlay);
+  const rv = useReview(m.event_id, m.comp_code, inPlay), blend = useContext(Blend);
   if (rv === undefined) {
     return <section><h3>{inPlay ? "LIVE REPORT" : "MATCH REVIEW"}<span>경기 리뷰</span></h3><Skel h={18} style={{ marginBottom: 10 }} /><Skel h={14} w="90%" style={{ marginBottom: 8 }} /><Skel h={14} w="70%" /></section>;
   }
@@ -133,6 +135,7 @@ export function ReviewSections({ m, inPlay, hc, ac }: { m: Fixture; inPlay: bool
           </div>
         )}
       </section>
+      {blend && m.event_id && <ReviewReplay id={m.event_id} rv={rv} />}
       <section>
         <h3>TIMELINE<span>득점 · 퇴장 · PK 실축</span></h3>
         <Timeline rv={rv} />

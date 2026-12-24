@@ -6,7 +6,7 @@ import Info from "../Info";
 import { usePeek } from "../PlayerPeek";
 import { clubBg, luminance } from "../player/format";
 import p from "../player/player.module.css";
-import { FieldGround, TALLTV, TV } from "../v2/field";
+import { FieldGround, MIDTV, TALLTV, TV } from "../v2/field";
 import { Badge, Face, useWidth } from "../v2/kit";
 import r from "./replay.module.css";
 
@@ -40,7 +40,7 @@ const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) 
 const kits = (h: string, a: string) => { const x = rgb(h), y = rgb(a); return Math.hypot(...x.map((v, i) => v - y[i])) < 120 ? [h, "#d9ddd6"] : [h, a]; };
 
 export default function Replay({ rv, home, away, jump }: { rv: MatchReview; home: MatchDetail; away: MatchDetail; jump: { at: number } | null }) {
-  const [box, w] = useWidth<HTMLDivElement>(960), f = w < 620 ? TALLTV : TV, peek = usePeek();
+  const [box, w] = useWidth<HTMLDivElement>(960), f = w < 460 ? TALLTV : w < 620 ? MIDTV : TV, peek = usePeek();
   const steps = useMemo(() => stepsOf(rv, { home, away }), [rv, home, away]), end = Math.max(90, Math.ceil(steps[steps.length - 1]?.at ?? 0));
   const [k, setK] = useState(0), [cap, setCap] = useState(-1), [run, setRun] = useState(false), [over, setOver] = useState(false);
   const time = useRef(0), kk = useRef(0), hold = useRef(0), clock = useRef<HTMLElement>(null), bar = useRef<HTMLInputElement>(null), line = useRef<HTMLDivElement>(null);
