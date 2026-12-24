@@ -41,8 +41,9 @@
 .roster { grid-area: list; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 0; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
 .roster h3 { padding: 14px 0 4px; font: 600 var(--t1)/1 var(--font-num); letter-spacing: .04em; color: var(--ink3); border-bottom: 1px solid var(--rule); }
 .roster div:first-child h3 { padding-top: 0; }
-.roster button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; min-height: 30px; padding: 5px 0; font-size: var(--t2); color: var(--ink2); border-bottom: 1px solid transparent; }
-.roster button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 3px 0; font-size: var(--t2); color: var(--ink2); border-bottom: 1px solid transparent; }
+.roster button > span:first-child { width: 26px; height: 30px; flex: none; border-radius: var(--r1); }
+.roster button > span + span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roster button b { font: 600 var(--t3)/1 var(--font-num); }
 .roster button:hover { color: var(--ink); }
 .roster button[aria-current="true"] { color: var(--ink); font-weight: 700; box-shadow: -10px 0 0 var(--g0), -13px 0 0 var(--ink); }
@@ -123,7 +124,6 @@
 .sum th, .sum td { border-top: 1px solid var(--ink); border-bottom: 0; font-weight: 800; }
 
 /* ── 프로필 ── */
-.prof { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 48px; margin-top: 20px; align-items: start; }
 .cats { columns: 2; column-gap: 40px; }
 .cats > div { break-inside: avoid; margin-bottom: 26px; }
 .cats h4 { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5px; border-bottom: 1px solid var(--ink3); font-size: var(--t3); font-weight: 700; }
@@ -146,14 +146,30 @@
 .met.weak .rule { color: var(--weak); }
 .basis { font-size: var(--t2); color: var(--ink3); display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; }
 .opt { display: inline-flex; gap: 12px; }
+.look { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 32px; margin-top: 16px; align-items: center; }
+.look[data-solo] { grid-template-columns: minmax(0, 1fr); }
+.shape { min-width: 0; }
+.shape svg { display: block; margin-inline: auto; }
+.shape text { font: 600 var(--t2)/1 var(--font-ui); fill: var(--ink2); }
+.shape .val { font: 800 var(--t5)/1 var(--font-num); fill: var(--ink); }
+.shape circle { fill: var(--ink2); stroke: var(--g0); stroke-width: 2; }
+.shape [data-tone="best"] circle, .shape [data-tone="good"] circle { fill: var(--good); }
+.shape [data-tone="weak"] circle, .shape [data-tone="bad"] circle { fill: var(--weak); }
+.shape [data-tone="best"] .val, .shape [data-tone="good"] .val { fill: var(--good); }
+.shape [data-tone="weak"] .val, .shape [data-tone="bad"] .val { fill: var(--weak); }
+.web { fill: none; stroke: var(--rule); }
+.mid { fill: none; stroke: var(--ink3); stroke-dasharray: 5 4; }
 .zone { margin: 0; }
-.zone figcaption { margin-top: 8px; font-size: var(--t1); color: var(--ink2); }
-.pitch { display: block; width: 100%; height: auto; }
-.dots { fill: var(--ink); }
-.lines { fill: none; stroke: var(--ink3); stroke-width: 1; }
+.zone figcaption { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--t1); color: var(--ink2); }
+.zone figcaption i { display: inline-block; width: 44px; height: 7px; margin-right: 6px; background: linear-gradient(90deg, #3a1a55, #a83278, #ff5c5e, #ffaa5a, #fff0c8); }
+.heat { display: block; width: 100%; height: auto; }
+.turf { fill: #142019; }
+.lines { fill: none; stroke: rgb(238 241 235 / .4); stroke-width: .8; }
+.folds { margin-top: 52px; border-top: 3px solid var(--ink); }
+.how { font-size: var(--t2); color: var(--ink2); }
 
 /* ── 세 칸 ── */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 52px; align-items: start; }
+.led { max-width: 640px; }
 .bill { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--t2); }
 .bill th { padding: 7px 0; text-align: left; font-weight: 500; color: var(--ink); }
 .bill th i { font-style: normal; color: var(--ink2); margin-left: 6px; }
@@ -167,18 +183,17 @@
 .fine dd { font-family: var(--font-num); font-size: var(--t3); }
 .fine div:first-child { color: var(--ink); font-weight: 700; }
 .led .note { margin-top: 12px; }
-.screen .fold { display: none; }
 .big { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; }
 .big b { font: 800 var(--t8)/.8 var(--font-num); }
 .big span { font-size: var(--t2); line-height: 1.45; }
 .big i { display: block; font-style: normal; color: var(--ink2); }
 .why { margin: 14px 0 6px; font-size: var(--t2); line-height: 1.65; color: var(--ink2); word-break: keep-all; }
-.sim { margin-top: 4px; }
-.sim button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
-.sim img { width: 22px; height: 22px; object-fit: contain; }
-.sim b { display: block; font-size: var(--t2); font-weight: 600; }
+.sim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin-top: 8px; }
+.sim button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 58px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.sim img { width: 28px; height: 28px; object-fit: contain; }
+.sim b { display: block; font-size: var(--t3); font-weight: 700; }
 .sim i { display: block; margin-top: 1px; font-style: normal; font-size: var(--t1); color: var(--ink2); }
-.sim strong { font: 700 var(--t4)/1 var(--font-num); }
+.sim strong { font: 800 var(--t5)/1 var(--font-num); }
 .sim button:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 비교 — 가운데 이름표에서 양쪽으로 뻗는 막대 ── */
@@ -224,9 +239,8 @@
 
 @media (max-width: 1180px) {
   .screen { grid-template-columns: 150px minmax(0, 1fr); column-gap: 28px; }
-  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prof { grid-template-columns: minmax(0, 1fr) 180px; gap: 32px; }
-  .cats { columns: 1; }
+  .look { grid-template-columns: minmax(0, 1fr) 216px; gap: 20px; }
+  .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .screen { display: block; padding-top: 0; }
@@ -255,10 +269,8 @@
   .acts { justify-content: flex-start; margin-top: 12px; }
   .acts button { min-height: 44px; }
   .body { padding-top: 24px; }
-  .sec, .trio { margin-top: 40px; }
-  .screen .fold { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 48px; font-size: var(--t2); color: var(--ink2); }
-  .fold b { flex: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-  .led[data-fold] :is(.bill, .fine, .note) { display: none; }
+  .sec, .folds { margin-top: 40px; }
+  .roster button > span:first-child { display: none; }
   .log th, .log td { padding-block: 0; height: 46px; }
   .log thead th { height: 30px; }
   .log tbody th { white-space: normal; line-height: 1.3; }
@@ -269,9 +281,10 @@
   .when, .game, .did { grid-column: 1; }
   .rt { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
   .wideOnly { display: none; }
-  .prof { grid-template-columns: 1fr; gap: 28px; }
-  .zone { width: min(216px, 64%); margin-inline: auto; }
-  .trio { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .look { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .zone { width: min(240px, 68%); margin-inline: auto; }
+  .cats { columns: 1; }
+  .sim { grid-template-columns: minmax(0, 1fr); }
   .tabs { width: 100%; margin: 0; gap: 20px; }
   .tabs button, .opt button, .log button { min-height: 44px; }
   .duel { gap: 12px; }

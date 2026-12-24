@@ -14,7 +14,6 @@ const sign = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
 
 /** WHY 89 — OVR 을 영수증처럼 한 줄씩 더한다. */
 export function Why({ d }: { d: PlayerDetail }) {
-  const [open, setOpen] = useState(false);                       // 폰에서만 접는다(큰 화면은 늘 펼침 — CSS)
   const ps = d.ovr_parts ?? [], r = d.ratings;
   if (!ps.length) return null;
   // 같은 이름은 한 줄로(베테랑 두 단계) · 합이 OVR 과 안 맞으면 나머지도 숨기지 않고 한 줄(지금 서버는 '팀 성적' 몫을 빼고 준다)
@@ -27,18 +26,13 @@ export function Why({ d }: { d: PlayerDetail }) {
   if (Math.abs(gap) >= 0.6) rows.push({ k: "팀 성적 등 나머지", v: gap, ko: "팀 성적 반영과 반올림 — 항목별로 나누지 않은 몫" });
   const src = r && [["이번 시즌", r.blend], ["Sofascore", r.sofascore], ["FotMob", r.fotmob], ["365Scores", r.s365], ["지난 시즌", r.prev_blend]].filter((x): x is [string, number] => !!x[1]);
   const h = d.ovr_history ?? [], h0 = h[0], moved = h0 ? d.ovr - h0.ovr : 0, prev = d.trend?.ovr_prev;
-  const top = rows.slice(1).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2);
   return (
-    <section className={s.led} aria-labelledby="ps-why" data-fold={open ? undefined : "1"}>
-      <div className={s.head}><h3 id="ps-why">WHY {d.ovr} <span>OVR 계산</span></h3>
-        <Info wide label="OVR 계산 방식">
+    <div className={s.led}>
+      <p className={s.how}>계산 방식 <Info wide label="OVR 계산 방식">
           <p><b>OVR</b> = 시장가치로 정한 기준점 + 경기력·나이·포지션 보정.</p>
           <p>30세 이상은 나이로 깎인 몸값 대신 평점을 더 반영, 21세 이하는 출전이 쌓이기 전까지 기준점 쪽으로 당김.</p>
           <ul>{ps.map((p) => <li key={p.key}>{p.ko}</li>)}</ul>
-        </Info></div>
-      <button type="button" className={s.fold} aria-expanded={open} onClick={() => setOpen((x) => !x)}>
-        <span>{rows[0].k} {rows[0].v.toFixed(1)}{top.map((x) => ` · ${x.k} ${sign(x.v)}`).join("")}</span><b>{open ? "접기" : "전체"}</b>
-      </button>
+        </Info></p>
       <table className={s.bill}><tbody>
         {rows.map((x, i) => <tr key={x.k} title={x.ko}><th scope="row">{x.k}</th><td>{i ? sign(x.v) : x.v.toFixed(1)}</td></tr>)}
         <tr className={s.sum}><th scope="row">{ovrBand(d.ovr).ko}</th><td>{d.ovr}</td></tr>
@@ -46,7 +40,7 @@ export function Why({ d }: { d: PlayerDetail }) {
       {src && src.length > 0 && <dl className={s.fine}>{src.map(([k, v], i) => <div key={k}><dt>{i ? k : "평점"}</dt><dd>{v.toFixed(2)}</dd></div>)}</dl>}
       {(h0 || prev) && <p className={s.note}>{h0 && <>{md(h0.date)} 이후 OVR {moved ? <b className={moved > 0 ? s.good : s.weak}>{h0.ovr} → {d.ovr}</b> : "변동 없음"}</>}
         {h0 && prev ? " · " : ""}{prev ? <>지난 시즌 {prev}{prev !== d.ovr && <> <b className={d.ovr > prev ? s.good : s.weak}>{d.ovr > prev ? "+" : "−"}{Math.abs(d.ovr - prev)}</b></>}</> : null}</p>}
-    </section>
+    </div>
   );
 }
 
@@ -57,10 +51,9 @@ export function Standing({ d }: { d: PlayerDetail }) {
   const why = p?.why.filter((x) => x !== p.role_ko) ?? [];
   if (inf && !p && !d.badges.length && !pct && !d.joined) return null;
   return (
-    <section className={s.led} aria-labelledby="ps-team">
-      <div className={s.head}><h3 id="ps-team">INFLUENCE <span>팀 내 영향력</span></h3>
-        <Info wide label="영향력 기준"><p><b>영향력 0~100</b> — 팀 안 상대값(실력·출전·완장·볼 관여·연결·근속). NETWORK 탭 LEADERSHIP 과 같은 값</p>
-          <p className="muted">OVR·승부 예측엔 미반영</p></Info></div>
+    <div className={s.led}>
+      <p className={s.how}>영향력 기준 <Info wide label="영향력 기준"><p><b>영향력 0~100</b> — 팀 안 상대값(실력·출전·완장·볼 관여·연결·근속). NETWORK 탭 LEADERSHIP 과 같은 값</p>
+          <p className="muted">OVR·승부 예측엔 미반영</p></Info></p>
       {inf === null ? <div className={s.wait} style={{ height: 96 }} /> : p && (
         <>
           <p className={s.big}><b>{p.influence}</b><span>팀 {inf.n}명 중 {p.rank}위 · {influenceMeaning(p.rank, inf.n).label}{p.role ? <i>{p.role_ko}</i> : null}</span></p>
@@ -72,7 +65,7 @@ export function Standing({ d }: { d: PlayerDetail }) {
         {d.joined && <tr><th scope="row">입단</th><td>{ym(d.joined)}</td></tr>}
         {pct !== 0 && <tr><th scope="row">시장가치<i>{md(vs[0].date)} {fmtEur(v0)}</i></th><td className={pct < 0 ? s.weak : s.good}>{pct > 0 ? "+" : "−"}{Math.abs(pct)}%</td></tr>}
       </tbody></table>
-    </section>
+    </div>
   );
 }
 
@@ -87,7 +80,7 @@ export function Similar({ player }: { player: string }) {
   }, [player, scope]);
   if (xs && !xs.length && scope === "all") return null;
   return (
-    <section className={s.led} aria-labelledby="ps-sim">
+    <section className={s.sec} aria-labelledby="ps-sim">
       <div className={s.head}><h3 id="ps-sim">SIMILAR <span>비슷한 선수</span></h3>
         <Info label="유사도 기준"><p>플레이 스타일 + 기록, 100 = 판박이. 기록은 리그 수준 보정</p></Info>
         <div className={s.tabs} role="group" aria-label="비교 범위">{([["all", "8개 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (

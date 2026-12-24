@@ -38,3 +38,14 @@ export const bigPhoto = (u: string) => u.replace("/portrait/medium/", "/portrait
 
 // 이름 너비(글자 수 단위) — 이 서체에서 M·W 는 다른 글자의 약 1.45배
 export const glyphs = (t: string) => t.length + 0.45 * (t.match(/[mw]/gi)?.length ?? 0);
+
+/** 어두운 바탕 위 그래프에 쓰는 구단 색 — 남색·검정은 대비 4.5 가 될 때까지 밝히고, 색기가 거의 없으면(흰·검정 구단) 먹색. */
+export function lineInk(hex: string): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  if (Number.isNaN(n)) return "#eef1eb";
+  let c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  if (Math.max(...c) - Math.min(...c) < 28) return "#eef1eb";
+  const out = () => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+  for (let i = 0; i < 12 && (luminance(out()) + 0.05) / 0.057 < 4.5; i++) c = c.map((v) => v + (255 - v) * 0.12);
+  return out();
+}

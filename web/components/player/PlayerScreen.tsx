@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { foldName, getHeatmaps, getPlayerDetail, getPlayers, type HeatmapData, type PlayerCard, type PlayerDetail, type Players } from "@/lib/api";
+import { influenceMeaning, ovrBand } from "@/lib/meaning";
 import { surname } from "@/lib/names";
+import { useInfluence } from "../PlayerInfluence";
 import Compare from "./Compare";
 import ComparePicker, { type CmpRef } from "../ComparePicker";
 import JustPlayedStrip from "../JustPlayed";
@@ -9,7 +11,8 @@ import ScoutReport from "../ScoutReport";
 import Masthead from "./Masthead";
 import Verdict from "./Verdict";
 import SeasonStrip from "./SeasonStrip";
-import Profile, { type Basis, type Comps } from "./Profile";
+import Glance, { Details, type Basis, type Comps } from "./Profile";
+import { Fold, Shot } from "../v2/kit";
 import { News, Similar, Standing, Why } from "./Ledger";
 import s from "./player.module.css";
 
@@ -42,7 +45,7 @@ function Roster({ cards, cur, b, onPick }: { cards: PlayerCard[]; cur: string; b
         <div key={g.l}><h3>{g.l}</h3>
           {g.xs.map((p) => (
             <button key={p.player} type="button" aria-current={p.player === cur} data-b={p.player === b ? "1" : undefined} title={p.player} onClick={() => onPick(p.player)}>
-              <span>{surname(p.player)}</span><b>{p.ovr}</b>
+              <Shot src={p.photo} name={p.player} /><span>{surname(p.player)}</span><b style={{ color: ovrBand(p.ovr).c }}>{p.ovr}</b>
             </button>))}
         </div>))}
     </nav>
@@ -118,15 +121,28 @@ export default function PlayerScreen({ team, accent, player, onPlayer }: {
           <>
             <JustPlayedStrip d={d} />
             <Verdict t={d.scout_take} />
+            <Glance d={d} hm={hm} color={list.color} player={hm?.players?.find((p) => p.player === name)} onTpl={(k) => setTpl({ p: name, t: k })} />
             {d.season_log?.available && d.season_log.matches.length > 0 && <SeasonStrip d={d} />}
-            <Profile d={d} hm={hm} player={hm?.players?.find((p) => p.player === name)} basis={basis} comps={comps}
-              onBasis={setBasis} onComps={setComps} onTpl={(k) => setTpl({ p: name, t: k })} />
-            <div className={s.trio}><Why d={d} /><Standing d={d} /><Similar player={name} /></div>
+            <Similar player={name} />
+            <Folds d={d}><Details d={d} basis={basis} comps={comps} onBasis={setBasis} onComps={setComps} /></Folds>
             <News player={name} club={team} />
           </>
         )}
       </div>
       {report && <ScoutReport v2 team={team} player={name} accent={accent} onClose={() => openReport(false)} />}
+    </div>
+  );
+}
+
+/** 숫자 근거는 접어 둔다 — 닫힌 줄에도 답은 보인다. */
+function Folds({ d, children }: { d: PlayerDetail; children: ReactNode }) {
+  const { d: inf, p } = useInfluence(d.team, d.player), ps = d.ovr_parts ?? [], n = d.categories.reduce((a, c) => a + c.metrics.length, 0);
+  const top = [...ps.slice(1)].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 2);
+  return (
+    <div className={s.folds}>
+      {n > 0 && d.template?.enough !== false && <Fold id="det" title="DETAILS" ko={`세부 지표 ${n}개`} answer={d.categories.filter((c) => c.avg != null).map((c) => `${c.name} ${c.avg}`).join(" · ")}>{children}</Fold>}
+      {ps.length > 0 && <Fold id="why" title={`WHY ${d.ovr}`} ko="OVR 계산" answer={<>{ps[0].ko.split("(")[0].split(" — ")[0].trim()} <strong>{ps[0].value.toFixed(1)}</strong>{top.map((x) => ` · ${x.ko.split(" — ")[0].split("(")[0].trim()} ${x.value > 0 ? "+" : "−"}${Math.abs(x.value).toFixed(1)}`).join("")}</>}><Why d={d} /></Fold>}
+      <Fold id="team" title="INFLUENCE" ko="팀 내 영향력" answer={inf && p ? <><strong>{p.influence}</strong> · 팀 {inf.n}명 중 {p.rank}위 · {influenceMeaning(p.rank, inf.n).label}</> : undefined}><Standing d={d} /></Fold>
     </div>
   );
 }
