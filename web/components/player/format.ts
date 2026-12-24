@@ -12,6 +12,9 @@ export function luminance(hex: string): number {
 /** 구단 색 위에 놓을 글자색 — 흰 글자가 대비 4.5 를 넘으면 흰색(붉은·파란 구단), 아니면 검정(하늘·노랑·흰색 구단). */
 export const inkOn = (hex: string) => (1.05 / (luminance(hex) + 0.05) >= 4.5 ? "#ffffff" : "#0d0f0d");
 
+/** 넓게 까는 구단 색 — 검정에 가까운 색은 화면 바탕에 묻혀 살짝 올린다. */
+export const clubBg = (hex: string) => (luminance(hex) < 0.012 ? "#262c2a" : hex);
+
 export const ym = (s?: string | null) => (s ? s.slice(0, 7).replace("-", ".") : "");
 export const md = (s: string) => s.slice(5).replace("-", ".");
 
@@ -32,9 +35,6 @@ export const metricName = (label: string) => label.replace(/\/90$/, "");
 /** 뜻 다섯 단계 → v2 는 '특히 좋음·나쁨'만 색, 나머지는 먹색. */
 export const toneOf = (m: Meaning): "good" | "weak" | undefined =>
   m.tone === "best" ? "good" : m.tone === "weak" || m.tone === "bad" ? "weak" : undefined;
-
-/** 큰 사진 — TM 은 medium(100×130) 과 같은 주소의 big(300×390) 이 있다. 없으면 <img onError> 로 원래 주소. */
-export const bigPhoto = (u: string) => u.replace("/portrait/medium/", "/portrait/big/").replace("/portrait/small/", "/portrait/big/");
 
 // 이름 너비(글자 수 단위) — 이 서체에서 M·W 는 다른 글자의 약 1.45배
 export const glyphs = (t: string) => t.length + 0.45 * (t.match(/[mw]/gi)?.length ?? 0);

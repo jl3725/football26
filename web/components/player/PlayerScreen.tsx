@@ -12,14 +12,15 @@ import Masthead from "./Masthead";
 import Verdict from "./Verdict";
 import SeasonStrip from "./SeasonStrip";
 import Glance, { Details, type Basis, type Comps } from "./Profile";
-import { Fold, Shot } from "../v2/kit";
+import { CutLeague } from "@/lib/cutouts";
+import { Face, Fold } from "../v2/kit";
 import { News, Similar, Standing, Why } from "./Ledger";
 import s from "./player.module.css";
 
 const LINES: [string, string][] = [["GK", "GK"], ["DEF", "DF"], ["MID", "MF"], ["ATT", "FW"]];
 
 // 명단 — FUT 카드 23장 대신 포지션 줄로 묶은 팀 시트. ↑ ↓(폰은 옆으로 밀기)로 옮긴다.
-function Roster({ cards, cur, b, onPick }: { cards: PlayerCard[]; cur: string; b?: string | null; onPick: (p: string) => void }) {
+function Roster({ cards, club, color, cur, b, onPick }: { cards: PlayerCard[]; club: string; color: string; cur: string; b?: string | null; onPick: (p: string) => void }) {
   const nav = useRef<HTMLElement>(null);
   const groups = useMemo(() => {
     const g = LINES.map(([k, l]) => ({ l, xs: cards.filter((c) => c.line === k) }));
@@ -45,15 +46,15 @@ function Roster({ cards, cur, b, onPick }: { cards: PlayerCard[]; cur: string; b
         <div key={g.l}><h3>{g.l}</h3>
           {g.xs.map((p) => (
             <button key={p.player} type="button" aria-current={p.player === cur} data-b={p.player === b ? "1" : undefined} title={p.player} onClick={() => onPick(p.player)}>
-              <Shot src={p.photo} name={p.player} /><span>{surname(p.player)}</span><b style={{ color: ovrBand(p.ovr).c }}>{p.ovr}</b>
+              <Face club={club} name={p.player} color={color} size={28} /><span>{surname(p.player)}</span><b style={{ color: ovrBand(p.ovr).c }}>{p.ovr}</b>
             </button>))}
         </div>))}
     </nav>
   );
 }
 
-export default function PlayerScreen({ team, accent, player, onPlayer }: {
-  team: string; accent: string; player: string; onPlayer: (p: string) => void;   // 고른 선수 = 주소(뒤로 가기가 그대로 먹는다)
+export default function PlayerScreen({ team, league, accent, player, onPlayer }: {
+  team: string; league: string; accent: string; player: string; onPlayer: (p: string) => void;   // 고른 선수 = 주소(뒤로 가기가 그대로 먹는다)
 }) {
   const [list, setList] = useState<Players | null>(null);
   const [hm, setHm] = useState<HeatmapData | null>(null);
@@ -102,9 +103,9 @@ export default function PlayerScreen({ team, accent, player, onPlayer }: {
   if (!card || !list) return <div className={s.screen}><div className={`${s.wait} ${s.waitMast}`} /></div>;
   const bName = typeof b === "string" ? b : b?.player;
   return (
-    <div className={s.screen}>
-      <Roster cards={cards} cur={name} b={bName} onPick={pick} />
-      <Masthead key={`m-${name}`} card={card} d={d} color={list.color}>
+    <CutLeague.Provider value={league}><div className={s.screen}>
+      <Roster cards={cards} club={team} color={list.color} cur={name} b={bName} onPick={pick} />
+      <Masthead key={`m-${name}`} team={team} card={card} d={d} color={list.color}>
         <button type="button" onClick={() => openReport(true)}><span>REPORT <i>한 장 리포트</i></span></button>
         <button type="button" aria-pressed={cmp} onClick={() => { setCmp((x) => !x); setB(null); }}><span>COMPARE <i>{cmp ? "비교 끝내기" : "선수 비교"}</i></span></button>
       </Masthead>
@@ -130,7 +131,7 @@ export default function PlayerScreen({ team, accent, player, onPlayer }: {
         )}
       </div>
       {report && <ScoutReport v2 team={team} player={name} accent={accent} onClose={() => openReport(false)} />}
-    </div>
+    </div></CutLeague.Provider>
   );
 }
 

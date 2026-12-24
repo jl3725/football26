@@ -1,24 +1,39 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCutouts } from "@/lib/cutouts";
 import { ovrBand, type Meaning } from "@/lib/meaning";
 import { surname } from "@/lib/names";
-import { bigPhoto } from "../player/format";
 import k from "./kit.module.css";
 
 // v2 공용 부품 — 첫눈에 읽히는 것(얼굴·등급 색)과, 필요할 때만 펴는 것(접는 줄).
 
-/** OVR 등급 칸 — 색은 OVR GUIDE 와 같은 띠. */
-export function Grade({ v, big }: { v?: number | null; big?: boolean }) {
+/** OVR 숫자 — 색은 OVR GUIDE 와 같은 띠. */
+export function Ovr({ v }: { v?: number | null }) {
   const b = v == null ? null : ovrBand(v);
-  return <b className={k.grade} data-big={big ? "1" : undefined} style={b ? { background: b.c } : undefined} title={b ? `OVR ${v} · ${b.ko}` : undefined}>{v ?? "—"}</b>;
+  return <b className={k.ovr} style={b ? { color: b.c } : undefined} title={b ? `OVR ${v} · ${b.ko}` : undefined}>{v ?? "—"}</b>;
 }
 
-/** 선수 사진 — 없거나 못 받으면 성 두 글자. */
-export function Shot({ src, name, big }: { src?: string | null; name: string; big?: boolean }) {
-  const [step, setStep] = useState(big ? 0 : 1);                  // 0 큰 사진 → 1 원래 주소 → 2 글자
-  useEffect(() => setStep(big ? 0 : 1), [src, big]);
-  return <span className={k.shot}>{src && step < 2 ? <img src={step ? src : bigPhoto(src)} alt="" loading="lazy" onError={() => setStep((x) => x + 1)} /> : <i>{surname(name).slice(0, 2)}</i>}</span>;
+/** 얼굴 표식 — 배경 없는 사진이 원 위로 살짝 나온다. 사진이 없으면 성 두 글자(배경이 제각각인 사진은 쓰지 않는다). */
+export function Face({ club, name, league, color, size = 40 }: { club: string; name: string; league?: string | null; color?: string; size?: number }) {
+  const cut = useCutouts(league)(club, name), [bad, setBad] = useState("");
+  const src = cut?.head && cut.head !== bad ? cut.head : "";
+  return (
+    <span className={k.face} style={{ "--d": `${size}px`, ...(color ? { "--club": color } : {}) } as CSSProperties} aria-hidden="true">
+      {src ? <span><img src={src} alt="" loading="lazy" onError={() => setBad(src)} /></span> : cut !== undefined && <i>{surname(name).slice(0, 2)}</i>}
+    </span>
+  );
 }
+
+/** 구단 문장 — 네모 바탕 대신 문장 모양을 따라 흰 테두리(남색·검정 문장도 어두운 바탕에서 보인다). */
+export const Badge = ({ src, size }: { src?: string; size: number }) => (src ? <img className={k.badge} src={src} alt="" width={size} height={size} style={{ width: size, height: size }} /> : null);
+
+/** 문장 테두리 필터 — 원본 투명 부분의 옅은 잡티(투명도 1%)를 지운 뒤 모양을 1px 넓혀 흰색으로 깐다. 화면에 한 번만 둔다. */
+export const CrestFilter = () => (
+  <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true"><filter id="crest" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+    <feComponentTransfer in="SourceGraphic" result="a"><feFuncA type="linear" slope="1.25" intercept="-.15" /></feComponentTransfer>
+    <feMorphology in="a" operator="dilate" radius="1" result="d" /><feColorMatrix in="d" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" result="w" />
+    <feMerge><feMergeNode in="w" /><feMergeNode in="a" /></feMerge></filter></svg>
+);
 
 /** 뜻 한 마디 — 색 점 + 단어. */
 export const Mean = ({ m, children }: { m: Meaning; children?: ReactNode }) => <span className={k.mean} data-tone={m.tone}>{children}{m.label}</span>;

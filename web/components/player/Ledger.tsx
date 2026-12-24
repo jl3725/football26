@@ -7,6 +7,7 @@ import { useInfluence } from "../PlayerInfluence";
 import { usePeek } from "../PlayerPeek";
 import EnOriginal from "../EnOriginal";
 import Info from "../Info";
+import { Face } from "../v2/kit";
 import { md, toneOf, ym } from "./format";
 import s from "./player.module.css";
 
@@ -89,8 +90,8 @@ export function Similar({ player }: { player: string }) {
         <ul className={s.sim}>{xs.map((x) => (
           <li key={x.player + x.squad}><button type="button" title={`플레이 스타일 ${x.style} · 기록 ${x.perf}`}
             onClick={(e) => peek(e, { name: x.player, club: x.squad, hint: { pos: x.pos, age: x.age, value_eur: x.value_eur, logo: x.logo } })}>
-            {x.logo ? <img src={x.logo} alt="" /> : <span />}
-            <span><b>{x.player}</b><i>{x.squad}{x.cross_league ? ` · ${lgEn(x.league) || x.league}` : ""}</i></span>
+            <Face club={x.squad} league={x.league} name={x.player} size={42} />
+            <span><b>{x.player}</b><i>{x.logo && <img src={x.logo} alt="" />}{x.squad}{x.cross_league ? ` · ${lgEn(x.league) || x.league}` : ""}</i></span>
             <strong className={s[toneOf(scoreMeaning(x.score)) ?? ""]}>{x.score}%</strong>
           </button></li>))}</ul>
       )}

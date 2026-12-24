@@ -1,40 +1,37 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { feeLabel, fmtEur, getCaptains, getInbox, type Captain, type InboxMsg, type Overview } from "@/lib/api";
-import { lgEn } from "@/lib/match";
-import { formMeaning, idxMeaning } from "@/lib/meaning";
+import { idxMeaning } from "@/lib/meaning";
+import { CutLeague } from "@/lib/cutouts";
 import { surname } from "@/lib/names";
-import { usePins } from "@/lib/pins";
-import { useLiveRow } from "@/lib/standings";
 import Clamp from "../Clamp";
 import Info from "../Info";
 import { usePeek } from "../PlayerPeek";
 import { useTeamSeason } from "../TeamSeason";
 import WindowCard from "../WindowCard";
-import { glyphs, inkOn, luminance, toneOf } from "../player/format";
 import p from "../player/player.module.css";
-import { Fold, Grade, Mean, Shot } from "../v2/kit";
+import { Face, Fold, Mean } from "../v2/kit";
+import Hero from "./Hero";
 import Next, { useWeek, XI } from "./Next";
 import Race, { Five } from "./Race";
 import Results from "./Results";
 import s from "./team.module.css";
 
-// 팀 첫 화면(v2) — 첫 화면은 그림으로 읽는다: 승점 경쟁·최근 5경기·선발 얼굴·핵심 선수. 숫자 표는 아래 접는 줄.
+// 팀 첫 화면(v2) — 팀 포스터 → 승점 경쟁·최근 5경기·선발 → 다음 경기. 숫자 표는 아래 접는 줄.
 // 처음 시안은 전부 흰 숫자와 얇은 선이라 깔끔해도 눈이 멈출 곳이 없었다(2026-12-24 사용자 지적).
 export default function TeamScreen({ ov, accent }: { ov: Overview; accent: string }) {
   const season = useTeamSeason(ov.team, ov.league), week = useWeek(ov.team), m = ov.manager, g = ov.manager_gap, t = ov.transfers;
   const st = season?.standing, mix = season?.goal_mix?.cur, big = [...t.in].sort((a, b) => b.fee_eur - a.fee_eur)[0];
   return (
-    <div className={p.flow}>
-      <Mast ov={ov} />
+    <CutLeague.Provider value={ov.league}><div className={p.flow}>
+      <Hero ov={ov} />
       <div className={s.glance}>
         {season === undefined ? <div className={p.wait} style={{ height: 420, margin: 0 }} /> : season && season.path.path.length > 1
           ? <div><Race d={season} team={ov.team} color={ov.color} /><Five xs={season.recent} team={ov.team} /></div> : <Profile xs={season?.profile ?? []} />}
         <XI d={week} ov={ov} />
       </div>
-      <Briefing team={ov.team} />
+      <Briefing team={ov.team} color={ov.color} />
       {ov.window?.is_open && <WindowCard team={ov.team} league={ov.league} w={ov.window} tin={t.in} tout={t.out} accent={accent} />}
-      <Key ov={ov} />
       <Next d={week} team={ov.team} />
       {season && season.path.path.length > 1 && season.profile.length > 0 && <div className={p.sec}><Profile xs={season.profile} /></div>}
       <div className={s.folds}>
@@ -44,39 +41,15 @@ export default function TeamScreen({ ov, accent }: { ov: Overview; accent: strin
         {(mix?.total || ov.snapshot) && <Fold id="goal" title="GOALS" ko="득점 방식" answer={mix?.total ? <>오픈플레이 <strong>{Math.round((mix.open / mix.total) * 100)}%</strong> · 세트피스 {Math.round((mix.set_piece / mix.total) * 100)}%</> : undefined}><Goals ov={ov} mix={season?.goal_mix} /></Fold>}
         <Fold id="club" title="CLUB" ko="구단" answer={[ov.info?.city, ov.info?.founded && `${ov.info.founded} 창단`, ov.info?.squad_value && `몸값 ${fmtEur(ov.info.squad_value)}`].filter(Boolean).join(" · ")}><Club ov={ov} /></Fold>
       </div>
-    </div>
+    </div></CutLeague.Provider>
   );
 }
 
 /** '18 November 2026' → ' · 2026.11 부임' */
 const since = (d?: string) => { const t = d ? new Date(d) : null; return t && !Number.isNaN(t.getTime()) ? ` · ${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")} 부임` : ""; };
 
-function Mast({ ov }: { ov: Overview }) {
-  const live = useLiveRow(ov.team, ov.league), { isPinned, toggle } = usePins();
-  const st = live ?? ov.standing, i = ov.info ?? {}, u = ov.ovr.unit_rank, on = isPinned(ov.team);
-  const facts: [string, string, string?][] = [["SQUAD OVR 전력", String(ov.ovr.overall), u?.overall ? `리그 ${u.overall.rank}위` : undefined]];
-  if (ov.manager) facts.push(["MANAGER 감독", ov.manager.name.replace(/\s*\(interim\)/i, "")]);
-  else if (ov.manager_gap) facts.push(["MANAGER 감독", ov.manager_gap.state === "vacant" ? "공석" : "후임 확인 중"]);
-  return (
-    <header className={`${p.mast} ${s.mast}`} data-dark={luminance(ov.color) < 0.045 ? "1" : undefined}
-      style={{ "--club": ov.color, "--on": inkOn(ov.color), "--n": glyphs(ov.team) } as CSSProperties}>
-      {ov.logo && <span className={s.crest}><img src={ov.logo} alt="" /></span>}
-      <div className={p.id}>
-        <p className={p.kick}>{[lgEn(ov.league) || ov.league, i.nick, i.stadium].filter(Boolean).join(" · ")}</p>
-        <h2 className={p.name}><b>{ov.team}</b></h2>
-      </div>
-      <div className={p.ovr}>
-        <b>{st.rank || "—"}</b>
-        <span title={live?.live ? "라이브 스코어를 더한 잠정 순위" : undefined}>리그 순위 · {st.points}점{live?.live && <em> · {live.live.label} 잠정</em>}</span>
-      </div>
-      <dl className={p.facts}>{facts.map(([k, v, sub]) => <div key={k}><dt>{k}</dt><dd>{v}{sub && <i>{sub}</i>}</dd></div>)}</dl>
-      <div className={p.acts}><button type="button" aria-pressed={on} onClick={() => toggle({ team: ov.team, league: ov.league, logo: ov.logo })}><span>{on ? "PINNED" : "PIN"} <i>{on ? "내 팀에서 빼기" : "내 팀으로 고정"}</i></span></button></div>
-    </header>
-  );
-}
-
 /** 지금 중요한 세 가지 — Inbox 상위. 다음 경기·일정은 아래 NEXT 에 있어 뺀다. */
-function Briefing({ team }: { team: string }) {
+function Briefing({ team, color }: { team: string; color: string }) {
   const [xs, setXs] = useState<InboxMsg[] | null>(null);
   const peek = usePeek();
   useEffect(() => {
@@ -91,7 +64,7 @@ function Briefing({ team }: { team: string }) {
     <section className={s.brief} aria-label="지금 중요한 세 가지">
       {!xs ? [0, 1, 2].map((i) => <div key={i} className={p.wait} style={{ height: 64, margin: 0 }} />) : xs.map((m) => {
         const who = m.action?.kind === "player" ? m.action.name : "";
-        const body = <>{m.player && <Shot src={m.photo} name={m.player} />}<b>{m.player || m.title}</b><span>{m.player ? `${m.title} · ` : ""}{m.detail}</span></>;
+        const body = <>{m.player && <Face club={team} name={m.player} color={color} size={44} />}<span><b>{m.player || m.title}</b><small>{m.player ? `${m.title} · ` : ""}{m.detail}</small></span></>;
         return who ? <button key={m.id} type="button" data-tone={m.tone} onClick={(e) => peek(e, { name: who, club: team })}>{body}</button>
           : <div key={m.id} data-tone={m.tone}>{body}</div>;
       })}
@@ -111,25 +84,6 @@ function Profile({ xs }: { xs: { key: string; kr: string; value: number; rank: n
         return (
           <li key={a.key} data-tone={m.tone}><h4>{a.kr}<b>{a.rank}위{Math.abs(d) >= 3 && <i>{d > 0 ? "▲" : "▼"}{Math.abs(d)}</i>}</b></h4>
             <span className={s.bar} aria-hidden="true"><u style={{ width: `${a.value}%` }} /></span><Mean m={m} /></li>
-        );
-      })}</ul>
-    </section>
-  );
-}
-
-function Key({ ov }: { ov: Overview }) {
-  const peek = usePeek();
-  if (!ov.stars.length) return null;
-  return (
-    <section className={p.sec} aria-labelledby="tm-key">
-      <div className={p.head}><h3 id="tm-key">KEY PLAYERS <span>OVR 상위 {ov.stars.length}명</span></h3>
-        <Info label="폼 기준"><p>최근 5경기 평점의 같은 리그·포지션 안 위치(72 = 중간). 기록이 적으면 시즌 폼</p></Info></div>
-      <ul className={s.key}>{ov.stars.map((x) => {
-        const f = x.form_recent ?? x.form;
-        return (
-          <li key={x.player}><button type="button" onClick={(e) => peek(e, { name: x.player, club: ov.team, hint: { photo: x.photo, ovr: x.ovr, pos: x.pos } })}>
-            <i><Shot src={x.photo} name={x.player} big /><Grade v={x.ovr} big /></i>
-            <b>{surname(x.player)}</b><span>{x.pos} · {x.goals}골 {x.assists}도움</span>{f != null && <Mean m={formMeaning(f)}>폼 {f} </Mean>}</button></li>
         );
       })}</ul>
     </section>

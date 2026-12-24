@@ -16,6 +16,7 @@ import { MatchPreviewProvider } from "@/components/MatchPreview";
 import { LiveProvider } from "@/lib/live";
 import { StandingsProvider } from "@/lib/standings";
 import { SkelTab } from "@/components/Skeleton";
+import { CrestFilter } from "@/components/v2/kit";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
 // 화면별 코드 나누기 — 홈·팀 탭은 열 때 받는다(첫 화면 JS 를 줄여 모바일에서 덜 무겁게, 2026-10-22).
@@ -224,7 +225,7 @@ export default function Page() {
       case "squad": return <SquadTab key={sel} {...props} />;
       case "network": return <NetworkTab key={sel} {...props} />;
       case "schedule": return <ScheduleTab key={sel} {...props} />;
-      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
+      case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={pendingPlayer} onPlayer={setUrlPlayer} />;
       case "transfer": return <TransferTab key={sel} {...props} />;
       case "news": return <NewsTab key={sel} {...props} />;
       default: return null;
@@ -240,6 +241,7 @@ export default function Page() {
     <StandingsProvider>
     <MatchPreviewProvider>
     <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={!home && V2_TABS.has(tab) && ui === "2" ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
+      <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
