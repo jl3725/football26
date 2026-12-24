@@ -17,6 +17,7 @@ import { LiveProvider } from "@/lib/live";
 import { StandingsProvider } from "@/lib/standings";
 import { SkelTab } from "@/components/Skeleton";
 import { CrestFilter } from "@/components/v2/kit";
+import { GoTabCtx, scrollToWhenReady } from "@/lib/goTab";
 import { Blend, V2 } from "@/components/v2/Photo";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
@@ -28,6 +29,10 @@ const OverviewTab = dynamic(() => import("@/components/OverviewTab"), { loading:
 const SignalsTab = dynamic(() => import("@/components/SignalsTab"), { loading: skel });
 const AnalyticsTab = dynamic(() => import("@/components/AnalyticsTab"), { loading: skel });
 const SquadTab = dynamic(() => import("@/components/SquadTab"), { loading: skel });
+const Squad2 = dynamic(() => import("@/components/blend/Squad2"), { loading: skel });
+const Recruit2 = dynamic(() => import("@/components/blend/Recruit2"), { loading: skel });
+const Schedule2 = dynamic(() => import("@/components/blend/Schedule2"), { loading: skel });
+const Analytics2 = dynamic(() => import("@/components/blend/Analytics2"), { loading: skel });
 const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
@@ -208,6 +213,19 @@ export default function Page() {
     setNavOpen(false);
   };
 
+  const changeTab = (k: TabKey) => {
+    // 탭 전환을 부드럽게 — View Transitions API(크롬·엣지·사파리 18+), 미지원·움직임 줄이기 설정이면 즉시
+    type VT = { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
+    const d = document as Document & { startViewTransition?: (cb: () => void) => VT };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (d.startViewTransition && !reduce) {
+      // 탭을 빠르게 연달아 누르면 앞 전환이 '건너뜀'으로 끝난다 — 정상 동작이라 조용히 넘긴다(콘솔 오류 방지)
+      const vt = d.startViewTransition(() => flushSync(() => setTab(k)));
+      for (const pr of [vt?.ready, vt?.finished, vt?.updateCallbackDone]) pr?.catch(() => {});
+    } else setTab(k);
+  };
+  const goTab = useCallback((k: TabKey, anchor?: string) => { setTab(k); window.scrollTo({ top: 0 }); if (anchor) scrollToWhenReady(anchor); }, []);
+
   function renderTab() {
     if (!urlReady) return <SkelTab />;
     if (home) return <HomeDashboard accent={accent} onPickTeam={pickTeam} onPickLeagueTeam={pickLeagueTeam}
@@ -234,12 +252,12 @@ export default function Page() {
     const props = { team: sel, accent };
     switch (tab) {
       case "signals": return ui === "2" ? <InboxScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <SignalsTab key={sel} {...props} />;
-      case "analytics": return <AnalyticsTab key={sel} {...props} />;
-      case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : <SquadTab key={sel} {...props} />;
+      case "analytics": return ui === "3" ? (ov?.team === sel ? <Analytics2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <AnalyticsTab key={sel} {...props} />;
+      case "squad": return ui === "2" ? <SquadScreen key={`${league}|${sel}`} team={sel} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Squad2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <SquadTab key={sel} {...props} />;
       case "network": return <NetworkTab key={sel} {...props} />;
-      case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : <ScheduleTab key={sel} {...props} />;
+      case "schedule": return ui === "2" ? <ScheduleScreen key={`${league}|${sel}`} team={sel} logo={ov?.team === sel ? ov.logo : ""} accent={accent} league={league} /> : ui === "3" ? (ov?.team === sel ? <Schedule2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <ScheduleTab key={sel} {...props} />;
       case "player": return ui === "2" ? <PlayerScreen key={`${league}|${sel}`} team={sel} league={league} accent={accent} player={urlPlayer} onPlayer={setUrlPlayer} /> : <PlayerTab key={sel} team={sel} accent={accent} initialPlayer={urlPlayer} onPlayer={onPick} />;
-      case "transfer": return <TransferTab key={sel} {...props} />;
+      case "transfer": return ui === "3" ? (ov?.team === sel ? <Recruit2 key={`${league}|${sel}`} ov={ov} accent={accent} /> : <SkelTab />) : <TransferTab key={sel} {...props} />;
       case "news": return ui === "2" ? <NewsScreen key={`${league}|${sel}`} team={sel} league={league} /> : <NewsTab key={sel} {...props} />;
       default: return null;
     }
@@ -252,6 +270,7 @@ export default function Page() {
   return (
     <V2.Provider value={isV2}>
     <Blend.Provider value={ui === "3"}>
+    <GoTabCtx.Provider value={goTab}>
     <PeekProvider onOpenPlayer={(club, lg, p) => pickPlayer(club, lg, p)} onOpenTeam={(club, lg) => pickLeagueTeam(club, lg)}>
     <LiveProvider>
     <StandingsProvider>
@@ -314,17 +333,7 @@ export default function Page() {
             </div>
           </header>
 
-          {!home && <TabBar active={tab} accent={accent} onIntent={onTabIntent} badges={{ signals: tracking.nNew }} onChange={(k) => {
-            // 탭 전환을 부드럽게 — View Transitions API(크롬·엣지·사파리 18+), 미지원·움직임 줄이기 설정이면 즉시
-            type VT = { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
-            const d = document as Document & { startViewTransition?: (cb: () => void) => VT };
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (d.startViewTransition && !reduce) {
-              // 탭을 빠르게 연달아 누르면 앞 전환이 '건너뜀'으로 끝난다 — 정상 동작이라 조용히 넘긴다(콘솔 오류 방지)
-              const vt = d.startViewTransition(() => flushSync(() => setTab(k)));
-              for (const pr of [vt?.ready, vt?.finished, vt?.updateCallbackDone]) pr?.catch(() => {});
-            } else setTab(k);
-          }} />}
+          {!home && <TabBar active={tab} accent={accent} onIntent={onTabIntent} badges={{ signals: tracking.nNew }} onChange={changeTab} />}
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
@@ -340,6 +349,7 @@ export default function Page() {
     </StandingsProvider>
     </LiveProvider>
     </PeekProvider>
+    </GoTabCtx.Provider>
     </Blend.Provider>
     </V2.Provider>
   );

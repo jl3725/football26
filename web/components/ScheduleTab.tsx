@@ -12,13 +12,13 @@ import { usePeek } from "./PlayerPeek";
 import { Skel, SkelPitch, SkelRows } from "./Skeleton";
 import Info from "./Info";
 
-const seasonLabel = (s: string) => (s ? s.slice(2, 4) + "/" + s.slice(7, 9) : "");
+export const seasonLabel = (s: string) => (s ? s.slice(2, 4) + "/" + s.slice(7, 9) : "");
 // 대회 배지 색
 const COMP_STYLE: Record<string, string> = {
   "리그": "#8aa0b8", "챔피언스리그": "#5b8def", "유로파리그": "#e08a3c",
   "컨퍼런스리그": "#4fc27f", "FA컵": "#b98cd8", "EFL컵": "#c98a8a", "코파델레이": "#d8b34e",
 };
-const compColor = (c: string) => COMP_STYLE[c] || "#8aa0b8";
+export const compColor = (c: string) => COMP_STYLE[c] || "#8aa0b8";
 
 // 예정 경기 — 예측 3출처(팬·모델·Elo) 한눈에 + 프리뷰 서랍 열기. 예전엔 '라인업은 경기 후 제공' 한 줄뿐이었다
 function UpcomingPreview({ team, match, accent }: { team: string; match: Match; accent: string }) {
@@ -122,7 +122,7 @@ function MatchDetailView({ team, match, accent }: { team: string; match: Match; 
 }
 
 // 일정 행 → 리뷰 컴포넌트가 쓰는 최소 Fixture(팀 이름·로고만 필요)
-function asFixture(team: string, m: Match, color: string): Fixture {
+export function asFixture(team: string, m: Match, color: string): Fixture {
   const me = { team, league: null, rank: null, points: null, logo: "", color, ovr: null, form: [] as string[] };
   const op = { team: m.opponent, league: null, rank: null, points: null, logo: m.opp_logo, color: "#8a94a8", ovr: null, form: [] as string[] };
   const [home, away] = m.home_away === "H" ? [me, op] : [op, me];

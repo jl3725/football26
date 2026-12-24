@@ -8,20 +8,20 @@ import Info from "./Info";
 import { MeaningTag } from "./Meaning";
 
 // 전술 태그 → 한국어. current(팀 벡터 유래) + tendency(descriptor) 두 어휘 모두 커버.
-const TAG_KO: Record<string, string> = {
+export const TAG_KO: Record<string, string> = {
   "high-press": "고압박", "possession": "점유", "chance-creation": "찬스메이킹",
   "attacking": "공격적", "aerial-strong": "공중강세", "disruptive-defense": "수비압박",
   "reactive/low-block": "로우블록", "balanced": "균형",
   "press": "고압박", "direct": "직선·역습", "low_block": "로우블록", "wing": "측면", "aerial": "세트피스·공중",
 };
-const AGE_KO: Record<string, string> = {
+export const AGE_KO: Record<string, string> = {
   "prospect-oriented": "유망주형", "balanced-age": "나이균형", "experience-oriented": "즉전·경험형", "unknown": "?",
 };
-const SPEND_KO: Record<string, string> = {
+export const SPEND_KO: Record<string, string> = {
   "big-spender": "큰손", "bargain/value": "가성비", "moderate-spender": "중간지출", "free/loan-heavy": "무료·임대형",
 };
-const TIER_KO: Record<string, string> = { elite: "엘리트", big: "상위", mid: "중위", modest: "하위" };
-const AXIS_KO: Record<string, string> = {
+export const TIER_KO: Record<string, string> = { elite: "엘리트", big: "상위", mid: "중위", modest: "하위" };
+export const AXIS_KO: Record<string, string> = {
   pressing: "압박", control: "점유·제어", creativity: "창의성", attack_output: "공격생산",
   aerial: "공중", disruption: "수비방해",
 };

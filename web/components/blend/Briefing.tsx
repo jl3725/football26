@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getInbox, type InboxMsg, type ThisWeek } from "@/lib/api";
 import { surname } from "@/lib/names";
 import { usePeek } from "../PlayerPeek";
+import { useGoTab } from "@/lib/goTab";
 import SectionHead from "../SectionHead";
 import { Skel } from "../Skeleton";
 import { Face } from "../v2/kit";
@@ -30,13 +31,13 @@ function pick(msgs: InboxMsg[], week: ThisWeek | null): Item[] {
 }
 
 export default function Briefing({ team, league, week }: { team: string; league: string; week: ThisWeek | null | undefined }) {
-  const [msgs, setMsgs] = useState<InboxMsg[] | null>(null), peek = usePeek();
+  const [msgs, setMsgs] = useState<InboxMsg[] | null>(null), peek = usePeek(), go = useGoTab();
   useEffect(() => { let on = true; setMsgs(null); getInbox(team).then((d) => on && setMsgs(d.messages)).catch(() => on && setMsgs([])); return () => { on = false; }; }, [team]);
   const wait = !msgs || week === undefined, items = wait ? [] : pick(msgs!, week ?? null);
   if (!wait && !items.length) return null;
   return (
     <section className="card br2" aria-label="브리핑">
-      <SectionHead title="BRIEFING" kr="지금 중요한 소식" meta="전체는 Inbox" info={<><p>Inbox 메시지에서 분류가 서로 다른 중요도 상위 소식</p><p><b>ABSENCES</b> = 지금 결장 명단(부상·출장 정지)</p></>} />
+      <SectionHead title="BRIEFING" kr="지금 중요한 소식" action={go ? "Inbox" : undefined} onAction={go ? () => go("signals") : undefined} info={<><p>Inbox 메시지에서 분류가 서로 다른 중요도 상위 소식</p><p><b>ABSENCES</b> = 지금 결장 명단(부상·출장 정지)</p></>} />
       {wait ? <Skel h={92} r={12} /> : (
         <ul data-n={items.length}>{items.map((x) => (
           <li key={x.id} data-tone={x.tone}>

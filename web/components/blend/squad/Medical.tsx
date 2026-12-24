@@ -1,0 +1,51 @@
+"use client";
+import { useEffect, useState } from "react";
+import { getAnalytics, getSchedule, type Analytics, type Match, type Overview } from "@/lib/api";
+import { titleCase } from "@/lib/names";
+import Info from "../../Info";
+import { usePeek } from "../../PlayerPeek";
+import SectionHead from "../../SectionHead";
+import { Badge, Face, useWidth } from "../../v2/kit";
+
+// 부상 — 언제 돌아오고 그때까지 어느 경기를 빠지나(복귀 달력), 이번 시즌 어디가 가장 비었나(시즌 결장).
+const DAY = 864e5, LINE = [["ATT", "공격", "#d98169"], ["MID", "중원", "#caa64e"], ["DEF", "수비", "#6aa6e0"], ["GK", "골키퍼", "#7fb4f0"]] as const;
+const back = (s: string) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ""); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
+
+export default function Medical({ ov }: { ov: Overview }) {
+  const [box, w] = useWidth<HTMLDivElement>(900), [ms, setMs] = useState<Match[]>([]), [an, setAn] = useState<Analytics | null>(null), peek = usePeek();
+  useEffect(() => {
+    let a = true; setMs([]); setAn(null);
+    getSchedule(ov.team).then((x) => a && setMs(x.matches)).catch(() => {}); getAnalytics(ov.team).then((x) => a && setAn(x)).catch(() => {});
+    return () => { a = false; };
+  }, [ov.team]);
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const men = ov.injuries.map((x) => ({ ...x, d: back(x.until) })).sort((a, b) => (a.d?.getTime() ?? 9e15) - (b.d?.getTime() ?? 9e15)), known = men.flatMap((x) => (x.d ? [x.d.getTime()] : []));
+  const span = Math.min(98, Math.max(35, ...known.map((t) => (t - now.getTime()) / DAY + 7))), side = w < 620 ? 0 : 236, lane = Math.max(120, w - side - 8), px = (t: number) => (Math.min(span, Math.max(0, (t - now.getTime()) / DAY)) / span) * lane;
+  const next = ms.filter((m) => m.status !== "completed" && !m.result).map((m) => ({ m, t: new Date(`${m.date}T00:00`).getTime() })).filter((x) => x.t >= now.getTime()).sort((a, b) => a.t - b.t), shown = next.filter((x) => x.t <= now.getTime() + span * DAY);
+  let last = -99; const marks = shown.map((x) => { const at = px(x.t), crest = at - last >= 24; if (crest) last = at; return { ...x, at, crest }; });
+  const months: { at: number; l: string }[] = []; for (let d = new Date(now.getFullYear(), now.getMonth() + 1, 1); (d.getTime() - now.getTime()) / DAY < span; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push({ at: px(d.getTime()), l: `${d.getMonth() + 1}월` });
+  const missed = Object.values(an?.line_missed ?? {}).reduce((a, b) => a + b, 0), top = Math.max(1, ...(an?.injuries ?? []).map((x) => x.games_missed));
+  return (
+    <section className="card mdc" id="sq-med" aria-label="부상">
+      <SectionHead title="TREATMENT ROOM" kr="부상·복귀 예상" meta={`${men.length}명`} info={<><p>막대 끝 = 복귀 예상일(Transfermarkt·FotMob). <b>결장 예정</b> = 그날까지 잡힌 경기 수(전 대회).</p><p className="muted">복귀일이 정해지지 않은 선수는 점선.</p></>} />
+      <div ref={box}>{men.length === 0 ? <p className="mdc-0">현재 부상자 없음</p> : (
+        <div className="mdc-t" data-tall={side ? undefined : "1"}>
+          <div className="mdc-c" style={{ marginLeft: side }}>{months.map((m) => <span key={m.l} style={{ left: m.at }}>{m.l}</span>)}{marks.map((x) => <i key={x.m.event_id ?? x.t} data-dot={x.crest ? undefined : "1"} style={{ left: x.at }} title={`${md(new Date(x.t))} ${x.m.opponent} · ${x.m.comp}`}>{x.crest && <Badge src={x.m.opp_logo} size={20} />}</i>)}</div>
+          <ul>{men.map((x) => { const end = x.d ? px(x.d.getTime()) : lane, n = x.d ? next.filter((q) => q.t <= x.d!.getTime()).length : null, over = !!x.d && (x.d.getTime() - now.getTime()) / DAY > span; return (
+            <li key={x.player}><button type="button" onClick={(e) => peek(e, { name: x.player, club: ov.team, hint: { photo: x.photo, pos: x.pos } })}>
+              <span className="mdc-w" style={{ width: side || undefined }}><Face club={ov.team} league={ov.league} name={x.player} color="#ff7285" size={38} /><span><b>{x.player}</b><small>{x.injury || "부상"}{x.source === "fotmob" && " · FotMob"}</small></span></span>
+              <span className="mdc-l">{marks.map((q) => <i key={q.m.event_id ?? q.t} style={{ left: q.at }} data-miss={x.d && q.t > x.d.getTime() ? undefined : "1"} />)}
+                <i className="mdc-b" data-open={x.d ? undefined : "1"} data-over={over ? "1" : undefined} style={{ width: Math.max(10, end) }} />
+                <b style={{ left: Math.min(lane - (n ? 118 : 74), Math.max(10, end) + 8) }} data-in={Math.max(10, end) + 8 > lane - (n ? 118 : 74) ? "1" : undefined}>{x.d ? md(x.d) : x.until && x.until !== "?" ? x.until : "미정"}{n ? <em>결장 예정 {n}</em> : null}</b></span>
+            </button></li>); })}</ul>
+        </div>)}</div>
+      {(ov.injury_returns ?? []).length > 0 && <p className="mdc-r"><b>RETURNED</b>{ov.injury_returns!.map((r) => <span key={r.player}>{titleCase(r.player)} {r.date.slice(5).replace("-", "/")}</span>)}<Info label="복귀 판정"><p>부상 시작 뒤 실제로 출전한 선수는 복귀로 봄(날짜 = 그 출전).</p></Info></p>}
+      {an && missed > 0 && (
+        <div className="mdc-s"><h4>SEASON ABSENCES <span>이번 시즌 부상 결장 {missed}경기</span>{missed < 5 && <span> · 표본 적음</span>}</h4>
+          <div className="mdc-p" role="img" aria-label={LINE.map(([k, ko]) => `${ko} ${an.line_share[k] || 0}%`).join(", ")}>{LINE.map(([k, ko, c]) => (an.line_share[k] || 0) > 0 && <i key={k} style={{ flexGrow: an.line_share[k], background: c }}>{an.line_share[k] >= 9 && <b>{ko} {an.line_share[k]}%</b>}</i>)}</div>
+          <ul>{an.injuries.map((x) => <li key={x.player}><button type="button" onClick={(e) => peek(e, { name: x.player, club: ov.team, hint: { photo: x.photo } })}><Face club={ov.team} league={ov.league} name={x.player} size={32} /><span><b>{x.player}</b><small>{x.injury || "부상"} · {x.days_out}일</small><i><i style={{ width: `${(x.games_missed / top) * 100}%`, background: LINE.find(([k]) => k === x.line)?.[2] ?? "#8a94a3" }} /></i></span><strong>{x.games_missed}<small>경기</small></strong></button></li>)}</ul>
+        </div>)}
+    </section>
+  );
+}
