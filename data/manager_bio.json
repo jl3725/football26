@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23",
+ "checked": "2026-12-24",
  "club_ko": {
   "1. FC Köln": "1. FC 쾰른",
   "1. FC Union Berlin": "1. FC 우니온 베를린",
@@ -86,6 +86,7 @@
   "Crystal Palace F.C.": "크리스털 팰리스 FC",
   "D.C. United": "D.C. 유나이티드",
   "De Treffers": "",
+  "Denmark national under-18 football team": "덴마크 축구 연합",
   "Denmark national under-19 football team": "덴마크 U-19 축구 국가대표팀",
   "Deportivo Alavés": "데포르티보 알라베스",
   "Derby County F.C.": "더비 카운티 FC",
@@ -1547,16 +1548,20 @@
    "state": "none"
   },
   "DanishSuperliga|Sønderjyske": {
-   "bio_ko": "시몬 부스크 포울센(덴마크어: Simon Busk Poulsen, 1984년 10월 7일 ~ )는 덴마크 태생의 전 축구 선수이다. 나이지리아 혈통을 갖고 있다.",
-   "bio_source": "ko-wiki",
-   "changed_at": "2026-12-23",
-   "changed_from": "",
-   "job_role": "interim",
-   "name": "Simon Poulsen",
-   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Simon-poulsen-1305059927.jpg/250px-Simon-poulsen-1305059927.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-   "src_hash": "ee5a0c548781",
-   "state": "unknown",
-   "title": "Simon Poulsen"
+   "bio_ko": "모르텐 에스케센(1968년 1월 24일생)은 덴마크 출신의 프로 축구 감독이자 전 선수로, 현재 덴마크 수페르리가 클럽 쇠네뤼스케의 감독을 맡고 있다.",
+   "bio_source": "en-wiki-translated",
+   "changed_at": "2026-12-24",
+   "changed_from": "Simon Poulsen",
+   "name": "Morten Eskesen",
+   "prev_job": {
+    "club": "Denmark U18",
+    "club_ko": "덴마크 축구 연합",
+    "end": 2025,
+    "start": 2023
+   },
+   "src_hash": "c1a83a84af26",
+   "state": "now",
+   "title": "Morten Eskesen (footballer)"
   },
   "DanishSuperliga|Viborg": {
    "bio_ko": "니콜라이 스토크바드 룬(1988년 5월 28일 출생)은 덴마크의 축구 감독으로, 현재 덴마크 수페르리가 클럽 비보르의 감독을 맡고 있다. 그는 여러 수석 코치 역할을 거쳐 2012년부터 2015년까지 팀 비보르를 이끌기도 했다.",
@@ -2088,7 +2093,6 @@
    "bio_ko": "마르크 오텐(1985년 9월 2일생)은 네덜란드 출신의 축구 감독이자 전 수비수로, 에이르스터 디비시 용 위트레흐트의 감독이다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "위트레흐트",
-   "job_role": "interim",
    "name": "Mark Otten (a.i.)",
    "prev_job": {
     "club": "RKHVV",

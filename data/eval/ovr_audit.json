@@ -1,12 +1,12 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "model": "v3.18",
- "checked": 53742,
+ "checked": 53822,
  "mismatches": [],
  "leagues": {
   "EPL": {
    "teams": 20,
-   "checked": 3752,
+   "checked": 3755,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -22,7 +22,7 @@
   },
   "BelgianProLeague": {
    "teams": 18,
-   "checked": 3491,
+   "checked": 3496,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -30,7 +30,7 @@
   },
   "Bundesliga": {
    "teams": 18,
-   "checked": 3446,
+   "checked": 3451,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3535,
+   "checked": 3548,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3942,
+   "checked": 3975,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -70,7 +70,7 @@
   },
   "LigaPortugal": {
    "teams": 18,
-   "checked": 3546,
+   "checked": 3560,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -86,25 +86,25 @@
   },
   "MLS": {
    "teams": 30,
-   "checked": 7226,
+   "checked": 7222,
    "mismatches": 0,
    "changed": 1,
    "model_changed": 0,
    "changes_top": [
     {
      "team": "Orlando City",
-     "player": "Tiago Carvalho",
-     "from": 63,
-     "to": 59,
-     "d": -4,
-     "since": "2026-12-23",
+     "player": "Tiago Souza",
+     "from": 59,
+     "to": 63,
+     "d": 4,
+     "since": "2026-12-24",
      "model_change": false
     }
    ]
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3927,
+   "checked": 3938,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

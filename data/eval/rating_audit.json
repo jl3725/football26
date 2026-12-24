@@ -1,9 +1,19 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "model": "v3.18",
- "players": 7044,
- "golden": [
-  "[범위] Myles Lewis-Skelly ovr=80 (기대 81~84) — 사용자 기준 2026-10-15 — 82~83 예상(80 낮음)"
+ "players": 7059,
+ "golden": [],
+ "golden_known": [
+  {
+   "player": "Myles Lewis-Skelly",
+   "metric": "ovr",
+   "value": 80.0,
+   "lo": "81",
+   "hi": "84",
+   "review": "2027-03-01",
+   "reason": "기준 81~84 유지 · 80 까지는 알고 있는 차이(사용자 결정 2026-12-23)",
+   "resolved": false
+  }
  ],
  "scout": [
   {
@@ -71,6 +81,14 @@
    "off": -1
   },
   {
+   "player": "Emiliano Martínez",
+   "league": "EPL",
+   "ovr": 82,
+   "lo": 83,
+   "hi": 87,
+   "off": -1
+  },
+  {
    "player": "Raphinha",
    "league": "LaLiga",
    "ovr": 91,
@@ -123,7 +141,7 @@
  ],
  "audit": {
   "rise": {
-   "n": 15,
+   "n": 16,
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
@@ -132,9 +150,9 @@
     "Hugo Rincón(Athletic Club, 23) 70 ← 64",
     "Edan Diop(Monaco, 22) 70 ← 62",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
+    "Bernt Klaverboer(Heerenveen, 21) 70 ← 64",
     "Aske Adelgaard(Twente, 23) 68 ← 57",
-    "Ibrahim Karamoko(Standard Liège, 25) 67 ← 61",
-    "Abraham Marcus(Estrela, 26) 66 ← 60"
+    "Ibrahim Karamoko(Standard Liège, 25) 67 ← 61"
    ]
   },
   "fall": {
