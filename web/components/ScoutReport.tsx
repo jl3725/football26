@@ -52,7 +52,7 @@ function ValueSpark({ pts, color }: { pts: { date: string; value_eur: number }[]
   );
 }
 
-export default function ScoutReport({ team, player, accent, onClose, league, buyer }: { team: string; player: string; accent: string; onClose: () => void;
+export default function ScoutReport({ team, player, accent, onClose, league, buyer, v2 }: { v2?: boolean; team: string; player: string; accent: string; onClose: () => void;
   league?: string; buyer?: string }) {   // league — 다른 리그 선수(이적 작업대 후보)면 그 리그 · buyer — 사는 구단(적정 이적료)
   const [r, setR] = useState<Report | null>(null);
   const [err, setErr] = useState(false);
@@ -76,7 +76,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
   const risk = r ? RISK[r.availability.risk] : null;
   if (!host) return null;
   return createPortal(
-    <div className="sr-overlay" role="dialog" aria-modal="true" aria-label={`${player} 스카우팅 리포트`}>
+    <div className={`sr-overlay${v2 ? " v2" : ""}`} role="dialog" aria-modal="true" aria-label={`${player} 스카우팅 리포트`}>
       <div className="sr-bar">
         <span className="sr-bar-t">SCOUT REPORT <em>스카우팅 리포트</em></span>
         <span className="sr-bar-a">

@@ -1,14 +1,14 @@
 /* UI v2 — '경기 기록지'. .app[data-ui="2"] 안에서만 산다(지금은 선수 화면 시안). 예전 화면은 그대로.
    규칙: 상자 대신 선과 여백 · 빛 번짐/그림자 없음 · 구단 색은 맨 위 띠 한 곳 · 색은 '특히 좋음/나쁨' 두 가지만
    글자 9단계(--t1~--t9) · 모서리 3단계(--r0~--r2) — 새 CSS 는 이 값만 쓴다. */
-.app[data-ui="2"] {
+.app[data-ui="2"], .sr-overlay.v2 {
   --g0: #121512; --g1: #1b1f1b; --rule: #2d332e; --ink: #eef1eb; --ink2: #abb3ab; --ink3: #858e86;
   --good: #86dda6; --weak: #f2a45c;
   --t1: 11px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 22px; --t6: 28px; --t7: 40px; --t8: 64px; --t9: 112px;
   --r0: 0px; --r1: 3px; --r2: 999px;
   --line: var(--rule); --muted: var(--ink2); --txt: var(--ink); --bg: var(--g0);
-  background: var(--g0); color: var(--ink); position: relative;
 }
+.app[data-ui="2"] { background: var(--g0); color: var(--ink); position: relative; }
 html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; }
 .app[data-ui="2"] .app-atmosphere { display: none; }
 .app[data-ui="2"]::before, .app[data-ui="2"]::after { content: none; }
@@ -52,7 +52,7 @@ html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; 
 .app[data-ui="2"] .workspace-header { grid-template-columns: minmax(0, 1fr) minmax(200px, 280px); align-items: center; min-height: 64px; margin: 0; padding-right: 116px; gap: 24px; }
 .app[data-ui="2"] .topbar { margin: 0; }
 .app[data-ui="2"] .tb-team { gap: 10px; }
-.app[data-ui="2"] .tb-team > img { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r0); background: none; }
+.app[data-ui="2"] .tb-team > img { width: 30px; height: 30px; padding: 3px; border: 0; border-radius: var(--r1); background: var(--ink); }
 .app[data-ui="2"] .tb-team h1 { font-family: var(--font-display); font-size: var(--t5); font-weight: 700; letter-spacing: 0; line-height: 1.1; }
 .app[data-ui="2"] .global-search-trigger { min-height: 36px !important; padding: 6px 2px !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--rule) !important; border-radius: var(--r0) !important; box-shadow: none; }
 .app[data-ui="2"] .global-search-trigger:hover { border-bottom-color: var(--ink) !important; }
@@ -98,6 +98,83 @@ html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; 
   .app[data-ui="2"] .workspace-shell { padding-inline: 16px; }
   .app[data-ui="2"] .dock-fab { right: 16px !important; }
   .app[data-ui="2"] .tb-team h1 { font-size: var(--t4); }
+}
+
+/* 비교할 선수 찾기 */
+.app[data-ui="2"] .cmp-pick { margin-bottom: 28px; }
+.app[data-ui="2"] .cmp-pick input { height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink3); border-radius: var(--r0); background: transparent; color: var(--ink); font-size: 16px; }
+.app[data-ui="2"] .cmp-pick-list { top: 44px; background: var(--g1); border: 1px solid var(--ink3); border-radius: var(--r0); box-shadow: none; }
+.app[data-ui="2"] .cmp-pick-list button { min-height: 48px; border-radius: var(--r0); }
+.app[data-ui="2"] .cmp-pick-list button > b { color: var(--ink) !important; font: 700 var(--t4)/1 var(--font-num); }
+
+/* 한 장 리포트 — body 바로 아래에 떠서 토큰을 따로 받는다(위 첫 규칙). 인쇄는 예전 흰 종이 규칙 그대로 */
+@media screen {
+  .sr-overlay.v2 th { white-space: nowrap; }
+.sr-overlay.v2 { background: var(--g0); backdrop-filter: none; padding-top: 0; }
+.sr-overlay.v2 .sr-bar { max-width: 860px; margin: 0 auto; padding: 14px 24px; background: var(--g0); border: 0; border-bottom: 1px solid var(--rule); border-radius: var(--r0); box-shadow: none; }
+.sr-overlay.v2 .sr-bar-t { font: 700 var(--t3)/1 var(--font-display); letter-spacing: .02em; }
+.sr-overlay.v2 .sr-bar-t em { font-size: var(--t2); color: var(--ink2); }
+.sr-overlay.v2 .sr-bar-a { gap: 20px; }
+.sr-overlay.v2 .sr-bar-a button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--t2); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.sr-overlay.v2 .sr-page { max-width: 860px; padding: 32px 24px 64px; background: none; border: 0; border-radius: var(--r0); box-shadow: none; gap: 40px; }
+.sr-overlay.v2 .sr-head { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 24px; padding: 0 0 20px; border-bottom: 3px solid var(--ink) !important; }
+.sr-overlay.v2 .sr-photo { width: 104px; height: 128px; border-radius: var(--r0); object-position: 50% 10%; background: var(--g1); }
+.sr-overlay.v2 .sr-id h1 { font-size: var(--t7); line-height: .95; text-transform: uppercase; }
+.sr-overlay.v2 .sr-id p { font-size: var(--t3); color: var(--ink2); }
+.sr-overlay.v2 .sr-ovr { align-items: flex-end; padding: 0; border: 0; color: var(--ink) !important; }
+.sr-overlay.v2 .sr-ovr b { font-size: var(--t8); }
+.sr-overlay.v2 .sr-ovr span { display: none; }
+.sr-overlay.v2 .sr-ovr em { margin-top: 8px; font-size: var(--t2); }
+.sr-overlay.v2 .sr-ovr em::before { content: "OVR "; }
+.sr-overlay.v2 .sr-sec { padding: 0; background: none; border: 0; }
+.sr-overlay.v2 .sr-sec h2 { margin-bottom: 12px; padding-top: 10px; border-top: 3px solid var(--ink); font: 800 var(--t5)/1.15 var(--font-display); letter-spacing: 0; align-items: baseline; }
+.sr-overlay.v2 .sr-sec h2 em { font-size: var(--t2); color: var(--ink2); }
+.sr-overlay.v2 .sr-verdict { border-radius: var(--r0); margin-top: -20px; }
+.sr-overlay.v2 .sr-verdict h2 { border: 0; padding: 0; }
+.sr-overlay.v2 .rs5-i { padding: 0; border: 0; border-radius: var(--r0); background: none; }
+.sr-overlay.v2 .rs5-i b { padding: 0; background: none !important; font-size: var(--t5); }
+.sr-overlay.v2 .rs5-i em, .sr-overlay.v2 .rs5-i span { font-size: var(--t1); }
+.sr-overlay.v2 .fp-track { fill: var(--rule); } .sr-overlay.v2 .fp-b80 { fill: var(--ink3); opacity: .5; } .sr-overlay.v2 .fp-b50 { fill: var(--ink3); opacity: 1; }
+.sr-overlay.v2 .fp-dot { fill: var(--g0); stroke: var(--ink); }
+.sr-overlay.v2 .fp-legend .k50 { background: var(--ink3); } .sr-overlay.v2 .fp-legend .k80 { background: var(--rule); } .sr-overlay.v2 .fp-legend .kdot { border-color: var(--ink); }
+.sr-overlay.v2 .sr-verdict ul { list-style: none; padding: 0; gap: 0; }
+.sr-overlay.v2 .sr-verdict li { padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--t3); line-height: 1.55; word-break: keep-all; }
+.sr-overlay.v2 .sr-verdict li:first-child { font-size: var(--t4); font-weight: 700; }
+.sr-overlay.v2 .sr-cols { gap: 40px; }
+.sr-overlay.v2 .sr-cols.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sr-overlay.v2 .sr-radar { display: none; }
+.sr-overlay.v2 .sr-metric { font-size: var(--t2); min-height: 26px; }
+.sr-overlay.v2 .sr-metric-l em, .sr-overlay.v2 .sr-metric-raw { font-size: var(--t2); color: var(--ink3); }
+.sr-overlay.v2 .sr-metric-bar { height: 3px; border-radius: var(--r0); background: var(--rule); }
+.sr-overlay.v2 .sr-metric-bar i { border-radius: var(--r0); background: var(--ink) !important; }
+.sr-overlay.v2 .sr-metric b { font: 700 var(--t4)/1 var(--font-num); color: var(--ink) !important; }
+.sr-overlay.v2 .sr-kv { gap: 0 16px; font-size: var(--t2); }
+.sr-overlay.v2 .sr-kv dt, .sr-overlay.v2 .sr-kv dd { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.sr-overlay.v2 .sr-kv dt { color: var(--ink2); }
+.sr-overlay.v2 .sr-kv .up { color: var(--good); } .sr-overlay.v2 .sr-kv .down { color: var(--weak); }
+.sr-overlay.v2 .sr-cap, .sr-overlay.v2 .sr-empty, .sr-overlay.v2 .sr-note { font-size: var(--t2); color: var(--ink2); }
+.sr-overlay.v2 .sr-pill, .sr-overlay.v2 .sr-tag { padding: 0; border: 0; border-radius: var(--r0); background: none; font: 600 var(--t2)/1.3 var(--font-ui); letter-spacing: 0; color: var(--ink2) !important; }
+.sr-overlay.v2 .sr-tag.c-expiring, .sr-overlay.v2 .sr-tag.c-short { color: var(--weak) !important; }
+.sr-overlay.v2 .sr-tag.c-cheap { color: var(--good) !important; }
+.sr-overlay.v2 .sr-alert { padding: 0 0 8px; background: none; border-radius: var(--r0); color: var(--weak); font-size: var(--t2); font-weight: 600; }
+.sr-overlay.v2 .sr-table { font-size: var(--t2); }
+.sr-overlay.v2 .sr-table th { font-size: var(--t1); color: var(--ink2); padding-inline: 0 8px; }
+.sr-overlay.v2 .sr-table td { padding: 9px 8px 9px 0; border-top: 1px solid var(--rule); }
+.sr-overlay.v2 .sr-table td em { color: var(--ink2); }
+.sr-overlay.v2 .sr-news li { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.sr-overlay.v2 .sr-news { gap: 0; }
+.sr-overlay.v2 .sr-news a { font-size: var(--t3); }
+.sr-overlay.v2 .sr-news span, .sr-overlay.v2 .sr-foot { font-size: var(--t1); color: var(--ink2); }
+@media (max-width: 700px) {
+  .sr-overlay.v2 .sr-bar { padding-inline: 16px; }
+  .sr-overlay.v2 .sr-page { padding: 20px 16px 56px; gap: 32px; }
+  .sr-overlay.v2 .sr-head { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; }
+  .sr-overlay.v2 .sr-photo { width: 84px; height: 104px; }
+  .sr-overlay.v2 .sr-id h1 { font-size: var(--t6); }
+  .sr-overlay.v2 .sr-id p { font-size: var(--t2); }
+  .sr-overlay.v2 .sr-ovr { grid-column: auto; flex-direction: column; }
+  .sr-overlay.v2 .sr-cols, .sr-overlay.v2 .sr-cols.three { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
 }
 
 /* 시안 비교용 단추 — main 에 합치기 전에 지운다 */

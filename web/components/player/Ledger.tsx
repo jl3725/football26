@@ -26,7 +26,7 @@ export function Why({ d }: { d: PlayerDetail }) {
   const gap = d.ovr - ps.reduce((a, p) => a + p.value, 0);
   if (Math.abs(gap) >= 0.6) rows.push({ k: "팀 성적 등 나머지", v: gap, ko: "팀 성적 반영과 반올림 — 항목별로 나누지 않은 몫" });
   const src = r && [["이번 시즌", r.blend], ["Sofascore", r.sofascore], ["FotMob", r.fotmob], ["365Scores", r.s365], ["지난 시즌", r.prev_blend]].filter((x): x is [string, number] => !!x[1]);
-  const h = d.ovr_history ?? [], h0 = h[0], moved = h0 ? d.ovr - h0.ovr : 0;
+  const h = d.ovr_history ?? [], h0 = h[0], moved = h0 ? d.ovr - h0.ovr : 0, prev = d.trend?.ovr_prev;
   const top = rows.slice(1).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2);
   return (
     <section className={s.led} aria-labelledby="ps-why" data-fold={open ? undefined : "1"}>
@@ -44,7 +44,8 @@ export function Why({ d }: { d: PlayerDetail }) {
         <tr className={s.sum}><th scope="row">{ovrBand(d.ovr).ko}</th><td>{d.ovr}</td></tr>
       </tbody></table>
       {src && src.length > 0 && <dl className={s.fine}>{src.map(([k, v], i) => <div key={k}><dt>{i ? k : "평점"}</dt><dd>{v.toFixed(2)}</dd></div>)}</dl>}
-      {h0 && <p className={s.note}>{md(h0.date)} 이후 OVR {moved ? <b className={moved > 0 ? s.good : s.weak}>{h0.ovr} → {d.ovr}</b> : "변동 없음"}</p>}
+      {(h0 || prev) && <p className={s.note}>{h0 && <>{md(h0.date)} 이후 OVR {moved ? <b className={moved > 0 ? s.good : s.weak}>{h0.ovr} → {d.ovr}</b> : "변동 없음"}</>}
+        {h0 && prev ? " · " : ""}{prev ? <>지난 시즌 {prev}{prev !== d.ovr && <> <b className={d.ovr > prev ? s.good : s.weak}>{d.ovr > prev ? "+" : "−"}{Math.abs(d.ovr - prev)}</b></>}</> : null}</p>}
     </section>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { foldName, getHeatmaps, getPlayerDetail, getPlayers, type HeatmapData, type PlayerCard, type PlayerDetail, type Players } from "@/lib/api";
 import { surname } from "@/lib/names";
-import ComparePanel from "../ComparePanel";
+import Compare from "./Compare";
 import ComparePicker, { type CmpRef } from "../ComparePicker";
 import JustPlayedStrip from "../JustPlayed";
 import ScoutReport from "../ScoutReport";
@@ -109,7 +109,7 @@ export default function PlayerScreen({ team, accent, player, onPlayer }: {
         {cmp ? (
           <>
             <ComparePicker exclude={name} onPick={setB} />
-            {b && bName ? <ComparePanel team={team} a={name} b={bName} bTeam={typeof b === "string" ? undefined : b.team} bLeague={typeof b === "string" ? undefined : b.league} accent={accent} onClear={() => setB(null)} />
+            {b && bName ? <Compare team={team} a={name} b={bName} bTeam={typeof b === "string" ? undefined : b.team} bLeague={typeof b === "string" ? undefined : b.league} />
               : <p className={s.note}>{name}과(와) 비교할 선수 — 명단에서 고르거나 다른 클럽 선수 검색</p>}
           </>
         ) : fail && !d ? <Failed onRetry={() => setAgain((n) => n + 1)} /> : !d ? (
@@ -126,7 +126,7 @@ export default function PlayerScreen({ team, accent, player, onPlayer }: {
           </>
         )}
       </div>
-      {report && <ScoutReport team={team} player={name} accent={accent} onClose={() => openReport(false)} />}
+      {report && <ScoutReport v2 team={team} player={name} accent={accent} onClose={() => openReport(false)} />}
     </div>
   );
 }

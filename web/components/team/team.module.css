@@ -1,0 +1,103 @@
+/* 팀 첫 화면 v2 — 바탕·표·막대는 선수 화면(player.module.css)과 같은 부품, 여기는 팀에만 있는 것 */
+.mast { min-height: 236px; }
+/* 문장은 흰 종이 위에 그려진 것이라 밝은 칸에 둔다 — 구단 색·검은 바탕 위에선 남색·검은 문장(토트넘 등)이 사라졌다 */
+.crest { position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 212px; display: grid; place-items: center; background: var(--ink); }
+.crest img { width: 128px; height: 128px; object-fit: contain; }
+
+/* 지금 중요한 세 가지 */
+.brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 28px; }
+.brief b { display: block; font-size: var(--t4); font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.brief span { display: block; margin-top: 4px; font-size: var(--t2); line-height: 1.5; color: var(--ink2); word-break: keep-all; }
+.brief button:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+.even { position: absolute; left: 50%; bottom: calc(var(--dn) + 30px); width: 9px; height: 9px; margin-left: -4px; border-radius: var(--r2); background: var(--ink2); }
+.tick { position: absolute; left: 8%; right: 8%; max-width: 30px; margin-inline: auto; height: 3px; background: var(--ink); box-shadow: 0 0 0 1px var(--g0); }
+.link { display: inline-block; min-height: 28px; margin-left: 12px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 다음 경기 */
+.next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 48px; margin-top: 20px; align-items: start; }
+.next .link { margin: 10px 0 0; font-size: var(--t2); }
+.when { font-size: var(--t2); color: var(--ink2); }
+.when b { color: var(--ink); font: 700 var(--t4)/1 var(--font-num); margin-right: 6px; }
+.opp { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.opp img { width: 60px; height: 60px; padding: 8px; object-fit: contain; background: var(--ink); }
+.opp h4 { font: 800 var(--t7)/.95 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.opp p { margin-top: 6px; font-size: var(--t2); color: var(--ink2); }
+.opp strong { margin-left: auto; font: 800 var(--t7)/1 var(--font-num); }
+.odds { margin-top: 20px; }
+.odds div { display: flex; gap: 2px; height: 6px; }
+.odds u { flex-basis: 0; background: var(--ink3); }
+.odds u:first-child { background: var(--ink); }
+.odds u:nth-child(2) { background: var(--rule); }
+.odds p { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--t2); color: var(--ink2); }
+.odds b { font: 700 var(--t5)/1 var(--font-num); color: var(--ink); }
+.outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+.outT { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--ink3); font-size: var(--t2); font-weight: 700; }
+.outT span { font-weight: 500; color: var(--ink2); white-space: nowrap; }
+.out li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; font-size: var(--t2); }
+.out button { font-weight: 600; white-space: nowrap; }
+.out button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.out em { margin-left: 6px; font-style: normal; font-weight: 500; font-size: var(--t1); color: var(--weak); }
+.out span { color: var(--ink2); text-align: right; word-break: keep-all; }
+.rest { margin-top: 24px; border-top: 1px solid var(--rule); }
+.rest button { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: 100%; min-height: 40px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--t2); }
+.rest button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rest span, .rest i { font-style: normal; color: var(--ink2); }
+.xiHead { display: flex; align-items: baseline; margin-bottom: 8px; }
+.xiHead div { width: auto; margin-left: auto; }
+.xiHead > b { white-space: nowrap; font: 700 var(--t5)/1 var(--font-num); }
+.pitch { position: relative; container-type: inline-size; }
+.pitch svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--rule); stroke-width: .5; }
+.pitch button { position: absolute; transform: translate(-50%, -50%); width: 22cqw; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.pitch b { font: 700 var(--t5)/1 var(--font-num); }
+.pitch span { max-width: 100%; margin-top: 3px; padding: 0 2px; background: var(--g0); font-size: var(--t2); font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pitch button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.pitch [data-out] { color: var(--weak); }
+
+/* 전력 대 성적 */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 12px; }
+.two .sub { margin-top: 12px; }
+.unit { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.unit > b { font: 800 var(--t8)/.86 var(--font-num); }
+.unit h4 { display: flex; justify-content: space-between; font-size: var(--t3); font-weight: 700; }
+.unit h4 span { font-weight: 600; font-size: var(--t2); color: var(--ink2); }
+.unit p { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: var(--t2); color: var(--ink2); }
+.unit button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.unit [data-out] { color: var(--weak); }
+.unit .rec { display: block; }
+
+.key { margin-top: 8px; }
+.key.key th i { margin-left: 8px; }
+.key th button { font-size: var(--t3); text-decoration: none; }
+.key th button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.mgr { display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; }
+.mgr img { width: 64px; height: 80px; object-fit: cover; object-position: 50% 15%; filter: grayscale(1); }
+.mgr b { font-size: var(--t4); }
+.mgr p { margin-top: 4px; font-size: var(--t2); line-height: 1.5; color: var(--ink2); word-break: keep-all; }
+.bio { margin-top: 12px; font-size: var(--t2); line-height: 1.6; color: var(--ink2); }
+td.text { font: 600 var(--t2)/1.4 var(--font-ui); white-space: normal; }
+td.text button { font: inherit; }
+td.text button + button::before { content: "· "; }
+td.text button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 1180px) {
+  .next { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px; }
+  .brief { gap: 28px; }
+}
+@media (max-width: 900px) {
+  .crest { left: auto; bottom: auto; right: 0; top: 0; width: 132px; height: 132px; }
+  .crest img { width: 92px; height: 92px; }
+  .brief { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+  .brief > * { width: 100%; min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .brief b { font-size: var(--t3); }
+  .next, .two { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .next .link { min-height: 44px; }
+  .opp h4 { font-size: var(--t6); }
+  .outs { gap: 20px; }
+  .out li { flex-direction: column; gap: 0; }
+  .out span { text-align: left; }
+  .out button { min-height: 28px; }
+  .rest button { min-height: 48px; grid-template-columns: 104px minmax(0, 1fr) auto; }
+  .pitch { max-width: 420px; margin-inline: auto; }
+}

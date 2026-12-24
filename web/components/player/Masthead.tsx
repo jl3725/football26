@@ -21,7 +21,7 @@ export default function Masthead({ card, d, color, children }: { card: PlayerCar
   const facts: [string, string, string?][] = [];
   if (value > 0) facts.push(["VALUE 시장가치", fmtEur(value)]);
   if (d?.contract_until) facts.push(["CONTRACT 계약", `~${ym(d.contract_until)}`, contractLeft(d.contract_until)]);
-  if (card.role) facts.push(["ROLE 역할", card.role]);
+  if (card.role) facts.push(["ROLE 역할", card.role, card.big_match ? "유럽대항전 검증" : undefined]);
   const small = <span className={s.first}>{first}</span>;
   return (
     <header className={s.mast} data-dark={luminance(color) < 0.045 ? "1" : undefined} data-plain={photo ? undefined : "1"}

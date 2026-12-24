@@ -29,6 +29,8 @@ const SquadTab = dynamic(() => import("@/components/SquadTab"), { loading: skel 
 const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
 const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
 const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
+const TeamScreen = dynamic(() => import("@/components/team/TeamScreen"), { loading: skel });
+const V2_TABS = new Set<string>(["overview", "player"]);      // 새 모양으로 옮긴 탭
 const PlayerScreen = dynamic(() => import("@/components/player/PlayerScreen"), { loading: skel });   // UI v2 시안
 const TransferTab = dynamic(() => import("@/components/TransferTab"), { loading: skel });
 const NewsTab = dynamic(() => import("@/components/NewsTab"), { loading: skel });
@@ -214,7 +216,7 @@ export default function Page() {
           : "이 구단의 데이터가 아직 없습니다."}</p>
       </div>
     );
-    if (tab === "overview") return ov ? <OverviewTab key={sel} ov={ov} accent={accent} /> : <SkelTab />;
+    if (tab === "overview") return !ov ? <SkelTab /> : ui === "2" ? <TeamScreen key={`${league}|${sel}`} ov={ov} accent={accent} /> : <OverviewTab key={sel} ov={ov} accent={accent} />;
     const props = { team: sel, accent };
     switch (tab) {
       case "signals": return <SignalsTab key={sel} {...props} />;
@@ -237,7 +239,7 @@ export default function Page() {
     <LiveProvider>
     <StandingsProvider>
     <MatchPreviewProvider>
-    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={!home && tab === "player" && ui === "2" ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
+    <div className={`app${navOpen ? " nav-open" : ""}${home ? " at-home" : ""}`} data-ui={!home && V2_TABS.has(tab) && ui === "2" ? "2" : undefined} style={{ ["--accent" as any]: accent }}>
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
@@ -308,7 +310,7 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {!home && tab === "player" && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
+            {!home && V2_TABS.has(tab) && <button className="ui-switch" onClick={() => pickUi(ui === "2" ? "1" : "2")}>{ui === "2" ? "이전 화면과 비교" : "새 화면으로"}</button>}
           </div>
         </div>
       </main>

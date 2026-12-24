@@ -1,7 +1,9 @@
 /* 선수 화면 v2 — 값은 app/ui2.css 의 토큰만(글자 --t1~9, 모서리 --r0~2, 색 --ink·--rule·--good·--weak) */
 .screen { display: grid; grid-template-columns: 176px minmax(0, 1fr); grid-template-areas: "mast mast" "list body"; column-gap: 40px; padding-top: 20px; font-variant-numeric: tabular-nums; }
-.screen :where(button:not(:global(.info-i))) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.screen ul { list-style: none; }
+/* .flow = 명단이 없는 화면(팀) — 같은 바탕·부품을 쓴다 */
+.flow { padding-top: 20px; font-variant-numeric: tabular-nums; }
+:is(.screen, .flow) :where(button:not(:global(.info-i))) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:is(.screen, .flow) ul { list-style: none; }
 .good { color: var(--good); }
 .weak { color: var(--weak); }
 
@@ -91,7 +93,7 @@
 .strip::-webkit-scrollbar { display: none; }
 .cols { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(15px, 1fr)); height: calc(var(--top) + var(--up) + var(--dn) + 34px); }
 .cols::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--dn) + 34px); height: 1px; background: var(--ink3); }
-.screen .m { position: relative; height: 100%; }
+:is(.screen, .flow) .m { position: relative; height: 100%; }
 .m::before { content: ""; position: absolute; inset: 0 0 18px; background: transparent; }
 .m[data-on]::before { background: var(--g1); }
 .stem { position: absolute; left: 50%; transform: translateX(-50%); max-width: 22px; background: var(--ink2); }
@@ -179,6 +181,32 @@
 .sim strong { font: 700 var(--t4)/1 var(--font-num); }
 .sim button:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
+/* ── 비교 — 가운데 이름표에서 양쪽으로 뻗는 막대 ── */
+.duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; align-items: end; }
+.duel div:last-child { text-align: right; }
+.duel h3 { font: 800 var(--t7)/.95 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.duel p { margin-top: 6px; font-size: var(--t2); color: var(--ink2); }
+.duel b { font: 800 var(--t8)/.86 var(--font-num); }
+.duel em { font: 600 var(--t3)/1 var(--font-display); font-style: normal; color: var(--ink3); padding-bottom: 6px; }
+.pairs { margin-top: 10px; }
+.pairs li { display: grid; grid-template-columns: 56px 40px minmax(0, 1fr) 148px minmax(0, 1fr) 40px 56px; gap: 10px; align-items: center; min-height: 34px; font-size: var(--t2); border-bottom: 1px solid var(--rule); }
+.pairs li > :nth-child(4) { text-align: center; color: var(--ink); }
+.pairs i { font-style: normal; color: var(--ink3); }
+.pairs li > i:first-child { text-align: left; }
+.pairs li > i:last-child { text-align: right; }
+.pairs strong { font: 600 var(--t4)/1 var(--font-num); color: var(--ink2); text-align: right; }
+.pairs li > :nth-child(6) { text-align: left; }
+.pairs .win { color: var(--ink); font-weight: 800; }
+.wing { position: relative; height: 5px; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; }
+.wing u { position: absolute; inset-block: 0; left: 0; background: var(--ink3); }
+.wing:nth-child(3) u { left: auto; right: 0; }
+.wing[data-win] u { background: var(--ink); }
+.plain li { grid-template-columns: minmax(0, 1fr) 148px minmax(0, 1fr); gap: 20px; }
+.plain li > :nth-child(1) { text-align: right; }
+.plain li > :nth-child(2) { text-align: center; color: var(--ink2); }
+.plain li > :nth-child(3) { text-align: left; }
+.sub { margin-top: 26px; font-size: var(--t3); font-weight: 700; }
+
 /* ── 뉴스 ── */
 .news { margin-top: 6px; }
 .news li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: var(--t3); }
@@ -202,6 +230,7 @@
 }
 @media (max-width: 900px) {
   .screen { display: block; padding-top: 0; }
+  .flow { padding-top: 0; }
   /* 명단 — 옆으로 미는 한 줄 */
   .roster { position: static; display: flex; gap: 18px; max-height: none; margin-inline: calc(var(--gut, 16px) * -1); padding: 0 var(--gut, 16px); overflow: auto hidden; scrollbar-width: none; }
   .roster::-webkit-scrollbar { display: none; }
@@ -232,6 +261,7 @@
   .led[data-fold] :is(.bill, .fine, .note) { display: none; }
   .log th, .log td { padding-block: 0; height: 46px; }
   .log thead th { height: 30px; }
+  .log tbody th { white-space: normal; line-height: 1.3; }
   .verdict { grid-template-columns: 1fr; gap: 18px; }
   .l1 { font-size: var(--t5); line-height: 1.4; }
   .form { margin-left: 0; width: 100%; }
@@ -244,8 +274,14 @@
   .trio { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .tabs { width: 100%; margin: 0; gap: 20px; }
   .tabs button, .opt button, .log button { min-height: 44px; }
+  .duel { gap: 12px; }
+  .duel h3 { font-size: var(--t5); }
+  .duel b { font-size: var(--t8); }
+  .pairs li { grid-template-columns: 26px minmax(0, 1fr) 104px minmax(0, 1fr) 26px; gap: 8px; min-height: 40px; }
+  .pairs li > i { display: none; }
+  .plain li { grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); }
   .news li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
   .news p { grid-column: 1 / -1; grid-row: 1; }
 }
-@media (min-width: 621px) and (max-width: 900px) { .screen { --gut: 18px; } }
+@media (min-width: 621px) and (max-width: 900px) { .screen, .flow { --gut: 18px; } }
 @media (prefers-reduced-motion: reduce) { .mast, .body { animation: none; } }
