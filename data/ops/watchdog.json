@@ -1,14 +1,12 @@
 {
- "checked": "2026-12-24T15:11:07+00:00",
+ "checked": "2026-12-25T15:17:13+00:00",
  "results": {
   "ovr": [],
   "season": [],
   "hub": [],
   "frontend": [],
   "backend": [],
-  "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-24T11:52) https://github.com/jl3725/football26/actions/runs/51579204106"
-  ],
+  "workflows": [],
   "news": [],
   "tm_agent": [],
   "coverage": [],
@@ -18,7 +16,9 @@
   ],
   "names": [],
   "xg": [],
-  "agents": [],
+  "agents": [
+   "ANALYST · 팬 투표 — 마지막 성공 40시간 전(허용 24시간, local-fanvote)"
+  ],
   "expectations": [],
   "screen": [],
   "squads": [],
@@ -28,31 +28,41 @@
    "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 14경기분 · 일정 17경기(가운데 값 3경기 늦음)",
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 16경기(가운데 값 9경기 늦음)"
   ],
-  "digest": [],
+  "digest": [
+   "AI 주간 서술 낡음 1개 리그: DanishSuperliga(2026-12-21) — src/ai_notes.py run_digest 검증·예산 확인"
+  ],
   "managers": [
    "감독이 떠났는데 후임을 못 찾은 팀 4: Lommel Lee Johnson, Westerlo Issame Charaï, Zulte Waregem Michael Beale, Çorum FK Burak Yılmaz"
   ],
   "scout_answers": []
  },
- "ai_cause": "**ratings**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**progress**\n- `daily_data` 워크플로우의 여러 단계(lite_league, fotmob_ratings 등)가 코드 75로 실패하여 데이터 수집이 중단된 상태입니다. (lite_league 외 다수 단계)\n- 코드 75 오류가 발생한 각 단계의 실행 로그를 확인하여 외부 API 연결 문제나 타임아웃 여부를 먼저 점검해야 합니다. (lite_league, fotmob_ratings 등 추정)\n**managers**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**workflows**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)",
+ "ai_cause": "- 외부 데이터 소스(fotmob, lite_players 등) 연동 시 코드 75번 오류가 반복 발생하므로, API 연결 상태나 데이터 응답 형식을 먼저 확인해야 합니다. (daily_data 및 match_refresh의 각 단계들, 추정)\n- 특정 데이터 수집 단계에서 지속적인 실패가 발생하여 팬 투표 데이터 갱신이 지연되고 있으므로, 수집 스크립트의 실행 권한이나 네트워크 타임아웃 여부를 점검해야 합니다. (lite_players 및 fotmob_ratings 등, 추정)\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인) (AI 주간 서술 낡음)",
  "seen": {
-  "workflows|daily_data.yml 최근 실행 failure (#)": {
-   "first": "2026-12-24",
-   "last": "2026-12-24"
-  },
   "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
    "first": "2026-12-24",
-   "last": "2026-12-24"
+   "last": "2026-12-25"
+  },
+  "agents|analyst · 팬 투표 — 마지막 성공 #시간 전(허용 #시간, local-fanvote)": {
+   "first": "2026-12-25",
+   "last": "2026-12-25"
   },
   "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-24",
-   "last": "2026-12-24"
+   "last": "2026-12-25"
   },
   "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-24",
-   "last": "2026-12-24"
+   "last": "2026-12-25"
+  },
+  "digest|ai 주간 서술 낡음 #개 리그: danishsuperliga(#) — src/ai_notes.py run_digest 검증·예산 확인": {
+   "first": "2026-12-25",
+   "last": "2026-12-25"
   },
   "managers|감독이 떠났는데 후임을 못 찾은 팀 # lommel lee johnson, westerlo issame charaï, zulte waregem michael beale, çorum fk burak yılmaz": {
+   "first": "2026-12-24",
+   "last": "2026-12-25"
+  },
+  "workflows|daily_data.yml 최근 실행 failure (#)": {
    "first": "2026-12-24",
    "last": "2026-12-24"
   }
