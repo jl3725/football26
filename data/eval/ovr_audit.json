@@ -1,7 +1,7 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "model": "v3.18",
- "checked": 53822,
+ "checked": 53827,
  "mismatches": [],
  "leagues": {
   "EPL": {
@@ -86,25 +86,25 @@
   },
   "MLS": {
    "teams": 30,
-   "checked": 7222,
+   "checked": 7226,
    "mismatches": 0,
    "changed": 1,
    "model_changed": 0,
    "changes_top": [
     {
      "team": "Orlando City",
-     "player": "Tiago Souza",
-     "from": 59,
-     "to": 63,
-     "d": 4,
-     "since": "2026-12-24",
+     "player": "Tiago Carvalho",
+     "from": 63,
+     "to": 59,
+     "d": -4,
+     "since": "2026-12-25",
      "model_change": false
     }
    ]
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3938,
+   "checked": 3939,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
