@@ -1,6 +1,3 @@
-{"t": "2026-12-11T02:59:04+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 609.0, "run": "48701005677"}
-{"t": "2026-12-11T02:59:05+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "48701005677"}
-{"t": "2026-12-11T02:59:11+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "48701005677"}
 {"t": "2026-12-11T04:46:03+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 421.0, "run": "48714762992"}
 {"t": "2026-12-11T04:46:04+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "48714762992"}
 {"t": "2026-12-11T04:46:07+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 3.0, "run": "48714762992"}
@@ -615,3 +612,7 @@
 {"t": "2026-12-25T02:41:32+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "51709916632"}
 {"t": "2026-12-25T02:41:43+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "51709916632"}
 {"t": "2026-12-25T02:42:53+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 70.0, "run": "51709916632"}
+{"t": "2026-12-25T04:29:14+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 411.0, "run": "51723783468"}
+{"t": "2026-12-25T04:29:26+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "51723783468"}
+{"t": "2026-12-25T04:29:28+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "51723783468"}
+{"t": "2026-12-25T04:29:33+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "51723783468"}
