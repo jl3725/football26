@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-25T15:17:13+00:00",
+ "checked": "2026-12-26T14:30:20+00:00",
  "results": {
   "ovr": [],
   "season": [],
@@ -17,7 +17,9 @@
   "names": [],
   "xg": [],
   "agents": [
-   "ANALYST · 팬 투표 — 마지막 성공 40시간 전(허용 24시간, local-fanvote)"
+   "STATS · Sofascore 평점 — 마지막 성공 61시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "STATS · Sofascore 경기별 평점·팀 xG(14개 리그 + 컵·유럽) — 마지막 성공 60시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "ANALYST · 팬 투표 — 마지막 성공 64시간 전(허용 24시간, local-fanvote)"
   ],
   "expectations": [],
   "screen": [],
@@ -29,30 +31,46 @@
    "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 16경기(가운데 값 9경기 늦음)"
   ],
   "digest": [
-   "AI 주간 서술 낡음 1개 리그: DanishSuperliga(2026-12-21) — src/ai_notes.py run_digest 검증·예산 확인"
+   "AI 주간 서술 낡음 2개 리그: Championship(2026-12-22), DanishSuperliga(2026-12-21) — src/ai_notes.py run_digest 검증·예산 확인"
   ],
   "managers": [
-   "감독이 떠났는데 후임을 못 찾은 팀 4: Lommel Lee Johnson, Westerlo Issame Charaï, Zulte Waregem Michael Beale, Çorum FK Burak Yılmaz"
+   "감독이 떠났는데 후임을 못 찾은 팀 5: Lommel Lee Johnson, Westerlo Issame Charaï, Zulte Waregem Michael Beale, Çorum FK Burak Yılmaz, Basel Slaviša Jokanović"
   ],
   "scout_answers": []
  },
- "ai_cause": "- 외부 데이터 소스(fotmob, lite_players 등) 연동 시 코드 75번 오류가 반복 발생하므로, API 연결 상태나 데이터 응답 형식을 먼저 확인해야 합니다. (daily_data 및 match_refresh의 각 단계들, 추정)\n- 특정 데이터 수집 단계에서 지속적인 실패가 발생하여 팬 투표 데이터 갱신이 지연되고 있으므로, 수집 스크립트의 실행 권한이나 네트워크 타임아웃 여부를 점검해야 합니다. (lite_players 및 fotmob_ratings 등, 추정)\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인) (AI 주간 서술 낡음)",
+ "ai_cause": "**managers**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**digest**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)\n**agents**\n- `daily_data` 및 `match_refresh` 러너에서 코드 75번 오류가 반복 발생하여 데이터 수집 단계가 중단됨(lite_players, lite_league, fotmob_ratings 등 다수 단계)\n- 외부 API 응답 오류 혹은 네트워크 타임아웃으로 인한 데이터 접근 실패 가능성이 높으므로, 해당 단계들의 실행 로그를 확인하여 75번 코드의 상세 원인을 먼저 파악해야 함(추정)",
  "seen": {
   "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
    "first": "2026-12-24",
-   "last": "2026-12-25"
+   "last": "2026-12-26"
+  },
+  "agents|stats · sofascore 평점 — 마지막 성공 #시간 전(허용 #시간, local-sofascore-daily, local-season-weekly)": {
+   "first": "2026-12-26",
+   "last": "2026-12-26"
+  },
+  "agents|stats · sofascore 경기별 평점·팀 xg(#개 리그 + 컵·유럽) — 마지막 성공 #시간 전(허용 #시간, local-sofascore-daily, local-season-weekly)": {
+   "first": "2026-12-26",
+   "last": "2026-12-26"
   },
   "agents|analyst · 팬 투표 — 마지막 성공 #시간 전(허용 #시간, local-fanvote)": {
    "first": "2026-12-25",
-   "last": "2026-12-25"
+   "last": "2026-12-26"
   },
   "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-24",
-   "last": "2026-12-25"
+   "last": "2026-12-26"
   },
   "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-24",
-   "last": "2026-12-25"
+   "last": "2026-12-26"
+  },
+  "digest|ai 주간 서술 낡음 #개 리그: championship(#), danishsuperliga(#) — src/ai_notes.py run_digest 검증·예산 확인": {
+   "first": "2026-12-26",
+   "last": "2026-12-26"
+  },
+  "managers|감독이 떠났는데 후임을 못 찾은 팀 # lommel lee johnson, westerlo issame charaï, zulte waregem michael beale, çorum fk burak yılmaz, basel slaviša jokanović": {
+   "first": "2026-12-26",
+   "last": "2026-12-26"
   },
   "digest|ai 주간 서술 낡음 #개 리그: danishsuperliga(#) — src/ai_notes.py run_digest 검증·예산 확인": {
    "first": "2026-12-25",
