@@ -1,0 +1,493 @@
+{
+ "date": "2026-12-22",
+ "base": "https://football26-smoky.vercel.app",
+ "n": 36,
+ "pass": 34,
+ "score": 0.944,
+ "min": 0.8,
+ "fail_by_check": {
+  "grounded": 1,
+  "tool": 1
+ },
+ "skipped": 0,
+ "results": [
+  {
+   "q": "아스날 주장은 누구야?",
+   "ok": true,
+   "fails": [],
+   "sec": 26.3,
+   "tools": [
+    "team_leadership"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "아스날의 주장은 마르틴 외데고르입니다. 부주장은 부카요 사카가 맡고 있습니다."
+  },
+  {
+   "q": "아스날 이적설 정리해줘",
+   "ok": true,
+   "fails": [],
+   "sec": 6.5,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "현재 아스날과 연결된 주요 이적설을 정리해 드립니다. 보도량과 신뢰도를 종합한 이적설 강도(Heat) 순입니다.\n\n### **주요 이적설 요약**\n\n| 선수명 | 포지션 | 단계(Stage) | 비고 |\n| :--- | :--- | :--- | :--- |\n| **Antonio Nusa** | LW | **Agreed** | 다수 매체 보도, 가장 높은 관심도 |\n| **Eli Junior Kroupi** | CF | **Ag"
+  },
+  {
+   "q": "아스날 이적설 중 여러 매체가 보도한 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 2.9,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "현재 아스날과 관련하여 여러 매체에서 집중적으로 보도하고 있는 주요 이적설 대상 선수들입니다.\n\n| 선수명 | 보도 매체 수 | 총 기사 수 | 현재 단계 |\n| :--- | :---: | :---: | :--- |\n| **Antonio Nusa** | 37 | 98 | 합의(Agreed) |\n| **Nico Paz** | 9 | 14 | 협상 중(Talks) |\n| **Vinicius Júnior** | 8 | 15 | 합의"
+  },
+  {
+   "q": "아스날과 이적설이 있는 선수 중 기자들이 많이 보도한 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 3.8,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "아스날과 관련하여 언론 보도가 가장 많은 선수들입니다. 보도량(기사 수)과 이를 다룬 매체 수를 기준으로 정리했습니다.\n\n| 선수명 | 보도 횟수 | 주요 매체 수 | 진행 단계 |\n| :--- | :---: | :---: | :--- |\n| **Antonio Nusa** | 98 | 37 | 합의(Agreed) |\n| **Vinicius Júnior** | 15 | 8 | 합의(Agreed) |\n| **Nico Paz** |"
+  },
+  {
+   "q": "Arsenal transfer rumors",
+   "ok": true,
+   "fails": [],
+   "sec": 3.4,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "현재 아스날과 연결된 주요 이적설 브리핑입니다. (열기 순)\n\n*   **Antonio Nusa (LW):** 이적설이 가장 뜨겁습니다(heat 100). 'agreed(합의)' 단계로 보도되고 있으며, BBC, The Guardian 등 다수 매체에서 다루고 있습니다.\n*   **Ethan Nwaneri (AM):** 현재 구단과 'talks(협상)' 단계에 있습니다.\n*   **Vinicius Júnior (LW):** 역"
+  },
+  {
+   "q": "레알 마드리드 이적설",
+   "ok": true,
+   "fails": [],
+   "sec": 3.6,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "현재 레알 마드리드와 관련하여 보도되고 있는 주요 이적설입니다. (열기 순)\n\n*   **Nico Paz (AM):** 이적 합의 단계(agreed)로, 가장 높은 관심을 받고 있습니다.\n*   **Michael Olise (RW):** 현재 협상 중(talks)이며, 이적 확률은 36%로 평가됩니다.\n*   **Bruno Fernandes (AM):** 구단 차원의 관심(interest) 단계입니다.\n*   **Alexis "
+  },
+  {
+   "q": "이적설 열기가 가장 높은 선수들은?",
+   "ok": true,
+   "fails": [],
+   "sec": 3.4,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "현재 이적설 열기(heat)가 가장 높은 선수들입니다. 이적 단계(stage)와 관련 기사 수를 종합한 결과입니다.\n\n| 선수명 | 행선지 | 열기 | 단계 |\n| :--- | :--- | :--- | :--- |\n| **Lamine Camara** | Liverpool | 100 | 합의(agreed) |\n| **Erling Haaland** | Barcelona | 100 | 합의(agreed) |\n| **Antonio N"
+  },
+  {
+   "q": "라이스와 같은 기사에 자주 나오는 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 4.8,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "Declan Rice와 최근 기사에서 함께 언급된 빈도가 높은 선수들은 다음과 같습니다.\n\n* **Jurriën Timber**: 4건\n* **Harry Kane**: 4건\n* **David Raya**: 3건\n* **Thibaut Courtois, Viktor Gyökeres, Bukayo Saka, Jude Bellingham, Bruno Guimarães, Kylian Mbappé**: 각 2건\n* **Noni Madue"
+  },
+  {
+   "q": "브루노 페르난데스와 같이 기사에 나온 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 3.6,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "브루노 페르난데스와 함께 기사에 언급된 선수들입니다.\n\n* **Nico Paz**: 10건\n* **Marcus Rashford**: 5건\n* **Phil Foden**: 4건\n* **Lisandro Martínez**: 4건\n* **Morgan Gibbs-White**: 3건\n* **Endrick**: 3건\n* **Luke Shaw**: 3건\n* **Julián Álvarez**: 2건\n* **Fermin López**: 2건"
+  },
+  {
+   "q": "사카의 잉글랜드 대표팀 동료 중 우리 리그 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 7.9,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    20
+   ],
+   "answer": "사카의 잉글랜드 대표팀 동료 중 현재 EPL에서 활약 중인 주요 선수들은 다음과 같습니다.\n\n*   **Arsenal 동료:** Ben White(RB), Declan Rice(CM)\n*   **기타 EPL 선수:** Eberechi Eze(AM), Ezri Konsa(CB), Noni Madueke(RW), Tammy Abraham(CF), Ross Barkley(CM), Tyrone Mings(CB) 등\n\n이 외에도 Myl"
+  },
+  {
+   "q": "우리 리그에서 뛰는 한국 국가대표 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 2.7,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    25
+   ],
+   "answer": "현재 유럽 리그에서 활약 중인 한국 국가대표 선수들은 다음과 같습니다.\n\n**분데스리가 (Bundesliga)**\n*   **김민재** (Centre-Back)\n*   **이재성** (Attacking Midfield)\n*   **설영우** (Right-Back)\n*   **황희찬** (Centre-Forward)\n*   **정우영** (Attacking Midfield)\n*   **Jens Castrop** (Central "
+  },
+  {
+   "q": "챔피언스리그를 뛴 23세 이하 풀백",
+   "ok": true,
+   "fails": [],
+   "sec": 3.8,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "이번 시즌 UEFA 챔피언스리그에 출전한 23세 이하 풀백 명단입니다. 평점(ss_rating) 기준으로 상위 선수들을 정리했습니다.\n\n| 선수명 | 나이 | 포지션 | 소속 리그 | 평점 |\n| :--- | :---: | :--- | :--- | :---: |\n| **Kyriani Sabbe** | 21 | Right-Back | BelgianProLeague | 7.36 |\n| **Souza** | 20 | Left-Bac"
+  },
+  {
+   "q": "리그1에서 EPL로 이적한 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 4.4,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    13
+   ],
+   "answer": "최근 Ligue 1에서 EPL로 이적한 주요 선수들입니다.\n\n| 선수명 | 원 소속팀 | 행선지 | 이적료 |\n| :--- | :--- | :--- | :--- |\n| **Bradley Barcola** | PSG | Liverpool | €125.00M |\n| **Ayyoub Bouaddi** | Lille | Manchester City | €95.00M |\n| **Jérémy Jacquet** | Rennes | Live"
+  },
+  {
+   "q": "적중률이 높은 이적설 매체는?",
+   "ok": true,
+   "fails": [],
+   "sec": 3.7,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    8
+   ],
+   "answer": "이적 루머 보도 표본(`few = false`)이 충분한 매체 중 **적중률(rate)이 높은 주요 매체**는 다음과 같습니다.\n\n1. **Marca** — 적중률 88.2% (총 34건 보도)\n2. **Sport** — 적중률 87.5% (총 8건 보도)\n3. **ESPN** — 적중률 87.1% (총 62건 보도)\n4. **BBC Sport** — 적중률 79.8% (총 104건 보도)\n5. **The Guardian** "
+  },
+  {
+   "q": "계약 만료가 다가오는 젊은 센터백",
+   "ok": true,
+   "fails": [],
+   "sec": 3.1,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "2027년 여름까지 계약되어 있어 영입 가능성이 열려 있는 26세 이하 센터백 리스트입니다. 시장 가치가 높은 주요 선수들을 중심으로 정리했습니다.\n\n| 선수명 | 나이 | 소속 리그 | 시장가(EUR) | 계약 만료 |\n| :--- | :---: | :--- | :--- | :--- |\n| **Calvin Bassey** | 26 | EPL | 40,000,000 | 2027-06-30 |\n| **Honest Ahanor**"
+  },
+  {
+   "q": "비티냐 팀동료 중 이적설 있는 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 3.6,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    13
+   ],
+   "answer": "PSG의 비티냐와 함께 뛰는 선수들 중 현재 이적설이 있는 명단입니다. 이적설의 강도(heat) 순으로 정리했습니다.\n\n| 선수명 | 행선지 | 이적설 강도(heat) | 단계 |\n| :--- | :--- | :--- | :--- |\n| **우스만 뎀벨레** | Dortmund | 78 | 합의(agreed) |\n| **누누 멘데스** | Lyon | 49 | 합의(agreed) |\n| **흐비차 크바라츠헬리아** | Arse"
+  },
+  {
+   "q": "맨시티 전술 지표 보여줘",
+   "ok": false,
+   "fails": [
+    "grounded ['27']"
+   ],
+   "sec": 4.3,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    1
+   ],
+   "answer": "Manchester City의 최근 전술 지표(2026/27 시즌, Enzo Maresca 감독 체제)입니다.\n\n*   **공격(Attack):** 85\n*   **창의성(Creativity):** 84\n*   **점유/통제(Control):** 83\n*   **압박(Pressing):** 41\n*   **공중볼(Aerial):** 32\n*   **방해/수비적 저지(Disruption):** 29\n\n데이터상 높은 공격력과 창의"
+  },
+  {
+   "q": "유럽대항전에 가장 많이 나간 미드필더",
+   "ok": true,
+   "fails": [],
+   "sec": 3.7,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    10
+   ],
+   "answer": "유럽대항전(챔피언스리그 기준) 출전 기록을 분석한 결과, 현재 데이터상 가장 많은 경기에 나선 미드필더들은 다음과 같습니다.\n\n*   **이강인 (PSG):** 2회\n*   **황인범 (Feyenoord):** 2회\n\n그 외 에베레치 에제, 마르틴 수비멘디, 미켈 메리노, 마르틴 외데고르 등이 각각 1회 출전 기록을 보유하고 있습니다. \n\n*참고: 본 데이터는 현재 활약 중인 선수들의 최근 시즌 기록을 중심으로 집계되었습니다."
+  },
+  {
+   "q": "아스날 선수 중 대표팀에 뽑힌 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 2.6,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    17
+   ],
+   "answer": "현재 아스날 선수 중 가장 최근 A매치 기간에 각국 대표팀으로 소집된 선수 명단입니다.\n\n| 선수명 | 국가 |\n| :--- | :--- |\n| **브라질** | Bruno Guimarães, Gabriel Magalhães |\n| **에콰도르** | Piero Hincapié |\n| **잉글랜드** | Ben White, Declan Rice, Eberechi Eze, Ezri Konsa, Myles Lewis-Skelly "
+  },
+  {
+   "q": "바르셀로나에서 영향력 높은 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 12.2,
+   "tools": [
+    "team_leadership"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "바르셀로나의 주장단 및 팀 내 영향력 상위 선수들입니다.\n\n**주장단**\n1. **Raphinha** (주장)\n2. **Pedri** (부주장)\n3. **Eric García** (3번째 주장)\n4. **Frenkie de Jong** (4번째 주장)\n5. **Lamine Yamal** (5번째 주장)\n\n**팀 내 영향력 상위 선수 (0~100 지표)**\n* **Raphinha**: 86\n* **Pedri**: 82\n* **L"
+  },
+  {
+   "q": "사카 최근 뉴스",
+   "ok": true,
+   "fails": [],
+   "sec": 2.4,
+   "tools": [
+    "player_news"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "부카요 사카의 최근 뉴스 요약입니다.\n\n최근 보도들에 따르면 사카는 현재 부상으로 인해 전력에서 이탈해 있는 상태입니다. 12월 18일~21일 자 *Evening Standard*와 *Daily Cannon* 등의 보도에 따르면, 미켈 아르테타 감독이 사카의 부상 상태와 복귀 일정에 대해 언급했으며, 팀은 그의 공백을 메우기 위해 고심하고 있습니다.\n\n구체적인 복귀 시점이나 부상 정도에 대한 상세 내용은 팀의 공식 발표를 참고"
+  },
+  {
+   "q": "홀란 요즘 폼 어때?",
+   "ok": true,
+   "fails": [],
+   "sec": 3.1,
+   "tools": [
+    "player_form"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "엘링 홀란의 최근 폼은 **절정**입니다.\n\n최근 5경기에서 5골을 기록하며 폼 지수 97(리그 내 스트라이커 중 최상위권)을 유지하고 있습니다. 특히 가장 최근 경기인 헐 시티전에서는 9.36의 높은 평점을 받으며 멀티골을 터뜨리는 등 매우 위협적인 모습을 보여주고 있습니다. 시즌 전체 평점(7.63)보다 최근 5경기 평균 평점(7.96)이 높아 상승세를 타고 있다고 평가됩니다."
+  },
+  {
+   "q": "아스날 다음 경기 어때?",
+   "ok": true,
+   "fails": [],
+   "sec": 10.1,
+   "tools": [
+    "team_now"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "아스날의 다음 경기는 **2026년 12월 28일(현지시간)**, 크리스탈 팰리스와의 원정 경기입니다.\n\n**경기 전망:**\n*   **승부 예측:** 아스날의 승리 확률이 압도적으로 높습니다.\n    *   **모델 예측:** 아스날 승리 82.2% (예상 스코어 0-3)\n    *   **팬 투표:** 아스날 승리 87.5%\n*   **팀 상태:** 현재 부상으로 인한 전력 손실은 없는 상태입니다.\n\n이후 12월 31일에는"
+  },
+  {
+   "q": "이번 주 EPL 어땠어?",
+   "ok": true,
+   "fails": [],
+   "sec": 6.8,
+   "tools": [
+    "league_week"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "이번 주 EPL 스카우팅 브리핑입니다.\n\n**1. 부상 소식**\n주요 선수들의 부상이 잇따랐습니다. 리버풀의 **버질 반 다이크**(무릎 염증)와 **코디 각포**(근육 부상), 아스날의 **부카요 사카**(햄스트링)가 전력에서 이탈했습니다. 맨체스터 Utd 역시 리산드로 마르티네즈와 레니 요로가 부상을 입는 등 총 14명의 새로운 부상자가 발생했습니다.\n\n**2. 폼 변화**\n*   **상승세:** 뉴캐슬의 **루이스 마일리"
+  },
+  {
+   "q": "리버풀 요즘 흐름",
+   "ok": true,
+   "fails": [],
+   "sec": 9.8,
+   "tools": [
+    "team_form"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "리버풀의 최근 흐름을 브리핑합니다.\n\n현재 리버풀은 EPL 16경기 승점 29점으로 **리그 4위**를 기록 중입니다. 최근 5경기 성적은 2승 1무 2패(득점 7, 실점 8)입니다.\n\n**[최근 흐름 요약]**\n*   **최근 5경기:** 첼시와 포르투에 연패했으나, 직전 토트넘전 승리로 분위기를 전환했습니다.\n*   **팀 Elo:** 1817점.\n*   **주목할 선수:**\n    *   **상승세(Hot):** 코디 학"
+  },
+  {
+   "q": "아스날 왼쪽 윙 영입 추천",
+   "ok": true,
+   "fails": [],
+   "sec": 12.7,
+   "tools": [
+    "recommend_players"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "아스날의 왼쪽 윙 보강을 위해 추천하는 후보군입니다. 현재 팀의 전술적 요구와 유럽 무대 검증 여부를 고려했습니다.\n\n*   **Cody Gakpo (Liverpool, EPL):** 스타일 적합도 73으로 가장 높습니다. EPL 경험이 풍부하며, 아스날의 공격 전술에 즉시 녹아들 수 있는 검증된 자원입니다.\n*   **Patrick Dorgu (Manchester Utd, EPL):** 22세의 젊은 자원으로, 스타일 적합도"
+  },
+  {
+   "q": "도쿠와 비슷한 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 3.2,
+   "tools": [
+    "find_similar"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "Jeremy Doku와 유사한 플레이 스타일을 가진 선수들을 분석한 결과입니다. 드리블 돌파와 측면에서의 영향력을 기준으로 다음과 같은 선수들이 추천됩니다.\n\n*   **Borja Sainz (Porto, LW):** 유사도 85로 가장 근접한 스타일을 보여줍니다.\n*   **Antonio Nusa (RB Leipzig, LW):** 유사도 77로, 어린 나이에 폭발적인 돌파력을 갖춘 유망주입니다.\n*   **Andreas S"
+  },
+  {
+   "q": "아스날 영입 후보 중 이적설도 있는 선수는?",
+   "ok": true,
+   "fails": [],
+   "sec": 4.1,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "현재 아스날과 강하게 연결되고 있는 주요 영입 후보들입니다. 이적설의 강도(heat)와 진행 단계(stage)를 기준으로 정리했습니다.\n\n| 선수명 | 포지션 | 소속 리그 | 진행 단계 | 이적설 강도 |\n| :--- | :--- | :--- | :--- | :--- |\n| **Antonio Nusa** | Left Winger | Bundesliga | **Agreed** | 100 |\n| **Ethan Nwaneri** "
+  },
+  {
+   "q": "맨유 감독은 누구고 어떤 포메이션을 써?",
+   "ok": true,
+   "fails": [],
+   "sec": 4.8,
+   "tools": [
+    "graph_query",
+    "graph_query"
+   ],
+   "counts": [
+    1,
+    1
+   ],
+   "answer": "현재 Manchester Utd의 감독은 마우리시오 포체티노(Mauricio Pochettino)입니다. \n\n포메이션 및 전술적 세부 사항에 대해서는 현재 데이터베이스상 추가 정보가 확인되지 않습니다. 추가적인 전술 지표나 최근 경기 데이터가 필요하시면 말씀해 주세요."
+  },
+  {
+   "q": "첼시 선수 중 이적설이 있는 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 4.4,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "현재 첼시 소속 선수 중 이적설이 있는 주요 선수들입니다. (이적설 강도 heat 순)\n\n*   **발렌틴 바르코 (Valentín Barco):** 가장 활발한 이적설이 있습니다. 특히 **Rennes**와는 협상(talks) 단계로 heat 86을 기록 중이며, 그 외 Napoli, Strasbourg, Lazio, Bournemouth, Sevilla 등 여러 구단의 관심을 받고 있습니다.\n*   **말로 구스토 (Mal"
+  },
+  {
+   "q": "사카 부상 관련 최근 보도 요약해줘",
+   "ok": false,
+   "fails": [
+    "tool:search_news (불린 도구 ['player_news'])"
+   ],
+   "sec": 2.7,
+   "tools": [
+    "player_news"
+   ],
+   "counts": [
+    null
+   ],
+   "answer": "부카요 사카의 부상 관련 최근 보도 요약입니다.\n\n*   **상태 및 복귀 일정:** 12월 18일~21일 보도에 따르면, 미켈 아르테타 감독이 사카의 부상 상태와 복귀 일정을 언급했습니다. *Evening Standard*는 12월 21일 업데이트를 통해 사카의 최신 소식과 복귀 일정을 다루었으며, 구체적인 복귀 시점에 대한 논의가 이어지고 있습니다.\n*   **경기 결장:** 12월 19일 *SI* 보도에 따르면, 맨체스터"
+  },
+  {
+   "q": "아스날 미드필더 영입 관련 기사 찾아줘",
+   "ok": true,
+   "fails": [],
+   "sec": 3.1,
+   "tools": [
+    "search_news"
+   ],
+   "counts": [
+    8
+   ],
+   "answer": "아스널의 미드필더 영입 관련 최근 보도 요약입니다.\n\n*   **마르틴 수비멘디 관련:** 수비멘디의 이적 가능성이 지속적으로 언급되고 있으며, 이와 관련해 아스널이 그의 대체자를 찾고 있다는 보도가 있습니다(TEAMtalk, 11/18). 또한 수비멘디의 이적이 아스널의 다른 영입 자금 확보에 도움이 될 것이라는 분석도 있습니다(Football365, 11/11).\n*   **기타 타깃:** 아르테타 감독이 맨유와 연결된 특"
+  },
+  {
+   "q": "사카 최근 5경기 평점",
+   "ok": true,
+   "fails": [],
+   "sec": 4.0,
+   "tools": [
+    "player_form",
+    "graph_query"
+   ],
+   "counts": [
+    null,
+    5
+   ],
+   "answer": "부카요 사카의 최근 5경기 평점(FotMob 기준)은 다음과 같습니다.\n\n*   **2026-10-21 (vs Bayern Munich, UCL):** 6.55점 (10분 출전)\n*   **2026-10-18 (vs Nottingham Forest, EPL):** 6.94점 (90분 출전)\n*   **2026-10-13 (vs Lille, UCL):** 7.94점 (25분 출전)\n*   **2026-10-10 (vs Leeds"
+  },
+  {
+   "q": "라이스와 외데고르가 같이 60분 넘게 뛴 경기는 몇 경기야?",
+   "ok": true,
+   "fails": [],
+   "sec": 2.7,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    1
+   ],
+   "answer": "데클란 라이스와 마르틴 외데고르가 이번 시즌 두 선수 모두 60분 이상 출전한 경기는 총 14경기입니다."
+  },
+  {
+   "q": "지난 시즌 부상으로 가장 많이 결장한 선수",
+   "ok": true,
+   "fails": [],
+   "sec": 5.4,
+   "tools": [
+    "graph_query",
+    "graph_query"
+   ],
+   "counts": [
+    0,
+    15
+   ],
+   "answer": "데이터베이스에 기록된 전체 부상 결장 이력을 기준으로, 가장 많은 경기를 결장한 선수 상위 명단은 다음과 같습니다.\n\n| 선수명 | 리그 | 총 결장 경기 수 | 부상 횟수 |\n| :--- | :--- | :---: | :---: |\n| **Alassane Pléa** | Eredivisie | 67 | 2 |\n| **Jamal Musiala** | Bundesliga | 56 | 7 |\n| **Chadi Riad** | EP"
+  },
+  {
+   "q": "아스날로 예전에 이적설이 났던 선수들은?",
+   "ok": true,
+   "fails": [],
+   "sec": 4.2,
+   "tools": [
+    "graph_query"
+   ],
+   "counts": [
+    15
+   ],
+   "answer": "아스날과 최근 이적설이 있었으나 현재는 진전이 없거나 식은 선수들입니다.\n\n| 선수명 | 포지션 | 최고 관심도(Heat) | 최종 단계 |\n| :--- | :--- | :--- | :--- |\n| **Erling Haaland** | Centre-Forward | 95 | Done |\n| **Julián Álvarez** | Centre-Forward | 93 | Done |\n| **Alex Scott** | Central "
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-26",
+ "model": "v3.18",
+ "checked": 53827,
+ "mismatches": [],
+ "leagues": {
+  "EPL": {
+   "teams": 20,
+   "checked": 3755,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "AustrianBundesliga": {
+   "teams": 12,
+   "checked": 2602,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "BelgianProLeague": {
+   "teams": 18,
+   "checked": 3496,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Bundesliga": {
+   "teams": 18,
+   "checked": 3451,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Championship": {
+   "teams": 24,
+   "checked": 5125,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "DanishSuperliga": {
+   "teams": 12,
+   "checked": 2631,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Eredivisie": {
+   "teams": 18,
+   "checked": 3548,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "LaLiga": {
+   "teams": 20,
+   "checked": 3975,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "LigaPortugal": {
+   "teams": 18,
+   "checked": 3560,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "Ligue1": {
+   "teams": 18,
+   "checked": 3437,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "MLS": {
+   "teams": 30,
+   "checked": 7226,
+   "mismatches": 0,
+   "changed": 1,
+   "model_changed": 0,
+   "changes_top": [
+    {
+     "team": "Orlando City",
+     "player": "Tiago Souza",
+     "from": 59,
+     "to": 63,
+     "d": 4,
+     "since": "2026-12-26",
+     "model_change": false
+    }
+   ]
+  },
+  "SerieA": {
+   "teams": 20,
+   "checked": 3939,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "SuperLig": {
+   "teams": 18,
+   "checked": 3724,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  },
+  "SwissSuperLeague": {
+   "teams": 12,
+   "checked": 2798,
+   "mismatches": 0,
+   "changed": 0,
+   "model_changed": 0,
+   "changes_top": []
+  }
+ }
+}
