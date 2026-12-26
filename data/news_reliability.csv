@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,353,287,0.813,0.813,3382,agreed:88/103 denied:7/9 done:108/116 interest:47/71 talks:37/54,False
+all,ALL,353,287,0.813,0.813,3391,agreed:88/103 denied:7/9 done:108/116 interest:47/71 talks:37/54,False
 journalist,Charles Erb,1,1,1.0,0.85,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.85,0,done:1/1,True
 journalist,The Athletic,2,0,0.0,0.542,0,interest:0/2,True
@@ -8,7 +8,7 @@ outlet,MLSsoccer.com,4,4,1.0,0.907,5,done:3/3 talks:1/1,False
 outlet,懂球帝,3,3,1.0,0.893,302,done:2/2 talks:1/1,False
 outlet,Marca,34,30,0.882,0.875,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,False
 outlet,Sky.de,2,2,1.0,0.875,2,done:2/2,True
-outlet,Tu Futbolero,2,2,1.0,0.875,52,agreed:1/1 done:1/1,True
+outlet,Tu Futbolero,2,2,1.0,0.875,53,agreed:1/1 done:1/1,True
 outlet,ESPN,62,54,0.871,0.867,17,agreed:13/13 denied:3/3 done:26/27 interest:6/11 talks:6/8,False
 outlet,Sport,8,7,0.875,0.854,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC,1,1,1.0,0.85,1,done:1/1,True
@@ -27,6 +27,6 @@ outlet,Tribuna.com,1,1,1.0,0.85,92,interest:1/1,True
 outlet,TuttoMercatoWeb,1,1,1.0,0.85,57,talks:1/1,True
 outlet,Wisevoter,1,1,1.0,0.85,20,done:1/1,True
 outlet,roundtable.io,1,1,1.0,0.85,49,agreed:1/1,True
-outlet,BBC Sport,104,83,0.798,0.799,6,agreed:28/31 denied:2/2 done:15/15 interest:18/28 talks:20/28,False
+outlet,BBC Sport,104,83,0.798,0.799,7,agreed:28/31 denied:2/2 done:15/15 interest:18/28 talks:20/28,False
 outlet,The Guardian,67,49,0.731,0.736,5,agreed:18/21 denied:2/4 done:11/13 interest:14/20 talks:4/9,False
 outlet,Mundo Deportivo,45,31,0.689,0.699,11,agreed:9/14 done:19/23 interest:2/5 talks:1/3,False
