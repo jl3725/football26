@@ -9,11 +9,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 570,
-   "exact": 512,
+   "total": 572,
+   "exact": 513,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 44,
+   "orphan": 45,
    "orphans": [
     {
      "squad": "Sunderland",
@@ -321,8 +321,8 @@
    "minutes": 2
   },
   "s365_ratings": {
-   "total": 459,
-   "exact": 451,
+   "total": 460,
+   "exact": 452,
    "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
@@ -2126,8 +2126,8 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 542,
-   "exact": 456,
+   "total": 543,
+   "exact": 457,
    "rule": 47,
    "ambiguous": 0,
    "orphan": 39,
@@ -2138,6 +2138,11 @@
      "starts": 16
     },
     {
+     "squad": "Westerlo",
+     "name": "Issai Sakamoto",
+     "starts": 15
+    },
+    {
      "squad": "Genk",
      "name": "Josué Ndenge",
      "starts": 15
@@ -2146,11 +2151,6 @@
      "squad": "La Louvière",
      "name": "Mustapha Ubandoma",
      "starts": 15
-    },
-    {
-     "squad": "Westerlo",
-     "name": "Issai Sakamoto",
-     "starts": 14
     },
     {
      "squad": "Genk",
@@ -2329,8 +2329,8 @@
    ]
   },
   "espn_subs": {
-   "total": 347,
-   "exact": 347,
+   "total": 348,
+   "exact": 348,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2345,8 +2345,8 @@
    "orphans": []
   },
   "match_events": {
-   "total": 320,
-   "exact": 320,
+   "total": 321,
+   "exact": 321,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -2368,7 +2368,7 @@
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
-   "minutes": 4
+   "minutes": 3
   }
  },
  "Championship 2026_2027": {
