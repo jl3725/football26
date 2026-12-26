@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-25",
+ "checked": "2026-12-26",
  "club_ko": {
   "1. FC Köln": "1. FC 쾰른",
   "1. FC Union Berlin": "1. FC 우니온 베를린",
@@ -76,6 +76,7 @@
   "Chelsea F.C. Development Squad and Academy": "",
   "Chicago Fire FC": "시카고 파이어 FC",
   "Club Atlético Platense": "CA 플라텐세",
+  "Club Atlético River Plate": "CA 리버 플레이트",
   "Club Brugge KV": "클뤼프 브뤼허 KV",
   "Club NXT": "",
   "Colorado Rapids": "콜로라도 래피즈",
@@ -1950,12 +1951,20 @@
    "title": "Ruben den Uil"
   },
   "Eredivisie|Feyenoord": {
-   "changed_at": "2026-12-23",
-   "changed_from": "",
+   "bio_ko": "파스칼 얀센(1973년 1월 27일생)은 네덜란드 출신의 프로 축구 지도자이자 전 선수로, 현재 에레디비시 클럽 페예노르트의 감독을 맡고 있다.",
+   "bio_source": "en-wiki-translated",
    "club_ko": "페예노르트",
-   "job_role": "interim",
-   "name": "Sipke Hulshoff",
-   "state": "now"
+   "name": "Pascal Jansen",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Pascal_Jansen_NYCFC_v_Cincinnati_22_Apr_26-28_%28cropped%29.jpg/250px-Pascal_Jansen_NYCFC_v_Cincinnati_22_Apr_26-28_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "prev_job": {
+    "club": "New York City FC",
+    "club_ko": "뉴욕 시티",
+    "end": 2026,
+    "start": 2025
+   },
+   "src_hash": "0da380df386f",
+   "state": "now",
+   "title": "Pascal Jansen"
   },
   "Eredivisie|Fortuna Sittard": {
    "bio_ko": "대니 바이스(1982년 6월 21일생)는 네덜란드 출신의 축구 감독이자 전 축구 선수로, 현재 에레디비시 포르튀나 시타르트의 감독이다.",
@@ -2102,7 +2111,7 @@
    "bio_ko": "마르크 오텐(1985년 9월 2일생)은 네덜란드 출신의 축구 감독이자 전 수비수로, 에이르스터 디비시 용 위트레흐트의 감독이다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "위트레흐트",
-   "name": "Mark Otten (a.i.)",
+   "name": "Mark Otten",
    "prev_job": {
     "club": "RKHVV",
     "club_ko": "",
@@ -2241,13 +2250,19 @@
    "title": "Antonio Hidalgo (footballer, born 1979)"
   },
   "LaLiga|Elche": {
-   "bio_ko": "에두아르도 헤르만 쿠데트(1974년 9월 12일생)는 '엘 차초'라는 별명으로 알려진 아르헨티나 출신의 프로 축구 감독이자 전 축구 선수이다.",
+   "bio_ko": "엘 차초라는 별명으로 알려진 에두아르도 헤르만 쿠데트(1974년 9월 12일생)는 아르헨티나 출신의 프로 축구 감독이자 전 선수이다. 그는 현재 엘체의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "엘체",
    "name": "Eduardo Coudet",
    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Eduardo_Coudet_2020.png/250px-Eduardo_Coudet_2020.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-   "src_hash": "317ee4ebf931",
-   "state": "unknown",
+   "prev_job": {
+    "club": "River Plate",
+    "club_ko": "리버 플레이트",
+    "end": 2026,
+    "start": 2026
+   },
+   "src_hash": "83778a1e517d",
+   "state": "now",
    "title": "Eduardo Coudet"
   },
   "LaLiga|Espanyol": {
@@ -3135,12 +3150,12 @@
    "title": "Óscar Pareja"
   },
   "MLS|FC Cincinnati": {
-   "bio_ko": "패트릭 존 누난(1980년 8월 2일 출생)은 미국의 축구 코치이자 전 선수이다. 그는 메이저 리그 사커 FC 신시내티의 감독이다.",
+   "bio_ko": "패트릭 존 누난(1980년 8월 2일생)은 미국의 축구 지도자이자 전 선수이다. 2021년부터 메이저 리그 사커의 FC 신시내티 감독을 맡고 있다. 누난은 메이저 리그 사커의 여러 팀과 노르웨이의 올레순에서 공격수로 활약했다. 또한 미국 국가대표로도 뛰었으며 2005년 CONCACAF 골드컵에서 우승했다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "신시내티",
    "name": "Pat Noonan",
    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Pat_Noonan_NYCFC_v_Cincinnati_22_Apr_26-114.jpg/250px-Pat_Noonan_NYCFC_v_Cincinnati_22_Apr_26-114.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-   "src_hash": "f438a249ef52",
+   "src_hash": "168eca29feac",
    "state": "now",
    "title": "Pat Noonan"
   },
@@ -4036,9 +4051,8 @@
    "title": "Burak Yılmaz"
   },
   "SwissSuperLeague|Basel": {
-   "bio_ko": "슬라비샤 요카노비치(세르비아어: Славиша Јокановић [slǎʋiʃa jokȃnoʋitɕ], 1960년 8월 16일 ~ )는 세르비아의 전직 축구 선수이자 현직 축구 감독으로 최근 바젤 감독을 맡았다.",
-   "bio_source": "ko-wiki",
    "club_ko": "바젤",
+   "departed": true,
    "name": "Slaviša Jokanović",
    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Slavi%C5%A1a_Jokanovi%C4%87_2022_%28cropped%29.jpg/250px-Slavi%C5%A1a_Jokanovi%C4%87_2022_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
@@ -4047,8 +4061,7 @@
     "end": 2026,
     "start": 2025
    },
-   "src_hash": "bc8d9ced4144",
-   "state": "unknown",
+   "state": "left",
    "title": "Slaviša Jokanović"
   },
   "SwissSuperLeague|FC Vaduz": {
