@@ -1,15 +1,16 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,354,288,0.814,0.814,3469,agreed:88/103 denied:7/9 done:109/117 interest:47/71 talks:37/54,False
+all,ALL,355,289,0.814,0.814,3478,agreed:89/104 denied:7/9 done:109/117 interest:47/71 talks:37/54,False
 journalist,Charles Erb,1,1,1.0,0.851,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.851,0,done:1/1,True
-journalist,The Athletic,2,0,0.0,0.542,0,interest:0/2,True
-outlet,Pasión Fútbol,6,6,1.0,0.925,27,agreed:1/1 done:1/1 interest:4/4,False
+journalist,Jack Patmore,1,1,1.0,0.851,0,agreed:1/1,True
+journalist,The Athletic,2,0,0.0,0.543,0,interest:0/2,True
+outlet,Pasión Fútbol,6,6,1.0,0.926,27,agreed:1/1 done:1/1 interest:4/4,False
 outlet,MLSsoccer.com,4,4,1.0,0.907,5,done:3/3 talks:1/1,False
-outlet,Tu Futbolero,3,3,1.0,0.893,54,agreed:1/1 done:2/2,False
-outlet,懂球帝,3,3,1.0,0.893,318,done:2/2 talks:1/1,False
+outlet,Tu Futbolero,3,3,1.0,0.894,54,agreed:1/1 done:2/2,False
+outlet,懂球帝,3,3,1.0,0.894,319,done:2/2 talks:1/1,False
 outlet,Sky.de,2,2,1.0,0.876,2,done:2/2,True
 outlet,Marca,34,30,0.882,0.875,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,False
-outlet,ESPN,62,54,0.871,0.867,17,agreed:13/13 denied:3/3 done:26/27 interest:6/11 talks:6/8,False
+outlet,ESPN,62,54,0.871,0.868,17,agreed:13/13 denied:3/3 done:26/27 interest:6/11 talks:6/8,False
 outlet,Sport,8,7,0.875,0.855,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC,1,1,1.0,0.851,2,done:1/1,True
 outlet,BVM Sports,1,1,1.0,0.851,0,done:1/1,True
@@ -23,6 +24,7 @@ outlet,Minnesota United FC,1,1,1.0,0.851,0,done:1/1,True
 outlet,OneFootball,1,1,1.0,0.851,8,done:1/1,True
 outlet,Penticton Herald,1,1,1.0,0.851,0,done:1/1,True
 outlet,TechnoSports Media Group,1,1,1.0,0.851,0,agreed:1/1,True
+outlet,The72,1,1,1.0,0.851,14,agreed:1/1,True
 outlet,Tribuna.com,1,1,1.0,0.851,94,interest:1/1,True
 outlet,TuttoMercatoWeb,1,1,1.0,0.851,58,talks:1/1,True
 outlet,Wisevoter,1,1,1.0,0.851,20,done:1/1,True
