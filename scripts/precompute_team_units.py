@@ -13,6 +13,7 @@ Render 무료(0.1 CPU · 512MB)에서는 서버가 깰 때마다 8개 리그 전
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -55,6 +56,15 @@ def main() -> int:
     M._UNITS_FILE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     n = sum(len(v) for v in leagues.values())
     print(f"[team_units] {len(leagues)}개 리그 {n}팀 -> {M._UNITS_FILE.name} ({time.time() - t0:.1f}s)")
+    # 3) 팀 화면 응답(src/page_shelf.py → runtime_cache/pages.db) — 위 캐시를 다 만든 뒤 프로세스 여럿이 읽어 쓴다.
+    #    배포본 작업(Publish Data)에서만(PAGES=1) — 1~2분 걸려 서버 빌드·로컬에선 안 만든다. 실패해도 서버가 그 자리에서 계산한다
+    if os.getenv("PAGES") == "1":
+        try:
+            import page_shelf  # noqa: PLC0415
+            page_shelf.build()
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning title=미리 만든 화면 없음::{type(e).__name__}: {str(e)[:120]}")
+            (P.RUNTIME_CACHE / "pages.db").unlink(missing_ok=True)
     return 0
 
 

@@ -278,6 +278,8 @@ def sync_data(get=requests.get, notify: bool = True) -> int:
             parts.append((tmp_db, db_path))            # DB 는 마지막 — 같은 DB 로 만든 캐시가 먼저 자리 잡게
         for tmp, dst in parts:                         # 2) 한꺼번에 바꿔 넣기
             os.replace(tmp, dst)
+            if str(tmp) in _HASHES:                    # 방금 맞춰 본 지문을 새 자리 이름으로 — DB(100MB)를 다시 읽지 않게
+                _HASHES[str(dst)] = _HASHES.pop(str(tmp))
     finally:
         for tmp, _ in parts:
             Path(tmp).unlink(missing_ok=True)

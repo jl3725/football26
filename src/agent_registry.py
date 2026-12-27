@@ -217,6 +217,7 @@ AGENTS: tuple[Agent, ...] = (
               Feed("infra", "벡터·그래프 핑", ("infra_ping",), ("daily_data",), "매일 13:30 KST", 36),
               Feed("graph", "그래프·벡터 재적재", ("kg_reload", "kg_extras", "vectors_reload"), ("kg_reload",),
                    "주 1회 · 화 12:00 KST", WEEK_H),
+              Feed("cutouts", "배경 없는 선수 사진 표", ("cutouts",), ("kg_reload",), "주 1회 · 화 12:00 KST", WEEK_H, added="2026-12-28"),
               # 뉴스 본문 검색(src/news_vectors.py — Gemini 무료 임베딩 → Qdrant 'news', Ask Scout search_news), 2026-11-06
               Feed("news_vectors", "뉴스 본문 검색(벡터)", ("news_vectors",), ("daily_news",), "하루 2번 · 뉴스 수집 뒤", 30,
                    added="2026-11-06"),

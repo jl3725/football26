@@ -121,3 +121,29 @@ def test_make_canon_league_hint() -> None:
     links = rm.collect(tm, [], canon, rm.outlet_factor({}), TODAY)
     lk = links[("some one", "Arsenal")]
     assert lk["from"] == "RCD Espanyol Barcelona"                       # 8개 리그 밖 표기는 원래 이름
+
+
+def test_short_names_learned_from_both_sides_of_a_move() -> None:
+    """'Man United' 처럼 이적 기록 상대 칸의 줄임말 — 같은 선수의 두 줄이 만나는 클럽으로(2026-12-28)."""
+    import pandas as pd
+    clubs = {"Manchester Utd": "EPL", "Arsenal": "EPL", "Lens": "Ligue1", "Porto": "LigaPortugal"}
+
+    def row(squad, player, direction, club, window="summer"):
+        return {"squad": squad, "season_id": 2026, "window": window, "direction": direction, "player": player, "club": club}
+    t = pd.DataFrame([
+        row("Arsenal", "A One", "out", "Man United"), row("Manchester Utd", "A One", "in", "Arsenal"),
+        row("Lens", "B Two", "in", "Man United"), row("Manchester Utd", "B Two", "out", "RC Lens"),
+        row("Porto", "C Three", "out", "Man United"), row("Manchester Utd", "C Three", "in", "FC Porto"),
+        row("Lens", "D Four", "out", "Man United"), row("Manchester Utd", "D Four", "in", "Lens"),
+        row("Lens", "D Four", "out", "Man United", "winter"), row("Porto", "D Four", "in", "Lens", "winter"),   # 한 창에 두 번 옮긴 선수
+        row("Arsenal", "E Five", "out", "Without Club"), row("Porto", "E Five", "in", "Without Club"),
+        row("Lens", "F Six", "out", "Without Club"), row("Arsenal", "F Six", "in", "Without Club"),
+        row("Arsenal", "G Seven", "out", "Man United U21"), row("Manchester Utd", "G Seven", "in", "Arsenal"),
+        row("Lens", "H Eight", "out", "Man United U21"), row("Manchester Utd", "H Eight", "in", "Lens"),
+    ])
+    got = rm.names_from_moves([t, None], clubs)
+    assert got == {"Man United": "Manchester Utd"}                      # 한 표뿐(RC Lens·FC Porto)·갈린 것·2군은 안 배운다
+    canon = rm.make_canon(clubs, {}, [], got)
+    assert canon("Man United") == "Manchester Utd" == canon("Man United", "EPL")
+    assert canon("Man United", "Ligue1") is None                        # 리그를 알면 그 리그 클럽일 때만
+    assert canon("Man United U21") is None

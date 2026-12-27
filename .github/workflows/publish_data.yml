@@ -54,9 +54,17 @@ jobs:
           python scripts/cache_code.py
           if [ -f /tmp/srvcode/requirements.txt ] && [ -L /tmp/srvcode/data ]; then pip install -q -r /tmp/srvcode/requirements.txt; fi
 
+      # PAGES=1 — 팀 화면 응답까지 미리 만든다(src/page_shelf.py). '뉴스 부상 보도'가 결장에 들어가므로 뉴스 DB 도 받는다(DB 와
+      # 동시에, 40초 안팎). 못 받으면 부상 보도가 있는 팀만 서버가 그 자리에서 계산한다
       - name: Build server DB and caches (Render 빌드와 같은 일)
+        env:
+          PAGES: "1"
         run: |
+          (python -c "import sys; sys.path[:0] = ['src']; import news_store, news_view; news_store.ensure() and news_view.build()" \
+            || echo "::warning title=뉴스 DB 없음::부상 보도가 있는 팀 화면은 서버가 계산") &
+          news=$!
           bash scripts/ci_try.sh "build_db_live" python scripts/build_db.py
+          wait "$news"
           if [ -n "${CACHE_CODE_DIR:-}" ]; then
             t0=$(date +%s)
             if (cd "$CACHE_CODE_DIR" && python scripts/precompute_team_units.py); then

@@ -117,6 +117,7 @@ from player_names import read_lineup_csv  # noqa: E402
 import manager_bio as _mbio  # noqa: E402  (감독 카드 첫 줄·공석 판정 — 네트워크 없음)
 from wiki_text import tidy_intro as _tidy_intro  # noqa: E402  (위키 소개 첫 괄호 — 원어·생년월일)
 from injury_names import ko as _inj_ko  # noqa: E402  (TM 부상명 한글 — data/injury_names_ko.json)
+import page_shelf  # noqa: E402  (미리 만든 팀 화면 응답 — Publish Data 가 만들고 여기선 읽어 보낸다)
 import fee_comps as _fee  # noqa: E402  (적정 이적료 — 시장가치 × 사는 리그·나이 배수 + 비슷한 이적)
 
 app = FastAPI(title="Football Scout API", version="0.2.0")
@@ -126,6 +127,19 @@ app.include_router(world_cup_router)
 app.include_router(intl_router)
 # gzip — 큰 응답(예: database 전리그 766KB) 전송량을 ~5분의 1로 줄여 로딩 단축.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+def _news_key() -> tuple:
+    return ds.news_mtime(), datetime.date.today().isoformat()
+
+
+def _pages_refresh() -> None:
+    import live_sync  # noqa: PLC0415
+    page_shelf.SHELF.refresh(ds.DB_PATH, live_sync._code_sig, _news_key(), _news_injury_rows, ds.available_leagues())
+
+
+# 미리 만든 화면(src/page_shelf.py) — 압축이 끝난 응답이라 gzip 바깥, CORS·X-Data-Version 안쪽
+app.add_middleware(page_shelf.Middleware, db=ds.DB_PATH, news_key=_news_key, refresh=_pages_refresh)
 # CORS — 브라우저에서 API에 직접 접근할 origin만 명시한다.
 # Vercel rewrite는 same-origin이므로 기본값을 비워도 정상 동작한다.
 _origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
@@ -1171,7 +1185,8 @@ def _on_pitch(team: str, league: str) -> tuple[dict[str, dict], int]:
     sub_in: dict = {}
     sub_out: dict = {}
     if subs is not None and not subs.empty:
-        for _, r in subs.iterrows():
+        # 이 팀 경기의 교체만 — 리그 전체(수천 줄)를 팀마다 세 번 읽던 것(2026-12-28)
+        for r in subs[subs["event_id"].isin(list(side))].to_dict("records"):
             eid = r.get("event_id")
             if side.get(eid) != r.get("home_away"):
                 continue
@@ -2492,6 +2507,14 @@ def _fm_played_since(r: dict, pr: dict, fmd: dict, first_seen: dict, today: str)
 
 
 def _injuries_table(league: str):
+    """현재 결장 표(_injuries_all) — 부르는 쪽이 고쳐도 되게 사본. 리그 전체 표라 팀 화면 하나가 열댓 번 다시 만들던 것을
+    한 번만 만든다(2026-12-28: 팀 첫 화면 CPU 의 24%)."""
+    t = _injuries_all(league, _today_kst().isoformat())
+    return None if t is None else t.copy()
+
+
+@_memo(ttl=1800, news=True)
+def _injuries_all(league: str, day: str):
     """현재 결장 — Transfermarkt 부상(부상 시작 뒤 실제로 뛴 선수 _injury_returns 는 뺌) + FotMob 결장자.
 
     TM 은 며칠 늦다 — 에밀리아노 마르티네스(턱 골절로 실려 나감)가 다음 날에도 목록에 없었다(2026-10-19 사용자).
@@ -3857,6 +3880,12 @@ def scout_report(team: str, player: str, league: str = ACTIVE_LEAGUE, buyer: str
             "generated": datetime.date.today().isoformat()}
 
 
+@_memo(ttl=21600)
+def _team_score_cache(league: str) -> dict:
+    """리그 전 팀 점수표(ratings.compute_team_ratings 가 채운다) — 팀마다 같은 표 14개를 다시 만들던 것을 한 번만."""
+    return {}
+
+
 @app.get("/api/analytics/{team}")
 @_memo(ttl=21600)
 def analytics(team: str, league: str = ACTIVE_LEAGUE):
@@ -3922,7 +3951,7 @@ def analytics(team: str, league: str = ACTIVE_LEAGUE):
     um_df = ds.read_table("team_unit_metrics", league=league)
     ovr, radar = {}, []
     if um_df is not None and "squad" in um_df.columns:
-        rl = rt.compute_team_ratings(team, full, stand, um_df.set_index("squad"))
+        rl = rt.compute_team_ratings(team, full, stand, um_df.set_index("squad"), _team_score_cache(league))
         if rl:
             v = {lbl: int(val) for (lbl, val, _s) in rl}
             urow = um_df[um_df["squad"] == team]
@@ -5561,6 +5590,24 @@ def _manager_careers() -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+@_memo(ttl=21600)
+def _people_where() -> tuple[dict[str, tuple[str, int]], object]:
+    """전 리그 선수 이름 → (리그, 선수 표 몇 번째 줄), 이름 찾기 색인 — NETWORK 가 다른 클럽에 있는 대표팀·전 소속 동료를 찾는다.
+    같은 이름은 출전 많은 쪽. 예전엔 팀마다 7천 명의 사진·OVR 까지 미리 만들었다(팀 첫 화면에서 가장 무거운 계산, 2026-12-28) —
+    이제 줄 번호만 두고 찾은 사람 것만 만든다."""
+    import team_network as tn  # noqa: PLC0415
+    from leagues import LEAGUES  # noqa: PLC0415
+    where: dict[str, tuple[str, int]] = {}
+    for lg in LEAGUES:
+        f = _pf(lg)
+        if f is None or "squad" not in f.columns:
+            continue
+        names = f["player"].astype(str).tolist()
+        for i in f["minutes"].reset_index(drop=True).sort_values(ascending=False).index:
+            where.setdefault(names[i], (lg, int(i)))
+    return where, tn.NameIndex(list(where))
+
+
 @app.get("/api/network/{team}")
 @_memo(ttl=21600)
 def network(team: str, league: str = ACTIVE_LEAGUE):
@@ -5715,16 +5762,12 @@ def network(team: str, league: str = ACTIVE_LEAGUE):
     # 클럽 관계망 — 우리 8개 리그 클럽 이름으로 맞추고, 그 밖은 원래 표기
     club_league: dict[str, str] = {}
     alumni = []
-    loc_rows: dict[str, dict] = {}
     for lg in LEAGUES:
         f = _pf(lg)
         if f is None or "squad" not in f.columns:
             continue
         for sq in f["squad"].dropna().astype(str).unique():
             club_league[sq] = lg
-        for _, r in f.sort_values("minutes", ascending=False).iterrows():   # 같은 이름은 출전 많은 쪽
-            loc_rows.setdefault(str(r["player"]), {"name": str(r["player"]), "club": str(r["squad"]), "league": lg,
-                                                    "photo": _photo(r), "ovr": _player_ovr(r)})
         if "prev_squad" in f.columns and "tm_id" in f.columns:
             a = f[(f["prev_squad"] == team) & (f["squad"] != team) & f["tm_id"].notna()]
             for _, r in a.iterrows():
@@ -5759,11 +5802,19 @@ def network(team: str, league: str = ACTIVE_LEAGUE):
     chm = chemistry_ep(team, league)
     ins = tn.insights(team, lead, chem, chm.get("duos", []), orig, nat, lk, players)
 
-    loc_idx = tn.NameIndex(list(loc_rows))
+    where, loc_idx = _people_where()
+    frames: dict = {}                                    # _pf 는 부를 때마다 사본 — 리그마다 한 번만
+    found: dict[str, dict] = {}
 
     def locate(name):
         k = loc_idx.find(name)
-        return loc_rows.get(k) if k else None
+        if k and k not in found:
+            lg_, i = where[k]
+            if lg_ not in frames:
+                frames[lg_] = _pf(lg_)
+            r = frames[lg_].iloc[i]
+            found[k] = {"name": k, "club": str(r["squad"]), "league": lg_, "photo": _photo(r), "ovr": _player_ovr(r)}
+        return found[k] if k else None
 
     # 대표팀 동료 — 우리 선수가 든 2026 월드컵 명단의 나머지가 어느 클럽에
     our_nat: dict[str, list[str]] = {}
@@ -5891,7 +5942,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     # 클럽 표기 맞추기 — 우리 선수의 TM 현 소속 표기로 학습 + 리그 안에서만 비슷한 이름(src/rumor_map.make_canon).
     # 우리 클럽 전체에서 비슷한 이름을 고르던 때는 'RCD Espanyol Barcelona'→Barcelona 처럼 다른 클럽이 묶였다
     player_clubs = {k: {x["club"] for x in v} for k, v in where.items()}
-    canon = rm.make_canon(club_league, player_clubs, tm_rows)
+    moves = rm.names_from_moves([ds.read_table("transfers", league=lg, season=s) for lg in LEAGUES
+                                 for s in (None, f"{SEASON_START - 1}_{SEASON_START}")], club_league)
+    canon = rm.make_canon(club_league, player_clubs, tm_rows, moves)
     claims = []
     if cp.exists():
         c = pd.read_csv(cp)
@@ -8288,7 +8341,7 @@ def team_season(team: str, league: str = ACTIVE_LEAGUE):
     # 최근 5경기(전 대회) — 상대 리그 파일로 묶어야 상대도 우리 표기
     today = _today_kst()
     recent = []
-    for m in mc.results_from(src["rows"], today, 75):
+    for m in mc.results_from(src["rows"], today, 75, team=team):
         if team not in (m["home"]["team"], m["away"]["team"]):
             continue
         m = _fx_enrich(m, src)
@@ -8604,6 +8657,8 @@ def _warm_up() -> None:
             gc.collect()
             memtrim.trim()
         try:
+            # 미리 만든 화면부터 — 데우기가 끝나기 전에 온 방문자도 팀 화면을 바로 받는다(2026-12-28)
+            _pages_refresh()
             _role_counts_all()                 # 포지션 프로필(전 리그 라인업 집계)
             # 라이트 리그(챔피언십·MLS …)는 선수 표·평점 기준만 미리 — 스카우트 도구·세부 지표·신호는 첫 방문 때(2026-11-09
             # MLS 추가 뒤 운영 데우기 직후 513MB > 한도 512MB). 방문 적은 리그의 공용 계산을 서버가 뜰 때마다 들고 있지 않게

@@ -11,6 +11,7 @@ import datastore as ds
 from leagues import ACTIVE_LEAGUE, league_config
 import infra_health
 import live_sync
+import page_shelf
 import memtrim
 from season_context import current_window, season_label
 
@@ -65,6 +66,7 @@ def health():
         # 미리 데우기 상태 · 메모리(512MB 서버 — 넘치면 재시작) — '운영이 느리다'를 숫자로 보려고(2026-11-03)
         "proc": {"warming": live_sync.STATE["warming"], "warm_at": live_sync.STATE["warm_at"],
                  "warm_sec": live_sync.STATE["warm_sec"], "mem_mb": memtrim.rss_mb(), **memtrim.STATE},
+        "pages": page_shelf.SHELF.status(),   # 미리 만든 팀 화면 — 준비됐나 · 뉴스로 제외된 팀 수 · 쓴 횟수
     }
 
 

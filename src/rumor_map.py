@@ -125,7 +125,35 @@ def own_reserve(raw, team: str) -> bool:
     return bool(toks) and tnm.best(" ".join(toks), [team]) == team
 
 
-def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], tm_rows: list[dict]):
+def names_from_moves(tables, clubs) -> dict[str, str]:
+    """이적 기록 양쪽 줄에서 배운 클럽 줄임말 {'Man United': 'Manchester Utd', 'QPR': …} — 이적 하나는 두 구단에 한 줄씩 남는다:
+    우리 표기 구단의 '나감 → Man United' 와 같은 선수·같은 창의 'Manchester Utd ← 들어옴' 이 만나면 한 표(선수 한 명 = 한 표).
+    두 표 이상이고 2등의 네 배일 때만 — 한 창에 두 번 옮긴 선수가 섞여도 흔들리지 않고 'Without Club' 은 어디로도 안 간다.
+    뉴스 이적설은 이 줄임말로 쌓여 맨유가 '밖의 경쟁 구단 Man United' 로 따로 나왔다(2026-12-28, 이름 121개를 배우고 틀린 것 0)."""
+    clubs = set(clubs)
+    rows = [(norm(r["player"]), str(r["season_id"]), str(r["window"]), str(r["direction"]), str(r["squad"]), _s(r["club"]))
+            for t in tables if t is not None and {"player", "season_id", "window", "direction", "squad", "club"} <= set(t.columns)
+            for r in t[["player", "season_id", "window", "direction", "squad", "club"]].to_dict("records")]
+    own: dict[tuple, set[str]] = {}
+    for p, y, w, d, sq, _ in rows:
+        own.setdefault((p, y, w, d), set()).add(sq)
+    votes: dict[str, dict[str, set[str]]] = {}
+    for p, y, w, d, sq, raw in rows:
+        if not raw or raw in clubs:
+            continue
+        for s in own.get((p, y, w, "in" if d == "out" else "out"), ()):
+            if s != sq and s in clubs:
+                votes.setdefault(raw, {}).setdefault(s, set()).add(p)
+    out = {}
+    for raw, cs in votes.items():
+        top = sorted(((len(v), s) for s, v in cs.items()), reverse=True)
+        if top[0][0] >= 2 and (len(top) == 1 or top[0][0] >= 4 * top[1][0]) and not (reserve_marks(raw) - reserve_marks(top[0][1])):
+            out[raw] = top[0][1]
+    return out
+
+
+def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], tm_rows: list[dict],
+               moves: dict[str, str] | None = None):
     """원천 클럽 표기 → 우리 클럽(8개 리그 squad) — canon(이름, league_hint=None) → 우리 표기 | None(8개 리그 밖, 원래 이름 유지).
 
     예전엔 우리 클럽 전체에서 team_names.best(단어 포함 0.9)로 골라 다른 클럽이 묶였다
@@ -135,6 +163,7 @@ def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], t
        best 가 받아들일 때만 — 다른 클럽으로 샐 수 없음). 한 표기가 두 클럽으로 학습되면 애매해서 버린다
     3) 리그를 알면(TM target_club 은 리그별 파일) squads.canonical_squad → 그 리그 클럽 안에서만 best
        리그를 모르면 사람이 확인·자동 등록한 별칭표(squads.canonical_squad)에서 한 클럽으로만 풀릴 때
+    3') moves(names_from_moves) — 이적 기록 양쪽 줄에서 배운 줄임말. 리그를 알면 그 리그 클럽일 때만
     4) 그 밖은 None. 2군·유스 표시가 붙은 이름은 어느 단계에서도 그 표시가 없는 1군으로 묶지 않는다."""
     import squads  # noqa: PLC0415
     import team_names as tnm  # noqa: PLC0415
@@ -172,6 +201,8 @@ def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], t
             out = n
         elif n in learned:
             out = learned[n]
+        elif moves and ok(n, moves.get(n)) and league_hint in (None, club_league[moves[n]]):
+            out = moves[n]
         elif league_hint in by_league:
             c = squads.canonical_squad(n, league_hint)
             if c != n and club_league.get(c) == league_hint and ok(n, c):

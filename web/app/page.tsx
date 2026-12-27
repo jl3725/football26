@@ -340,7 +340,7 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "합친 화면으로" : "지금 운영 화면과 비교"}</button>}
+            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "새 화면으로" : "이전 화면 보기"}</button>}
           </div>
         </div>
       </main>

@@ -523,7 +523,14 @@ def _rumor_base() -> tuple:
                      "probability": r.get("probability"), "date": r.get("date"), "league": lg} for r in t.to_dict("records")]
     # 클럽 표기 — 우리 선수의 TM 현 소속 표기로 학습 + 리그 안에서만 비슷한 이름(rumor_map.make_canon, API 와 같은 규칙).
     # 'RCD Espanyol Barcelona'→Barcelona·'Manchester City U18'→Manchester City 처럼 다른 클럽·2군을 묶지 않는다
-    canon = rm.make_canon(club_league, player_clubs, tm_rows)
+    from leagues import SEASON_START  # noqa: PLC0415
+    tabs = []
+    for lg in LEAGUE_META:
+        for season in (None, f"{SEASON_START - 1}_{SEASON_START}"):
+            p = data_path("transfers", lg, season) if season else data_path("transfers", lg)
+            if p.exists():
+                tabs.append(pd.read_csv(p))
+    canon = rm.make_canon(club_league, player_clubs, tm_rows, rm.names_from_moves(tabs, club_league))
     return canon, n2pc, tm_rows
 
 

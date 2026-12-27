@@ -1,0 +1,312 @@
+"""
+미리 만든 화면(page shelf) — 팀 화면이 부르는 응답을 배포본을 만들 때(Publish Data) 미리 계산해 두고, 서버는 읽어서 보내기만 한다.
+
+2026-12-28: 아무도 안 연 팀의 첫 화면이 운영에서 17~20초였다(바르셀로나 개요 20초 · 인터 스쿼드 19초, 홈 표지의 빅매치 두 팀
+this-week 10초). 계산은 로컬 0.2~1초인데 Render 무료(0.1 CPU)가 여러 개를 한꺼번에 돌려 늘어난다. 선수 표를 미리 만들어 보내는
+것(precompute_team_units)과 같은 방법을 응답까지 넓혔다.
+
+  만들기  build() — scripts/precompute_team_units.py 마지막 단계. 앱을 그대로 불러(ASGI) 받은 JSON 을 gzip 으로 pages.db 에.
+  보내기  Middleware — 아래가 모두 맞을 때만 미리 만든 것을 보내고, 하나라도 다르면 지금처럼 그 자리에서 계산한다.
+          · 같은 서버 DB(sha256) · 같은 코드 지문 · 같은 한국 날짜(D-3 같은 말이 날짜로 정해진다)
+          · 그 화면에 나오는 팀(그 팀 + 한 달 안 상대)의 '뉴스 부상 보도'가 만들 때와 같음 — 뉴스는 배포본과 따로 2시간마다
+            들어온다. 다른 뉴스에 기대는 응답(뉴스 탭·IN THE NEWS 등)은 여기 넣지 않는다.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import gzip
+import hashlib
+import json
+import os
+import sqlite3
+import sys
+import threading
+import time
+from pathlib import Path
+from urllib.parse import parse_qsl, quote, urlencode
+
+ROOT = Path(__file__).resolve().parent.parent
+FILE = ROOT / "data" / "runtime_cache" / "pages.db"
+# 팀마다 만들 응답 — 앞쪽(첫 화면)을 모든 팀이 먼저 갖게 한 줄씩 돈다. 주소는 화면(web/lib/api.ts)이 부르는 꼴 그대로
+FIRST = ("overview", "this-week", "inbox", "team-season")
+REST = ("captains", "squad", "players", "schedule", "analytics", "lineup", "influence", "network", "team-trends", "identity", "heatmaps", "transfers")
+RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
+BUDGET = 150.0                  # 만드는 시간 상한(초) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
+
+
+def key_of(path: str, query: str | dict = "") -> str:
+    """주소 → 열쇠. 쿼리 순서가 달라도 같게."""
+    pairs = query.items() if isinstance(query, dict) else parse_qsl(query, keep_blank_values=True)
+    return path + "?" + urlencode(sorted((str(k), str(v)) for k, v in pairs))
+
+
+def kst_date(now: dt.datetime | None = None) -> str:
+    return ((now or dt.datetime.now(dt.timezone.utc)) + dt.timedelta(hours=9)).date().isoformat()
+
+
+def news_sigs(rows_fn, leagues) -> dict[str, str]:
+    """{팀: 뉴스 부상 보도 지문} — rows_fn(league, days) = api.main._news_injury_rows. 보도가 없는 팀은 없음."""
+    by: dict[str, list] = {}
+    for lg in leagues:
+        for days in (3, 7):                               # 결장 표가 쓰는 창(3일) · 부상 신호가 쓰는 창(7일)
+            for r in rows_fn(lg, days):
+                by.setdefault(str(r["squad"]), []).append((days, str(r["player"]), str(r["expected_return"]), str(r["match_date"])))
+    return {t: hashlib.sha1(json.dumps(sorted(v), ensure_ascii=False).encode()).hexdigest()[:12] for t, v in by.items()}
+
+
+# ── 만들기 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def fetch(app, path: str, query: dict) -> bytes | None:
+    """앱을 네트워크 없이 불러 응답 본문을 받는다 — 화면이 받는 것과 글자까지 같다. 200 이 아니면 None."""
+    import asyncio
+    got: dict = {"status": 0, "body": b""}
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(m):
+        if m["type"] == "http.response.start":
+            got["status"] = m["status"]
+        elif m["type"] == "http.response.body":
+            got["body"] += m.get("body", b"")
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
+             "path": path, "raw_path": quote(path).encode(), "query_string": urlencode(query).encode(), "root_path": "",
+             "headers": [], "client": ("127.0.0.1", 0), "server": ("127.0.0.1", 80)}
+    asyncio.run(app(scope, receive, send))
+    return got["body"] if got["status"] == 200 else None
+
+
+def recap_picks(results: list[dict], n: int = RECAPS) -> list[tuple[str, str]]:
+    """홈 경기 리뷰 카드가 고를 경기(event_id, comp) — web/components/MatchReview.tsx pickRecap 과 같은 점수, 넉넉히 n 개."""
+    def score(r: dict) -> float:
+        h, a = r["home"], r["away"]
+        top = max(h.get("ovr") or 0, a.get("ovr") or 0)
+        return ((r.get("big") or 0) + (15 if r.get("upset") else 0) + 3 * min((h.get("goals") or 0) + (a.get("goals") or 0), 7)
+                + max(0, top - 80) * 1.5 + 12 * min(0, r.get("d_day") or 0))
+    rows = sorted((r for r in results if r.get("event_id")), key=score, reverse=True)
+    out: list[dict] = []
+    seen: set = set()
+    for r in rows:                                        # 리그마다 한 경기씩 먼저, 모자라면 나머지에서
+        k = r.get("comp_code") or r["home"].get("league") or ""
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    out += [r for r in rows if r not in out]
+    return [(str(r["event_id"]), str(r.get("comp_code") or "")) for r in out[:n]]
+
+
+def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + REST) -> tuple[list, dict]:
+    """한 리그의 모든 팀 응답 — (행 [(열쇠, gzip 본문, 관련 팀 JSON)], 통계). 프로세스 하나가 리그 하나를 맡는다."""
+    import api.main as M  # noqa: PLC0415
+    import match_center as mc  # noqa: PLC0415
+    t0, rows, skipped = time.time(), [], 0
+    st = M.ds.read_table("standings", league=league)
+    teams = [] if st is None or st.empty else sorted(set(st["squad"].astype(str)))
+    src = M._fx_sources()["rows"]
+    near: dict[str, str] = {}
+    for t in teams:
+        ms = mc.matches_from(src, M._today_kst(), 31, team=t)
+        near[t] = json.dumps(sorted({t} | {str(m[s]["team"]) for m in ms for s in ("home", "away")}), ensure_ascii=False)
+    for name in names:
+        for t in teams:
+            if time.time() > until:
+                skipped += 1
+                continue
+            path, q = f"/api/{name}/{t}", {"league": league}
+            try:
+                body = fetch(M.app, path, q)
+            except Exception as e:  # noqa: BLE001 — 한 화면이 안 되면 서버가 예전처럼 계산한다
+                print(f"[pages] {name} {t} 실패 {type(e).__name__}: {str(e)[:80]}")
+                body = None
+            if body:
+                rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), near[t]))
+    return rows, {"league": league, "teams": len(teams), "pages": len(rows), "skipped": skipped, "sec": round(time.time() - t0, 1)}
+
+
+def _home_pages() -> tuple[list, dict]:
+    """홈 경기 리뷰 카드 — 끝난 경기만(진행 중은 1분마다 바뀐다)."""
+    import api.main as M  # noqa: PLC0415
+    t0, rows = time.time(), []
+    for eid, comp in recap_picks(M.hub_pulse()["results"]):
+        path, q = f"/api/review/{eid}", ({"comp": comp} if comp else {})
+        try:
+            body = fetch(M.app, path, q)
+        except Exception:  # noqa: BLE001 — 원천이 안 되면 서버가 예전처럼
+            body = None
+        if body and json.loads(body).get("state") == "post":
+            rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), "[]"))
+    return rows, {"league": "home", "pages": len(rows), "skipped": 0, "sec": round(time.time() - t0, 1)}
+
+
+def build(file: Path = FILE, leagues: list[str] | None = None, procs: int | None = None, budget: float = BUDGET, home: bool = True,
+          names: tuple[str, ...] = FIRST + REST) -> dict:
+    """pages.db 를 새로 만든다 — 다른 캐시(선수 표 등)를 만든 뒤에. 임시 파일에 다 쓴 다음 바꿔 넣는다."""
+    from concurrent.futures import ProcessPoolExecutor, TimeoutError, as_completed  # noqa: PLC0415, A004
+    from multiprocessing import get_context  # noqa: PLC0415
+
+    import api.main as M  # noqa: PLC0415
+    from code_sig import code_sig  # noqa: PLC0415
+    from leagues import is_lite  # noqa: PLC0415
+    t0, until = time.time(), time.time() + budget
+    all_lg = list(M.ds.available_leagues())
+    todo = sorted(leagues or all_lg, key=lambda x: (is_lite(x), x))       # 방문이 많은 리그부터
+    meta = {"db_sha": sha256(M.ds.DB_PATH), "code_sig": code_sig(ROOT), "date": kst_date(),
+            "news": news_sigs(M._news_injury_rows, all_lg)}
+    tmp = file.with_name(file.name + ".tmp")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    tmp.unlink(missing_ok=True)
+    c = sqlite3.connect(tmp)
+    stats = []
+    try:
+        c.execute("CREATE TABLE pages (key TEXT PRIMARY KEY, body BLOB, teams TEXT)")
+        c.execute("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
+        n = procs or min(4, os.cpu_count() or 1)
+        # 리눅스(배포본 작업)는 fork — 앞 단계가 이미 데워 둔 선수 표·색인을 그대로 물려받는다. 리그마다 7~10초이던 준비가 없어진다
+        kind = "spawn" if sys.platform == "win32" else "fork"
+        if kind == "fork":
+            for fn in (M._fx_sources, M._people_where, M._rumor_links, M._prev_lineup_pairs, M._sim_engine):
+                fn()
+        with ProcessPoolExecutor(max_workers=n, mp_context=get_context(kind)) as ex:
+            jobs = ([ex.submit(_home_pages)] if home else []) + [ex.submit(_league_pages, lg, until, names) for lg in todo]
+            try:
+                for f in as_completed(jobs, timeout=budget + 60):
+                    try:
+                        rows, s = f.result()
+                    except Exception as e:  # noqa: BLE001 — 한 리그가 안 돼도 나머지는 싣는다
+                        print(f"[pages] 건너뜀 {type(e).__name__}: {str(e)[:120]}")
+                        continue
+                    c.executemany("INSERT OR REPLACE INTO pages VALUES (?,?,?)", rows)
+                    stats.append(s)
+            except TimeoutError:                                        # 멈춘 프로세스가 데이터 배포를 붙잡지 않게 — 만든 데까지만
+                print(f"::warning title=미리 만든 화면 시간 초과::{len(stats)}/{len(jobs)}묶음까지만")
+                for p in list((ex._processes or {}).values()):
+                    p.kill()
+        if meta["date"] == kst_date():                                   # 만드는 사이 자정을 넘겼으면 날짜가 섞인다 — 빈 채로 둔다
+            c.executemany("INSERT INTO meta VALUES (?,?)", [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
+        c.commit()
+    finally:
+        c.close()
+    os.replace(tmp, file)
+    out = {"pages": sum(s["pages"] for s in stats), "skipped": sum(s["skipped"] for s in stats),
+           "mb": round(file.stat().st_size / 2**20, 1), "sec": round(time.time() - t0, 1), "leagues": stats}
+    print(f"[pages] {out['pages']}장 · 못 만든 것 {out['skipped']} · {out['mb']}MB ({out['sec']}s)")
+    return out
+
+
+def sha256(p: Path) -> str:
+    from live_sync import _sha256  # noqa: PLC0415 — (수정 시각, 크기)로 기억해 같은 파일을 다시 읽지 않는다
+    return _sha256(p) or ""
+
+
+# ── 보내기 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class Shelf:
+    """열린 pages.db 하나 — 확인이 끝나기 전이거나 지금 데이터와 다르면 아무것도 안 보낸다."""
+
+    def __init__(self, file: Path = FILE):
+        self.file = file
+        self.con: sqlite3.Connection | None = None
+        self.meta: dict = {}
+        self.tried: tuple = ()                            # 마지막으로 확인한 (pages.db, 서버 DB) 파일 모습
+        self.changed: frozenset[str] = frozenset()
+        self.news_key: tuple = ()
+        self.lock = threading.Lock()
+        self.hits = self.misses = 0
+
+    def now(self, db: Path) -> tuple:
+        def stat(p: Path) -> tuple:
+            try:
+                s = p.stat()
+                return s.st_mtime_ns, s.st_size
+            except OSError:
+                return ()
+        return stat(self.file), stat(db)
+
+    def close(self) -> None:
+        con, self.con = self.con, None
+        if con:
+            con.close()
+
+    def _open(self, db: Path, sig: str, stamp: tuple) -> None:
+        self.con, self.meta, self.changed, self.news_key = None, {}, frozenset(), ()
+        try:
+            if all(stamp):
+                con = sqlite3.connect(f"file:{self.file.as_posix()}?mode=ro", uri=True, check_same_thread=False)
+                meta = {k: json.loads(v) for k, v in con.execute("SELECT k, v FROM meta")}
+                if meta.get("code_sig") == sig and meta.get("db_sha") and meta["db_sha"] == sha256(db):
+                    self.meta, self.con = meta, con
+                else:
+                    con.close()
+        except (sqlite3.Error, ValueError):
+            self.con = None
+        self.tried = stamp
+
+    def stale(self, db: Path, news_key: tuple) -> bool:
+        """다시 확인할 것이 있나 — 파일이 바뀌었거나, 뉴스가 바뀌었는데 아직 안 셌거나."""
+        return self.tried != self.now(db) or (self.con is not None and self.news_key != news_key)
+
+    def refresh(self, db: Path, sig_fn, news_key: tuple, rows_fn, leagues) -> bool:
+        """지금 서버 DB·코드로 만든 것인지 확인하고 열고, 만든 뒤 '부상 보도'가 달라진 팀을 센다 — 그 팀이 나오는 화면은 미리
+        만든 것을 안 쓴다. DB 지문·뉴스 조회가 있어 요청을 받는 줄이 아닌 스레드에서 부른다. 쓸 수 있으면 True."""
+        if not self.lock.acquire(blocking=False):
+            return self.con is not None                   # 다른 스레드가 확인 중
+        try:
+            stamp = self.now(db)
+            if stamp != self.tried:
+                self._open(db, sig_fn() if stamp[0] else "", stamp)
+            if self.con is not None and self.news_key != news_key:
+                was, new = self.meta.get("news") or {}, news_sigs(rows_fn, leagues)
+                self.changed = frozenset(t for t in {*was, *new} if was.get(t) != new.get(t))
+                self.news_key = news_key
+        except Exception as e:  # noqa: BLE001 — 확인을 못 하면 쓰지 않는다(예전처럼 그 자리에서 계산)
+            print(f"[pages] 확인 실패 {type(e).__name__}: {str(e)[:80]}", flush=True)
+            self.con = None
+        finally:
+            self.lock.release()
+        return self.con is not None
+
+    def get(self, path: str, query: str, db: Path) -> bytes | None:
+        """미리 만든 응답(gzip) — 못 쓰면 None."""
+        con = self.con
+        if con is None or self.meta.get("date") != kst_date() or self.tried != self.now(db):
+            return None
+        try:
+            row = con.execute("SELECT body, teams FROM pages WHERE key = ?", (key_of(path, query),)).fetchone()
+        except sqlite3.Error:
+            return None
+        if row is None or (self.changed and not self.changed.isdisjoint(json.loads(row[1]))):
+            self.misses += 1
+            return None
+        self.hits += 1
+        return row[0]
+
+    def status(self) -> dict:
+        return {"ready": self.con is not None and self.meta.get("date") == kst_date(), "date": self.meta.get("date"),
+                "changed_teams": len(self.changed), "hits": self.hits, "misses": self.misses}
+
+
+SHELF = Shelf()
+
+
+class Middleware:
+    """미리 만든 응답이 있으면 계산 없이 보낸다(압축까지 끝난 상태 그대로). 데이터·뉴스가 바뀌었으면 뒤에서 다시 확인한다."""
+
+    def __init__(self, app, db: Path, news_key, refresh, shelf: Shelf = SHELF):
+        self.app, self.db, self.news_key, self.refresh, self.shelf = app, db, news_key, refresh, shelf
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "GET" or not scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+        if not self.shelf.lock.locked() and self.shelf.stale(self.db, self.news_key()):
+            threading.Thread(target=self.refresh, name="pages", daemon=True).start()
+        body = self.shelf.get(scope["path"], scope["query_string"].decode("latin-1"), self.db)
+        if body is None:
+            return await self.app(scope, receive, send)
+        head = [(b"content-type", b"application/json"), (b"vary", b"Accept-Encoding"), (b"x-page", b"ready")]
+        if any(k == b"accept-encoding" and b"gzip" in v for k, v in scope["headers"]):
+            head.append((b"content-encoding", b"gzip"))
+        else:
+            body = gzip.decompress(body)
+        head.append((b"content-length", str(len(body)).encode()))
+        await send({"type": "http.response.start", "status": 200, "headers": head})
+        await send({"type": "http.response.body", "body": body})

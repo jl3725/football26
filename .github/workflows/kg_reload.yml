@@ -42,6 +42,10 @@ jobs:
       - name: Build DB (화면과 같은 선수 표를 만들려면 필요)
         run: python scripts/build_db.py > /dev/null
 
+      # 배경 없는 선수 사진 표(web/public/cutouts) — 이적·새 등록 선수 반영. 번호만 적은 표라 이미지는 안 받는다
+      - name: 선수 컷아웃 표
+        run: bash scripts/ci_try.sh "cutouts" python scripts/build_cutouts.py
+
       - name: Reload graph · vectors
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 한국 팬 애칭(names_ko, 무료 등급 · 다른 클럽과 겹치지 않는 것만)
@@ -64,7 +68,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ops/runs/ data/names_ko.csv data/ai/ data/eval/scout_answers.json data/rumor_history.csv || true
+          git add data/ops/runs/ data/names_ko.csv data/ai/ data/eval/scout_answers.json data/rumor_history.csv web/public/cutouts/ || true
           if git diff --staged --quiet; then
             echo "변경 없음"
           else

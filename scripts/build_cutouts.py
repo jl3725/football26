@@ -4,6 +4,7 @@
 이름·팀은 서버가 쓰는 선수 표(player_frame) 그대로라 화면 이름과 항상 같다. TM 사진은 배경이 제각각이라 네모로 오려 붙인 티가 났다(2026-12-24).
 
     python scripts/build_cutouts.py [리그 …]      # 없으면 전 리그 · ids = TM 번호 표만
+매주 화요일 kg_reload.yml 이 돌린다(서버 DB 를 이미 만들어 둔 작업) — 이적·새 등록 선수가 사진 없이 남지 않게(2026-12-28).
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from squads import to_ours  # noqa: E402
 from unidecode import unidecode  # noqa: E402
 
 OUT, SRC = ROOT / "web" / "public" / "cutouts", ROOT / "data"
+KEEP = 0.7            # 새 표가 지난번의 이 비율보다 작으면 원천 이상으로 보고 덮지 않는다(이적시장 뒤에도 이만큼은 안 준다)
 PL = "https://resources.premierleague.com/premierleague25/photos/players/500x500/{}.png"
 
 
@@ -94,10 +96,32 @@ def known_ids() -> dict[str, set[int]]:
     return out
 
 
+def saved(name: str) -> dict:
+    p = OUT / f"{name}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def premier_or_saved(frame: pd.DataFrame) -> dict[tuple[str, str], int]:
+    """공식 번호 — 프리미어리그 쪽이 막히면 지난번에 찾은 번호를 그대로(상반신 사진이 통째로 사라지지 않게)."""
+    old = {(t, p): int(v.split("/")[1]) for t, ps in saved("EPL").items() for p, v in ps.items() if "/" in v}
+    try:
+        new = premier_codes(frame)
+    except (requests.RequestException, ValueError, KeyError) as e:
+        print(f"EPL: 공식 번호 원천 실패({type(e).__name__}) — 지난번 번호 {len(old)}개 유지")
+        return old
+    return new if len(new) >= KEEP * len(old) else {**old, **new}
+
+
+def shrunk(new: dict, old: dict) -> bool:
+    """새 표가 지난번보다 크게 작은가 — 원천(FotMob 명단·선수 표)이 비었을 때 멀쩡한 표를 덮지 않게."""
+    count = lambda d: sum(len(v) if isinstance(v, dict) else 1 for v in d.values())  # noqa: E731
+    return count(new) < KEEP * count(old)
+
+
 def build(league: str) -> dict[str, dict[str, str]]:
     frame = player_frame(league)
     frame = pd.concat([frame, bench(league, frame)], ignore_index=True)
-    pl = premier_codes(frame) if league == "EPL" else {}
+    pl = premier_or_saved(frame) if league == "EPL" else {}
     out: dict[str, dict[str, str]] = {}
     for r in frame.to_dict("records"):
         key, fid = (r.get("squad"), r.get("player")), next((x for x in map(_num, (r.get("fm_id"), r.get("fm_photo_id"), r.get("fotmob_id"))) if x), None)
@@ -131,9 +155,11 @@ def main(argv: list[str]) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for lg in [a for a in argv if a != "ids"] or ([] if argv else list(LEAGUES)):
         d = build(lg)
-        if d:                                       # 빈 표로 덮지 않는다
+        if shrunk(d, saved(lg)):
+            print(f"::warning title=사진 표 유지::{lg} — 새 표가 지난번의 {KEEP:.0%} 미만이라 덮지 않음")
+        elif d:                                     # 빈 표로 덮지 않는다
             (OUT / f"{lg}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    if ids := tm_ids():
+    if (ids := tm_ids()) and not shrunk(ids, saved("ids")):
         (OUT / "ids.json").write_text(json.dumps(ids, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 

@@ -12,6 +12,8 @@ data-live 트리
   data/football.db.gz    서버 DB(압축)
   data/team_units.json · data/runtime_cache/*.pkl   같은 DB·코드로 만든 캐시 — DB 나 코드 지문(manifest code_sig,
                          src/code_sig.py)이 바뀔 때만 새로(아니면 이전 것 그대로). 2026-10-27: 모델만 바뀐 날 옛 OVR 캐시가 갔다
+  data/runtime_cache/pages.db   미리 만든 팀 화면 응답(src/page_shelf.py) — 한국 날짜가 들어 있어 올릴 때마다 새것. DB·코드가 그대로여도
+                         날짜(manifest pages_date)가 바뀌었으면 올린다
   web/vercel.json        이 브랜치는 웹 빌드 안 함
 
     python scripts/publish_data.py [--dry-run]     (먼저 SKIP_NEWS=1 build_db.py · precompute_team_units.py)
@@ -38,6 +40,7 @@ DB_GZ = "data/football.db.gz"
 # 서버가 따로 받는 것(src/live_sync.py SMALL · 뉴스 포인터)·서버가 직접 쓰는 것(Ask Scout 사용량) — 배포본에서 뺀다
 EXCLUDE_PREFIX = ("data/ops/", "data/ai/usage_")
 EXCLUDE = {"data/news_db.ref.json", "data/ai/news_digest.json", "data/news_claims.csv", "data/news_reliability.csv"}
+PAGES = "data/runtime_cache/pages.db"
 VERCEL_SKIP = '{\n  "git": {"deploymentEnabled": false},\n  "ignoreCommand": "exit 0"\n}\n'
 
 
@@ -67,7 +70,24 @@ def data_files() -> list[str]:
 def db_group() -> list[str]:
     """DB 와 같이 가야 하는 캐시(같은 DB 로 만든 것만 서버가 쓴다 — api/services/player_data.same_build)."""
     files = ["data/team_units.json"] if (ROOT / "data" / "team_units.json").exists() else []
+    files += [PAGES] if (ROOT / PAGES).exists() else []
     return files + sorted(f"data/runtime_cache/{p.name}" for p in (ROOT / "data" / "runtime_cache").glob("*.pkl"))
+
+
+def pages_date() -> str:
+    """이번에 만든 화면 응답의 한국 날짜('' = 안 만듦)."""
+    import sqlite3  # noqa: PLC0415
+    if not (ROOT / PAGES).exists():
+        return ""
+    try:
+        c = sqlite3.connect(f"file:{(ROOT / PAGES).as_posix()}?mode=ro", uri=True)
+        try:
+            r = c.execute("SELECT v FROM meta WHERE k = 'date'").fetchone()
+        finally:
+            c.close()
+        return json.loads(r[0]) if r else ""
+    except (sqlite3.Error, ValueError):
+        return ""
 
 
 def remote_state() -> tuple[str | None, dict]:
@@ -104,7 +124,8 @@ def main() -> int:
     sig = os.getenv("CACHE_CODE_SIG") or code_sig()      # 캐시를 운영 서버 코드로 만들었으면 그 지문(scripts/cache_code.py)
     rcommit, remote = remote_state()
     pl = plan(files, db_sha, remote, sig)
-    if not pl["changed"] and not pl["removed"] and not pl["cache_changed"]:
+    day = pages_date()
+    if not pl["changed"] and not pl["removed"] and not pl["cache_changed"] and day in ("", remote.get("pages_date")):
         print(f"[publish-data] 바뀐 것 없음 — 올리지 않음(data-live {str(rcommit)[:12]})")
         return 0
     print(f"[publish-data] 데이터 파일 {len(pl['changed'])}개 바뀜 · 지움 {len(pl['removed'])} · DB {'바뀜' if pl['db_changed'] else '그대로'}"
@@ -136,8 +157,12 @@ def main() -> int:
         entries.update(zip(gnames, _git("hash-object", "-w", "--stdin-paths", data="\n".join(gnames).encode()).splitlines()))
     else:                                              # DB·코드 그대로 — 이전 배포본의 캐시 묶음을 그대로 둔다
         entries.update({p: prev[p] for p in group})
+        group.pop(PAGES, None)                         # 화면 응답만은 이번 것으로(날짜·글이 새것) — 못 만들었으면 뺀다
+        entries.pop(PAGES, None)
+        if day:
+            group[PAGES], entries[PAGES] = sha256(ROOT / PAGES), _git("hash-object", "-w", PAGES)
     manifest = {"main_sha": main_sha, "built_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                "db_sha": db_sha, "db_gz": DB_GZ, "code_sig": sig, "files": {**files, **group}}
+                "db_sha": db_sha, "db_gz": DB_GZ, "code_sig": sig, "pages_date": day, "files": {**files, **group}}
     entries["manifest.json"] = _git("hash-object", "-w", "--stdin",
                                     data=(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode())
     entries["web/vercel.json"] = _git("hash-object", "-w", "--stdin", data=VERCEL_SKIP.encode())

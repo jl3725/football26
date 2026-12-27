@@ -98,7 +98,9 @@ def _full_team_metric_pct(team: str, full_df: pd.DataFrame | None, col: str,
 
 def _weighted_team_metric_pct(team: str, full_df: pd.DataFrame | None, col: str,
                               high_is_good: bool = True,
-                              min_minutes: int = 300) -> float | None:
+                              min_minutes: int = 300, cache: dict | None = None) -> float | None:
+    if cache is not None and (col, min_minutes) in cache:
+        return _rank_pct(cache[(col, min_minutes)], team, high_is_good=high_is_good)
     if (
         full_df is None
         or col not in full_df.columns
@@ -116,10 +118,15 @@ def _weighted_team_metric_pct(team: str, full_df: pd.DataFrame | None, col: str,
     for squad, rows in df.groupby("squad"):
         weights = rows["minutes"].clip(lower=1, upper=3000) ** 0.5
         scores[squad] = float((rows[col] * weights).sum() / weights.sum())
-    return _rank_pct(pd.Series(scores), team, high_is_good=high_is_good)
+    series = pd.Series(scores)
+    if cache is not None:
+        cache[(col, min_minutes)] = series
+    return _rank_pct(series, team, high_is_good=high_is_good)
 
 
-def _role_quality_pct(team: str, full_df: pd.DataFrame | None, role: str) -> float | None:
+def _role_quality_pct(team: str, full_df: pd.DataFrame | None, role: str, cache: dict | None = None) -> float | None:
+    if cache is not None and ("role", role) in cache:
+        return _rank_pct(cache[("role", role)], team, high_is_good=True)
     if full_df is None or "squad" not in full_df.columns:
         return None
     required = {"minutes", "ss_rating", "market_value_eur", "goals", "assists"}
@@ -161,14 +168,18 @@ def _role_quality_pct(team: str, full_df: pd.DataFrame | None, role: str) -> flo
         top = eligible.sort_values("_ovr", ascending=False).head(top_n).copy()
         weights = top["minutes"].fillna(0).clip(lower=1, upper=2500) ** 0.5
         scores[squad] = float((top["_ovr"] * weights).sum() / weights.sum())
-    return _rank_pct(pd.Series(scores), team, high_is_good=True)
+    series = pd.Series(scores)
+    if cache is not None:
+        cache[("role", role)] = series
+    return _rank_pct(series, team, high_is_good=True)
 
 
 # ── 팀 레이팅 (overview.team_ratings 의 unit_metrics 분기 verbatim) ──
-def compute_team_ratings(team: str, full_df, standings, unit_metrics) -> list[tuple] | None:
+def compute_team_ratings(team: str, full_df, standings, unit_metrics, cache: dict | None = None) -> list[tuple] | None:
     """
     [(label, value, sub), ...] = 종합/폼/공격/미드/수비. unit_metrics 에 team 이
-    없으면 None (호출측 폴백). unit_metrics 는 squad 인덱스 기대.
+    없으면 None (호출측 폴백). unit_metrics 는 squad 인덱스 기대. cache = 같은 full_df 로 여러 팀을 낼 때 리그 전 팀 점수표를
+    나눠 쓰는 dict(부르는 쪽이 full_df 가 같은 동안만 들고 있는다).
     """
     if unit_metrics is None or team not in getattr(unit_metrics, "index", []):
         return None
@@ -197,10 +208,10 @@ def compute_team_ratings(team: str, full_df, standings, unit_metrics) -> list[tu
         gd_power = max(52, min(95, 72 + (gd / max(played, 1)) * 11))
         form_idx = _blend_scores([(ppg_power, 0.62), (gd_power, 0.38)])
 
-    squad_idx = _power_from_pct(_role_quality_pct(team, full_df, "overall"), 62, 95)
-    attack_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "attack"), 60, 95)
-    midfield_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "midfield"), 60, 95)
-    defense_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "defense"), 60, 95)
+    squad_idx = _power_from_pct(_role_quality_pct(team, full_df, "overall", cache), 62, 95)
+    attack_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "attack", cache), 60, 95)
+    midfield_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "midfield", cache), 60, 95)
+    defense_quality_idx = _power_from_pct(_role_quality_pct(team, full_df, "defense", cache), 60, 95)
     attack_output = max(48, min(93, 48 + ((gf or 0) / max(played or 38, 1)) * 16)) if gf is not None else _power_from_index(iv("attack_output_index"), 52, 92)
     defense_output = max(50, min(95, 93 - ((ga or 0) / max(played or 38, 1)) * 17)) if ga is not None else _power_from_index(iv("defense_output_index"), 54, 95)
     attack_result = _blend_scores([
@@ -208,21 +219,21 @@ def compute_team_ratings(team: str, full_df, standings, unit_metrics) -> list[tu
         (gf_rank_idx, 0.48),
     ]) or attack_output
     shot_power = _blend_scores([
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "npxg_p90"), 58, 95), 0.60),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "sot_per90"), 58, 95), 0.40),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "npxg_p90", cache=cache), 58, 95), 0.60),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "sot_per90", cache=cache), 58, 95), 0.40),
     ])
     progression_power = _blend_scores([
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "final_third_passes_per90"), 58, 95), 0.45),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "key_passes_per90"), 58, 95), 0.30),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "xg_chain_p90"), 58, 95), 0.25),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "final_third_passes_per90", cache=cache), 58, 95), 0.45),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "key_passes_per90", cache=cache), 58, 95), 0.30),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "xg_chain_p90", cache=cache), 58, 95), 0.25),
     ])
     midfield_recovery_power = _blend_scores([
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "recoveries_per90"), 58, 95), 0.42),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "possession_won_att_per90"), 58, 95), 0.26),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "tackles_won_per90_ss"), 58, 95), 0.18),
-        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "interceptions_per90_ss"), 58, 95), 0.14),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "recoveries_per90", cache=cache), 58, 95), 0.42),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "possession_won_att_per90", cache=cache), 58, 95), 0.26),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "tackles_won_per90_ss", cache=cache), 58, 95), 0.18),
+        (_power_from_pct(_weighted_team_metric_pct(team, full_df, "interceptions_per90_ss", cache=cache), 58, 95), 0.14),
     ])
-    pass_stability_power = _power_from_pct(_weighted_team_metric_pct(team, full_df, "pass_pct"), 58, 95)
+    pass_stability_power = _power_from_pct(_weighted_team_metric_pct(team, full_df, "pass_pct", cache=cache), 58, 95)
     defense_result = _blend_scores([
         (defense_output, 0.55),
         (ga_rank_idx, 0.45),

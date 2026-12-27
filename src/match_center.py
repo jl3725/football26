@@ -158,6 +158,40 @@ def _merge_dup(seen: dict, pair: dict, key: str, pk: str, lg: str, eid: str, sid
     return True
 
 
+def _team_only(rows_by_league: dict, team: str | None, ids: dict[str, tuple[str, str]]):
+    """(리그, 표) → 그 팀 경기에 필요한 행만 고르는 함수(team 이 없으면 그대로) — 자기 행 · 같은 event_id · 상대로 적힌 행(이름이나
+    로고의 ESPN 팀 번호) · 같은 날 상대 팀의 행. 다른 리그 파일에만 있는 경기(엑셀시오르의 네덜란드 컵)와 경기 번호·표기가
+    다른 라이트 리그 쪽 행('FC Thun' = 우리 표기 Thun)까지 있어야 전체를 읽고 합친 것과 같다(tests/test_match_center)."""
+    if not team:
+        return lambda df: df
+    eids: set = set()
+    foes: set[str] = set()
+    days: set = set()
+    logos = _ids_logos(rows_by_league)[1].get(team) or set()
+    for df in rows_by_league.values():
+        if df is None or df.empty:
+            continue
+        own = df[df["squad"] == team]
+        if "event_id" in own.columns:
+            eids |= set(own["event_id"].dropna())
+        for r in own.itertuples(index=False):
+            foes.add(our_opponent(r.opponent, _opp_logo(r), ids)[0])
+            days.add(r.date)
+
+    def pick(df):                                         # 글자로 바꾸지 않고 값 그대로 비교 — 팀마다 전 리그 표를 훑어서
+        hit = (df["squad"] == team) | (df["opponent"] == team) | (df["squad"].isin(foes) & df["date"].isin(days))
+        if eids and "event_id" in df.columns:
+            hit = hit | df["event_id"].isin(eids)
+        if logos and "opponent_logo" in df.columns:
+            hit = hit | df["opponent_logo"].isin(logos)
+        return df[hit]
+    return pick
+
+
+def _of_team(ms: list[dict], team: str | None) -> list[dict]:
+    return [m for m in ms if team in (m["home"]["team"], m["away"]["team"])] if team else ms
+
+
 def matches_from(rows_by_league: dict, today: dt.date, days: int, team: str | None = None) -> list[dict]:
     """예정 경기 → 경기 단위(중복 제거: 리그 경기는 양 팀 행, 유럽대회는 두 리그 파일에 같은 경기)."""
     end = today + dt.timedelta(days=days)
@@ -167,21 +201,12 @@ def matches_from(rows_by_league: dict, today: dt.date, days: int, team: str | No
     # 팀 지정이면 그 팀 경기(event_id)를 모든 리그 파일에서 — 상대가 다른 리그면 그쪽 파일 행이 우리 표기·리그로
     # 바꿔 끼운다(바르사 일정의 'Paris Saint-Germain' → PSG·리그1: 순위·OVR·모델 예측이 살아남, 2026-10-20 점검)
     ids = espn_id_names(rows_by_league)
-    team_eids: set[str] = set()
-    if team:
-        for df in rows_by_league.values():
-            if df is not None and not df.empty and "event_id" in df.columns:
-                team_eids |= {str(e) for e in df.loc[df["squad"] == team, "event_id"].dropna()}
+    only = _team_only(rows_by_league, team, ids)
     for lg, df in rows_by_league.items():
         if df is None or df.empty:
             continue
         sub = df[df["status"] != "completed"]
-        if team:
-            hit = sub["squad"] == team
-            if team_eids and "event_id" in sub.columns:
-                hit = hit | sub["event_id"].astype(str).isin(team_eids)
-            sub = sub[hit]
-        for r in sub.itertuples(index=False):
+        for r in only(sub).itertuples(index=False):
             eid = str(getattr(r, "event_id", "") or "")
             kickoff = getattr(r, "kickoff", "") if hasattr(r, "kickoff") else ""
             kickoff = "" if kickoff != kickoff else kickoff          # NaN
@@ -208,7 +233,7 @@ def matches_from(rows_by_league: dict, today: dt.date, days: int, team: str | No
     for m in out:
         m.pop("_t", None)
         m.pop("_lite_id", None)
-    return out
+    return _of_team(out, team)
 
 
 def _int(v) -> int | None:
@@ -228,7 +253,35 @@ def _opp_logo(r) -> str:
 _ESPN_ID = re.compile(r"/(\d+)\.png")
 
 
+# 마지막으로 만든 표 하나 — 일정 표 묶음이 같은 것이면 다시 안 만든다(팀 화면 하나가 일곱 번 만들었다, 2026-12-28).
+# {'key','body'} 꼴이라 DB 가 바뀌면 live_sync.reset_caches 가 비운다
+_IDS_CACHE: dict = {"key": None, "body": None}
+
+
 def espn_id_names(rows_by_league: dict) -> dict[str, tuple[str, str]]:
+    return _ids_logos(rows_by_league)[0]
+
+
+def _ids_logos(rows_by_league: dict) -> tuple[dict[str, tuple[str, str]], dict[str, set[str]]]:
+    """(ESPN 팀 id → 우리 표기·리그, 우리 표기 → 그 팀 로고 주소들)."""
+    key = tuple(rows_by_league.items())                   # 표를 붙들고 있어 다른 표가 같은 번호를 받을 일이 없다
+    old = _IDS_CACHE["key"]
+    if old is None or len(old) != len(key) or any(a != c or b is not d for (a, b), (c, d) in zip(old, key)):
+        ids = _espn_id_names(rows_by_league)
+        logos: dict[str, set[str]] = {}
+        for df in rows_by_league.values():
+            if df is not None and not df.empty and "opponent_logo" in df.columns:
+                for u in df["opponent_logo"].dropna().unique():
+                    m = _ESPN_ID.search(str(u))
+                    if m and m.group(1) in ids:
+                        logos.setdefault(ids[m.group(1)][0], set()).add(u)
+        body = (ids, logos)
+        _IDS_CACHE.update(key=key, body=body)
+        return body
+    return _IDS_CACHE["body"]
+
+
+def _espn_id_names(rows_by_league: dict) -> dict[str, tuple[str, str]]:
     """ESPN 팀 id → (우리 표기, 리그). 리그 경기 행의 상대는 우리 표기이고 로고 URL 에 ESPN id 가 있다 —
     컵·유럽 경기의 ESPN 이름('Paris Saint-Germain'·'Internazionale'·'KAA Gent')을 손 별칭 없이 우리 클럽에 잇는다."""
     out: dict[str, tuple[str, str]] = {}
@@ -251,17 +304,20 @@ def our_opponent(name: str, logo: str, ids: dict[str, tuple[str, str]]) -> tuple
     return hit if hit else (name, None)
 
 
-def results_from(rows_by_league: dict, today: dt.date, days: int = 3) -> list[dict]:
-    """최근 끝난 경기(스코어 포함, 최신순) — matches_from 과 같은 방식으로 경기 단위 중복 제거."""
+def results_from(rows_by_league: dict, today: dt.date, days: int = 3, team: str | None = None) -> list[dict]:
+    """최근 끝난 경기(스코어 포함, 최신순) — matches_from 과 같은 방식으로 경기 단위 중복 제거. team = 그 팀 경기만
+    (전 리그 7천 행을 다 읽고 거르던 것을 행부터 거른다)."""
     start = today - dt.timedelta(days=days)
     seen: dict[str, dict] = {}
     pair: dict[str, str] = {}
     from leagues import is_lite  # noqa: PLC0415
     ids = espn_id_names(rows_by_league)
+    only = _team_only(rows_by_league, team, ids)
     for lg, df in rows_by_league.items():
         if df is None or df.empty:
             continue
-        for r in df[df["status"] == "completed"].itertuples(index=False):
+        sub = df[df["status"] == "completed"]
+        for r in only(sub).itertuples(index=False):
             kickoff = getattr(r, "kickoff", "") if hasattr(r, "kickoff") else ""
             kickoff = "" if kickoff != kickoff else kickoff
             t = kst_of(kickoff, r.date)
@@ -288,7 +344,7 @@ def results_from(rows_by_league: dict, today: dt.date, days: int = 3) -> list[di
     for m in out:
         m.pop("_t", None)
         m.pop("_lite_id", None)
-    return out
+    return _of_team(out, team)
 
 
 SHOCK_P = 0.25   # 이긴 쪽의 경기 전 이길 확률이 이보다 낮으면 이변(SHOCK)
