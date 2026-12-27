@@ -13,6 +13,7 @@ Atalanta,Tammy Abraham,Centre-Forward,29,Aston Villa,16000000.0,,02/12/2026
 Atalanta,Benjamin Nygren,Attacking Midfield,25,Celtic FC,16000000.0,,25/11/2026
 Atalanta,Eddy Kouadio,Centre-Back,20,AC Monza,10000000.0,,25/11/2026
 Atalanta,Pedro Morisco,Goalkeeper,22,Coritiba Foot Ball Club,12000000.0,,14/11/2026
+Bologna,Morten Frendrup,Defensive Midfield,25,Genoa CFC,15000000.0,,26/12/2026
 Bologna,Cristian Shpendi,Centre-Forward,23,Cesena FC,7000000.0,,22/12/2026
 Bologna,Benjamin Tahirović,Central Midfield,23,KRC Genk,6000000.0,,14/12/2026
 Bologna,Amin Chiakha,Centre-Forward,20,Rosenborg BK,18000000.0,,09/12/2026
@@ -37,7 +38,6 @@ Bologna,Benjamin Nygren,Attacking Midfield,25,Celtic FC,16000000.0,,25/11/2026
 Bologna,Leonardo Colombo,Defensive Midfield,21,AC Monza,5000000.0,,25/11/2026
 Bologna,Danilo Cataldi,Defensive Midfield,32,SS Lazio,2500000.0,,14/11/2026
 Bologna,David Raum,Left-Back,28,RB Leipzig,22000000.0,,12/11/2026
-Bologna,Raffaele Russo,Left Winger,27,US Avellino 1912,1000000.0,,11/11/2026
 Cagliari,Andrea Colpani,Attacking Midfield,27,AC Monza,3500000.0,,26/12/2026
 Cagliari,Lorenzo Lucca,Centre-Forward,26,SSC Napoli,15000000.0,,13/12/2026
 Cagliari,Vitinha,Centre-Forward,26,Genoa CFC,7000000.0,,13/12/2026
@@ -99,6 +99,7 @@ Genoa,Jeff Ekhator,Centre-Forward,20,Juventus FC,18000000.0,,01/12/2026
 Genoa,Alejandro Hernandez,Right-Back,18,Real Aversa 1925,400000.0,,24/11/2026
 Genoa,Noa Lang,Left Winger,27,SSC Napoli,20000000.0,,18/11/2026
 Genoa,Christian Comotto,Central Midfield,18,AC Milan,10000000.0,,15/11/2026
+Inter,Leo Østigård,Centre-Back,27,Genoa CFC,15000000.0,,26/12/2026
 Inter,Santiago Espíndola,Defensive Midfield,18,CA River Plate,4000000.0,,26/12/2026
 Inter,Ruud Nijstad,Centre-Back,18,FC Twente Enschede,20000000.0,,26/12/2026
 Inter,Ronald Araújo,Centre-Back,27,Liverpool FC,35000000.0,,25/12/2026
@@ -123,7 +124,7 @@ Inter,Anatoliy Trubin,Goalkeeper,25,SL Benfica,18000000.0,,03/12/2026
 Inter,Gianluigi Donnarumma,Goalkeeper,27,Manchester City,40000000.0,,03/12/2026
 Inter,Linus Gechter,Centre-Back,22,Hertha BSC,7000000.0,,30/11/2026
 Inter,Pedro Henrique,Left-Back,24,Shakhtar Donetsk,9000000.0,,24/11/2026
-Inter,Gustavo Varela,Centre-Forward,21,AC Monza,28000000.0,33,24/11/2026
+Juventus,Arthur Theate,Centre-Back,26,Bologna FC 1909,17000000.0,,26/12/2026
 Juventus,Patrick Dorgu,Left Winger,22,Manchester United,35000000.0,,26/12/2026
 Juventus,Jan Ziółkowski,Centre-Back,21,AC Monza,12000000.0,,24/12/2026
 Juventus,Christopher Puggioni,Goalkeeper,15,Sampdoria Under 17,,,23/12/2026
@@ -148,7 +149,7 @@ Juventus,Mateo Retegui,Centre-Forward,27,Al-Qadsiah FC,28000000.0,,04/12/2026
 Juventus,Samuele Ricci,Defensive Midfield,25,Como 1907,20000000.0,,04/12/2026
 Juventus,Sergi Cardona,Left-Back,27,Villarreal CF,9000000.0,,04/12/2026
 Juventus,Xaver Schlager,Central Midfield,29,Nottingham Forest,18000000.0,,04/12/2026
-Juventus,Konrad Laimer,Right-Back,29,FC Bayern Munich,32000000.0,,04/12/2026
+Lazio,Marko Livaja,Centre-Forward,33,HNK Hajduk Split,1500000.0,,26/12/2026
 Lazio,Izak Jezic,Centre-Back,16,NK Osijek,600000.0,,24/12/2026
 Lazio,Facundo Herrera,Centre-Back,20,CA Boca Juniors,14000000.0,,24/12/2026
 Lazio,Matej Deket,Centre-Forward,17,FK Borac Banja Luka,800000.0,,21/12/2026
@@ -164,6 +165,7 @@ Lecce,Ylber Ramadani,Defensive Midfield,30,Corum FK,1800000.0,,25/12/2026
 Lecce,Cristiano Biraghi,Left-Back,34,Torino FC,800000.0,,24/12/2026
 Lecce,Maicon,Left-Back,26,Levski Sofia,3500000.0,,22/12/2026
 Lecce,Gabriel Zarrella,Centre-Back,18,VfB Stuttgart U19,,,16/12/2026
+Milan,Arthur Theate,Centre-Back,26,Bologna FC 1909,17000000.0,,27/12/2026
 Milan,Álvaro Montoro,Left Winger,19,Botafogo de Futebol e Regatas,14000000.0,,26/12/2026
 Milan,Ruud Nijstad,Centre-Back,18,FC Twente Enschede,20000000.0,,26/12/2026
 Milan,Djibril Coulibaly,Defensive Midfield,18,OGC Nice,15000000.0,,26/12/2026
@@ -188,7 +190,6 @@ Milan,Gianluca Scamacca,Centre-Forward,27,Atalanta BC,20000000.0,,01/12/2026
 Milan,Ilyes Hamache,Left Winger,23,SC Cambuur Leeuwarden,2500000.0,,30/11/2026
 Milan,Scott McTominay,Central Midfield,30,SSC Napoli,35000000.0,,28/11/2026
 Milan,Juan Miranda,Left-Back,26,Bologna FC 1909,17000000.0,,25/11/2026
-Milan,Marco Palestra,Right-Back,21,Chelsea FC,40000000.0,,25/11/2026
 Monza,El Bilal Touré,Centre-Forward,25,Parma Calcio 1913,9000000.0,,26/12/2026
 Monza,İlkay Gündoğan,Central Midfield,36,Galatasaray,1000000.0,,25/12/2026
 Monza,Tommaso Berti,Attacking Midfield,22,US Cremonese,4500000.0,,23/12/2026
@@ -200,8 +201,10 @@ Monza,Suleiman Camara,Right Winger,25,Slovan Bratislava,2500000.0,,25/11/2026
 Monza,Lorenzo Mezzotero,Centre-Forward,18,UC Sampdoria,3000000.0,,10/11/2026
 Monza,Renê,Left Winger,23,Esporte Clube Vitória,8000000.0,,04/11/2026
 Monza,Aleksandr Maksimenko,Goalkeeper,28,Spartak Moscow,3500000.0,,20/10/2026
+Napoli,Arthur Theate,Centre-Back,26,Bologna FC 1909,17000000.0,,27/12/2026
+Napoli,Álvaro Montoro,Left Winger,19,Botafogo de Futebol e Regatas,14000000.0,,26/12/2026
 Napoli,Néider Parra,Centre-Back,21,Atlético Nacional,3500000.0,,26/12/2026
-Napoli,André,Central Midfield,20,Sport Club Corinthians Paulista,16000000.0,85,26/12/2026
+Napoli,André,Central Midfield,20,Sport Club Corinthians Paulista,16000000.0,91,26/12/2026
 Napoli,Fabio Rispoli,Central Midfield,20,FC Südtirol,7500000.0,,24/12/2026
 Napoli,Edoardo Biondini,Central Midfield,17,FC Empoli,8000000.0,,24/12/2026
 Napoli,Alejandro Hernandez,Right-Back,18,Real Aversa 1925,400000.0,,23/12/2026
@@ -223,16 +226,16 @@ Napoli,Giovanni Leoni,Centre-Back,20,Liverpool FC,25000000.0,,02/12/2026
 Napoli,Gianluca Scamacca,Centre-Forward,27,Atalanta BC,20000000.0,,01/12/2026
 Napoli,Yassir Zabiri,Centre-Forward,21,Racing Santander,40000000.0,,01/12/2026
 Napoli,Paul Mendy,Centre-Forward,19,Cagliari Calcio,18000000.0,,01/12/2026
-Napoli,Milutin Osmajić,Centre-Forward,27,Genoa CFC,12000000.0,,01/12/2026
-Napoli,Sergio Camello,Centre-Forward,25,Rayo Vallecano,15000000.0,,01/12/2026
+Parma,Cristian Shpendi,Centre-Forward,23,Cesena FC,7000000.0,,26/12/2026
+Parma,Artem Dovbyk,Centre-Forward,29,Bologna FC 1909,10000000.0,,26/12/2026
 Parma,Federico Bonazzoli,Centre-Forward,29,US Cremonese,2500000.0,,26/12/2026
 Parma,Andrea Colpani,Attacking Midfield,27,AC Monza,3500000.0,,26/12/2026
-Parma,Cristian Shpendi,Centre-Forward,23,Cesena FC,7000000.0,,22/12/2026
 Parma,Antoni Burkiewicz,Attacking Midfield,18,Unia Skierniewice,250000.0,,21/12/2026
 Parma,Marco Di Césare,Centre-Back,24,Racing Club,5000000.0,,03/12/2026
 Parma,Francesco Acerbi,Centre-Back,38,,,,02/12/2026
 Parma,Bismark Owusu,Right Winger,18,Leicester City U18,,,25/11/2026
 Parma,Louis Oppie,Left-Back,24,FC St. Pauli,1800000.0,,26/10/2026
+Roma,Amad Diallo,Right Winger,24,Manchester United,40000000.0,,26/12/2026
 Roma,Rafael Leão,Left Winger,27,Galatasaray,35000000.0,,25/12/2026
 Roma,Izak Jezic,Centre-Back,16,NK Osijek,600000.0,,24/12/2026
 Roma,Patrick Dorgu,Left Winger,22,Manchester United,35000000.0,,23/12/2026
@@ -257,11 +260,10 @@ Roma,Jack Rudoni,Attacking Midfield,25,Coventry City,25000000.0,,12/11/2026
 Roma,Endrick,Centre-Forward,20,Real Madrid,40000000.0,,10/11/2026
 Roma,Keny Arroyo,Right Winger,20,Cruzeiro Esporte Clube,14000000.0,,09/11/2026
 Roma,Giorgi Kvernadze,Left Winger,23,Frosinone Calcio,15000000.0,,05/11/2026
-Roma,Kauã Pascini,Left-Back,18,Clube Atlético Mineiro,4000000.0,,03/11/2026
 Sassuolo,İlkay Gündoğan,Central Midfield,36,Galatasaray,1000000.0,,25/12/2026
 Sassuolo,Tommaso Berti,Attacking Midfield,22,US Cremonese,4500000.0,,23/12/2026
 Sassuolo,Bogdan Popov,Centre-Forward,19,FC Empoli,2200000.0,,22/12/2026
-Sassuolo,Cătălin Cîrjan,Central Midfield,24,FC Dinamo 1948,3500000.0,,21/12/2026
+Sassuolo,Cătălin Cîrjan,Attacking Midfield,24,FC Dinamo 1948,3500000.0,,21/12/2026
 Sassuolo,Constantin Grameni,Central Midfield,24,FC Rapid 1923,2300000.0,,21/12/2026
 Sassuolo,Cătălin Vulturar,Defensive Midfield,22,FC Rapid 1923,1000000.0,,21/12/2026
 Sassuolo,Danilo Cataldi,Defensive Midfield,32,SS Lazio,2500000.0,,13/12/2026
