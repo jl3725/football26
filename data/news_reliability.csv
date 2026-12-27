@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,355,289,0.814,0.814,3524,agreed:89/104 denied:7/9 done:109/117 interest:47/71 talks:37/54,False
+all,ALL,355,289,0.814,0.814,3535,agreed:89/104 denied:7/9 done:109/117 interest:47/71 talks:37/54,False
 journalist,Charles Erb,1,1,1.0,0.851,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.851,0,done:1/1,True
 journalist,Jack Patmore,1,1,1.0,0.851,0,agreed:1/1,True
@@ -13,7 +13,7 @@ outlet,Marca,34,30,0.882,0.875,0,agreed:15/19 done:11/11 interest:1/1 talks:3/3,
 outlet,ESPN,62,54,0.871,0.868,17,agreed:13/13 denied:3/3 done:26/27 interest:6/11 talks:6/8,False
 outlet,Sport,8,7,0.875,0.855,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC,1,1,1.0,0.851,2,done:1/1,True
-outlet,BVM Sports,1,1,1.0,0.851,0,done:1/1,True
+outlet,BVM Sports,1,1,1.0,0.851,1,done:1/1,True
 outlet,Bulinews,1,1,1.0,0.851,24,done:1/1,True
 outlet,Burgundy Wave,1,1,1.0,0.851,0,done:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.851,4,done:1/1,True
