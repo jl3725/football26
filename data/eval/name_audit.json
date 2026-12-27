@@ -9,11 +9,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 572,
+   "total": 573,
    "exact": 513,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 45,
+   "orphan": 46,
    "orphans": [
     {
      "squad": "Sunderland",
@@ -144,10 +144,10 @@
   },
   "espn_lineups_cups": {
    "total": 561,
-   "exact": 516,
+   "exact": 517,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 45,
+   "orphan": 44,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -167,11 +167,6 @@
     {
      "squad": "Hull City",
      "name": "Babajide David",
-     "starts": 1
-    },
-    {
-     "squad": "Chelsea",
-     "name": "Reggie Watson",
      "starts": 1
     },
     {
@@ -272,6 +267,11 @@
     {
      "squad": "Bournemouth",
      "name": "Charlie Stevens",
+     "starts": 0
+    },
+    {
+     "squad": "Brighton",
+     "name": "Shane Nti",
      "starts": 0
     }
    ]
@@ -1852,8 +1852,8 @@
    "minutes": 3
   },
   "s365_ratings": {
-   "total": 455,
-   "exact": 450,
+   "total": 454,
+   "exact": 449,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -2362,9 +2362,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 447,
+   "total": 445,
    "exact": 394,
-   "rule": 4,
+   "rule": 2,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -3658,13 +3658,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 863,
+   "total": 859,
    "exact": 806,
-   "rule": 25,
+   "rule": 21,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 9
+   "minutes": 8
   }
  },
  "EPL 2025_2026": {

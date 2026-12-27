@@ -1,26 +1,26 @@
 squad,player,athlete_id,apps,minutes,rating
-Anderlecht,Colin Coosemans,1351,15,1350,7.16
-Anderlecht,Léo Pétrot,101298,15,1305,7.059
-Anderlecht,Ali Maamar,189112,15,1281,7.044
-Anderlecht,Ludwig Augustinsson,26574,14,1152,6.873
+Anderlecht,Colin Coosemans,1351,16,1440,7.013
+Anderlecht,Léo Pétrot,101298,16,1395,7.061
+Anderlecht,Ali Maamar,189112,16,1369,6.99
+Anderlecht,Ludwig Augustinsson,26574,15,1242,6.948
+Anderlecht,Lukáš Ambros,121149,14,1040,6.984
+Anderlecht,Mihajlo Cvetković,140965,15,1035,7.026
 Anderlecht,Giulian Biancone,62045,12,1002,6.933
-Anderlecht,Lukáš Ambros,121149,13,995,7.047
-Anderlecht,Mihajlo Cvetković,140965,14,956,6.97
+Anderlecht,Marten Winkler,110025,12,698,7.011
+Anderlecht,Mario Stroeykens,87959,9,690,6.902
 Anderlecht,Danylo Sikan,67219,11,673,6.687
-Anderlecht,Marten Winkler,110025,11,625,7.129
-Anderlecht,Mario Stroeykens,87959,8,600,6.948
+Anderlecht,Thelo Aasgaard,84058,11,647,7.15
 Anderlecht,Marco Kana,68929,8,593,6.662
-Anderlecht,Thelo Aasgaard,84058,10,559,7.252
-Anderlecht,Enric Llansana,94607,9,507,6.554
+Anderlecht,Enric Llansana,94607,10,518,6.553
+Anderlecht,Oliver Antman,66362,10,428,6.572
 Anderlecht,Tawfik Bentayeb,117353,9,417,7.245
 Anderlecht,Ilias Koutsoupias,81507,6,414,7.246
-Anderlecht,Oliver Antman,66362,9,383,6.604
-Anderlecht,Jayden Onia Seke,242453,6,355,6.899
-Anderlecht,Adriano Bertaccini,151933,7,284,7.482
+Anderlecht,Adriano Bertaccini,151933,8,374,7.438
+Anderlecht,Jayden Onia Seke,242453,7,372,6.871
+Anderlecht,Kais Barry,244042,3,270,6.267
 Anderlecht,Andrew Omobamidele,80522,4,253,6.939
 Anderlecht,Tristan Degreef,142272,4,227,6.815
 Anderlecht,Joshua Nga Kana,229814,4,203,7.041
-Anderlecht,Kais Barry,244042,2,180,6.35
 Anderlecht,Nathan-Dylan Saliba,127364,2,143,6.901
 Anderlecht,Noa Ojea,242455,3,108,6.696
 Anderlecht,Oleg Reabciuk,65886,1,90,6.8
@@ -50,7 +50,6 @@ Antwerp,Eran Tuypens,146010,5,307,7.007
 Antwerp,Luis Narh,242891,7,251,6.664
 Antwerp,Aaron Ibrahim,273478,3,196,6.7
 Antwerp,Jules Ahoka,239085,2,180,7.25
-Antwerp,A. Valencia,,3,139,8.227
 Antwerp,Youssef Hamdaoui,196307,3,79,6.401
 Antwerp,Geoffry Hairemans,49070,2,28,6.214
 Antwerp,Gerard Vandeplas,178392,1,25,6.6
@@ -266,6 +265,7 @@ Lommel,Dries Wouters,27528,10,764,6.916
 Lommel,Sverre Nypan,122737,9,671,7.318
 Lommel,Tristan Gooijer,135556,10,404,6.311
 Lommel,Nicolas Rommens,1153,6,258,7.413
+Lommel,M. Salah,,5,252,7.693
 Lommel,Ralf Seuntjens,49010,6,240,6.707
 Lommel,Isaiah Dada-Mascoll,244207,6,197,6.703
 Lommel,Henry Oware,160277,3,128,6.804
@@ -275,7 +275,6 @@ Lommel,Jesper Tolinsson,77675,2,117,6.485
 Lommel,Niek Corthouts,245362,6,115,6.59
 Lommel,Djordje Gordic,175272,6,102,6.832
 Lommel,Alexander Reumers,238967,2,53,6.913
-Lommel,M. Salah,,1,23,6.4
 Lommel,Lars Beirinckx,244208,1,18,6.4
 Mechelen,Myron van Brederode,115639,14,1260,7.55
 Mechelen,Thérence Koudou,128808,14,1239,6.612
@@ -301,7 +300,6 @@ Mechelen,Bilal Bafdili,124744,4,172,6.496
 Mechelen,Bill Antonio,105683,6,121,6.205
 Mechelen,Adeshina Ayodele,244881,3,99,6.585
 Mechelen,Moncef Zekri,203744,1,90,5.7
-Mechelen,M. Lohunanu-Mbasi,,1,90,7.2
 Mechelen,Maxim Kireev,156149,3,52,6.156
 Mechelen,Leo Hjelde,87574,1,37,5.8
 Mechelen,Halil Özdemir,174605,2,33,6.345
@@ -329,23 +327,23 @@ OH Leuven,Kiany Vroman,247988,1,90,6.2
 OH Leuven,Henok Teklab,135652,2,79,6.519
 OH Leuven,Thibault Vlietinck,45866,3,48,6.617
 OH Leuven,Bryang Kayo,121807,2,33,6.755
-STVV,Leo Kokubo,125817,15,1350,6.033
-STVV,Abdoulaye Sissako,70607,15,1321,7.022
-STVV,Ilias Sebaoui,106632,15,1297,7.399
-STVV,Robert-Jan Vanwesemael,135642,14,1104,6.802
-STVV,Visar Musliu,51185,12,1060,6.756
-STVV,Joedrick Pupe,176322,13,886,6.465
-STVV,Shogo Taniguchi,66049,11,885,6.578
-STVV,Taiga Hata,83627,13,885,6.303
-STVV,Ryan Merlen,217633,13,846,7.563
+STVV,Leo Kokubo,125817,16,1440,6.0
+STVV,Abdoulaye Sissako,70607,16,1411,7.027
+STVV,Ilias Sebaoui,106632,16,1387,7.38
+STVV,Visar Musliu,51185,13,1150,6.861
+STVV,Robert-Jan Vanwesemael,135642,15,1133,6.792
+STVV,Joedrick Pupe,176322,14,976,6.487
+STVV,Shogo Taniguchi,66049,12,965,6.547
+STVV,Taiga Hata,83627,14,946,6.303
+STVV,Nelson Ishiwatari,122112,14,903,6.956
+STVV,Ryan Merlen,217633,14,870,7.581
 STVV,Samed Bazdar,104710,13,829,7.201
-STVV,Nelson Ishiwatari,122112,13,813,6.973
-STVV,Nathanael Mbuku,69893,10,574,7.073
-STVV,Kaito Matsuzawa,218197,14,570,7.057
+STVV,Nathanael Mbuku,69893,11,654,7.137
+STVV,Kaito Matsuzawa,218197,15,636,7.072
+STVV,Shion Shinkawa,233286,9,432,6.703
 STVV,Ryotaro Araki,79692,8,386,7.123
 STVV,Frederic Soelle Soelle,121357,7,355,6.865
 STVV,Kota Takai,112609,6,350,5.951
-STVV,Shion Shinkawa,233286,8,342,6.756
 STVV,Arbnor Muja,121121,8,311,7.068
 STVV,Wolke Janssens,44111,3,203,6.533
 STVV,Loïc Mbe Soh,67010,2,180,5.75
