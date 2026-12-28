@@ -194,7 +194,7 @@ export default function ScoutNeeds({ needs, team, accent, onRole }: {
             {p.age_lo != null && <span><em>나이</em><b>{p.age_lo}~{p.age_hi}세</b><small>U23 {Math.round((p.u23_share ?? 0) * 100)}%</small></span>}
             {p.fee_med != null && <span><em>이적료</em><b>{fmtEur(p.fee_med)}</b><small>최고 {fmtEur(p.fee_max ?? 0)}</small></span>}
             <span><em>국내 영입</em><b>{Math.round(p.domestic_share * 100)}%</b><small>유료 {Math.round(p.paid_share * 100)}%</small></span>
-            <span><em>출신 리그</em><b style={{ fontSize: 12.5 }}>{p.sources.slice(0, 3).map((s) => `${s.league} ${s.n}`).join(" · ")}</b></span>
+            <span><em>출신 리그</em><b style={{ fontSize: "var(--t2)" }}>{p.sources.slice(0, 3).map((s) => `${s.league} ${s.n}`).join(" · ")}</b></span>
           </div>
         </div>
       )}

@@ -63,7 +63,7 @@ export default function NetOrigins({ d, accent }: { d: NetworkData; accent: stri
             const x = PAD + CW / 2 + i * CW;
             return (
               <g key={c.year}>
-                <text x={x} y={base + 18} textAnchor="middle" fontSize="10.5" fill={hexA("#ffffff", c.year === now ? 0.95 : 0.55)}
+                <text x={x} y={base + 18} textAnchor="middle" fontSize="12" fill={hexA("#ffffff", c.year === now ? 0.95 : 0.55)}
                   fontWeight={c.year === now ? 700 : 400}>{c.year === cut && cols[0].year === cut ? `≤${c.year}` : c.year}</text>
                 {c.ps.slice(0, 9).map((p, k) => {
                   const o = ACQ[p.origin.acq] ?? ACQ.unknown;
@@ -75,7 +75,7 @@ export default function NetOrigins({ d, accent }: { d: NetworkData; accent: stri
                     </SvgAvatar>
                   );
                 })}
-                {c.ps.length > 9 && <text x={x} y={base - 20 - 9 * GAP + 4} textAnchor="middle" fontSize="10" fill={hexA("#fff", 0.6)}>+{c.ps.length - 9}</text>}
+                {c.ps.length > 9 && <text x={x} y={base - 20 - 9 * GAP + 4} textAnchor="middle" fontSize="12" fill={hexA("#fff", 0.6)}>+{c.ps.length - 9}</text>}
               </g>
             );
           })}

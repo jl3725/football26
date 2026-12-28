@@ -159,7 +159,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
                   {nat && <span>· {nat}</span>}
                 </div>
                 <div className="peek-sub" style={{ marginTop: 4 }}>
-                  <b style={{ color: "#dfe6f2", fontSize: 12 }}>{fmtEur(val)}</b>
+                  <b style={{ color: "#dfe6f2", fontSize: "var(--t1)" }}>{fmtEur(val)}</b>
                   {detail?.contract_until && <span>· 계약 ~{detail.contract_until}</span>}
                 </div>
               </div>
@@ -168,7 +168,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
                   ? <b style={{ color: tc.light }}>{ovr}</b>
                   : <Skel w={34} h={30} style={{ margin: "0 auto" }} />}
                 <span style={{ letterSpacing: 0.2, display: "block", lineHeight: 1.25 }}>OVR</span>
-                {ovr != null && <span style={{ letterSpacing: 0, display: "block", color: tc.light, fontSize: 10.5, whiteSpace: "nowrap" }}>{tc.ko}</span>}
+                {ovr != null && <span style={{ letterSpacing: 0, display: "block", color: tc.light, fontSize: "var(--t1)", whiteSpace: "nowrap" }}>{tc.ko}</span>}
                 {ovr != null && detail?.trend && <span style={{ display: "block", marginTop: 2 }}><TrendArrow t={detail.trend} ovr={ovr} /></span>}
               </div>
             </div>

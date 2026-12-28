@@ -57,6 +57,10 @@ jobs:
       - name: 새 모양 스킨 — 원본과 같은지·예전 화면으로 새는 규칙이 없는지
         run: python scripts/build_ui2_skin.py --check
 
+      - name: 디자인 치수 — 글자 크기·모서리·회색이 정해진 단계 안인지
+        # 화면마다 9.5px·10.5px 같은 값이 하나씩 늘어 글자 크기가 30가지였다(2026-12-28)
+        run: python scripts/ui_tokens.py --check
+
       - name: Test
         run: pytest
 

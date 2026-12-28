@@ -47,7 +47,7 @@ function Bar({ label, pct, raw, low, att }: { label: string; pct: number; raw: n
   if (low) return (
     <div className="pm low" title={`${label} ${rv} — 시도 ${att ?? 0}회뿐이라 백분위(${pct})를 믿기 어렵습니다(10회 미만)`}>
       <div className="pm-top" style={{ alignItems: "center", gap: 6 }}>
-        <span style={{ minWidth: 0 }}>{label}{rv && <em style={{ fontStyle: "normal", color: "var(--muted)", fontSize: 11, marginLeft: 5 }}>{rv}</em>}</span>
+        <span style={{ minWidth: 0 }}>{label}{rv && <em style={{ fontStyle: "normal", color: "var(--muted)", fontSize: "var(--t1)", marginLeft: 5 }}>{rv}</em>}</span>
         <span className="pm-low">표본 부족 · {att ?? 0}회</span>
       </div>
       <div className="pm-bar"><span style={{ width: `${pct}%`, background: "rgba(255,255,255,0.18)" }} /></div>
@@ -56,7 +56,7 @@ function Bar({ label, pct, raw, low, att }: { label: string; pct: number; raw: n
   return (
     <div className="pm" title={`${label} ${rv} — 같은 포지션 중 백분위 ${pct} (${m.label})${att != null ? ` · 시도 ${att}회` : ""}`}>
       <div className="pm-top" style={{ alignItems: "center", gap: 6 }}>
-        <span style={{ minWidth: 0 }}>{label}{rv && <em style={{ fontStyle: "normal", color: "var(--muted)", fontSize: 11, marginLeft: 5 }}>{rv}</em>}</span>
+        <span style={{ minWidth: 0 }}>{label}{rv && <em style={{ fontStyle: "normal", color: "var(--muted)", fontSize: "var(--t1)", marginLeft: 5 }}>{rv}</em>}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
           <MeaningTag sm m={m} />
           <b style={{ color: m.c }}>{pct}</b>
@@ -172,9 +172,9 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
         </div>
         <div className="pd-ovr" style={{ color: t.light, borderColor: hexA(t.light, 0.5) }}
           title={`OVR ${d.ovr} · ${t.ko} (${ovrBand(d.ovr).range}) — ${ovrBand(d.ovr).desc}`}>
-          <div className="teko" style={{ fontSize: 46, lineHeight: .8 }}>{d.ovr}</div>
-          <div style={{ fontSize: 11, letterSpacing: 1, color: "var(--muted)", whiteSpace: "nowrap" }}>OVR{d.main_pos ? <> · <b style={{ color: "var(--txt)" }}>{d.main_pos}</b></> : null}</div>
-          <div style={{ fontSize: 11, fontWeight: 700, marginTop: 3, whiteSpace: "nowrap", fontFamily: "var(--font-ui)", letterSpacing: 0 }}>{t.ko}</div>
+          <div className="teko" style={{ fontSize: "var(--t7)", lineHeight: .8 }}>{d.ovr}</div>
+          <div style={{ fontSize: "var(--t1)", letterSpacing: 1, color: "var(--muted)", whiteSpace: "nowrap" }}>OVR{d.main_pos ? <> · <b style={{ color: "var(--txt)" }}>{d.main_pos}</b></> : null}</div>
+          <div style={{ fontSize: "var(--t1)", fontWeight: 700, marginTop: 3, whiteSpace: "nowrap", fontFamily: "var(--font-ui)", letterSpacing: 0 }}>{t.ko}</div>
         </div>
         <PdFacts d={d} />
       </div>
@@ -297,9 +297,9 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
         return (
           <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "2px 0 10px" }}>
             <div>
-              <div style={{ fontSize: 10, opacity: 0.5, letterSpacing: 0.3 }}>시장가치 추이</div>
-              <div style={{ fontSize: 13.5, fontWeight: 700 }}>{fmtEur(last)}
-                {pct !== 0 && <span style={{ color: signTone(pct).c, fontSize: 11, marginLeft: 5 }} title={`첫 기록 대비 ${pct > 0 ? "상승" : "하락"}`}>{pct > 0 ? "▲" : "▼"}{Math.abs(pct)}%</span>}</div>
+              <div style={{ fontSize: "var(--t1)", opacity: 0.5, letterSpacing: 0.3 }}>시장가치 추이</div>
+              <div style={{ fontSize: "var(--t2)", fontWeight: 700 }}>{fmtEur(last)}
+                {pct !== 0 && <span style={{ color: signTone(pct).c, fontSize: "var(--t1)", marginLeft: 5 }} title={`첫 기록 대비 ${pct > 0 ? "상승" : "하락"}`}>{pct > 0 ? "▲" : "▼"}{Math.abs(pct)}%</span>}</div>
             </div>
             <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ overflow: "visible" }}>
               <polyline points={pts} fill="none" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -346,7 +346,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           </span>
         </div>
       ) : d.peers?.n > 0 && (
-        <div style={{ fontSize: 11, opacity: 0.5, margin: "0 0 4px" }}>
+        <div style={{ fontSize: "var(--t1)", opacity: 0.5, margin: "0 0 4px" }}>
           {({ GK: "골키퍼", DEF: "수비수", MID: "미드필더", ATT: "공격수" } as Record<string, string>)[d.peers.line] || "포지션"} {d.peers.n}명 대비 백분위
           <Info label="백분위 기준"><p>리그 경기 기준 · 컵·유럽 제외</p></Info>
         </div>
@@ -391,11 +391,11 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
                 {/* .pd-cat-head span 규칙(라벨 폰트·자간)이 뜻 꼬리표까지 덮지 않게 인라인으로 */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 7 }}
                   title={c.avg == null ? `${c.name} — 지표가 모두 표본 부족` : `${c.name} — 세부 지표 백분위 평균 ${c.avg} (${cm.label})`}>
-                  <span style={{ fontFamily: "var(--font-label)", fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: "var(--muted)" }}>{c.name}</span>
+                  <span style={{ fontFamily: "var(--font-label)", fontSize: "var(--t1)", letterSpacing: 1, textTransform: "uppercase", color: "var(--muted)" }}>{c.name}</span>
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     {c.avg == null ? <span className="pm-low">표본 부족</span> : <>
                     <MeaningTag sm m={cm} />
-                    <b style={{ color: cm.c, fontFamily: "var(--font-num)", fontSize: 20, lineHeight: 1, fontWeight: 700 }}>{c.avg}</b></>}
+                    <b style={{ color: cm.c, fontFamily: "var(--font-num)", fontSize: "var(--t5)", lineHeight: 1, fontWeight: 700 }}>{c.avg}</b></>}
                   </div>
                 </div>
                 {c.metrics.map((m, j) => <Bar key={j} label={m.label} pct={m.pct} raw={m.raw} low={m.low} att={m.att} />)}
@@ -426,7 +426,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
                   <span className="pd-sim-squad" title={s.squad}>{clubShort(s.squad, sim.map((o) => o.squad))}{s.league && <em className={`pd-sim-lg${s.cross_league ? " x" : ""}`}>{lgEn(s.league) || s.league}</em>}</span>
                   <span className="pd-sim-score" style={{ color: sm.c, whiteSpace: "nowrap", flexShrink: 0 }}
                     title={`스타일 유사도 ${s.score}% (${sm.label}) — 플레이 스타일 ${s.style} · 기록 ${s.perf}`}>
-                    <span style={{ fontSize: 10, opacity: 0.7, fontWeight: 500, marginRight: 4 }}>유사도</span>{s.score}%
+                    <span style={{ fontSize: "var(--t1)", opacity: 0.7, fontWeight: 500, marginRight: 4 }}>유사도</span>{s.score}%
                   </span>
                 </div>
               );
@@ -509,7 +509,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
           SCOUT REPORT <em>리포트</em>
         </button>
         <button onClick={() => { setCmpMode((m) => !m); setCmp(null); setCmpExt(null); }}
-          style={{ padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
+          style={{ padding: "6px 14px", borderRadius: "var(--r0)", fontSize: "var(--t1)", fontWeight: 600, cursor: "pointer",
             border: `1px solid ${hexA(accent, 0.3)}`, background: cmpMode ? accent : "transparent", color: cmpMode ? "#0a0a0a" : "inherit" }}>
           ⚖ 선수 비교{cmpMode ? " ON" : ""}
         </button>
@@ -523,7 +523,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
               <button key={p.player} className={`pl-card fut ${futTier(p.ovr)}${isA ? " active" : ""}`}
                 onClick={() => onCard(p.player)}
                 style={{ position: "relative", ...(isA ? { borderColor: accent } : isB ? { borderColor: CB } : {}) }}>
-                {cmpMode && (isA || isB) && <span style={{ position: "absolute", top: 4, left: 5, fontSize: 10, fontWeight: 800, color: isA ? accent : CB }}>{isA ? "A" : "B"}</span>}
+                {cmpMode && (isA || isB) && <span style={{ position: "absolute", top: 4, left: 5, fontSize: "var(--t1)", fontWeight: 800, color: isA ? accent : CB }}>{isA ? "A" : "B"}</span>}
                 <span className="pl-ovr" style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}<TrendArrow t={p.trend} ovr={p.ovr} /></span>
                 {p.big_match && <span className="pl-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
                 {p.photo ? <Photo className="pl-photo" src={p.photo} alt="" /> : <span className="pl-photo ph" />}

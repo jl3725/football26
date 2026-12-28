@@ -54,27 +54,27 @@ function Card({ p, accent, team }: { p: DiscoverPick; accent: string; team: stri
         {p.photo ? <Photo src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `1px solid ${hexA(accent, 0.3)}` }} />
           : <span style={{ width: 46, height: 46, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 5 }}>
+          <div style={{ fontSize: "var(--t2)", fontWeight: 700, display: "flex", alignItems: "center", gap: 5 }}>
             {p.player}
             {p.kg_rumored && <span title={`이 팀과 루머 연결${p.kg_rumor_prob ? ` ${p.kg_rumor_prob}%` : ""}`}
-              style={{ fontSize: 11, fontWeight: 700, padding: "1px 5px", borderRadius: 5, background: hexA(accent, 0.2), color: accent }}>링크</span>}
+              style={{ fontSize: "var(--t1)", fontWeight: 700, padding: "1px 5px", borderRadius: "var(--rx)", background: hexA(accent, 0.2), color: accent }}>링크</span>}
           </div>
-          <div style={{ fontSize: 11, opacity: 0.6, marginTop: 1 }}>{p.squad} · {p.source_league}</div>
-          <span style={{ fontSize: 11, padding: "1px 6px", borderRadius: 6, background: hexA(accent, 0.14), color: accent, marginTop: 4, display: "inline-block" }}>{p.pos}</span>
+          <div style={{ fontSize: "var(--t1)", opacity: 0.6, marginTop: 1 }}>{p.squad} · {p.source_league}</div>
+          <span style={{ fontSize: "var(--t1)", padding: "1px 6px", borderRadius: "var(--r0)", background: hexA(accent, 0.14), color: accent, marginTop: 4, display: "inline-block" }}>{p.pos}</span>
         </div>
         <button className={`sl-pin${pinned ? " on" : ""}`} aria-pressed={pinned}
           title={pinned ? "이적 작업대 SHORTLIST 에서 빼기" : "이적 작업대 SHORTLIST 에 고정 — 비교·FIT·예산"}
           onClick={(e) => { e.stopPropagation(); sl.toggle({ player: p.player, club: p.squad, league: p.source_league }); }}>{pinned ? "★" : "☆"}</button>
         <div style={{ textAlign: "right", flexShrink: 0 }} title={ovrTitle}>
-          <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: t.light }}>
-            {p.cross_league && <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.7, marginRight: 1 }}>≈</span>}{p.ovr}
+          <div style={{ fontSize: "var(--t5)", fontWeight: 800, lineHeight: 1, color: t.light }}>
+            {p.cross_league && <span style={{ fontSize: "var(--t2)", fontWeight: 600, opacity: 0.7, marginRight: 1 }}>≈</span>}{p.ovr}
           </div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: t.light, marginTop: 3 }}>{t.ko}</div>
-          {p.cross_league && p.current_ovr != null && p.current_ovr !== p.ovr && <div style={{ fontSize: 11, opacity: 0.55 }}>현재 {p.current_ovr}</div>}
+          <div style={{ fontSize: "var(--t1)", fontWeight: 700, color: t.light, marginTop: 3 }}>{t.ko}</div>
+          {p.cross_league && p.current_ovr != null && p.current_ovr !== p.ovr && <div style={{ fontSize: "var(--t1)", opacity: 0.55 }}>현재 {p.current_ovr}</div>}
         </div>
       </div>
       {/* 스탯 */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 14px", marginTop: 10, fontSize: 11 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 14px", marginTop: 10, fontSize: "var(--t1)" }}>
         <span><b>{p.goals ?? 0}</b><span style={{ opacity: 0.5 }}> G</span></span>
         <span><b>{p.assists ?? 0}</b><span style={{ opacity: 0.5 }}> A</span></span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }} title={SS_NOTE}>
@@ -85,14 +85,14 @@ function Card({ p, accent, team }: { p: DiscoverPick; accent: string; team: stri
       </div>
       {/* 유사도 바 */}
       <div style={{ marginTop: 8 }} title={`이 팀이 이 자리에 쓰는 플레이 스타일과의 유사도 ${p.style_fit} / 100 (${sf.label})`}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, marginBottom: 2 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--t1)", marginBottom: 2 }}>
           <span style={{ opacity: 0.6 }}>스타일 유사도</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <MeaningTag sm m={sf} /><b style={{ color: sf.c }}>{p.style_fit}</b>
           </span>
         </div>
-        <div style={{ height: 4, borderRadius: 3, background: hexA("#fff", 0.08) }}>
-          <span style={{ display: "block", height: "100%", borderRadius: 3, width: `${p.style_fit}%`, background: sf.bar }} />
+        <div style={{ height: 4, borderRadius: "var(--rx)", background: hexA("#fff", 0.08) }}>
+          <span style={{ display: "block", height: "100%", borderRadius: "var(--rx)", width: `${p.style_fit}%`, background: sf.bar }} />
         </div>
       </div>
       {/* 적정 이적료(이 팀이 살 때) — 시장가치 × 사는 리그·나이 배수, 범위 = 실제 이적료 가운데 50%(src/fee_comps.py) */}
@@ -108,11 +108,11 @@ function Card({ p, accent, team }: { p: DiscoverPick; accent: string; team: stri
       {badges.length > 0 && (
         <div style={{ display: "flex", gap: 5, marginTop: 8, flexWrap: "wrap" }}>
           {badges.slice(0, 2).map((b) => (
-            <span key={b.t} title={b.tip} style={{ fontSize: 11, padding: "1px 7px", borderRadius: 8, background: hexA(b.c, 0.15), color: b.fg ?? b.c }}>{b.t}</span>
+            <span key={b.t} title={b.tip} style={{ fontSize: "var(--t1)", padding: "1px 7px", borderRadius: "var(--r0)", background: hexA(b.c, 0.15), color: b.fg ?? b.c }}>{b.t}</span>
           ))}
           {badges.length > 2 && (
             <span title={badges.slice(2).map((b) => b.t).join(" · ")}
-              style={{ fontSize: 11, padding: "1px 7px", borderRadius: 8, border: `1px solid ${hexA("#fff", 0.12)}`, opacity: 0.7 }}>+{badges.length - 2}</span>
+              style={{ fontSize: "var(--t1)", padding: "1px 7px", borderRadius: "var(--r0)", border: `1px solid ${hexA("#fff", 0.12)}`, opacity: 0.7 }}>+{badges.length - 2}</span>
           )}
         </div>
       )}
@@ -179,7 +179,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
     <EmptyState title="스타일 유사 선수 추천 준비 중" note="잠시 후 다시 확인하세요" />
   );
 
-  const railLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, opacity: 0.5, textTransform: "uppercase", letterSpacing: 0.5, margin: "14px 0 7px" };
+  const railLabel: React.CSSProperties = { fontSize: "var(--t1)", fontWeight: 700, opacity: 0.5, textTransform: "uppercase", letterSpacing: 0.5, margin: "14px 0 7px" };
 
   return (
     <div style={{ marginTop: 16 }}>
@@ -202,7 +202,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 5 }}>
             {([["squad", "쓸 만한 후보"], ["starter", "주전급·로테이션"], ["prospect", "유망주"], ["all", "전체"]] as const).map(([v, lbl]) => (
               <button key={v} className="rp-f" aria-pressed={lvl === v} onClick={() => setLvl(v)} title={v === "squad" ? "팀 OVR −9 이상 + 21세 이하 유망주" : v === "starter" ? "팀 OVR −9 이상" : v === "prospect" ? "21세 이하 · 팀 수준 아래" : "수준 무관"} style={{
-                fontSize: 11, padding: "5px 0", borderRadius: 7, cursor: "pointer",
+                fontSize: "var(--t1)", padding: "5px 0", borderRadius: "var(--r0)", cursor: "pointer",
                 border: `1px solid ${lvl === v ? accent : hexA(accent, 0.2)}`,
                 background: lvl === v ? hexA(accent, 0.2) : "transparent", color: lvl === v ? accent : "inherit",
               }}>{lbl}</button>
@@ -212,7 +212,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           <details className="rp-lg">
           <summary style={{ ...railLabel, cursor: "pointer" }}>리그 · {lgs.length ? `${lgs.length}개` : "전체"}</summary>
           {LEAGUES.map(([k, name]) => (
-            <label key={k} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, padding: "3px 0", cursor: "pointer", opacity: (lgs.length === 0 || lgs.includes(k)) ? 1 : 0.5 }}>
+            <label key={k} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: "var(--t1)", padding: "3px 0", cursor: "pointer", opacity: (lgs.length === 0 || lgs.includes(k)) ? 1 : 0.5 }}>
               <input type="checkbox" checked={lgs.length === 0 || lgs.includes(k)} onChange={() => toggleLg(k)} />
               {name}
             </label>
@@ -222,7 +222,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 5 }}>
             {POS_BTNS.map(([v, lbl]) => (
               <button key={v} className="rp-f" aria-pressed={role === v} onClick={() => setRole(v)} style={{
-                fontSize: 11, padding: "5px 0", borderRadius: 7, cursor: "pointer",
+                fontSize: "var(--t1)", padding: "5px 0", borderRadius: "var(--r0)", cursor: "pointer",
                 border: `1px solid ${role === v ? accent : hexA(accent, 0.2)}`,
                 background: role === v ? hexA(accent, 0.2) : "transparent", color: role === v ? accent : "inherit",
               }}>{lbl}</button>
@@ -234,7 +234,7 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
           <div style={railLabel}>시장가 ≤ €{valMax}M</div>
           <input type="range" min={5} max={200} step={5} value={valMax} onChange={(e) => setValMax(+e.target.value)} style={{ width: "100%" }} />
           <div style={railLabel}>계약 <Info label="계약 필터 설명"><p>계약이 12개월 안에 끝나는 후보만 — 이적료 협상력이 낮거나 다음 여름 자유계약.</p></Info></div>
-          <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, cursor: "pointer" }}
+          <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: "var(--t1)", cursor: "pointer" }}
             title="계약이 12개월 안에 끝나는 후보만 — 이적료 협상력이 낮거나 다음 여름 자유계약">
             <input type="checkbox" checked={expiring} onChange={(e) => setExpiring(e.target.checked)} />
             만료 임박(12개월 안)
@@ -245,14 +245,14 @@ export default function RecruitPool({ team, accent, focusRole }: { team: string;
         {/* 그리드 */}
         <div>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "6px 12px", marginBottom: 10 }}>
-            <span style={{ fontSize: 12, opacity: 0.7, flex: "1 1 240px", minWidth: 0 }}>
+            <span style={{ fontSize: "var(--t1)", opacity: 0.7, flex: "1 1 240px", minWidth: 0 }}>
               {/* 후보 수·평균 나이·평균 시장가·리그 수 — 예전엔 큰 KPI 칸 4개(2026-10-23 글 줄이기) */}
               {loading ? "—" : <span title="후보 수 · 평균 나이 · 평균 시장가 · 리그 수" style={{ whiteSpace: "nowrap" }}>{picks.length}명 · {avgAge}세 · {fmtEur(avgVal)} · {new Set(picks.map((p) => p.source_league)).size}개 리그</span>}
               {!role && disc?.needs?.length ? <span style={{ opacity: 0.6 }} title={`포지션 니즈 상위(부상·폼·이적 공백): ${disc.needs.map((n) => `${n.label}(${n.urgency})`).join(" · ")}`}> · 니즈 {disc.needs.slice(0, 3).map((n) => n.label).join("·")}</span>
                 : disc?.target_roles && !role ? <span style={{ opacity: 0.6 }}> · 대상 {disc.target_roles.join("·")}</span> : null}
             </span>
-            <label style={{ fontSize: 12, opacity: 0.7, whiteSpace: "nowrap" }}>정렬{" "}
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ background: hexA("#fff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit", borderRadius: 6, padding: "3px 8px", fontSize: 12 }}>
+            <label style={{ fontSize: "var(--t1)", opacity: 0.7, whiteSpace: "nowrap" }}>정렬{" "}
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ background: hexA("#fff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit", borderRadius: "var(--r0)", padding: "3px 8px", fontSize: "var(--t1)" }}>
                 {SORTS.map(([v, l]) => <option key={v} value={v} style={{ color: "#111" }}>{l}</option>)}
               </select>
             </label>

@@ -6,6 +6,7 @@ import Info from "./Info";
 import { Skel } from "./Skeleton";
 import { TONE } from "@/lib/meaning";
 import { clubShort } from "@/lib/names";
+import PredictionCheck from "./PredictionCheck";
 
 // 세 결과에 1/3씩 걸면 브라이어 (2/3)²+(1/3)²+(1/3)² = 0.667 — 확률 오차의 '찍기' 수준
 const RANDOM_BRIER = 0.667;
@@ -51,16 +52,16 @@ export default function PredictionLeague() {
               const v = cs ?? s;
               const rk = c ? c.rank.indexOf(s.key) : -1;
               const tone = rk >= 0 ? RANK_TONE[Math.min(rk, 2)] : null;
-              const gap = lead && cs && rk > 0 && lead.acc != null && cs.acc != null ? Math.round((cs.acc - lead.acc) * 1000) / 10 : null;
+              const gap = lead && cs && rk > 0 && lead.brier != null && cs.brier != null ? cs.brier - lead.brier : null, same = rk > 0 && c?.clear?.[s.key] === false;
               return (
                 <div className={`pl5-src ${s.key}${best === s.key ? " best" : ""}`} key={s.key}>
                   <em>{s.en}</em>
                   <b>{v.acc != null ? `${Math.round(v.acc * 100)}%` : "—"}</b>
                   <span>{v.n ? `${v.hits}/${v.n} 적중` : "기록 없음"}</span>
                   {tone && (
-                    <span className="mn-tag sm" style={{ color: tone.c, background: tone.bg, whiteSpace: "normal", alignSelf: "flex-start", borderRadius: 6 }}
-                      title={`같은 ${c!.n}경기 기준 순위(적중률 → 브라이어)`}>
-                      {rk + 1}위{gap != null ? ` · ${gap > 0 ? "+" : ""}${gap}%p` : rk === 0 ? " · 선두" : ""}
+                    <span className="mn-tag sm" style={{ color: tone.c, background: tone.bg, whiteSpace: "normal", alignSelf: "flex-start", borderRadius: "var(--r0)" }}
+                      title={`같은 ${c!.n}경기의 확률 정확도(브라이어) 순위`}>
+                      {rk + 1}위{rk === 0 ? <i>가장 정확</i> : same ? <i>오차 범위</i> : gap != null ? <i>오차 +{gap.toFixed(3)}</i> : null}
                     </span>
                   )}
                   <small title={`브라이어 점수 — 확률이 결과와 얼마나 가까웠나(0 = 완벽, 낮을수록 좋음 · ${RANDOM_BRIER} = 세 결과에 1/3씩 건 찍기 수준)`}>{v.brier != null ? `브라이어 ${v.brier.toFixed(3)}` : ""}</small>
@@ -72,7 +73,7 @@ export default function PredictionLeague() {
           <p className="pl5-note" style={{ marginTop: 8 }}>
             {c ? <>같은 <b>{c.n}경기</b> 맞대결{c.n < 30 ? " · 표본 적음" : ""}</> : <>출처별 전체 기록</>}
             <Info label="순위 기준">
-              <p>{c ? <>셋 다 예측한 같은 {c.n}경기로 순위를 매깁니다 — 적중률, 같으면 브라이어.</> : <>셋이 함께 예측한 경기가 아직 없어 출처별 전체 기록입니다.</>}</p>
+              <p>{c ? <>셋 다 예측한 같은 {c.n}경기의 확률 정확도(브라이어) 순. 적중 수는 몇 경기 차라 순위로 쓰지 않음.</> : <>셋이 함께 예측한 경기가 아직 없어 출처별 전체 기록입니다.</>}</p>
               <p><b>브라이어</b> = 확률이 결과와 얼마나 가까웠나. 0 = 완벽, 낮을수록 정확, {RANDOM_BRIER} = 세 결과에 1/3씩 건 찍기 수준.</p>
               {c && c.n < 30 && <p className="muted">아직 표본이 작아 우열을 단정하기 이릅니다.</p>}
             </Info>
@@ -106,12 +107,12 @@ export default function PredictionLeague() {
           </div>
         </div>
         <div className="card pl5-split">
-          <div className="pl5-st">의견 갈린 경기<Info label="의견 갈린 경기 기준"><p>다가오는 경기 중 팬과 모델의 예상 결과가 다르거나, 같아도 확률이 20%p 이상 차이 나는 경기.</p></Info></div>
+          <div className="pl5-st">SPLIT PICKS<span>의견 갈린 경기</span><Info label="의견 갈린 경기 기준"><p>다가오는 경기 중 팬과 모델의 예상 결과가 다르거나, 같아도 확률이 20%p 이상 차이 나는 경기.</p></Info></div>
           {d.split.length ? d.split.map((x) => (
             <div className="pl5-sr" key={x.event_id}>
               <div className="pl5-sm">
-                {x.home_logo ? <img src={x.home_logo} alt="" /> : <i className="ph" />}<b>{x.home}</b>
-                <em>vs</em><b>{x.away}</b>{x.away_logo ? <img src={x.away_logo} alt="" /> : <i className="ph" />}
+                {x.home_logo ? <img src={x.home_logo} alt="" /> : <i className="ph" />}<b title={x.home}>{short(x.home, x.away)}</b>
+                <em>vs</em><b title={x.away}>{short(x.away, x.home)}</b>{x.away_logo ? <img src={x.away_logo} alt="" /> : <i className="ph" />}
                 <span className="pl5-d">{x.date.slice(5).replace("-", "/")}</span>
               </div>
               <div className="pl5-sp">
@@ -124,6 +125,7 @@ export default function PredictionLeague() {
           )) : <p className="pv-empty">이번 주는 팬과 모델의 예상과 확률이 비슷합니다</p>}
         </div>
       </div>
+      {d.detail && <PredictionCheck d={d.detail} />}
     </section>
   );
 }

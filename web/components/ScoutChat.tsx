@@ -27,7 +27,7 @@ const TAG_KO: Record<string, string> = {
 };
 
 function Chip({ t, accent }: { t: string; accent: string }) {
-  return <span style={{ fontSize: 10.5, padding: "2px 7px", borderRadius: 9, background: hexA(accent, 0.14), color: accent }}>{t}</span>;
+  return <span style={{ fontSize: "var(--t1)", padding: "2px 7px", borderRadius: "var(--r0)", background: hexA(accent, 0.14), color: accent }}>{t}</span>;
 }
 
 function fmtCell(v: unknown): string {
@@ -41,15 +41,15 @@ function fmtCell(v: unknown): string {
 function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNavigate?: (t: string, l?: string) => void }) {
   const r = d.result;
   if (!r) return null;
-  if (r.available === false) return <div style={{ fontSize: 12, opacity: 0.6 }}>데이터 준비 중 · 잠시 후 다시 시도하세요</div>;
-  if (r.error) return <div style={{ fontSize: 12, opacity: 0.6 }}>{r.error}</div>;
-  const box: React.CSSProperties = { marginTop: 8, padding: "10px 12px", borderRadius: 10, background: hexA("#ffffff", 0.04), border: `1px solid ${hexA(accent, 0.15)}` };
+  if (r.available === false) return <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>데이터 준비 중 · 잠시 후 다시 시도하세요</div>;
+  if (r.error) return <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{r.error}</div>;
+  const box: React.CSSProperties = { marginTop: 8, padding: "10px 12px", borderRadius: "var(--r0)", background: hexA("#ffffff", 0.04), border: `1px solid ${hexA(accent, 0.15)}` };
 
   if (d.intent === "recommend") {
     const picks = (r.recommendations || []).slice(0, 6);
     return (
       <div style={box}>
-        {r.weakest?.label && <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 6 }}>약점 라인: {r.weakest.label}</div>}
+        {r.weakest?.label && <div style={{ fontSize: "var(--t1)", opacity: 0.6, marginBottom: 6 }}>약점 라인: {r.weakest.label}</div>}
         {picks.map((p: any, i: number) => {
           const shown: number = p.projected_ovr || p.ovr;   // 우리 리그 기준 예상 OVR — 색도 이 숫자로
           const t = tier(shown);
@@ -58,14 +58,14 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", cursor: onNavigate && p.squad ? "pointer" : "default", borderBottom: i < picks.length - 1 ? `1px solid ${hexA("#fff", 0.05)}` : "none" }}>
               {p.photo ? <Photo src={p.photo} alt="" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} /> : <span style={{ width: 26 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.player} <span style={{ opacity: 0.5, fontWeight: 400 }}>{p.squad}</span></div>
-                <div style={{ fontSize: 10.5, opacity: 0.6 }}>{p.pos} · {fmtEur(p.value_eur)}{p.cross_league ? ` · ↗${p.source_league}` : ""}
+                <div style={{ fontSize: "var(--t2)", fontWeight: 600 }}>{p.player} <span style={{ opacity: 0.5, fontWeight: 400 }}>{p.squad}</span></div>
+                <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{p.pos} · {fmtEur(p.value_eur)}{p.cross_league ? ` · ↗${p.source_league}` : ""}
                   {p.style_fit != null ? <span style={{ color: scoreMeaning(p.style_fit).c }}> · 스타일 유사도 {p.style_fit}</span> : null}</div>
               </div>
               <div style={{ textAlign: "right", flexShrink: 0 }}
                 title={p.cross_league && p.current_ovr != null ? `현재 OVR ${p.current_ovr} → 이 팀 리그 기준 예상 ${shown} · ${t.ko}` : `OVR ${shown} · ${t.ko}`}>
-                <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.1, color: t.light }}>{shown}</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: t.light, opacity: 0.85 }}>{t.ko}</div>
+                <div style={{ fontSize: "var(--t3)", fontWeight: 800, lineHeight: 1.1, color: t.light }}>{shown}</div>
+                <div style={{ fontSize: "var(--t1)", fontWeight: 700, color: t.light, opacity: 0.85 }}>{t.ko}</div>
               </div>
             </div>
           );
@@ -81,15 +81,15 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
       <div style={box}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ textAlign: "center", flexShrink: 0 }} title="FIT SCORE 0~100 — 종합 적합도(높을수록 잘 맞음)">
-            <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.05, color: fm.c }}>{r.fit_score}</div>
+            <div style={{ fontSize: "var(--t6)", fontWeight: 800, lineHeight: 1.05, color: fm.c }}>{r.fit_score}</div>
             <MeaningTag sm m={fm} />
           </div>
-          <div style={{ fontSize: 11.5 }}>
+          <div style={{ fontSize: "var(--t1)" }}>
             <div><b>{r.candidate}</b> → {r.target_club} / {r.role}</div>
             <div style={{ opacity: 0.6 }}>{r.signing_type} · Risk {r.risk_level} · OVR {r.base_ovr}→{r.proj_ovr}</div>
           </div>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 10px", marginTop: 8, fontSize: 11 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 10px", marginTop: 8, fontSize: "var(--t1)" }}>
           {[["역할", c.RoleFit], ["전술", c.TacticalFit], ["니즈", c.TeamNeed], ["성장", c.Potential], ["가격", c.PriceRealism], ["영입성향", c.RecruitFit]].map(([k, v]: any) => (
             <span key={k} style={{ opacity: 0.8 }}>{k} <b style={{ color: scoreMeaning(v).c }} title={scoreMeaning(v).label}>{v}</b></span>
           ))}
@@ -99,7 +99,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
             <p className="muted">OVR 현재 → 이 팀 리그 수준으로 보정한 예상값.</p>
           </Info>
         </div>
-        {af && <div style={{ fontSize: 11, opacity: 0.7, marginTop: 6 }}>예산: {af.likely_fee_eur ? fmtEur(af.likely_fee_eur) : "?"} / 상한 {af.ceiling_eur ? fmtEur(af.ceiling_eur) : "?"} → {VERDICT_KO[af.verdict] || af.verdict}</div>}
+        {af && <div style={{ fontSize: "var(--t1)", opacity: 0.7, marginTop: 6 }}>예산: {af.likely_fee_eur ? fmtEur(af.likely_fee_eur) : "?"} / 상한 {af.ceiling_eur ? fmtEur(af.ceiling_eur) : "?"} → {VERDICT_KO[af.verdict] || af.verdict}</div>}
       </div>
     );
   }
@@ -111,10 +111,10 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
           const sv = Math.round((p.score || 0) * 100);
           const sm = scoreMeaning(sv);
           return (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "4px 0", fontSize: 12 }}>
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "4px 0", fontSize: "var(--t1)" }}>
               <span>{p.player} <span style={{ opacity: 0.5 }}>{p.squad} · {p.pos}</span></span>
               <span style={{ whiteSpace: "nowrap", color: sm.c }} title={`스타일 유사도 ${sv}% (${sm.label})`}>
-                <span style={{ fontSize: 10, opacity: 0.7, marginRight: 3 }}>유사도</span><b>{sv}%</b>
+                <span style={{ fontSize: "var(--t1)", opacity: 0.7, marginRight: 3 }}>유사도</span><b>{sv}%</b>
               </span>
             </div>
           );
@@ -125,35 +125,35 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
   if (d.intent === "managersim") {
     return (
       <div style={box}>
-        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{r.target_club} ← {r.new_manager}
+        <div style={{ fontSize: "var(--t1)", fontWeight: 600, marginBottom: 6 }}>{r.target_club} ← {r.new_manager}
           {(r.vector_changes || []).length > 0 && <Info label="전술 지수 설명"><p>전술 지수 0~99 · 50 = 리그 평균. ▲▼ = 새 감독에서 늘거나 줄어든 정도.</p></Info>}
         </div>
         {(r.vector_changes || []).slice(0, 4).map((c: any) => (
-          <div key={c.axis} style={{ fontSize: 11, opacity: 0.8 }}>{c.axis}: {c.from}→<b>{c.to}</b>{" "}
+          <div key={c.axis} style={{ fontSize: "var(--t1)", opacity: 0.8 }}>{c.axis}: {c.from}→<b>{c.to}</b>{" "}
             {c.delta !== 0 && <span style={{ color: TONE.avg.c, fontWeight: 700 }}>{c.delta > 0 ? "▲" : "▼"}{Math.abs(c.delta)}</span>}</div>
         ))}
         {(r.priorities || []).slice(0, 2).map((p: any, i: number) => (
-          <div key={i} style={{ fontSize: 11, marginTop: 5 }}><b>{p.role}</b>: {(p.candidates || []).slice(0, 3).join(", ") || "-"}</div>
+          <div key={i} style={{ fontSize: "var(--t1)", marginTop: 5 }}><b>{p.role}</b>: {(p.candidates || []).slice(0, 3).join(", ") || "-"}</div>
         ))}
       </div>
     );
   }
   if (d.intent === "graph") {
     const rows: Record<string, unknown>[] = r.rows || [];
-    if (r.error) return <div style={{ fontSize: 12, opacity: 0.6 }}>{r.error}</div>;
-    if (rows.length === 0) return <div style={{ fontSize: 12, opacity: 0.6, ...box }}>결과 없음</div>;
+    if (r.error) return <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{r.error}</div>;
+    if (rows.length === 0) return <div style={{ fontSize: "var(--t1)", opacity: 0.6, ...box }}>결과 없음</div>;
     const cols = Object.keys(rows[0]);
     return (
       <div style={box}>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ borderCollapse: "collapse", fontSize: 11.5, width: "100%" }}>
+          <table style={{ borderCollapse: "collapse", fontSize: "var(--t1)", width: "100%" }}>
             <thead><tr>{cols.map((c) => <th key={c} style={{ textAlign: "left", padding: "3px 8px", opacity: 0.6, borderBottom: `1px solid ${hexA(accent, 0.3)}`, whiteSpace: "nowrap" }}>{c.replace(/^[a-z]\./, "")}</th>)}</tr></thead>
             <tbody>{rows.slice(0, 15).map((row, i) => (
               <tr key={i}>{cols.map((c) => <td key={c} style={{ padding: "3px 8px", borderBottom: `1px solid ${hexA("#fff", 0.05)}`, whiteSpace: "nowrap" }}>{fmtCell(row[c])}</td>)}</tr>
             ))}</tbody>
           </table>
         </div>
-        {r.count > 15 ? <div style={{ fontSize: 10, opacity: 0.5, marginTop: 4 }}>+{r.count - 15}건 더</div> : null}
+        {r.count > 15 ? <div style={{ fontSize: "var(--t1)", opacity: 0.5, marginTop: 4 }}>+{r.count - 15}건 더</div> : null}
       </div>
     );
   }
@@ -162,10 +162,10 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
     return (
       <div style={box}>
         {tc && <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 }}>
-          <span style={{ fontSize: 11, opacity: 0.6, alignSelf: "center" }}>{tc.manager} ·</span>
+          <span style={{ fontSize: "var(--t1)", opacity: 0.6, alignSelf: "center" }}>{tc.manager} ·</span>
           {(tc.current_tags || []).map((t: string, i: number) => <Chip key={i} t={TAG_KO[t] || t} accent={accent} />)}</div>}
-        {rc && <div style={{ fontSize: 11.5 }}>영입 성향: <b>{rc.profile}</b> · 평균영입 {rc.avg_age}세</div>}
-        {bg && <div style={{ fontSize: 11.5, opacity: 0.8 }}>예산: {bg.spend_tier} tier · 가격상한 {fmtEur(bg.price_ceiling_eur)}</div>}
+        {rc && <div style={{ fontSize: "var(--t1)" }}>영입 성향: <b>{rc.profile}</b> · 평균영입 {rc.avg_age}세</div>}
+        {bg && <div style={{ fontSize: "var(--t1)", opacity: 0.8 }}>예산: {bg.spend_tier} tier · 가격상한 {fmtEur(bg.price_ceiling_eur)}</div>}
       </div>
     );
   }
@@ -175,7 +175,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
     return (
       <div style={box}>
         {(r.next || []).slice(0, 1).map((m: any, i: number) => (
-          <div key={i} style={{ fontSize: 11.5, marginBottom: 6 }}>
+          <div key={i} style={{ fontSize: "var(--t1)", marginBottom: 6 }}>
             <b>{m.home} vs {m.away}</b> <span style={{ opacity: 0.6 }}>{m.date} · {m.comp}</span>
             <div style={{ opacity: 0.85 }}>
               {m.model && <>MODEL {pc(m.model.h)}·{pc(m.model.d)}·{pc(m.model.a)} </>}
@@ -186,7 +186,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
         ))}
         {(r.injuries || []).length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-            <span style={{ fontSize: 11, opacity: 0.6, alignSelf: "center" }}>결장 ·</span>
+            <span style={{ fontSize: "var(--t1)", opacity: 0.6, alignSelf: "center" }}>결장 ·</span>
             {r.injuries.slice(0, 6).map((x: any, i: number) => <Chip key={i} t={x.player} accent={accent} />)}
           </div>
         )}
@@ -197,11 +197,11 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
     return (
       <div style={box}>
         {(r.articles || []).slice(0, 4).map((a: any, i: number) => (
-          <a key={i} href={a.link} target="_blank" rel="noreferrer" style={{ display: "block", fontSize: 11.5, color: "inherit", marginBottom: 4 }}>
+          <a key={i} href={a.link} target="_blank" rel="noreferrer" style={{ display: "block", fontSize: "var(--t1)", color: "inherit", marginBottom: 4 }}>
             {a.headline} <span style={{ opacity: 0.55 }}>· {a.source}</span>
           </a>
         ))}
-        {(r.articles || []).length === 0 && <div style={{ fontSize: 11.5, opacity: 0.6 }}>최근 기사 없음</div>}
+        {(r.articles || []).length === 0 && <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>최근 기사 없음</div>}
       </div>
     );
   }
@@ -212,7 +212,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
     const rate = (v: number) => (v >= 7.5 ? TONE.best.c : v >= 7.0 ? TONE.good.c : v >= 6.5 ? TONE.avg.c : TONE.bad.c);
     return (
       <div style={box}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 11.5, marginBottom: 6 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: "var(--t1)", marginBottom: 6 }}>
           <span>최근 폼 <b>{rc.form ?? "—"}</b></span>{rc.form != null && <MeaningTag sm m={formMeaning(rc.form)} />}
           <span style={{ opacity: 0.7 }}>· 시즌 {se.form ?? "—"}</span>
           {rc.avg5_fotmob != null && <span style={{ opacity: 0.7 }}>· 최근 평균 {rc.avg5_fotmob}</span>}
@@ -220,9 +220,9 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
         <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 54 }}>
           {ms.map((m, i) => (
             <div key={i} title={`${m.date} ${m.opponent} · ${m.minutes}′ · 평점 ${m.rating}`} style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: rate(m.rating ?? 0) }}>{m.rating ?? "—"}</div>
-              <div style={{ height: Math.max(4, ((m.rating ?? 6) - 5.5) * 12), background: rate(m.rating ?? 0), borderRadius: 3, opacity: 0.8 }} />
-              <div style={{ fontSize: 10, opacity: 0.6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{String(m.opponent || "").split(" ")[0]}</div>
+              <div style={{ fontSize: "var(--t1)", fontWeight: 700, color: rate(m.rating ?? 0) }}>{m.rating ?? "—"}</div>
+              <div style={{ height: Math.max(4, ((m.rating ?? 6) - 5.5) * 12), background: rate(m.rating ?? 0), borderRadius: "var(--rx)", opacity: 0.8 }} />
+              <div style={{ fontSize: "var(--t1)", opacity: 0.6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{String(m.opponent || "").split(" ")[0]}</div>
             </div>
           ))}
         </div>
@@ -237,20 +237,20 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
         <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
           {(r.last5 || []).map((m: any, i: number) => (
             <span key={i} title={`${m.date} ${m.opp} ${m.score} · ${m.comp}`}
-              style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 6px", borderRadius: 6, color: col(m.result).c, background: col(m.result).bg }}>{m.result}</span>
+              style={{ fontSize: "var(--t1)", fontWeight: 800, padding: "2px 6px", borderRadius: "var(--r0)", color: col(m.result).c, background: col(m.result).bg }}>{m.result}</span>
           ))}
-          <span style={{ fontSize: 11.5, opacity: 0.75, marginLeft: 4 }}>{rc.W ?? 0}승 {rc.D ?? 0}무 {rc.L ?? 0}패 · 득 {rc.gf ?? 0} 실 {rc.ga ?? 0}</span>
-          {r.elo && <span style={{ fontSize: 11.5, opacity: 0.75 }}>· Elo {r.elo.now}{r.elo.change_30d != null ? ` (${r.elo.change_30d > 0 ? "+" : ""}${r.elo.change_30d})` : ""}</span>}
+          <span style={{ fontSize: "var(--t1)", opacity: 0.75, marginLeft: 4 }}>{rc.W ?? 0}승 {rc.D ?? 0}무 {rc.L ?? 0}패 · 득 {rc.gf ?? 0} 실 {rc.ga ?? 0}</span>
+          {r.elo && <span style={{ fontSize: "var(--t1)", opacity: 0.75 }}>· Elo {r.elo.now}{r.elo.change_30d != null ? ` (${r.elo.change_30d > 0 ? "+" : ""}${r.elo.change_30d})` : ""}</span>}
         </div>
         {(r.hot || []).length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 4 }}>
-            <span style={{ fontSize: 11, opacity: 0.6, alignSelf: "center" }}>폼 ▲</span>
+            <span style={{ fontSize: "var(--t1)", opacity: 0.6, alignSelf: "center" }}>폼 ▲</span>
             {r.hot.map((x: any) => <Chip key={x.player} t={`${x.player} ${x.recent_form}`} accent={accent} />)}
           </div>
         )}
         {(r.cold || []).length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-            <span style={{ fontSize: 11, opacity: 0.6, alignSelf: "center" }}>폼 ▼</span>
+            <span style={{ fontSize: "var(--t1)", opacity: 0.6, alignSelf: "center" }}>폼 ▼</span>
             {r.cold.map((x: any) => <Chip key={x.player} t={`${x.player} ${x.season_form}→${x.recent_form}`} accent={TONE.weak.c} />)}
           </div>
         )}
@@ -260,9 +260,9 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
   if (d.intent === "week") {
     return (
       <div style={box}>
-        <div style={{ fontSize: 11.5 }}>폼 ▲ {(r.risers || []).slice(0, 3).map((x: any) => `${x.player} +${x.delta}`).join(" · ") || "—"}</div>
-        <div style={{ fontSize: 11.5 }}>폼 ▼ {(r.fallers || []).slice(0, 3).map((x: any) => `${x.player} ${x.delta}`).join(" · ") || "—"}</div>
-        <div style={{ fontSize: 11.5, opacity: 0.8 }}>부상 {r.injuries?.n_new ?? 0} · 복귀 {r.injuries?.n_back ?? 0} · 루머 {r.rumors?.n ?? 0}건</div>
+        <div style={{ fontSize: "var(--t1)" }}>폼 ▲ {(r.risers || []).slice(0, 3).map((x: any) => `${x.player} +${x.delta}`).join(" · ") || "—"}</div>
+        <div style={{ fontSize: "var(--t1)" }}>폼 ▼ {(r.fallers || []).slice(0, 3).map((x: any) => `${x.player} ${x.delta}`).join(" · ") || "—"}</div>
+        <div style={{ fontSize: "var(--t1)", opacity: 0.8 }}>부상 {r.injuries?.n_new ?? 0} · 복귀 {r.injuries?.n_back ?? 0} · 루머 {r.rumors?.n ?? 0}건</div>
       </div>
     );
   }
@@ -310,7 +310,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
     <div className="fade" style={{ display: "flex", flexDirection: "column", height: embedded ? "100%" : "calc(100vh - 190px)" }}>
       {!embedded && (
         <div className="card" style={{ marginBottom: 10 }}>
-          <h3><Bar c={accent} />Ask Scout <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.5 }}>· {team}</span></h3>
+          <h3><Bar c={accent} />Ask Scout <span style={{ fontSize: "var(--t1)", fontWeight: 400, opacity: 0.5 }}>· {team}</span></h3>
         </div>
       )}
       {embedded && (team || msgs.length > 0) && <div className="ask-top"><span>{team && <>현재 팀 <b>{team}</b></>}</span>{msgs.length > 0 && <button type="button" onClick={() => setMsgs([])}>새 대화</button>}</div>}
@@ -318,18 +318,18 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
       {/* 메시지 */}
       <div style={{ flex: 1, overflowY: "auto", paddingRight: 4 }}>
         {msgs.length === 0 && (
-          <div style={{ textAlign: "center", opacity: 0.5, marginTop: 30, fontSize: 13 }}>
+          <div style={{ textAlign: "center", opacity: 0.5, marginTop: 30, fontSize: "var(--t2)" }}>
             예: “아스날 6번 추천해줘”, “이 선수 왜 추천했어?”, “비슷한데 더 싼 선수 없나?”
           </div>
         )}
         {msgs.map((m, i) => (
           <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start", margin: "10px 0" }}>
-            <div style={{ maxWidth: "82%", padding: "9px 13px", borderRadius: 12, fontSize: 13, lineHeight: 1.55,
+            <div style={{ maxWidth: "82%", padding: "9px 13px", borderRadius: "var(--r1)", fontSize: "var(--t2)", lineHeight: 1.55,
               background: m.role === "user" ? hexA(accent, 0.18) : hexA("#ffffff", 0.05),
               border: m.role === "user" ? `1px solid ${hexA(accent, 0.3)}` : `1px solid ${hexA("#ffffff", 0.07)}` }}>
-              {m.role === "assistant" && <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.3, opacity: 0.5, marginRight: 6, color: accent }}>CHIEF SCOUT</span>}
+              {m.role === "assistant" && <span style={{ fontSize: "var(--t1)", fontWeight: 700, letterSpacing: 0.3, opacity: 0.5, marginRight: 6, color: accent }}>CHIEF SCOUT</span>}
               {m.role === "assistant" && m.data?.engine === "rules" && (
-                <span style={{ fontSize: 10, opacity: 0.5, marginRight: 6 }} title="AI 없이 질문에서 팀·선수·의도를 찾아 데이터 값으로 답합니다">
+                <span style={{ fontSize: "var(--t1)", opacity: 0.5, marginRight: 6 }} title="AI 없이 질문에서 팀·선수·의도를 찾아 데이터 값으로 답합니다">
                   규칙 기반
                 </span>
               )}
@@ -338,7 +338,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
             </div>
           </div>
         ))}
-        {loading && <div style={{ opacity: 0.55, fontSize: 12, margin: "10px 0" }}>스카우트가 데이터를 분석하는 중…</div>}
+        {loading && <div style={{ opacity: 0.55, fontSize: "var(--t1)", margin: "10px 0" }}>스카우트가 데이터를 분석하는 중…</div>}
         <div ref={endRef} />
       </div>
 
@@ -346,7 +346,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
       {msgs.length === 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "8px 0" }}>
           {EXAMPLES.map((e) => (
-            <button key={e} onClick={() => send(e)} style={{ fontSize: 11.5, padding: "4px 10px", borderRadius: 12, cursor: "pointer",
+            <button key={e} onClick={() => send(e)} style={{ fontSize: "var(--t1)", padding: "4px 10px", borderRadius: "var(--r1)", cursor: "pointer",
               background: hexA(accent, 0.1), border: `1px solid ${hexA(accent, 0.25)}`, color: "inherit" }}>{e}</button>
           ))}
         </div>
@@ -354,11 +354,11 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
 
       {/* 비밀번호 게이트 */}
       {needAuth && (
-        <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", padding: "8px 10px", borderRadius: 10, background: hexA("#e0a53a", 0.1), border: `1px solid ${hexA("#e0a53a", 0.4)}` }}>
-          <span style={{ fontSize: 12 }}>접근 비밀번호</span>
+        <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", padding: "8px 10px", borderRadius: "var(--r0)", background: hexA("#e0a53a", 0.1), border: `1px solid ${hexA("#e0a53a", 0.4)}` }}>
+          <span style={{ fontSize: "var(--t1)" }}>접근 비밀번호</span>
           <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveToken()}
-            placeholder="비밀번호" style={{ flex: 1, padding: "6px 10px", borderRadius: 8, fontSize: 12, background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
-          <button onClick={saveToken} style={{ padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "none", background: accent, color: "#0a0a0a" }}>저장</button>
+            placeholder="비밀번호" style={{ flex: 1, padding: "6px 10px", borderRadius: "var(--r0)", fontSize: "var(--t1)", background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
+          <button onClick={saveToken} style={{ padding: "6px 14px", borderRadius: "var(--r0)", fontSize: "var(--t1)", fontWeight: 700, cursor: "pointer", border: "none", background: accent, color: "#0a0a0a" }}>저장</button>
         </div>
       )}
 
@@ -366,10 +366,10 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder="스카우트에게 질문… (예: 이 팀 여름 보강 우선순위)"
-          style={{ flex: 1, padding: "10px 13px", borderRadius: 10, fontSize: 13, background: hexA("#ffffff", 0.06),
+          style={{ flex: 1, padding: "10px 13px", borderRadius: "var(--r0)", fontSize: "var(--t2)", background: hexA("#ffffff", 0.06),
             border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
         <button className="ask-send" onClick={() => send()} disabled={!input.trim() || loading}
-          style={{ padding: "10px 20px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", border: "none",
+          style={{ padding: "10px 20px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 700, cursor: "pointer", border: "none",
             background: accent, color: "#0a0a0a", opacity: (!input.trim() || loading) ? 0.5 : 1 }}>보내기</button>
       </div>
     </div>

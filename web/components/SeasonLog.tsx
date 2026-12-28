@@ -27,6 +27,7 @@ export default function SeasonLog({ log, accent }: { log: Log; accent: string })
   const ms = log.matches.filter((m) => comp === "all" || m.comp === comp);
   const W = Math.max(520, ms.length * 30 + 60), H = 168, base = 128, top = 34, PADL = 34;
   const bw = Math.min(20, (W - PADL - 16) / Math.max(1, ms.length) - 6);
+  const every = Math.ceil(44 / ((W - PADL - 16) / Math.max(1, ms.length)));   // 날짜는 겹치지 않을 만큼만 — 나머지는 막대에 올리면 보인다
   const x = (i: number) => PADL + 8 + i * ((W - PADL - 16) / Math.max(1, ms.length)) + bw / 2;
   const y = (min: number) => base - (Math.min(min, 120) / 90) * (base - top);
   const hm = hover != null ? ms[hover] : null;
@@ -90,7 +91,7 @@ export default function SeasonLog({ log, accent }: { log: Log; accent: string })
           aria-label="경기별 출전 시간(막대, 색 = 대회)과 골·도움(점)">
           {[0, 45, 90].map((v) => (
             <g key={v}><line x1={PADL} y1={y(v)} x2={W - 6} y2={y(v)} stroke={hexA("#ffffff", v ? 0.07 : 0.18)} strokeDasharray={v ? "3 4" : undefined} />
-              <text x={PADL - 6} y={y(v)} dy="0.35em" textAnchor="end" fontSize="9" fill={hexA("#ffffff", 0.4)}>{v}′</text></g>
+              <text x={PADL - 6} y={y(v)} dy="0.35em" textAnchor="end" fontSize="11.5" fill={hexA("#ffffff", 0.4)}>{v}′</text></g>
           ))}
           {ms.map((m, i) => {
             const on = hover === i;
@@ -105,8 +106,8 @@ export default function SeasonLog({ log, accent }: { log: Log; accent: string })
                   <path key={"a" + k} d={`M${x(i)},${y(m.minutes) - 12 - (m.goals + k) * 11 - 4} l4.5,8 h-9 z`} fill={accent} />
                 ))}
                 {m.red > 0 && <rect x={x(i) - 3} y={base + 5} width={6} height={8} rx={1} fill="#e5484d" />}
-                <text x={x(i)} y={base + 22} textAnchor="middle" fontSize="8.5" fill={hexA("#ffffff", 0.45)}>{m.date.slice(5).replace("-", "/")}</text>
-                <text x={x(i)} y={base + 33} textAnchor="middle" fontSize="8.5" fontWeight={700}
+                {(on || i % every === 0) && <text x={x(i)} y={base + 22} textAnchor="middle" fontSize="11.5" fill={hexA("#ffffff", on ? 0.95 : 0.6)}>{m.date.slice(5).replace("-", "/")}</text>}
+                <text x={x(i)} y={base + 33} textAnchor="middle" fontSize="11.5" fontWeight={700}
                   fill={m.result === "W" ? "#4fc27f" : m.result === "L" ? "#e07070" : hexA("#ffffff", 0.5)}>{m.result}</text>
               </g>
             );

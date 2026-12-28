@@ -93,30 +93,30 @@ export default function AgeStructure({ ov, accent }: { ov: Overview; accent: str
         <svg viewBox={`0 0 ${W} ${H}`} className="agep-svg" role="img"
           aria-label={`라인별 나이 분포 — 출전 가중 평균 ${wavg.toFixed(1)}세`}>
           <rect x={x(24)} y={PADT - 6} width={x(29.5) - x(24)} height={H - PADT - AXIS + 6} rx={6} fill={hexA("#6aa6e0", 0.07)} />
-          <text x={(x(24) + x(29.5)) / 2} y={PADT - 9} textAnchor="middle" fontSize="9" fontWeight={700} letterSpacing="0.12em" fill={hexA("#6aa6e0", 0.8)}>PEAK</text>
+          <text x={(x(24) + x(29.5)) / 2} y={PADT - 9} textAnchor="middle" fontSize="11.5" fontWeight={700} letterSpacing="0.12em" fill={hexA("#6aa6e0", 0.8)}>PEAK</text>
           <line x1={x(wavg)} x2={x(wavg)} y1={PADT - 4} y2={H - AXIS} stroke={accent} strokeWidth="1.5" strokeDasharray="3 3" opacity={0.85} />
-          <text x={x(wavg) + 4} y={H - AXIS - 4} fontSize="9" fontWeight={700} fill={accent}>{wavg.toFixed(1)}</text>
+          <text x={x(wavg) + 4} y={H - AXIS - 4} fontSize="11.5" fontWeight={700} fill={accent}>{wavg.toFixed(1)}</text>
           {rows.map((r, ri) => {
             const top = yAcc; yAcc += r.h;
             const mid = top + r.h / 2;
             return (
               <g key={r.k}>
                 {ri > 0 && <line x1={PADL - 4} x2={W - PADR} y1={top} y2={top} stroke={hexA("#ffffff", 0.06)} />}
-                <text x={PADL - 10} y={mid + 4} textAnchor="end" fontSize="10.5" fontWeight={700} fill={hexA("#ffffff", 0.7)}>{r.ko}</text>
+                <text x={PADL - 10} y={mid + 4} textAnchor="end" fontSize="12" fontWeight={700} fill={hexA("#ffffff", 0.7)}>{r.ko}</text>
                 {r.dots.map((d) => (
                   <SvgAvatar key={d.p.player} x={d.cx} y={mid + d.dy} r={d.r} photo={d.p.photo} ring={bucketColor(d.p.age)} ringW={2}
                     name={`${d.p.player} · ${ageText(d.p.age)} · ${d.p.minutes.toLocaleString()}′ · OVR ${d.p.ovr}`}
                     onClick={(e) => peek(e, { name: d.p.player, club: ov.team, hint: { photo: d.p.photo, ovr: d.p.ovr, age: d.p.age } })} />
                 ))}
                 {labels(r.dots, mid).map((l) => (
-                  <text key={"l" + l.name} x={l.x} y={l.y} textAnchor="middle" fontSize="8.5" fill={hexA("#ffffff", 0.7)}
+                  <text key={"l" + l.name} x={l.x} y={l.y} textAnchor="middle" fontSize="11.5" fill={hexA("#ffffff", 0.7)}
                     style={{ pointerEvents: "none" }}>{l.short}</text>
                 ))}
               </g>
             );
           })}
           {[16, 20, 24, 28, 32, 36].map((a) => (
-            <text key={a} x={x(a)} y={H - 6} textAnchor="middle" fontSize="9" fill={hexA("#ffffff", 0.4)}>{a}</text>
+            <text key={a} x={x(a)} y={H - 6} textAnchor="middle" fontSize="11.5" fill={hexA("#ffffff", 0.4)}>{a}</text>
           ))}
         </svg>
       </div>

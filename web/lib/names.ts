@@ -29,7 +29,7 @@ export function surname(name?: string | null): string {
 // 짧은 구단 이름 — 좁은 표·차트 라벨. 예전엔 '14자 넘으면 마지막 낱말'이라 'Newcastle United' → 'United',
 // 'Manchester City' → 'City' 였다(2026-11-03 팬 관점 점검: 예측 리그 '최근 결과'에 'United 0-1 Everton').
 //   · 구단 약어 낱말(FC·AC·AS·SV·VfB·1. …)을 빼고, 그래도 길면 United → Utd, 끝의 흔한 구단 낱말(Hotspur·Albion·Town …)을 뺀다
-//   · City 는 그대로(Manchester City 를 'Manchester' 로 줄이면 United 와 헷갈린다), 같이 보이는 구단(ctx)과 겹치면 빼지 않는다
+//   · Manchester 는 Man, Nottingham 은 Nott'm(영국 매체 표기). City 는 같은 도시 다른 구단이 있으면 그대로, 같이 보이는 구단(ctx)과 겹치면 빼지 않는다
 const CLUB_AFFIX = new Set(["FC", "AFC", "CF", "SC", "AC", "AS", "SV", "SS", "US", "CD", "UD", "SD", "CA", "RC", "VfB", "VfL",
   "FK", "BK", "SK", "KV", "1.", "Club"]);
 const CLUB_TAIL = new Set(["Town", "Hotspur", "Albion", "Athletic", "Wanderers", "Rovers", "County", "Calcio"]);
@@ -41,6 +41,9 @@ export function clubShort(name?: string | null, ctx: (string | null | undefined)
   if (base.length <= max) return base;
   base = base.replace(/ United$/, " Utd");
   if (base.length <= max) return base;
+  base = base.replace(/^Manchester /, "Man ").replace(/^Nottingham /, "Nott'm ");   // 영국 매체 표기 — City·Utd 는 남긴다
+  if (/ City$/.test(base) && !/^(Man|Bristol|New York|Sporting Kansas) /.test(base) && !ctx.some((o) => o && o !== n && String(o).startsWith(base.slice(0, -4)))) return base.slice(0, -5);
+  if (base.length <= max) return base;
   const w = base.split(" ");
   if (w.length > 1 && CLUB_TAIL.has(w[w.length - 1])) {
     const cut = w.slice(0, -1).join(" ");
@@ -49,5 +52,8 @@ export function clubShort(name?: string | null, ctx: (string | null | undefined)
   }
   return base;
 }
+
+/** 매체 이름 — 주소 꼴(www.footballtransfers.com)은 이름만, 한자 이름은 그 매체의 로마자 표기로 */
+export const outletName = (s?: string | null) => String(s ?? "").replace("懂球帝", "Dongqiudi").replace(/^www\./i, "").replace(/^([\w-]{4,})\.(?:com|net|org|co\.uk)(?= |$)/i, (_, n) => n[0].toUpperCase() + n.slice(1));
 
 export const titleCase = (s: string) => s.split(" ").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");

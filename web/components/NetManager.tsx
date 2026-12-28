@@ -53,7 +53,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
           <rect x={X(a)} y={y} width={Math.max(6, X(b) - X(a))} height={h} rx={h / 2} fill={color}
             fillOpacity={cur ? 1 : s.role || s.loan ? 0.35 : 0.65} stroke={cur ? "#fff" : "none"} strokeWidth={1} />
           {s.logo && <image href={s.logo} x={X(a) + 3} y={y + h / 2 - 7} width={14} height={14} />}
-          <text x={X(a) + (s.logo ? 20 : 4)} y={y + h / 2} dy="0.35em" fontSize="9.5" fill={cur ? "#0a0d12" : "#e8edf3"} fontWeight={cur ? 800 : 600}
+          <text x={X(a) + (s.logo ? 20 : 4)} y={y + h / 2} dy="0.35em" fontSize="12" fill={cur ? "#0a0d12" : "#e8edf3"} fontWeight={cur ? 800 : 600}
             style={{ pointerEvents: "none" }}>{X(b) - X(a) > (blend ? s.club.length * 5.5 + 26 : 70) ? s.club : ""}</text>
         </g>
       );
@@ -109,9 +109,9 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
         <div className="net-scroll">
           <svg viewBox={`0 0 ${W} ${H}`} className="net-svg" style={{ minWidth: 640 }} role="img" aria-label={`${m.name} 감독·선수 경력 타임라인`}>
             {ticks.map((t) => <g key={t}><line x1={X(t)} y1={18} x2={X(t)} y2={H - 18} stroke={hexA("#ffffff", 0.06)} />
-              <text x={X(t)} y={H - 4} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", 0.45)}>{t}</text></g>)}
-            <text x={8} y={TOP + MH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">MANAGER</text>
-            <text x={8} y={pBase + PH / 2} dy="0.35em" fontSize="9.5" fill={hexA("#ffffff", 0.55)} letterSpacing="1">PLAYER</text>
+              <text x={X(t)} y={H - 4} textAnchor="middle" fontSize="12" fill={hexA("#ffffff", 0.45)}>{t}</text></g>)}
+            <text x={8} y={TOP + MH / 2} dy="0.35em" fontSize="12" fill={hexA("#ffffff", 0.55)} letterSpacing="1">MANAGER</text>
+            <text x={8} y={pBase + PH / 2} dy="0.35em" fontSize="12" fill={hexA("#ffffff", 0.55)} letterSpacing="1">PLAYER</text>
             {lane(mRows, TOP, v2 ? "#8b948c" : "#5b8def", MH)}
             {lane(pRows, pBase, v2 ? "#59625b" : "#7f8a9c", PH)}
           </svg>

@@ -199,7 +199,7 @@ export default function ScheduleTab({ team, accent }: { team: string; accent: st
             <div className="stat"><div className="v" style={{ color: accent }}>{data.matches.length}</div><div className="l">예정 경기</div></div>
             <div className="stat" style={{ gridColumn: "span 4", textAlign: "left", paddingLeft: 14 }}>
               <div className="l" style={{ marginBottom: 4 }}>{seasonLabel(data.season)} 시즌 · 대회별</div>
-              <div className="v" style={{ fontSize: 15 }}>
+              <div className="v" style={{ fontSize: "var(--t3)" }}>
                 {comps.map((c) => <span key={c} className="comp-badge" title={c} style={{ color: compColor(c), borderColor: compColor(c) + "66", marginRight: 6 }}>{compEnKo(c, activeLeague())} {data.matches.filter((m) => m.comp === c).length}</span>)}
               </div>
             </div>

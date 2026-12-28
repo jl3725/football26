@@ -16,14 +16,15 @@ export function Chevron() {
 export default function SectionHead({ title, kr, meta, info, action, onAction, right }: {
   title: string; kr?: string; meta?: ReactNode; info?: ReactNode; action?: string; onAction?: () => void; right?: ReactNode;
 }) {
+  // ⓘ 는 늘 마지막 글자에 붙는다 — 따로 두면 좁은 화면에서 ⓘ 만 다음 줄로 떨어진다
+  const tip = info ? <Info label={`${title} 설명`}>{info}</Info> : null;
   return (
     <div className="sh">
       <div className="sh-l">
         <h2 className="sh-t">{title}</h2>
-        {kr ? <span className="sh-kr">{kr}</span> : null}
-        {meta ? <span className="sh-m">{meta}</span> : null}
-        {/* ⓘ 는 메타 뒤 — kr 과 meta 사이에 끼면 '.sh-kr + .sh-m' 구분점(·)이 사라진다 */}
-        {info ? <Info label={`${title} 설명`}>{info}</Info> : null}
+        {kr ? <span className="sh-kr">{kr}{meta ? null : tip}</span> : null}
+        {meta ? <span className="sh-m">{meta}{tip}</span> : null}
+        {kr || meta ? null : tip}
       </div>
       {right ?? (action && onAction ? <button className="sh-a" onClick={onAction}>{action}<Chevron /></button> : null)}
     </div>

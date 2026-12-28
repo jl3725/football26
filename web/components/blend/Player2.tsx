@@ -22,7 +22,7 @@ export type PlayerParts = Record<"chips" | "just" | "form" | "badges" | "usage" 
 const JUMP: [string, string, string][] = [["pl-now", "PROFILE", "프로필"], ["pl-why", "OVR", "구성"], ["pl-form", "FORM", "폼"], ["pl-style", "STYLE", "스타일"], ["pl-season", "SEASON", "기록"], ["pl-alike", "SIMILAR", "비슷한 선수"], ["pl-news", "NEWS", "뉴스"]];
 
 export default function Player2({ d, team, accent, parts }: { d: PlayerDetail; team: string; accent: string; parts: PlayerParts }) {
-  const story = useMemo(() => playerStory(d), [d]), form = d.form != null || !!d.recent;
+  const story = useMemo(() => playerStory(d), [d]), form = !!d.recent;   // 최근 경기가 없으면 시즌 폼 하나뿐 — 표지에 이미 있다
   const first = useRef<{ p: string; r: RoleName | null } | null>(null);   // 역할명은 처음 받은 대표 포지션 기준 — 아래 포지션·기간 단추를 눌러도 표지는 그대로
   if (first.current?.p !== d.player) first.current = { p: d.player, r: roleName(d) };
   return (

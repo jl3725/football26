@@ -29,7 +29,7 @@ function Tags({ tags, accent, outline }: { tags: string[]; accent: string; outli
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4 }}>
       {tags.map((t, i) => (
-        <span key={i} style={{ fontSize: 10.5, padding: "2px 7px", borderRadius: 9,
+        <span key={i} style={{ fontSize: "var(--t1)", padding: "2px 7px", borderRadius: "var(--r0)",
           background: outline ? "transparent" : hexA(accent, 0.16),
           border: outline ? `1px solid ${hexA(accent, 0.4)}` : "none", color: accent }}>{TAG_KO[t] || t}</span>
       ))}
@@ -56,19 +56,19 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
           <input className="tool-in" value={mgr} onChange={(e) => setMgr(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && run()} placeholder="새 감독명 또는 클럽명 (예: Hansi Flick / Barcelona)"
-            style={{ flex: "1 1 260px", minWidth: 0, padding: "8px 11px", borderRadius: 8, fontSize: 13,
+            style={{ flex: "1 1 260px", minWidth: 0, padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)",
               background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
           <button className="tool-go" onClick={() => run()} disabled={!mgr.trim() || loading}
-            style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer",
+            style={{ padding: "8px 18px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 700, cursor: "pointer",
               border: "none", background: accent, color: "#0a0a0a", opacity: (!mgr.trim() || loading) ? 0.5 : 1 }}>
             {loading ? "시뮬 중…" : "시뮬레이션"}
           </button>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-          <span style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center" }}>스타일 예시</span>
+          <span style={{ fontSize: "var(--t1)", opacity: 0.5, alignSelf: "center" }}>스타일 예시</span>
           {QUICK.filter((q) => q !== team).map((q) => (
             <button className="tool-chip" key={q} onClick={() => { setMgr(q); run(q); }}
-              style={{ fontSize: 11, padding: "3px 9px", borderRadius: 10, cursor: "pointer",
+              style={{ fontSize: "var(--t1)", padding: "3px 9px", borderRadius: "var(--r0)", cursor: "pointer",
                 background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>{q}</button>
           ))}
         </div>
@@ -77,8 +77,8 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
       {loading && (
         <div className="skel-wrap" style={{ marginTop: 16 }}>
           <div className="skel-stack">
-            <span className="skel" style={{ height: 70, borderRadius: 14 }} />
-            <span className="skel" style={{ height: 180, borderRadius: 14 }} />
+            <span className="skel" style={{ height: 70, borderRadius: "var(--r1)" }} />
+            <span className="skel" style={{ height: 180, borderRadius: "var(--r1)" }} />
           </div>
         </div>
       )}
@@ -104,26 +104,26 @@ function SimResult({ r, accent }: { r: ManagerSim; accent: string }) {
   return (
     <>
       <div className="card" style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 15, fontWeight: 700 }}>
+        <div style={{ fontSize: "var(--t3)", fontWeight: 700 }}>
           {r.target_club} <span style={{ opacity: 0.5 }}>←</span> {r.new_manager}
-          <span style={{ fontSize: 12, fontWeight: 400, opacity: 0.55 }}> ({r.new_from_club} 전술 기준)</span>
+          <span style={{ fontSize: "var(--t1)", fontWeight: 400, opacity: 0.55 }}> ({r.new_from_club} 전술 기준)</span>
         </div>
         {/* 현재 vs 새 감독 */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 12 }}>
           <div>
-            <div style={{ fontSize: 10.5, opacity: 0.5, textTransform: "uppercase", marginBottom: 3 }}>현재</div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{cur.manager} <span style={{ opacity: 0.5, fontWeight: 400 }}>{cur.formation || ""}</span></div>
+            <div style={{ fontSize: "var(--t1)", opacity: 0.5, textTransform: "uppercase", marginBottom: 3 }}>현재</div>
+            <div style={{ fontSize: "var(--t2)", fontWeight: 600 }}>{cur.manager} <span style={{ opacity: 0.5, fontWeight: 400 }}>{cur.formation || ""}</span></div>
             <Tags tags={cur.style_tags} accent={accent} />
           </div>
           <div style={{ paddingLeft: 14, borderLeft: `1px solid ${hexA(accent, 0.2)}` }}>
-            <div style={{ fontSize: 10.5, opacity: 0.5, textTransform: "uppercase", marginBottom: 3 }}>새 감독</div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: accent }}>{nw.manager} <span style={{ opacity: 0.5, fontWeight: 400 }}>{nw.formation || ""}</span></div>
+            <div style={{ fontSize: "var(--t1)", opacity: 0.5, textTransform: "uppercase", marginBottom: 3 }}>새 감독</div>
+            <div style={{ fontSize: "var(--t2)", fontWeight: 600, color: accent }}>{nw.manager} <span style={{ opacity: 0.5, fontWeight: 400 }}>{nw.formation || ""}</span></div>
             <Tags tags={nw.style_tags} accent={accent} outline />
           </div>
         </div>
         {/* 전술벡터 변화 */}
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
+          <div style={{ fontSize: "var(--t1)", fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ opacity: 0.55, textTransform: "uppercase" }}>전술 변화</span>
             <Info label="전술 변화 설명">
               <p>지수 0~99 · 50 = 리그 평균(가운데 세로선).</p>
@@ -135,11 +135,11 @@ function SimResult({ r, accent }: { r: ManagerSim; accent: string }) {
             const up = c.delta > 0;
             const tm = idxMeaning(c.to);
             return (
-              <div key={c.axis} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, fontSize: 12 }}>
+              <div key={c.axis} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, fontSize: "var(--t1)" }}>
                 <span style={{ width: 68, opacity: 0.75 }}>{AXIS_KO[c.axis] || c.axis}</span>
-                <div style={{ flex: 1, position: "relative", height: 6, borderRadius: 3, background: hexA("#ffffff", 0.08) }}>
-                  <span style={{ position: "absolute", left: 0, height: "100%", borderRadius: 3, width: `${c.from}%`, background: hexA("#ffffff", 0.22) }} />
-                  <span style={{ position: "absolute", left: 0, height: "100%", borderRadius: 3, width: `${c.to}%`, background: hexA(accent, 0.7) }} />
+                <div style={{ flex: 1, position: "relative", height: 6, borderRadius: "var(--rx)", background: hexA("#ffffff", 0.08) }}>
+                  <span style={{ position: "absolute", left: 0, height: "100%", borderRadius: "var(--rx)", width: `${c.from}%`, background: hexA("#ffffff", 0.22) }} />
+                  <span style={{ position: "absolute", left: 0, height: "100%", borderRadius: "var(--rx)", width: `${c.to}%`, background: hexA(accent, 0.7) }} />
                   <span style={{ position: "absolute", left: "50%", top: -2, bottom: -2, width: 1, background: hexA("#ffffff", 0.35) }} title="50 = 리그 평균" />
                 </div>
                 <span style={{ width: 88, textAlign: "right", opacity: 0.85 }}
@@ -190,7 +190,7 @@ function SimResult({ r, accent }: { r: ManagerSim; accent: string }) {
           <div className="tf2-list">
             {(r.priorities || []).map((p, i) => (
               <div key={i} style={{ padding: "8px 0", borderBottom: `1px solid ${hexA("#ffffff", 0.06)}` }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--t2)" }}>
                   <b>{p.role}</b>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5, flexWrap: "wrap", justifyContent: "flex-end" }}
                     title={`새 감독이 이 역할에 주는 출전 비중 ${Math.round(p.share * 100)}% · 현 스쿼드의 이 역할 선수 ${p.depth}명`}>
@@ -200,8 +200,8 @@ function SimResult({ r, accent }: { r: ManagerSim; accent: string }) {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 }}>
                   {p.candidates.length > 0 ? p.candidates.map((c, k) => (
-                    <span key={k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 9, background: hexA(accent, 0.14), color: accent }}>{c}</span>
-                  )) : <span style={{ fontSize: 11, opacity: 0.4 }}>-</span>}
+                    <span key={k} style={{ fontSize: "var(--t1)", padding: "2px 8px", borderRadius: "var(--r0)", background: hexA(accent, 0.14), color: accent }}>{c}</span>
+                  )) : <span style={{ fontSize: "var(--t1)", opacity: 0.4 }}>-</span>}
                 </div>
               </div>
             ))}

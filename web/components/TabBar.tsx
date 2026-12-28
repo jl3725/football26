@@ -3,15 +3,15 @@ import { useEffect, useRef } from "react";
 import Icon from "./Icon";
 
 export const TABS = [
-  { key: "overview", label: "Overview", icon: "activity", ready: true },
-  { key: "signals", label: "Inbox", icon: "inbox", ready: true },
-  { key: "analytics", label: "Analytics", icon: "bars", ready: true },
-  { key: "squad", label: "Squad", icon: "users", ready: true },
-  { key: "network", label: "Network", icon: "share", ready: true },
-  { key: "schedule", label: "Schedule", icon: "calendar", ready: true },
-  { key: "player", label: "Player", icon: "user", ready: true },
-  { key: "transfer", label: "Recruit", icon: "target", ready: true },
-  { key: "news", label: "News", icon: "file", ready: true },
+  { key: "overview", label: "Overview", kr: "구단 홈", icon: "activity", ready: true },
+  { key: "signals", label: "Inbox", kr: "소식함", icon: "inbox", ready: true },
+  { key: "analytics", label: "Analytics", kr: "전력 분석", icon: "bars", ready: true },
+  { key: "squad", label: "Squad", kr: "선수단", icon: "users", ready: true },
+  { key: "network", label: "Network", kr: "관계도", icon: "share", ready: true },
+  { key: "schedule", label: "Schedule", kr: "경기 일정", icon: "calendar", ready: true },
+  { key: "player", label: "Player", kr: "선수 분석", icon: "user", ready: true },
+  { key: "transfer", label: "Recruit", kr: "영입 분석", icon: "target", ready: true },
+  { key: "news", label: "News", kr: "뉴스", icon: "file", ready: true },
 ] as const;
 
 export type TabKey = (typeof TABS)[number]["key"];
@@ -39,7 +39,7 @@ export default function TabBar({
           <span className="ti" style={{ display: "inline-flex", alignItems: "center" }}>
             <Icon name={t.icon} size={16} color={active === t.key ? accent : "currentColor"} />
           </span>
-          <span>{t.label}</span>
+          <span className="tab-l">{t.label}<small>{t.kr}</small></span>
           {badges?.[t.key] ? <sup className="tab-badge" aria-label={`새 소식 ${badges[t.key]}`}>{badges[t.key]}</sup> : null}
         </button>
       ))}

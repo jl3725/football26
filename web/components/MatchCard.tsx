@@ -73,7 +73,7 @@ export function PowerBar({ m }: { m: Fixture }) {
         <b>{m.home.ovr}</b>
         <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
           TEAM OVR
-          <small style={{ font: "600 10.5px/1.2 var(--font-ui)", letterSpacing: 0, color: diff === 0 ? TONE.avg.c : TONE.good.c }}>팀 전력 · {edge}</small>
+          <small style={{ font: "600 var(--t1)/1.2 var(--font-ui)", letterSpacing: 0, color: diff === 0 ? TONE.avg.c : TONE.good.c }}>팀 전력 · {edge}</small>
         </span>
         <b>{m.away.ovr}</b>
       </div>
@@ -168,7 +168,7 @@ export default function MatchCard({ m: m0, onPick, compact = false }: { m: Fixtu
         <span className={`bdg ${tone}`}>{compLabel(m)}</span>
         {m.home.ovr && m.away.ovr
           ? <span className="mc5-pair" title={`팀 전력 OVR — ${m.home.team} ${m.home.ovr} : ${m.away.team} ${m.away.ovr}`}>
-              <small style={{ font: "600 9.5px/1 var(--font-num)", letterSpacing: "0.1em", color: "var(--muted-2)", marginRight: 4 }}>OVR</small>
+              <small style={{ font: "600 var(--t1)/1 var(--font-num)", letterSpacing: "0.1em", color: "var(--muted-2)", marginRight: 4 }}>OVR</small>
               {m.home.ovr} : {m.away.ovr}
             </span>
           : null}

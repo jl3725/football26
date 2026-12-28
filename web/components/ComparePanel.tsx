@@ -28,7 +28,7 @@ function CompareRadar({ a, b, ca }: { a: PlayerDetail["radar"]; b: PlayerDetail[
           stroke={f === 0.5 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.08)"} strokeDasharray={f === 0.5 ? "3 3" : undefined} />
       ))}
       <text x={cx + 2} y={cy - R * 0.5 - 2} fontSize="6.5" fill="rgba(255,255,255,0.5)">50 = 중간</text>
-      {a.map((x, i) => { const [px, py] = pt(i, 132, n); return <text key={i} x={px} y={py + 2} fontSize="7.5" fill="rgba(255,255,255,0.5)" textAnchor="middle">{x.axis}</text>; })}
+      {a.map((x, i) => { const [px, py] = pt(i, 132, n); return <text key={i} x={px} y={py + 2} fontSize="9.5" fill="rgba(255,255,255,0.5)" textAnchor="middle">{x.axis}</text>; })}
       <polygon points={poly(a.map((x) => bmap[x.axis] ?? 0))} fill={hexA(CB, 0.16)} stroke={CB} strokeWidth="1.5" />
       <polygon points={poly(a.map((x) => x.value))} fill={hexA(ca, 0.22)} stroke={ca} strokeWidth="1.9" />
     </svg>
@@ -45,9 +45,9 @@ function StatRow({ label, a, b, fmt, better = "high", tag, note }: {
   const bWin = better === "none" ? false : better === "low" ? b < a : b > a;
   const hl = (win: boolean) => (win ? { color: TONE.best.c, fontWeight: 700 } : {});
   return (
-    <div title={note} style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: 13 }}>
+    <div title={note} style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: "var(--t2)" }}>
       <span style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 5, ...hl(aWin) }}>{tag?.(a)}{f(a)}</span>
-      <span style={{ fontSize: 10.5, opacity: 0.5, padding: "0 12px", whiteSpace: "nowrap" }}>{label}</span>
+      <span style={{ fontSize: "var(--t1)", opacity: 0.5, padding: "0 12px", whiteSpace: "nowrap" }}>{label}</span>
       <span style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: 5, ...hl(bWin) }}>{f(b)}{tag?.(b)}</span>
     </div>
   );
@@ -77,7 +77,7 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
         <span className="skel skel-circle" style={{ width: 46, height: 46 }} />
       </div>
       <div className="skel-stack" style={{ marginTop: 14 }}>
-        <span className="skel" style={{ height: 200, borderRadius: 12 }} />
+        <span className="skel" style={{ height: 200, borderRadius: "var(--r1)" }} />
         <span className="skel" style={{ height: 12 }} /><span className="skel" style={{ height: 12 }} /><span className="skel" style={{ height: 12, width: "70%" }} />
       </div>
     </div>
@@ -89,11 +89,11 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexDirection: right ? "row-reverse" : "row", textAlign: right ? "right" : "left" }}>
         {d.photo ? <Photo src={d.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `2px solid ${hexA(color, 0.6)}` }} /> : <span style={{ width: 46 }} />}
         <div>
-          <div style={{ fontSize: 14.5, fontWeight: 700 }}>{d.player}</div>
-          <div style={{ fontSize: 11, opacity: 0.6 }}>{d.pos} · {ageText(d.age)}{(cross || d.team !== team) ? ` · ${d.team}` : ""}</div>
+          <div style={{ fontSize: "var(--t3)", fontWeight: 700 }}>{d.player}</div>
+          <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{d.pos} · {ageText(d.age)}{(cross || d.team !== team) ? ` · ${d.team}` : ""}</div>
           {cross && d.league && <div className="cmp-lg">{d.league} <em>수준 {d.league_level ?? "?"}</em></div>}
-          <div style={{ fontSize: 16, fontWeight: 800, color: t.light }} title={`OVR ${d.ovr} · ${t.ko}`}>
-            {d.ovr} <span style={{ fontSize: 10.5, fontWeight: 700 }}>{t.ko}</span>
+          <div style={{ fontSize: "var(--t3)", fontWeight: 800, color: t.light }} title={`OVR ${d.ovr} · ${t.ko}`}>
+            {d.ovr} <span style={{ fontSize: "var(--t1)", fontWeight: 700 }}>{t.ko}</span>
           </div>
         </div>
       </div>
@@ -108,20 +108,20 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         {head(da, accent)}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-          <span style={{ fontSize: 11, opacity: 0.5, fontWeight: 700 }}>VS</span>
-          <button onClick={onClear} style={{ fontSize: 10.5, padding: "3px 9px", borderRadius: 6, border: "none", background: hexA("#fff", 0.08), color: "inherit", cursor: "pointer", opacity: 0.7 }}>닫기</button>
+          <span style={{ fontSize: "var(--t1)", opacity: 0.5, fontWeight: 700 }}>VS</span>
+          <button onClick={onClear} style={{ fontSize: "var(--t1)", padding: "3px 9px", borderRadius: "var(--r0)", border: "none", background: hexA("#fff", 0.08), color: "inherit", cursor: "pointer", opacity: 0.7 }}>닫기</button>
         </div>
         {head(db, CB, true)}
       </div>
 
-      <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 4, fontSize: 11 }}>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 4, fontSize: "var(--t1)" }}>
         <span style={{ color: accent }}>■ {surname(da.player)}</span>
         <span style={{ color: CB }}>■ {surname(db.player)}</span>
       </div>
       <div style={{ display: "flex", justifyContent: "center" }}>
         <CompareRadar a={sameTpl ? da.radar : (da.radar_line ?? da.radar)} b={sameTpl ? db.radar : (db.radar_line ?? db.radar)} ca={accent} />
       </div>
-      <div style={{ textAlign: "center", fontSize: 10.5, opacity: 0.6, marginTop: -2 }}>
+      <div style={{ textAlign: "center", fontSize: "var(--t1)", opacity: 0.6, marginTop: -2 }}>
         {sameTpl ? `${da.template?.ko ?? "같은 포지션"} 백분위` : "라인 공통 축"}{cross ? " · 8개 리그 기준" : ""}
         <Info label="비교 기준">
           <p>{sameTpl ? `같은 ${da.template?.ko ?? "포지션"} 템플릿 백분위(전 대회 기록).` : `포지션이 달라(${da.template?.ko ?? "?"} · ${db.template?.ko ?? "?"}) 라인 공통 축으로 비교.`}</p>

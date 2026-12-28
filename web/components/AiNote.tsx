@@ -10,7 +10,7 @@ const ago = (iso?: string) => {
   return h < 1 ? "방금" : h < 24 ? `${h}시간 전` : `${Math.round(h / 24)}일 전`;
 };
 
-const BODY = { fontSize: 14, lineHeight: 1.6, color: "var(--txt)", wordBreak: "keep-all", overflowWrap: "anywhere" } as const;
+const BODY = { fontSize: "var(--t3)", lineHeight: 1.6, color: "var(--txt)", wordBreak: "keep-all", overflowWrap: "anywhere" } as const;
 
 export default function AiNote({ text, lines, at, label = "AI SUMMARY", sub, check = "숫자·이름 원자료 대조", clamp }: {
   text?: string; lines?: string[]; at?: string; label?: string; sub?: string; check?: string; clamp?: number;

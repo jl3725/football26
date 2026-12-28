@@ -1,5 +1,5 @@
 "use client";
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import type { LeagueLab } from "@/lib/api";
 import SectionHead from "./SectionHead";
 import { Skel } from "./Skeleton";
@@ -123,6 +123,10 @@ function StandingsFull({ lab, league, onPick }: { lab: LeagueLab; league: string
   );
 }
 
+function Pair({ v2, main, side }: { v2: boolean; main: ReactNode; side: ReactNode }) {
+  return v2 ? <div className="h5-row">{main}</div> : <div className="h5-cols"><div>{main}</div><div className="h5-rail">{side}</div></div>;
+}
+
 export default function LeagueFocus({ league, lab, onPick, full = false }: { league: string; lab: LeagueLab | null; onPick: Pick; full?: boolean }) {
   const L = lab, v2 = useContext(V2);
   const wait = (h: number) => <Skel h={h} r={12} />;
@@ -173,6 +177,21 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
       {L ? <BallWinners rows={L.ball_winners} league={league} /> : wait(280)}
     </section>
   );
+  const first = (
+    <section className="card h5-card h5-side">
+      {full ? (
+        <>
+          <SectionHead title="OVER / UNDER" kr="전력 대비 성적" info={OVER_UNDER_INFO} />
+          {L ? <OverUnder over={L.over ?? []} under={L.under ?? []} onPick={onPick} /> : wait(260)}
+        </>
+      ) : (
+        <>
+          <SectionHead title="STANDINGS" kr="리그 순위" meta="1위와 승점 차" />
+          {L ? <StandingsMini lab={L} league={league} onPick={onPick} /> : wait(260)}
+        </>
+      )}
+    </section>
+  );
   return (
     <div className="h5-stack">
       {full && (
@@ -181,37 +200,19 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
           {L ? <StandingsFull lab={L} league={league} onPick={onPick} /> : wait(420)}
         </section>
       )}
-      <div className="h5-row">
+      <Pair v2={v2} side={v2 ? null : <>{first}{boot}{play}{winners}</>} main={<>
         <section className="card h5-card">
           <SectionHead title="TITLE RACE" kr="우승 경쟁"
             meta={lt.on ? <span className="lv5-meta"><i className="live-dot" />{lt.inPlay ? "LIVE 반영 중" : "방금 끝난 경기 잠정 반영"}</span> : "상위 4팀 누적 승점"} />
           {!L ? wait(220) : race.length ? <TitleRace teams={race} league={league} onPick={onPick} marks={marks} /> : <p className="empty5">경기 기록 없음</p>}
         </section>
-        <section className="card h5-card h5-side">
-          {full ? (
-            <>
-              <SectionHead title="OVER / UNDER" kr="전력 대비 성적" info={OVER_UNDER_INFO} />
-              {L ? <OverUnder over={L.over ?? []} under={L.under ?? []} onPick={onPick} /> : wait(260)}
-            </>
-          ) : (
-            <>
-              <SectionHead title="STANDINGS" kr="리그 순위" meta="1위와 승점 차" />
-              {L ? <StandingsMini lab={L} league={league} onPick={onPick} /> : wait(260)}
-            </>
-          )}
-        </section>
-      </div>
-      {v2 ? (
+        {v2 ? first : <>{tots}{exp}{style}</>}
+      </>} />
+      {v2 && (
         <>
           <div className="h5-row">{tots}<div className="h5-side">{boot}{play}</div></div>
           <div className="h5-row half">{exp}{style}</div>
           {winners}
-        </>
-      ) : (
-        <>
-          <div className="h5-row">{tots}{boot}</div>
-          <div className="h5-row">{exp}{play}</div>
-          <div className="h5-row">{style}{winners}</div>
         </>
       )}
       {full && (L?.injury_impact ?? []).length > 0 && (

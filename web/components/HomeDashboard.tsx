@@ -14,7 +14,8 @@ import LeagueFixtures from "./LeagueFixtures";
 import SectionHead from "./SectionHead";
 import Info from "./Info";
 import WeeklyDigest from "./WeeklyDigest";
-import { LEAGUES_ACTIVE } from "@/lib/leagues";
+import { LEAGUES_ACTIVE, leagueSeasonLabel } from "@/lib/leagues";
+import { liftHex } from "@/lib/match";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
 import Photo from "./v2/Photo";
@@ -22,7 +23,24 @@ import Photo from "./v2/Photo";
 const DeadlineDay = dynamic(() => import("./deadline/DeadlineDay"), { ssr: false });   // 마감 며칠만 쓰는 화면 — 평소 홈 첫 화면에 싣지 않는다
 
 const ESPN_CODE: Record<string, string> = Object.fromEntries(LEAGUES_ACTIVE.map((l) => [l.key, l.espn]));
-const eurM = (v: number) => (v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
+const eurM = (v: number) => (v >= 1e9 ? `€${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
+
+// 선두 세 팀 — 가운데 1위, 왼쪽 2위, 오른쪽 3위. 단 높이 = 승점 차이가 아니라 순위(승점은 숫자로)
+function Podium({ rows, onPick }: { rows: Home["standings"]; onPick: (t: string) => void }) {
+  return (
+    <ol className="hx-pod" aria-label="선두 세 팀">
+      {[1, 0, 2].map((k) => rows[k]).map((t) => (
+        <li key={t.name} data-r={t.rank} style={{ ["--c" as string]: liftHex(t.color) }}>
+          <button type="button" onClick={() => onPick(t.name)} title={`${t.name} 팀 화면`}>
+            {t.logo && <img src={t.logo} alt="" />}
+            <b>{t.name}</b>
+            <span><i>{t.rank}</i>{t.points}<em>PTS</em></span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 // 섹션 머리 — 영어 제목 + 작은 한글 보조(디자인 v5 공통형)
 function Sec({ en, kr, right }: { en: string; kr: string; accent?: string; right?: ReactNode }) {
@@ -127,16 +145,18 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           )}
         </div>
 
-        <div className="hx-kicker">{inSeason ? h.season : nextLabel} SEASON
-          <Info label="시즌 상태"><p>{seasonStatusText(h.window, h.season, nextLabel)}</p></Info>
+        <div className="hx-cover"><div>
+        <div className="hx-kicker">{inSeason ? leagueSeasonLabel(league, h.season) : nextLabel} SEASON
+          <Info label="시즌 상태"><p>{seasonStatusText(h.window, leagueSeasonLabel(league, h.season), nextLabel)}</p></Info>
         </div>
         <h1 className="hx-title">{leagueLabel === "EPL" ? "PREMIER LEAGUE" : leagueLabel}</h1>
+        </div>{h.standings.length > 2 && <Podium rows={h.standings.slice(0, 3)} onPick={onPickTeam} />}</div>
 
         <div className="kpis">
           <div className="kpi"><div className="kpi-n teko" style={{ color: accent }}>{eurM(h.kpi.spend)}</div><div className="kpi-l">이적 총지출</div></div>
           <div className="kpi"><div className="kpi-n teko">{h.kpi.deals}</div><div className="kpi-l">영입 건수</div></div>
           <div className="kpi"><div className="kpi-n teko">{h.kpi.mgr_changes}</div><div className="kpi-l">감독 교체</div></div>
-          <div className="kpi"><div className="kpi-n teko">{h.kpi.injuries}</div><div className="kpi-l">부상 변동</div></div>
+          <div className="kpi"><div className="kpi-n teko">{h.kpi.injuries}</div><div className="kpi-l">부상·복귀 소식</div></div>
         </div>
       </div>
 
@@ -145,8 +165,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       {h.window.closing && <DeadlineDay key={league} league={league} onPick={(t, lg) => pickTL(t, lg)} />}
 
       {/* ── 이번 주 경기(매치 센터) — 시즌 중엔 이적보다 먼저. 빅매치는 강조 카드 + 목록 배지 ── */}
-      <Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />
-      <LeagueFixtures league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
+      <LeagueFixtures head={<Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />} league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
 
       {lab && (lab.results ?? []).length > 0 && (
         <>

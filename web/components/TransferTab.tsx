@@ -75,14 +75,14 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
   return (
     <div className="fade">
       {/* 서브탭 토글 */}
-      <div className="rc-tabs" style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: 10,
+      <div className="rc-tabs" style={{ display: "inline-flex", gap: 2, marginBottom: 16, padding: 3, borderRadius: "var(--r0)",
         background: hexA("#ffffff", 0.05), border: `1px solid ${hexA(accent, 0.15)}` }}>
         {([["scout", "SCOUT DESK", "스카우트 데스크"], ["fit", "FIT CHECK", "적합도 평가"], ["sim", "MANAGER SWAP", "감독 교체"]] as const).map(([v, label, ko]) => (
           <button key={v} aria-pressed={view === v} onClick={() => setView(v)}
-            style={{ padding: "7px 16px", borderRadius: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+            style={{ padding: "7px 16px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 600, cursor: "pointer",
               border: "none", letterSpacing: 0.2, transition: "all .15s",
               background: view === v ? accent : "transparent",
-              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label} <small style={{ fontSize: 11, fontWeight: 500, opacity: 0.75 }}>{ko}</small></button>
+              color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{label} <small style={{ fontSize: "var(--t1)", fontWeight: 500, opacity: 0.75 }}>{ko}</small></button>
         ))}
       </div>
 
@@ -166,7 +166,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
       <div className="card" style={{ marginTop: 16, scrollMarginTop: 12 }} id="recruit-pool">
         <h3><Bar c={accent} />SCOUTING POOL <span className="rating-note">· 전 리그{focusRole ? ` · ${TM_BUCKET[focusRole] ?? focusRole}` : ""}</span>{" "}
           <Info label="SCOUTING POOL 설명" wide>
-            <p>8개 리그에서 이 팀 니즈 포지션에 맞는 후보를 찾습니다. 카드를 누르면 선수 요약, <b>☆</b>를 누르면 위 작업대에 고정됩니다.</p>
+            <p>수집하는 모든 리그에서 이 팀 니즈 포지션에 맞는 후보를 찾습니다. 카드를 누르면 선수 요약, <b>☆</b>를 누르면 위 작업대에 고정됩니다.</p>
             <ul>
               <li><b>OVR</b> — 다른 리그 선수는 이 팀 리그 수준으로 보정한 예상값(아래 작은 숫자 = 현재 리그 OVR)</li>
               <li><b>스타일 유사도</b> — 이 팀이 그 자리에 쓰는 플레이 스타일(현재 선수들 평균)과 닮은 정도 0~100</li>
@@ -203,7 +203,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
                     title={l.cross_league ? `현재 OVR ${l.current_ovr} (${l.source_league} 기준) → 이 팀 리그 기준 예상 ${l.ovr} · ${t.ko}` : `OVR ${l.ovr} · ${t.ko}`}>{l.ovr}</div>
                   <div className="rec-name">{l.player}</div>
                   <div className="rec-club">{l.logo && <img src={l.logo} alt="" />}{l.squad}</div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: t.light }}>{t.ko}</div>
+                  <div style={{ fontSize: "var(--t1)", fontWeight: 700, color: t.light }}>{t.ko}</div>
                   {l.cross_league && l.current_ovr !== l.ovr && <div className="rec-cross" title={`${l.source_league} 현재 ${l.current_ovr} → 이 팀 리그 예상 ${l.ovr}`}>현재 {l.current_ovr} → {l.ovr}</div>}
                   {l.bucket_label && <div className="rec-target" style={{ color: accent }}>◎ {l.bucket_label}</div>}
                   {l.style_fit != null && <div className="rec-style" title="이 팀이 그 자리에 쓰는 플레이 스타일(현재 선수들 평균)과의 유사도 0~100">스타일 적합 <b>{l.style_fit}</b></div>}

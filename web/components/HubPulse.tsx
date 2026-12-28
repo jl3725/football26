@@ -1,7 +1,7 @@
 "use client";
 import { useLiveSides } from "@/lib/standings";
 import { useContext, useMemo, useState } from "react";
-import type { HubBoot, InjuryImpactRow, RaceTeam, ResultMatch, TableGap, TotsPlayer, TotsSub, WatchMatch } from "@/lib/api";
+import type { Fixture, HubBoot, InjuryImpactRow, RaceTeam, ResultMatch, TableGap, TotsPlayer, TotsSub, WatchMatch } from "@/lib/api";
 import Pitch from "./Pitch";
 import { useNarrow } from "./TeamSeason";
 import Pitch2 from "./team/Pitch";
@@ -9,14 +9,14 @@ import { CutLeague } from "@/lib/cutouts";
 import { usePeek } from "./PlayerPeek";
 import { colorsClose, compLabel, compTone, ddayLabel, lgEn, liftHex, splitKst } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
-import { Crest, PredictBar } from "./MatchCard";
+import MatchCard, { Crest, PredictBar } from "./MatchCard";
 import { useLiveAll, liveLabel, fixtureFromLive, type LiveEvent } from "@/lib/live";
 import type { LiveMark } from "@/lib/liveTable";
 import { SS_NOTE, TONE, ssMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import Info from "./Info";
 import { along, useRun } from "@/lib/motion";
-import { surname } from "@/lib/names";
+import { clubShort, surname } from "@/lib/names";
 import Photo, { Blend, V2 } from "./v2/Photo";
 
 // 홈 '지금' 섹션들 — /api/hub/pulse(요청 시 계산·30분 캐시, 일정·결과는 daily_data 가 매일 갱신)
@@ -80,19 +80,23 @@ export function ResultsTicker({ results, onPick, comps }: { results: ResultMatch
 }
 
 // ── MATCHES TO WATCH: 리그 안의 승부처(순위가 붙은 경기) ──
-export function WatchGrid({ items, onPick }: { items: WatchMatch[]; onPick: Pick }) {
+// big = 빅매치(두 줄 높이 큰 카드) — 따로 한 줄을 쓰면 한 경기뿐인 주에 옆 3분의 2가 비었다(2026-12-28)
+export function WatchGrid({ items, onPick, big = [] }: { items: WatchMatch[]; onPick: Pick; big?: Fixture[] }) {
   const preview = useMatchPreview();
   const live = useLiveAll();
   const sideOf = useLiveSides();   // 순위·승점 = 잠정 순위
-  if (!items.length) return null;
+  if (!items.length && !big.length) return null;
+  // 세 칸 판에서 마지막 줄이 한두 장만 남으면 그 줄(또는 마지막 네 장)을 두 칸씩으로 — 한 장만 떨어져 있지 않게
+  const left = (big.length * 2 + items.length) % 3, wide = left === 1 ? (items.length >= 4 ? 4 : 1) : left;
   return (
     <div className="wt5-grid">
-      {items.map((m) => {
+      {big.map((m, i) => <div className="wt5-big" key={m.event_id ?? `b${i}`}><MatchCard m={m} onPick={(t, l) => l && onPick(t, l)} /></div>)}
+      {items.map((m, at) => {
         const { date, time } = splitKst(m.kst);
         const lv = m.event_id ? live[m.event_id] : undefined;
         const played = lv && lv.state !== "pre";
         return (
-          <div className="wt5" key={m.event_id ?? m.home.team + m.away.team} role="button" tabIndex={0}
+          <div className="wt5" data-w={at >= items.length - wide ? (wide === 1 ? 6 : 3) : undefined} key={m.event_id ?? m.home.team + m.away.team} role="button" tabIndex={0}
             onClick={() => preview?.(m)} onKeyDown={(e) => { if (e.key === "Enter") preview?.(m); }}>
             <div className="wt5-top">
               <span className="bdg neutral">{lgEn(m.league)}</span>
@@ -258,7 +262,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
           <button className="gb5-who" onClick={() => onPick(r.club, r.league)}>
             <b>{r.player}</b>
             <span className="gb5-bar"><i style={{ width: `${(r.goals / lead) * 100}%` }} /></span>
-            <em>{r.club_logo && <img src={r.club_logo} alt="" />}{r.club}{r.xg != null ? ` · xG ${r.xg.toFixed(1)}` : ""}{r.mpg ? ` · ${r.mpg}분당 1골` : ""}</em>
+            <em className="dots5"><i title={r.club}>{r.club_logo && <img src={r.club_logo} alt="" />}{clubShort(r.club, rows.map((q) => q.club))}</i>{r.xg != null ? <i>xG {r.xg.toFixed(1)}</i> : null}{r.mpg ? <i>{r.mpg}분당 1골</i> : null}</em>
           </button>
           <span className="gb5-n">
             <b>{r.goals}</b>
@@ -291,7 +295,7 @@ export function TeamOfSeason({ players, league, formation, subs = [] }: { player
   const list = [...players].sort((a, b) => (b.y - a.y) || (a.x - b.x));
   const label = (s: string) => s.replace(/^[LR](CB|CM|ST|DM|AM)$/, "$1").replace(/^C(AM)$/, "$1");
   return (
-    <div className="tots5">
+    <div className="tots5" data-subs={subs.length ? "1" : undefined}>
       <div className="tots5-pitch">
         {formation && (
           <div className="tots5-form"><b>{formation}</b>
@@ -314,6 +318,7 @@ export function TeamOfSeason({ players, league, formation, subs = [] }: { player
             <MeaningTag sm m={ssMeaning(p.rating)} title={SS_NOTE} />
           </button>
         ))}
+      </div>
         {subs.length > 0 && (
           <div className="tots5-subs">
             <div className="tots5-subs-h">SUBS <span>교체</span>
@@ -332,7 +337,6 @@ export function TeamOfSeason({ players, league, formation, subs = [] }: { player
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }
@@ -353,7 +357,7 @@ export function InjuryImpact({ rows, onPick }: { rows: InjuryImpactRow[]; onPick
           </span>
           <span className="ii5-bar"><i style={{ width: `${(r.loss / max) * 100}%` }} /></span>
           <span className="td down" title={`부상·결장으로 베스트 XI 평균 OVR 이 ${r.loss.toFixed(1)} 내려감`}>
-            <small style={{ font: "600 11px/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
+            <small style={{ font: "600 var(--t1)/1 var(--font-ui)", color: "var(--muted-2)", marginRight: 4 }}>팀 OVR</small>−{r.loss.toFixed(1)}
           </span>
         </button>
       ))}

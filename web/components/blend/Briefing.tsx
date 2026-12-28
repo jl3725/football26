@@ -22,7 +22,7 @@ function pick(msgs: InboxMsg[], week: ThisWeek | null): Item[] {
   if (abs.length) out.push({ id: "abs", tone: "bad", tag: "ABSENCES", title: `결장 ${abs.length}명${abs.some((x) => x.starter) ? ` · 주전 ${abs.filter((x) => x.starter).length}명` : ""}`, detail: first.slice(0, 3).map((x) => surname(x.player)).join(" · ") + (abs.length > 3 ? ` 외 ${abs.length - 3}명` : ""), who: first.slice(0, 3).map((x) => x.player) });
   const seen = new Set<string>();
   // 새 부상은 위 결장 칸이 맡고, 다음 경기는 표지에 있다
-  for (const m of [...msgs].filter((x) => x.type !== "injury_new" && x.type !== "match_next").sort((a, b) => Number(EVERGREEN.has(a.type)) - Number(EVERGREEN.has(b.type)) || b.prio - a.prio)) {
+  for (const m of [...msgs].filter((x) => x.type !== "injury_new" && x.type !== "match_next" && !x.title.startsWith("지난 복귀")).sort((a, b) => Number(EVERGREEN.has(a.type)) - Number(EVERGREEN.has(b.type)) || b.prio - a.prio)) {
     if (out.length >= 4) break;
     if (seen.has(m.cat)) continue;
     seen.add(m.cat);

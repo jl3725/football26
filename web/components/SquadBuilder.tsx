@@ -128,7 +128,7 @@ export default function SquadBuilder({ team, accent }: { team: string; accent: s
     return { xi, bench, teamOvr, fitAvg };
   }, [pool, slots, overrides]);
 
-  if (players === null) return <div className="skel-wrap"><span className="skel" style={{ display: "block", height: 430, borderRadius: 16 }} /></div>;
+  if (players === null) return <div className="skel-wrap"><span className="skel" style={{ display: "block", height: 430, borderRadius: "var(--r1)" }} /></div>;
   const cands = pick == null ? [] : [...pool].filter((p) => !xi.some((x, i) => i !== pick && x?.player === p.player))
     .sort((a, b) => score(b, slots[pick].role) - score(a, slots[pick].role));
   const mainOf = (p: BuilderPlayer) => p.main_pos ?? p.primary;

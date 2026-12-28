@@ -31,16 +31,16 @@
 .squad i > span { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
 .squad button:hover i > span { transform: translateY(-4px); }
 .squad[data-bust] button:hover img { transform: scale(1.04); }
-.squad button > span { position: relative; z-index: 2; display: block; height: 76px; padding: 15px 4px 0; text-align: center; color: #fff; }
+.squad button > span { position: relative; z-index: 2; display: block; height: 76px; padding: 15px 4px 0; text-align: center; color: var(--txt); }
 .squad button > span b { display: flex; justify-content: center; align-items: baseline; gap: 6px; font: 700 var(--t4)/1.1 var(--font-display); text-transform: uppercase; white-space: nowrap; }
 .squad button > span b b { font: 800 var(--t5)/1 var(--font-num); }
-.squad small { display: flex; justify-content: center; gap: 8px; margin-top: 6px; font-size: var(--t2); color: rgb(255 255 255 / .72); white-space: nowrap; }
-.squad em { font-style: normal; font-weight: 700; color: #fff; }
+.squad small { display: flex; justify-content: center; gap: 8px; margin-top: 6px; font-size: var(--t2); color: var(--w1); white-space: nowrap; }
+.squad em { font-style: normal; font-weight: 700; color: var(--txt); }
 .squad em[data-tone="best"], .squad em[data-tone="good"] { color: var(--good); }
-.squad em[data-tone="weak"], .squad em[data-tone="bad"] { color: #ff8a78; }
-.foot { position: absolute; z-index: 2; left: 32px; bottom: 0; height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 5px; font-size: var(--t2); color: rgb(255 255 255 / .8); }
-.foot b { color: #fff; font-size: var(--t3); }
-.foot button { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(255 255 255 / .4); }
+.squad em[data-tone="weak"], .squad em[data-tone="bad"] { color: var(--danger); }
+.foot { position: absolute; z-index: 2; left: 32px; bottom: 0; height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 5px; font-size: var(--t2); color: var(--w1); }
+.foot b { color: var(--txt); font-size: var(--t3); }
+.foot button { color: var(--txt); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(255 255 255 / .4); }
 .foot button:hover { text-decoration-color: #fff; }
 
 /* ── 첫눈 두 칸 ── */
@@ -105,18 +105,18 @@
 .side:last-child .ghost { right: -130px; }
 .side { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 .side h4 { margin-top: 16px; font: 800 var(--t6)/1 var(--font-display); text-transform: uppercase; }
-.side > p { margin-top: 7px; font-size: var(--t2); color: rgb(255 255 255 / .8); }
+.side > p { margin-top: 7px; font-size: var(--t2); color: var(--w1); }
 .dots { display: flex; gap: 5px; margin-top: 12px; }
 .dots li { width: 18px; height: 4px; border-radius: var(--r2); background: rgb(255 255 255 / .32); }
 .dots li[data-r="W"] { background: var(--good); }
 .dots li[data-r="L"] { background: var(--weak); box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
 .out { width: 100%; max-width: 300px; margin-top: 24px; text-align: left; }
-.out h5 { padding-bottom: 6px; border-bottom: 1px solid rgb(255 255 255 / .22); font-size: var(--t2); font-weight: 600; color: rgb(255 255 255 / .8); }
+.out h5 { padding-bottom: 6px; border-bottom: 1px solid rgb(255 255 255 / .22); font-size: var(--t2); font-weight: 600; color: var(--w1); }
 .out button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 5px 0; }
 .out b { display: block; font-size: var(--t3); font-weight: 700; }
-.out small { display: block; margin-top: 1px; font-size: var(--t2); color: rgb(255 255 255 / .76); word-break: keep-all; }
+.out small { display: block; margin-top: 1px; font-size: var(--t2); color: var(--w1); word-break: keep-all; }
 .out button:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.more { padding: 6px 0; font-size: var(--t2); color: rgb(255 255 255 / .76); }
+.more { padding: 6px 0; font-size: var(--t2); color: var(--w1); }
 .mid { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .mid > small { font-size: var(--t2); color: var(--ink2); }
 .mid > strong { margin-top: 10px; font: 800 var(--t8)/.9 var(--font-num); }

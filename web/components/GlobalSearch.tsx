@@ -11,8 +11,8 @@ type Item = { kind: "club"; c: Club } | { kind: "player"; p: DbPlayer };
 
 const LEAGUE_ABBR: Record<string, string> = Object.fromEntries(LEAGUE_LIST.map((l) => [l.key, l.abbr]));
 const kbd: React.CSSProperties = {
-  fontFamily: "inherit", fontSize: 9.5, border: "1px solid rgba(255,255,255,0.18)",
-  borderRadius: 4, padding: "1px 5px", marginRight: 2, lineHeight: 1.5,
+  fontFamily: "inherit", fontSize: "var(--t1)", border: "1px solid rgba(255,255,255,0.18)",
+  borderRadius: "var(--rx)", padding: "1px 5px", marginRight: 2, lineHeight: 1.5,
 };
 
 // FM식 전역 검색 — ⌘/Ctrl+/ 또는 클릭으로 커맨드 팔레트를 열어 전 리그 선수·구단 조회.
@@ -107,23 +107,23 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "player", p })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",
-          cursor: "pointer", borderRadius: 11, textAlign: "left",
+          cursor: "pointer", borderRadius: "var(--r1)", textAlign: "left",
           boxShadow: on ? `inset 3px 0 0 ${accent}` : "none", transition: "background .1s" }}>
         {p.photo
           ? <Photo src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${on ? hexA(accent, 0.6) : hexA("#fff", 0.12)}` }} />
           : <span style={{ width: 38, height: 38, borderRadius: "50%", background: hexA("#fff", 0.06), display: "inline-block" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden" }}>
+          <div style={{ fontSize: "var(--t3)", fontWeight: 600, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden" }}>
             {p.player}
-            {p.big_match && <span title="빅매치 검증" style={{ color: "#f4cf5e", fontSize: 11 }}>◆</span>}
+            {p.big_match && <span title="빅매치 검증" style={{ color: "#f4cf5e", fontSize: "var(--t1)" }}>◆</span>}
           </div>
-          <div style={{ fontSize: 11, opacity: 0.55, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>
+          <div style={{ fontSize: "var(--t1)", opacity: 0.55, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>
             {p.squad} · {p.pos}{p.age ? ` · ${p.age}세` : ""}{p.nationality ? ` · ${p.nationality}` : ""} · {fmtEur(p.value_eur)}
           </div>
         </div>
-        {p.role && <span className="gs-role" style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
-        <span className="gs-ovr" title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: 15, fontWeight: 800, color: t.light,
-          padding: "4px 7px", borderRadius: 8, background: hexA(t.deep, 0.3), border: `1px solid ${hexA(t.light, 0.4)}` }}>{p.ovr}</span>
+        {p.role && <span className="gs-role" style={{ fontSize: "var(--t1)", padding: "2px 7px", borderRadius: "var(--r0)", background: hexA("#fff", 0.07), opacity: 0.75, whiteSpace: "nowrap" }}>{p.role}</span>}
+        <span className="gs-ovr" title={`OVR ${p.ovr} · ${t.ko}`} style={{ minWidth: 34, textAlign: "center", fontSize: "var(--t3)", fontWeight: 800, color: t.light,
+          padding: "4px 7px", borderRadius: "var(--r0)", background: hexA(t.deep, 0.3), border: `1px solid ${hexA(t.light, 0.4)}` }}>{p.ovr}</span>
       </button>
     );
   };
@@ -134,11 +134,11 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
         onMouseEnter={() => setActive(i)} onMouseDown={() => pick({ kind: "club", c })}
         style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "10px 12px",
           border: "none", background: on ? hexA(accent, 0.15) : "transparent", color: "inherit",
-          cursor: "pointer", borderRadius: 11, textAlign: "left",
+          cursor: "pointer", borderRadius: "var(--r1)", textAlign: "left",
           boxShadow: on ? `inset 3px 0 0 ${accent}` : "none", transition: "background .1s" }}>
         {c.logo ? <img src={c.logo} alt="" style={{ width: 32, height: 32, objectFit: "contain" }} /> : <span style={{ width: 32 }} />}
-        <span style={{ fontSize: 14, fontWeight: 600 }}>{c.club}</span>
-        <span style={{ fontSize: 10.5, opacity: 0.6, marginLeft: "auto", padding: "3px 9px", borderRadius: 6, background: hexA("#fff", 0.07) }}>
+        <span style={{ fontSize: "var(--t3)", fontWeight: 600 }}>{c.club}</span>
+        <span style={{ fontSize: "var(--t1)", opacity: 0.6, marginLeft: "auto", padding: "3px 9px", borderRadius: "var(--r0)", background: hexA("#fff", 0.07) }}>
           {LEAGUE_ABBR[c.league] || c.league}
         </span>
       </button>
@@ -151,13 +151,13 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       <button className="global-search-trigger" onClick={() => setOpen(true)}
         onFocus={() => setWant(true)} onTouchStart={() => setWant(true)} onPointerEnter={() => setWant(true)}
         style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", margin: "0 0 4px",
-          padding: "9px 14px", borderRadius: 12, cursor: "text", textAlign: "left",
+          padding: "9px 14px", borderRadius: "var(--r1)", cursor: "text", textAlign: "left",
           background: hexA("#ffffff", 0.05), border: `1px solid ${hexA("#ffffff", 0.1)}`, color: "inherit",
           transition: "all .15s" }}
         onMouseEnter={(e) => { e.currentTarget.style.borderColor = hexA(accent, 0.35); e.currentTarget.style.background = hexA(accent, 0.05); }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = hexA("#ffffff", 0.1); e.currentTarget.style.background = hexA("#ffffff", 0.05); }}>
         <Icon name="search" size={16} color={hexA("#ffffff", 0.5)} />
-        <span style={{ flex: 1, fontSize: 13.5, opacity: 0.5 }}>선수 · 구단 검색</span>
+        <span style={{ flex: 1, fontSize: "var(--t2)", opacity: 0.5 }}>선수 · 구단 검색</span>
         <kbd style={{ ...kbd, opacity: 0.4 }}>⌘/</kbd>
       </button>
 
@@ -169,7 +169,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
             backdropFilter: shown ? "blur(7px)" : "blur(0px)", WebkitBackdropFilter: shown ? "blur(7px)" : "blur(0px)",
             transition: "background .2s, backdrop-filter .2s" }}>
           <div className="command-palette" onMouseDown={(e) => e.stopPropagation()}
-            style={{ width: "min(600px, 92vw)", background: "rgba(15,16,23,0.985)", borderRadius: 18,
+            style={{ width: "min(600px, 92vw)", background: "rgba(15,16,23,0.985)", borderRadius: "var(--r1)",
               border: `1px solid ${hexA(accent, 0.3)}`, boxShadow: `0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px ${hexA(accent, 0.08)}`,
               overflow: "hidden", opacity: shown ? 1 : 0,
               transform: shown ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.97)",
@@ -180,39 +180,39 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
               <Icon name="search" size={19} color={accent} />
               <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey}
                 placeholder="선수 · 구단 검색"
-                style={{ flex: 1, border: "none", outline: "none", background: "transparent", color: "inherit", fontSize: 16.5, fontWeight: 500 }} />
+                style={{ flex: 1, border: "none", outline: "none", background: "transparent", color: "inherit", fontSize: "var(--t4)", fontWeight: 500 }} />
               {q
                 ? <button onMouseDown={(e) => { e.preventDefault(); setQ(""); inputRef.current?.focus(); }}
                     style={{ border: "none", background: hexA("#fff", 0.08), color: "inherit", opacity: 0.6, cursor: "pointer",
-                      fontSize: 12, borderRadius: 7, width: 22, height: 22, padding: 0 }}>✕</button>
+                      fontSize: "var(--t1)", borderRadius: "var(--r0)", width: 22, height: 22, padding: 0 }}>✕</button>
                 : <kbd style={kbd}>esc</kbd>}
             </div>
 
             {/* 결과 */}
             <div style={{ maxHeight: "52vh", overflowY: "auto", padding: 8 }}>
               {loading && (
-                <div style={{ padding: "26px 12px", fontSize: 12.5, opacity: 0.5, textAlign: "center" }}>전 리그 선수 불러오는 중…</div>
+                <div style={{ padding: "26px 12px", fontSize: "var(--t2)", opacity: 0.5, textAlign: "center" }}>전 리그 선수 불러오는 중…</div>
               )}
               {!loading && !short && items.length === 0 && (
-                <div style={{ padding: "34px 12px", fontSize: 13, opacity: 0.5, textAlign: "center" }}>
-                  <div style={{ fontSize: 26, opacity: 0.35, marginBottom: 8 }}>⌕</div>
+                <div style={{ padding: "34px 12px", fontSize: "var(--t2)", opacity: 0.5, textAlign: "center" }}>
+                  <div style={{ fontSize: "var(--t6)", opacity: 0.35, marginBottom: 8 }}>⌕</div>
                   "{q}" 검색 결과가 없습니다
                 </div>
               )}
               {short && (
-                <div style={{ fontSize: 9.5, opacity: 0.4, padding: "6px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>추천 · OVR 높은 순</div>
+                <div style={{ fontSize: "var(--t1)", opacity: 0.4, padding: "6px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>추천 · OVR 높은 순</div>
               )}
               {short && items.map((it) => { idx++; return it.kind === "player" ? PlayerRow(it.p, idx) : null; })}
 
-              {!short && cRes.length > 0 && <div style={{ fontSize: 9.5, opacity: 0.4, padding: "6px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>구단 {cRes.length}</div>}
+              {!short && cRes.length > 0 && <div style={{ fontSize: "var(--t1)", opacity: 0.4, padding: "6px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>구단 {cRes.length}</div>}
               {!short && cRes.map((c) => { idx++; return ClubRow(c, idx); })}
-              {!short && pRes.length > 0 && <div style={{ fontSize: 9.5, opacity: 0.4, padding: "10px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>선수 {pRes.length}</div>}
+              {!short && pRes.length > 0 && <div style={{ fontSize: "var(--t1)", opacity: 0.4, padding: "10px 12px 4px", textTransform: "uppercase", letterSpacing: 0.7, fontWeight: 700 }}>선수 {pRes.length}</div>}
               {!short && pRes.map((p) => { idx++; return PlayerRow(p, idx); })}
             </div>
 
             {/* 푸터 */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 16px",
-              borderTop: `1px solid ${hexA("#fff", 0.07)}`, fontSize: 10.5, opacity: 0.5 }}>
+              borderTop: `1px solid ${hexA("#fff", 0.07)}`, fontSize: "var(--t1)", opacity: 0.5 }}>
               <span style={{ display: "flex", gap: 13 }}>
                 <span><kbd style={kbd}>↑</kbd><kbd style={kbd}>↓</kbd> 이동</span>
                 <span><kbd style={kbd}>↵</kbd> 선택</span>

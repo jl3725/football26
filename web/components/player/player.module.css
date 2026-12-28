@@ -198,13 +198,13 @@
 /* ── 비교 — 가운데 이름표에서 양쪽으로 뻗는 막대 ── */
 /* 맞대결 포스터 — 가운데로 기운 두 면 */
 .versus { grid-area: mast; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 340px; border-radius: var(--r1); background: #0e110f; }
-.versus > em { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 var(--t6)/1 var(--font-display); font-style: normal; color: #fff; text-shadow: 0 1px 10px #000; }
+.versus > em { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 var(--t6)/1 var(--font-display); font-style: normal; color: var(--txt); text-shadow: 0 1px 10px #000; }
 .half { position: relative; color: var(--on); container-type: inline-size; }
 .half::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 130% at 50% 0%, transparent 40%, rgb(8 10 9 / .42) 100%), var(--club); }
 .half[data-side="l"]::before { right: -40px; clip-path: polygon(0 0, 100% 0, calc(100% - 78px) 100%, 0 100%); }
 .half[data-side="r"]::before { left: -40px; clip-path: polygon(78px 0, 100% 0, 100% 100%, 0 100%); }
 .versus[data-same] .half[data-side="r"]::before { background: radial-gradient(120% 130% at 50% 0%, transparent 40%, rgb(8 10 9 / .42) 100%), color-mix(in srgb, var(--club) 42%, #0b0e0c); }
-.versus[data-same] .half[data-side="r"] { color: #fff; }
+.versus[data-same] .half[data-side="r"] { color: var(--txt); }
 .half > img { position: absolute; z-index: 1; bottom: -26px; height: 344px; width: auto; max-width: none; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .45)); }
 .half[data-side="l"] > img { right: -6px; }
 .half > img[data-head] { bottom: 0; height: 268px; }
@@ -221,7 +221,7 @@
 .half b { font: 800 88px/.84 var(--font-num); }
 .half h2 { margin-top: 10px; font: 800 min(var(--t8), calc(58cqi / (var(--n) * .47)))/.92 var(--font-display); text-transform: uppercase; white-space: nowrap; }
 .half p { margin-top: 6px; font-size: var(--t2); font-weight: 600; }
-.versus .acts { position: absolute; z-index: 3; top: 18px; right: 28px; color: #fff; }
+.versus .acts { position: absolute; z-index: 3; top: 18px; right: 28px; color: var(--txt); }
 .versusTop { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 28px; }
 .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 148px; margin-top: 12px; font-size: var(--t2); font-weight: 700; }
 .keys span { display: flex; align-items: center; gap: 8px; justify-content: flex-end; color: var(--ink); }

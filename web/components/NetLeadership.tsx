@@ -79,7 +79,7 @@ function InfluenceMap({ d, accent }: { d: NetworkData; accent: string }) {
       {rings.map((rg, i) => (
         <g key={i}>
           <circle cx={cx} cy={cy} r={rg.r} fill="none" stroke={hexA("#ffffff", 0.07 - i * 0.015)} strokeDasharray={i ? "3 5" : undefined} />
-          {!v2 && <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="8.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
+          {!v2 && <text x={cx - rg.r * 0.707 + 4} y={cy + rg.r * 0.707 + 3} textAnchor="end" fontSize="11.5" fill={hexA("#ffffff", 0.32)} letterSpacing="1.5">
             {["CORE", "INNER", "OUTER"][i]}
           </text>}
         </g>

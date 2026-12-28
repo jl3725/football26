@@ -34,15 +34,15 @@ function CompBar({ label, value, danger }: { label: string; value: number; dange
   const m = danger ? scoreMeaning(100 - value) : scoreMeaning(value);
   return (
     <div style={{ marginBottom: 7 }} title={danger ? `리스크 ${value} / 100 — 높을수록 감점` : `${label} ${value} / 100 (${m.label})`}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, fontSize: 11.5, marginBottom: 3 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, fontSize: "var(--t1)", marginBottom: 3 }}>
         <span style={{ opacity: 0.75 }}>{label}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
           {!danger && <MeaningTag sm m={m} />}
           <b style={{ color: m.c }}>{value}{danger ? " (감점)" : ""}</b>
         </span>
       </div>
-      <div style={{ height: 6, borderRadius: 3, background: hexA("#ffffff", 0.08) }}>
-        <span style={{ display: "block", height: "100%", borderRadius: 3, width: `${value}%`, background: m.bar }} />
+      <div style={{ height: 6, borderRadius: "var(--rx)", background: hexA("#ffffff", 0.08) }}>
+        <span style={{ display: "block", height: "100%", borderRadius: "var(--rx)", width: `${value}%`, background: m.bar }} />
       </div>
     </div>
   );
@@ -76,16 +76,16 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
           <input className="tool-in" value={cand} onChange={(e) => setCand(e.target.value)} list="fit-cands"
             onKeyDown={(e) => e.key === "Enter" && evaluate()} placeholder="후보 선수명 (예: Bruno Guimarães)"
-            style={{ flex: "1 1 240px", minWidth: 0, padding: "8px 11px", borderRadius: 8, fontSize: 13,
+            style={{ flex: "1 1 240px", minWidth: 0, padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)",
               background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
           <datalist id="fit-cands">{suggestions.map((s, i) => <option key={i} value={s.player} />)}</datalist>
           <select className="tool-in" value={role} onChange={(e) => setRole(e.target.value)}
-            style={{ padding: "8px 11px", borderRadius: 8, fontSize: 13, background: hexA("#ffffff", 0.06),
+            style={{ padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)", background: hexA("#ffffff", 0.06),
               border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>
             {ROLES.map(([v, k]) => <option key={v} value={v} style={{ color: "#111" }}>{k}</option>)}
           </select>
           <button className="tool-go" onClick={() => evaluate()} disabled={!cand.trim() || loading}
-            style={{ padding: "8px 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer",
+            style={{ padding: "8px 18px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 700, cursor: "pointer",
               border: "none", background: accent, color: "#0a0a0a", opacity: (!cand.trim() || loading) ? 0.5 : 1 }}>
             {loading ? "평가 중…" : "평가"}
           </button>
@@ -93,9 +93,9 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
         {/* 후보 빠른선택 */}
         {suggestions.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-            <span style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center" }}>추천 후보</span>
+            <span style={{ fontSize: "var(--t1)", opacity: 0.5, alignSelf: "center" }}>추천 후보</span>
             {suggestions.slice(0, 8).map((s, i) => (
-              <button className="tool-chip" key={i} onClick={() => pick(s)} style={{ fontSize: 11, padding: "3px 9px", borderRadius: 10,
+              <button className="tool-chip" key={i} onClick={() => pick(s)} style={{ fontSize: "var(--t1)", padding: "3px 9px", borderRadius: "var(--r0)",
                 cursor: "pointer", background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>
                 {surname(s.player)}
               </button>
@@ -133,19 +133,19 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
       {/* 헤더 + 총점 */}
       <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-          <div style={{ fontSize: 17, fontWeight: 800 }}>{r.candidate}</div>
-          <div style={{ fontSize: 12, opacity: 0.6 }}>{r.source_league} → {r.target_club} · {ROLE_KO[r.role] || r.role}
+          <div style={{ fontSize: "var(--t4)", fontWeight: 800 }}>{r.candidate}</div>
+          <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{r.source_league} → {r.target_club} · {ROLE_KO[r.role] || r.role}
             {r.natural_role && r.natural_role !== r.role ? "" : " (본 포지션)"}</div>
-          {r.role_note && <div style={{ fontSize: 11.5, color: "#e0a53a", marginTop: 3 }}>⚠ 본 포지션 {ROLE_KO[r.natural_role || ""] || r.natural_role} — {ROLE_KO[r.role] || r.role} 로 평가 중</div>}
-          <div style={{ fontSize: 12, marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 5px" }}>
+          {r.role_note && <div style={{ fontSize: "var(--t1)", color: "#e0a53a", marginTop: 3 }}>⚠ 본 포지션 {ROLE_KO[r.natural_role || ""] || r.natural_role} — {ROLE_KO[r.role] || r.role} 로 평가 중</div>}
+          <div style={{ fontSize: "var(--t1)", marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 5px" }}>
             <span>현재 OVR <b>{r.base_ovr}</b> → 이 팀 리그 예상 <b style={{ color: r.proj_ovr != null ? tier(r.proj_ovr).light : accent }}>{r.proj_ovr}</b></span>
             {r.proj_ovr != null && <MeaningTag sm m={ovrMeaning(r.proj_ovr)} />}
             <span style={{ opacity: 0.55 }}>({r.target_league})</span>
           </div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, color: fm.c }}>{r.fit_score}</div>
-          <div style={{ fontSize: 10, margin: "2px 0 3px", display: "inline-flex", alignItems: "center", gap: 4 }}>
+          <div style={{ fontSize: "var(--t7)", fontWeight: 800, lineHeight: 1, color: fm.c }}>{r.fit_score}</div>
+          <div style={{ fontSize: "var(--t1)", margin: "2px 0 3px", display: "inline-flex", alignItems: "center", gap: 4 }}>
             <span style={{ opacity: 0.55 }}>FIT SCORE <span style={{ opacity: 0.8 }}>/ 100</span></span>
             <Info label="FIT SCORE 설명">
               <p><b>FIT SCORE</b> 0~100 — 역할·전술·니즈·리그 적응·성장성·가치 등을 합친 종합 적합도(높을수록 잘 맞음).</p>
@@ -156,9 +156,9 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
           <MeaningTag sm m={fm} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 8, textAlign: "center",
+          <span style={{ fontSize: "var(--t1)", fontWeight: 700, padding: "3px 10px", borderRadius: "var(--r0)", textAlign: "center",
             background: hexA(accent, 0.16), color: accent }}>{KIND_KO[r.signing_type || ""] || r.signing_type}</span>
-          <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 8, textAlign: "center",
+          <span style={{ fontSize: "var(--t1)", padding: "3px 10px", borderRadius: "var(--r0)", textAlign: "center",
             background: hexA(r.risk_level === "High" ? "#e0556b" : r.risk_level === "Medium" ? "#f4cf5e" : "#4fc27f", 0.16),
             color: r.risk_level === "High" ? "#e0707a" : r.risk_level === "Medium" ? "#f4cf5e" : "#4fc27f" }}>
             Risk {RISK_KO[r.risk_level || ""] || r.risk_level}</span>
@@ -174,8 +174,8 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
 
       {/* 전술 블렌드 설명 */}
       {td && (
-        <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: hexA(accent, 0.06),
-          borderLeft: `3px solid ${hexA(accent, 0.5)}`, fontSize: 12 }}>
+        <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: "var(--r0)", background: hexA(accent, 0.06),
+          borderLeft: `3px solid ${hexA(accent, 0.5)}`, fontSize: "var(--t1)" }}>
           <b>전술 적합</b> · 현재 전술 <b style={{ color: scoreMeaning(td.current_fit).c }}>{td.current_fit}</b>
           {" "}· 감독 성향 <b style={{ color: scoreMeaning(td.tendency_fit).c }}>{td.tendency_fit}</b>
           {" "}→ 블렌드 <b style={{ color: scoreMeaning(td.blended).c }}>{td.blended}</b> <MeaningTag sm m={scoreMeaning(td.blended)} />{" "}
@@ -191,7 +191,7 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
 
       {/* 예산 판정 */}
       {af && (
-        <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", fontSize: 12 }}>
+        <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", fontSize: "var(--t1)" }}>
           <span style={{ fontWeight: 700 }}>예산</span>
           <span>적정 이적료 <b>{af.likely_fee_eur ? fmtEur(af.likely_fee_eur) : "?"}</b> / 상한 <b>{af.ceiling_eur ? fmtEur(af.ceiling_eur) : "?"}</b></span>
           <span style={{ fontWeight: 700, color: VERDICT_COLOR[af.verdict] || "inherit" }}>→ {VERDICT_KO[af.verdict] || af.verdict}</span>
@@ -201,15 +201,15 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
 
       {/* 유사선수 · 선례 */}
       {r.similar_players && r.similar_players.length > 0 && (
-        <div style={{ marginTop: 12, fontSize: 12, display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center" }}>
+        <div style={{ marginTop: 12, fontSize: "var(--t1)", display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center" }}>
           <span style={{ opacity: 0.6 }}>유사 스타일:</span>
           {r.similar_players.slice(0, 5).map((sp, i) => (
-            <span key={i} className="peekable" style={{ padding: "2px 8px", border: `1px solid ${hexA(accent, 0.25)}`, borderRadius: 9 }}
+            <span key={i} className="peekable" style={{ padding: "2px 8px", border: `1px solid ${hexA(accent, 0.25)}`, borderRadius: "var(--r0)" }}
               onClick={(e) => peek(e, { name: sp })}>{sp}</span>
           ))}
         </div>
       )}
-      <div style={{ marginTop: 8, fontSize: 11, opacity: 0.55 }}>
+      <div style={{ marginTop: 8, fontSize: "var(--t1)", opacity: 0.55 }}>
         <span title="같은 리그 경로(출신 리그 → 이 팀 리그) 이적 사례 수">선례 {r.precedent_transfers ?? 0}</span> · 유럽경험 {r.euro_experience ? "O" : "X"}
         {r.notes ? ` · ${r.notes}` : ""}
       </div>

@@ -11,7 +11,7 @@
 .run::-webkit-scrollbar { display: none; }
 .run button { position: relative; flex: 1 0 38px; display: flex; flex-direction: column; align-items: center; padding: 26px 0 12px; }
 .run button > span { position: relative; width: 100%; height: 138px; margin-bottom: 8px; background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
-.run i { position: absolute; left: 50%; width: 10px; margin-left: -5px; border-radius: 3px; background: var(--good); }
+.run i { position: absolute; left: 50%; width: 10px; margin-left: -5px; border-radius: var(--rx); background: var(--good); }
 .run [data-r="L"] i { background: var(--weak); }
 .run i[data-even] { top: 50%; height: 8px; width: 8px; margin: -4px 0 0 -4px; border-radius: var(--r2); background: var(--ink2); }
 .run small { margin-top: 8px; font: 600 var(--t2)/1 var(--font-num); color: var(--ink2); white-space: nowrap; }
@@ -30,8 +30,8 @@
 .score i { margin: 0 6px; font-style: normal; color: var(--ink3); }
 .res { font-weight: 700; color: var(--ink); }
 .res[data-r="W"] { color: var(--good); }
-.res[data-r="L"] { color: #ff8a78; }
-.goals { margin-top: 14px; font-size: var(--t2); line-height: 1.7; color: rgb(255 255 255 / .9); }
+.res[data-r="L"] { color: var(--danger); }
+.goals { margin-top: 14px; font-size: var(--t2); line-height: 1.7; color: var(--txt); }
 .goals b { font: 700 var(--t2)/1 var(--font-num); }
 .after { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 44px; margin-top: 18px; }
 .wide { grid-column: 1 / -1; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
@@ -59,7 +59,7 @@
 .line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--rule); }
 .line li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; min-height: 46px; }
 .line time { grid-column: 2; grid-row: 1; justify-self: center; min-width: 44px; padding: 5px 6px; border-radius: var(--r2); background: var(--ink); color: var(--g0); text-align: center; font: 700 var(--t2)/1 var(--font-num); }
-.line [data-kind="red"] time { background: var(--weak); color: #fff; }
+.line [data-kind="red"] time { background: var(--weak); color: var(--txt); }
 .line [data-kind="miss"] time { background: var(--g0); color: var(--ink2); box-shadow: inset 0 0 0 1px var(--ink3); }
 .line li > button { grid-column: 1; grid-row: 1; padding: 0 8px !important; text-align: right !important; }
 .line [data-side="away"] > button { grid-column: 3; text-align: left !important; }

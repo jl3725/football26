@@ -62,7 +62,7 @@ function Scatter({ pts, xLabel, yLabel, league }: { pts: Pt[]; xLabel: string; y
         </g>
       ))}
       <line x1={sx(0)} y1={sy(0)} x2={sx(max)} y2={sy(max)} className="sc5-diag" />
-      <text x={W < 640 ? L + 8 : sx(max) - 6} y={sy(max) + 16} className="sc5-q over" style={{ fill: TONE.good.c, textAnchor: W < 640 ? "start" : "end" }}>기대 이상 ↑</text>
+      <text x={L + 8} y={sy(max) + 16} className="sc5-q over" style={{ fill: TONE.good.c, textAnchor: "start" }}>기대 이상 ↑</text>
       <text x={sx(max) - 6} y={sy(0) - 8} className="sc5-q under" style={{ fill: TONE.weak.c }}>기대 이하 ↓</text>
       <text x={(L + W - R) / 2} y={H - 4} className="sc5-axis">{xLabel}</text>
       <text x={12} y={(T + H - B) / 2} className="sc5-axis" transform={`rotate(-90 12 ${(T + H - B) / 2})`}>{yLabel}</text>
@@ -103,7 +103,7 @@ export function ExpectedBoard({ finishing, creating, league }: { finishing: LabF
                 <span style={{ color: diffTone(d).c }}>{diffWords(d, fin)}</span></span>
             );
           })}
-          <span style={{ fontSize: 11, color: "var(--muted-2)" }}>
+          <span style={{ fontSize: "var(--t1)", color: "var(--muted-2)" }}>
             <i style={{ background: TONE.good.c }} />+1↑
             {" · "}<i style={{ background: TONE.avg.c, marginLeft: 2 }} />비슷
             {" · "}<i style={{ background: TONE.weak.c, marginLeft: 2 }} />−1↓

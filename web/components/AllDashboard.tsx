@@ -7,6 +7,7 @@ import LeagueFocus from "./LeagueFocus";
 import { MatchRecap } from "./MatchReview";
 import PredictionLeague from "./PredictionLeague";
 import { Skel, SkelCards } from "./Skeleton";
+import { outletName } from "@/lib/names";
 import CountUp from "./CountUp";
 import MatchCard, { MatchHero } from "./MatchCard";
 import SectionHead from "./SectionHead";
@@ -105,7 +106,7 @@ function OvrCell({ ovr, trend, bare = false }: { ovr: number; trend?: Trend; bar
   return (
     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3, flexShrink: 0 }} title={`OVR ${ovr} · ${mn.label}`}>
       <span className="pr5-ovr" style={{ color: mn.c }}>{ovr}{trend && <TrendArrow t={trend} ovr={ovr} />}</span>
-      {!bare && <span style={{ font: "600 11px/1 var(--font-ui)", color: mn.c, whiteSpace: "nowrap" }}>{mn.label}</span>}
+      {!bare && <span style={{ font: "600 var(--t1)/1 var(--font-ui)", color: mn.c, whiteSpace: "nowrap" }}>{mn.label}</span>}
     </span>
   );
 }
@@ -354,7 +355,15 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       {/* 팬 투표 vs 우리 모델 — 누가 더 잘 맞히나 */}
       <PredictionLeague />
   </>;
-  const watchEl = <>
+  const watchEl = blend ? <>
+      {rest.length + watchRest.length > 0 && (
+        <section className="h5-sec">
+          <SectionHead title="MATCHES TO WATCH" kr="볼 만한 경기" meta={`7일 이내${rest.length ? ` · 빅매치 ${rest.length}` : ""}`}
+            info={<><p>큰 카드 = 빅매치(대회 비중·순위 맞대결·전력).</p><p>나머지 = 리그별 순위 승부처 — 순위표에서 맞붙는 의미가 큰 경기입니다.</p></>} />
+          <WatchGrid items={watchRest} big={rest} onPick={onPick} />
+        </section>
+      )}
+  </> : <>
       {watchRest.length > 0 && (
         <section className="h5-sec">
           <SectionHead title="MATCHES TO WATCH" kr="주목할 매치" meta="7일 이내"
@@ -461,7 +470,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
             <a className="bz5" key={i} href={b.link || undefined} target="_blank" rel="noopener noreferrer">
               <span className={`bdg ${b.tier === "agreed" || b.tier === "done" ? "up" : "neutral"}`}>{{ done: "DONE", agreed: "AGREED", terms: "TERMS", talks: "TALKS" }[b.tier as string] ?? "RUMOUR"}</span>
               <span className="bz5-t">{b.title}</span>
-              <span className="bz5-src">{lgEn(b.league) || b.league_name} · {b.source}</span>
+              <span className="bz5-src">{lgEn(b.league) || b.league_name} · {outletName(b.source)}</span>
             </a>
           ))}
           {d.buzz.length === 0 && <p className="empty5">새 이적 소식 없음</p>}
@@ -473,7 +482,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
     const bar = kpis.length > 0 && <div className="mc-kpi ts5-kpis">{kpis.map(([l, v, f, m, info]) => <div key={l}><em>{l}</em><b><CountUp value={v} format={f} /></b><span>{m}{info ? <Info label={`${l} 기준`}>{info}</Info> : null}</span></div>)}</div>;
     const cover = hero ? <MatchCover m={hero} onPick={(t, l) => l && onPick(t, l)} foot={bar} pick={!!pickOne} /> : <>{heroEl}</>;
     return <Home2 has={{ watch: rest.length + watchRest.length > 0, recap: !!pulse && pulse.results.length + fxToday.length > 0, map: !!leagueMap, focus: !!snap }}
-      p={{ opener: openerEl, head: headEl, window: windowEl, map: mapEl, ticker: tickerEl, cover, tracking: trackEl, big: bigEl, recap: recapEl, predict: predictEl, watch: watchEl, focus: focusEl, movers: moversEl, injury: injuryEl, market: marketEl }} />;
+      p={{ opener: openerEl, head: headEl, window: windowEl, map: mapEl, ticker: tickerEl, cover, tracking: trackEl, big: null, recap: recapEl, predict: predictEl, watch: watchEl, focus: focusEl, movers: moversEl, injury: injuryEl, market: marketEl }} />;
   }
   return (
     <div className="h5 fade">

@@ -24,7 +24,7 @@ export default function HeatmapPitch({ grid, gw, gh, id = "hm", dots }: {
 }) {
   const cw = W / gw, ch = H / gh;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 470, background: "linear-gradient(180deg, #0f1914, #0b130f)", borderRadius: 12, display: "block" }}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 470, background: "linear-gradient(180deg, #0f1914, #0b130f)", borderRadius: "var(--r1)", display: "block" }}>
       <defs><filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter></defs>
       <g filter={`url(#${id}-blur)`}>
         {grid.map((v, idx) => {
@@ -44,10 +44,10 @@ export default function HeatmapPitch({ grid, gw, gh, id = "hm", dots }: {
       {dots?.map((d, i) => (
         <g key={i} transform={`translate(${d.x / 100 * W},${d.y / 100 * H})`}>
           <circle r="9" fill={hexA(d.color, 0.9)} stroke="#0b130f" strokeWidth="1.5" />
-          <text y="3.5" textAnchor="middle" fontSize="8.5" fontWeight={700} fill="#0b130f" style={{ pointerEvents: "none" }}>{d.label}</text>
+          <text y="3.5" textAnchor="middle" fontSize="11.5" fontWeight={700} fill="#0b130f" style={{ pointerEvents: "none" }}>{d.label}</text>
         </g>
       ))}
-      <text x={W - 8} y={15} textAnchor="end" fontSize="9.5" fill={hexA("#ffffff", 0.4)}>공격 →</text>
+      <text x={W - 8} y={15} textAnchor="end" fontSize="12" fill={hexA("#ffffff", 0.4)}>공격 →</text>
     </svg>
   );
 }

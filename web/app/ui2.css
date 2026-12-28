@@ -5,7 +5,7 @@
 .app[data-ui="2"], .sr-overlay.v2, body:has(.app[data-ui="2"]) {
   --g0: #121512; --g1: #1b1f1b; --rule: #2d332e; --ink: #eef1eb; --ink2: #abb3ab; --ink3: #858e86;
   --good: #4fd89a; --weak: #e2574c;   /* 적록 색각에서도 구분되는 쌍(색 차이 15, 예전 초록·분홍빨강은 1.6) */
-  --t1: 11px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 22px; --t6: 28px; --t7: 40px; --t8: 64px; --t9: 112px;
+  --t1: 12px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 22px; --t6: 28px; --t7: 40px; --t8: 64px; --t9: 112px;
   --r0: 0px; --r1: 3px; --r2: 999px;
   --line: var(--rule); --muted: var(--ink2); --txt: var(--ink); --bg: var(--g0);
   --surface: var(--g1); --surface-raised: var(--g1); --overlay: #262c27; --panel: var(--g1); --line-strong: #3b433c; --muted-2: var(--ink3); --danger: var(--weak); --positive: var(--good);

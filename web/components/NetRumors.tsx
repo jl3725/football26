@@ -110,7 +110,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
       <svg viewBox={`0 0 ${W} ${H}`} className="net-svg rm-svg" role="img"
         aria-label={`${team} 이적설 지도 — 왼쪽은 영입 표적과 경쟁 구단, 오른쪽은 소속 선수와 관심 구단, 선 굵기는 열기`}>
         {[[XR + 30, "RIVALS 경쟁 구단"], [XT, "TARGETS 표적"], [XC, team.toUpperCase()], [XO, "SQUAD 소속 선수"], [XS + 40, "SUITORS 관심 구단"]].map(([x, t]) => (
-          <text key={String(t)} x={Number(x)} y={16} textAnchor="middle" fontSize="10" fontWeight={700} letterSpacing=".06em" fill={hexA("#ffffff", 0.55)}>{t}</text>
+          <text key={String(t)} x={Number(x)} y={16} textAnchor="middle" fontSize="12" fontWeight={700} letterSpacing=".06em" fill={hexA("#ffffff", 0.55)}>{t}</text>
         ))}
         {ins.map((x, i) => {
           const y = yIn(i), on = !sel || isSel("in", x.player);
@@ -144,7 +144,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
               <SvgAvatar x={XT} y={y} r={on ? 20 : 18} photo={x.where?.photo} name={`${x.player} · ${x.from} · 열기 ${x.heat}`}
                 ring={on ? accent : STAGE[x.stage].c} ringW={on ? 3 : 1.6} onClick={() => setSel({ kind: "in", x })}>
                 {x.from_meta?.logo && <image href={x.from_meta.logo} x={9} y={7} width={14} height={14} />}
-                <text y={31} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", on ? 0.95 : 0.72)} style={{ pointerEvents: "none" }}>{tag(x.player)}</text>
+                <text y={31} textAnchor="middle" fontSize="12" fill={hexA("#ffffff", on ? 0.95 : 0.72)} style={{ pointerEvents: "none" }}>{tag(x.player)}</text>
               </SvgAvatar>
             </g>
           );
@@ -155,7 +155,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
             <g key={"out" + o.player}>
               <SvgAvatar x={XO} y={y} r={on ? 20 : 18} photo={o.where?.photo} name={`${o.player} · 열기 ${o.heat}`}
                 ring={on ? accent : hexA("#ffffff", 0.3)} ringW={on ? 3 : 1.4} onClick={() => setSel({ kind: "out", x: o })}>
-                <text y={31} textAnchor="middle" fontSize="9.5" fill={hexA("#ffffff", on ? 0.95 : 0.72)} style={{ pointerEvents: "none" }}>{tag(o.player)}</text>
+                <text y={31} textAnchor="middle" fontSize="12" fill={hexA("#ffffff", on ? 0.95 : 0.72)} style={{ pointerEvents: "none" }}>{tag(o.player)}</text>
               </SvgAvatar>
               {o.suitors.slice(0, 3).map((s, k) => (
                 <SvgAvatar key={s.to} x={XS + k * 40} y={y} r={13} photo={s.to_meta.logo} fit="logo" name={`${s.to} · 열기 ${s.heat}`}

@@ -22,13 +22,14 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
   const [lu, setLu] = useState<Lineup | null>(null);
   const [pj, setPj] = useState<Projection | null>(null);
   const [leftView, setLeftView] = useState<"cur" | "next">("next");
+  const [late, setLate] = useState(false);              // 경기장 하나일 때 — 시즌 XI / 최근 5경기 XI
   const [err, setErr] = useState(false);
   const [comp, setComp] = useState<LineupComp>("league");
   const [list, setList] = useState<NonNullable<Lineup["comp_list"]>>([]);
   const peek = usePeek();
 
   useEffect(() => {
-    let a = true; setPj(null); setErr(false); setLeftView("next"); setComp("league"); setList([]);
+    let a = true; setPj(null); setErr(false); setLeftView("next"); setComp("league"); setList([]); setLate(false);
     getProjection(team).then((d) => a && setPj(d)).catch(() => a && setErr(true));
     return () => { a = false; };
   }, [team]);
@@ -50,6 +51,9 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
   const sig = (b?: { formation: string; placements: { slot: string; player: string }[] } | null) =>
     b ? `${b.formation}|${b.placements.map((x) => `${x.slot}:${x.player}`).sort().join(",")}` : "";
   const sameXI = view === "cur" && ((!!lu?.recent && sig(lu.season) === sig(lu.recent)) || (comp === "last" && !!lu));
+  // 거의 같은 경기장 두 장을 나란히 그리지 않는다 — 같은 포메이션에서 네 자리까지만 다르면 하나만 그리고 바뀐 자리를 말로(2026-12-28)
+  const swaps = !sameXI && view === "cur" && lu?.recent && lu.season.formation === lu.recent.formation ? swapsOf(lu.season.placements, lu.recent.placements) : null;
+  const oneXI = sameXI || (!!swaps && swaps.length > 0 && swaps.length <= 4), showLate = late && !sameXI && oneXI && !!lu?.recent;
   const lg = activeLeague();
   const shown: CompBtn[] = [
     ...list.map((c) => ({ k: c.key, en: c.key === "league" ? (lgEn(lg) || "LEAGUE") : (compEn(c.key) || c.name), kr: c.key === "league" ? "리그" : c.name, n: c.n })),
@@ -108,37 +112,48 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
               {c.en}{c.n ? <em className="seg5-n">{c.n}</em> : null}</button>
           ))}
         </div> : undefined} />
-      <div className={`pitch-grid${sameXI ? " single" : ""}`}>
+      <div className={`pitch-grid${oneXI ? " single" : ""}`}>
         {/* LEFT — 시즌 베스트 XI + 시즌 토글 */}
         <div>
           <div className="proj-toggle" style={{ marginBottom: 10 }}>
             {hasNext && <button className={view === "next" ? "active" : ""} onClick={() => setLeftView("next")}
               style={view === "next" ? { background: accent, color: "#0b0f17" } : undefined}>🔮 {nextLabel} 예상</button>}
-            <button className={view === "cur" ? "active" : ""} onClick={() => setLeftView("cur")}
-              style={view === "cur" ? { background: accent, color: "#0b0f17" } : undefined}>
+            <button className={view === "cur" && !showLate ? "active" : ""} onClick={() => { setLeftView("cur"); setLate(false); }}
+              style={view === "cur" && !showLate ? { background: accent, color: "#0b0f17" } : undefined}>
               {comp === "last" ? `LAST MATCH · ${lmTxt}` : `${curLabel} ${comp === "league" ? "" : `${compKr} `}BEST XI`}</button>
+            {oneXI && !sameXI && <button className={showLate ? "active" : ""} onClick={() => setLate(true)}
+              style={showLate ? { background: accent, color: "#0b0f17" } : undefined}>LAST {lu?.recent?.matches ?? 5}</button>}
           </div>
           {emptyComp
             ? <EmptyState title="이 대회 라인업 없음" note="경기가 아직 없거나 미수집" />
             : leftBoard
-            ? <Pitch placements={leftBoard.placements} accent={accent} team={team} />
+            ? <Pitch placements={showLate ? lu!.recent!.placements : leftBoard.placements} accent={accent} team={team} />
             : err ? <EmptyState title="라인업을 불러오지 못했습니다" note="잠시 후 다시 열어 주세요" />
             : <SkelPitch />}
           <div className="pitch-cap">
             {sameXI && comp !== "last" && (lu?.season.matches ?? 6) > 5 ? <>최근 5경기와 같은 XI · </> : null}
-            {view === "cur" && lu?.season.matches && comp !== "last" ? <>{lu.season.matches}경기 · </> : null}<span>{leftFormation || ""}</span>
+            {showLate ? <>최근 {lu!.recent!.matches ?? 5}경기 · </> : view === "cur" && lu?.season.matches && comp !== "last" ? <>{lu.season.matches}경기 · </> : null}<span>{leftFormation || ""}</span>
           </div>
         </div>
 
         {/* RIGHT — 시즌 BEST XI 와 같으면 피치 대신 XI 요약·벤치·떠난 선수(예전엔 피치 하나가 가운데 떠 양옆이 비었다) */}
-        {sameXI && leftBoard && !emptyComp && (
+        {oneXI && leftBoard && !emptyComp && (
           <div className="xi-side">
-            <XiSummary placements={leftBoard.placements} formation={leftFormation || ""} accent={accent} />
+            <XiSummary placements={showLate ? lu!.recent!.placements : leftBoard.placements} formation={leftFormation || ""} accent={accent} />
+            {!sameXI && swaps && <ul className="xi-swap" aria-label="최근 5경기에서 바뀐 자리">
+              <li><b>LAST {lu!.recent!.matches ?? 5}</b><span>바뀐 자리 {swaps.length}</span></li>
+              {swaps.map(({ slot, from, to }) => (
+                <li key={slot}><em>{slot}</em>
+                  <button type="button" onClick={(e) => peek(e, { name: from.player, club: team, hint: { photo: from.photo, ovr: from.ovr ?? undefined } })}>{from.photo ? <Photo src={from.photo} alt="" /> : <i />}{surname(from.player)}</button>
+                  <s aria-hidden="true">→</s>
+                  <button type="button" data-in="1" onClick={(e) => peek(e, { name: to.player, club: team, hint: { photo: to.photo, ovr: to.ovr ?? undefined } })}>{to.photo ? <Photo src={to.photo} alt="" /> : <i />}{surname(to.player)}</button>
+                </li>))}
+            </ul>}
             {bench}
             {gone}
           </div>
         )}
-        {!sameXI && !emptyComp && <div>
+        {!oneXI && !emptyComp && <div>
           <div className="proj-toggle proj-sp" style={{ marginBottom: 10, visibility: "hidden" }}>
             <button>_</button>
           </div>
@@ -172,10 +187,19 @@ export default function LineupBoard({ team, accent, departed = [] }: { team: str
       )}
 
       {/* 벤치 + 이적 이탈 — 같은 XI(피치 하나)면 이미 오른쪽 칸에 있다 */}
-      {!sameXI && bench}
-      {!sameXI && gone}
+      {!oneXI && bench}
+      {!oneXI && gone}
     </div>
   );
+}
+
+type Slot = { slot: string; player: string; photo?: string; ovr?: number | null };
+// 시즌 XI → 최근 XI 에서 빠진 선수와 들어온 선수를 같은 자리끼리 짝짓는다(자리만 옮긴 선수는 세지 않는다)
+function swapsOf(a: Slot[], b: Slot[]): { slot: string; from: Slot; to: Slot }[] {
+  const A = new Set(a.map((p) => p.player)), B = new Set(b.map((p) => p.player)), out = a.filter((p) => !B.has(p.player)), inn = b.filter((p) => !A.has(p.player));
+  const pairs: { slot: string; from: Slot; to: Slot }[] = [];
+  for (const to of inn) { const k = Math.max(0, out.findIndex((p) => p.slot === to.slot)); const [from] = out.splice(k, 1); if (from) pairs.push({ slot: to.slot, from, to }); }
+  return pairs;
 }
 
 // XI 요약 — 포메이션 · XI 평균 OVR · 라인별 평균(수비·중원·공격)

@@ -56,10 +56,10 @@ export default function SquadTab({ team, accent }: { team: string; accent: strin
 
   const toggle = (
     <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
-      <div style={{ display: "inline-flex", gap: 2, padding: 3, borderRadius: 9, background: hexA("#ffffff", 0.05) }}>
+      <div style={{ display: "inline-flex", gap: 2, padding: 3, borderRadius: "var(--r0)", background: hexA("#ffffff", 0.05) }}>
         {([["squad", "스쿼드"], ["builder", "Best XI 빌더"]] as const).map(([v, l]) => (
           <button key={v} onClick={() => setView(v)}
-            style={{ padding: "6px 13px", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "none",
+            style={{ padding: "6px 13px", borderRadius: "var(--r0)", fontSize: "var(--t1)", fontWeight: 700, cursor: "pointer", border: "none",
               background: view === v ? accent : "transparent", color: view === v ? "#0a0a0a" : "inherit", opacity: view === v ? 1 : 0.6 }}>{l}</button>
         ))}
       </div>

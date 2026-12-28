@@ -790,10 +790,20 @@ export type PredRecent = { event_id: string; date: string; home: string; away: s
   result: "H" | "D" | "A"; fans: PredPick; model: PredPick; elo: PredPick; outside?: boolean };
 export type PredSplit = { event_id: string; date: string; home: string; away: string; home_logo: string; away_logo: string; fans: PredPick; model: PredPick; gap: number ; kind?: "pick" | "confidence"; model_on_fan_pick?: number };
 type PredStat = Omit<PredScore, "key" | "en" | "kr">;
-// common: 세 출처가 모두 예측한 같은 경기 맞대결(rank = 적중률 → 브라이어) · v3: 같은 경기를 모델 v3 로(이전 경기는 재계산, 참고)
+// common: 세 출처가 모두 예측한 같은 경기 맞대결(rank = 브라이어 → 적중률) · v3: 같은 경기를 모델 v3 로(이전 경기는 재계산, 참고)
+// detail: 같은 경기로 잰 리그별·확률 구간별·기간별·버전별·치우침(src/predict_score.py)
+export type PredSrc = "fans" | "model" | "elo";
+type PredBin = { n: number; p: number | null; acc: number | null };
+type PredOff = { n: number; said: number | null; real: number | null; diff: number | null };
+export type PredBand = { lo: number; hi: number } & Record<PredSrc, PredBin>;
+export type PredDetail = { bands: PredBand[]; leagues: ({ league: string; n: number; thin: boolean } & Record<PredSrc, PredStat>)[];
+  windows: ({ days: number; n: number } & Record<PredSrc, PredStat>)[]; versions: { ver: string; since: string; model: PredStat; elo: PredStat }[];
+  bias: ({ key: string } & Record<PredSrc, PredOff>)[];
+  calibration: { t: number; n: number; brier_before: number | null; brier_after: number | null; se: number | null; asof: string } | null };
 export type PredictionLeague = { available: boolean; since?: string; sources: PredScore[];
   h2h: { n: number; fans: PredStat; model: PredStat } | null; recent: PredRecent[]; split: PredSplit[];
-  common?: { n: number; scores: Record<string, PredStat>; rank: string[]; v3: PredStat | null; v3_live: number } | null;
+  common?: { n: number; scores: Record<string, PredStat>; rank: string[]; v3: PredStat | null; v3_live: number; clear?: Record<string, boolean> } | null;
+  detail?: PredDetail | null;
   model_versions?: Record<string, number>; v3_since?: string | null;
   legacy_clubelo?: { n: number; acc: number | null; brier: number | null } | null };   // 예전 ClubElo(10/15~10/24, 사이트 차단으로 중단)
 export const getPredictionLeague = () => j<PredictionLeague>(`/api/prediction-league`);
@@ -914,7 +924,12 @@ export type OpsStatus = {
   recent_failures: OpsFailure[]; unregistered_steps: string[];
   watchdog: { checked: string; results: Record<string, string[]>; ai_cause?: string } | null;
 };
-export const getOpsStatus = () => j<OpsStatus>("/api/ops/status");
+export const getOpsStatus = () => j<OpsStatus>("/api/ops/status?view=admin");   // 관리 화면(/status/admin)
+// 공개 화면(/status) — 파일·워크플로·종료 코드 없이 상태·마지막 갱신·주기·출처만
+export type PubFeed = { key: string; label: string; state: OpsState; cadence: string; last_ok: string | null; age_h: number | null; down_age_h: number | null; fallback: boolean };
+export type PubAgent = { key: string; en: string; ko: string; does: string; sources: string[]; state: OpsState; feeds: PubFeed[] };
+export type PubStatus = { generated: string; counts: Record<OpsState, number>; agents: PubAgent[]; check: { at: string; n: number; bad: number } | null };
+export const getPublicStatus = () => j<PubStatus>("/api/ops/status");
 
 // ── 국가대표(INTERNATIONAL) — A매치 기간·소집 명단(/api/intl/team) ──
 export type IntlWindow = { start: string; first_match: string; end: string; matches: number; club_matches: number; kind: "break" | "tournament"; comps: string[]; label: string };

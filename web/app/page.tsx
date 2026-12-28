@@ -11,6 +11,7 @@ import StatusBar from "@/components/StatusBar";
 import TabBar, { TABS, type TabKey } from "@/components/TabBar";
 import GlobalSearch from "@/components/GlobalSearch";
 import ScoutDock from "@/components/ScoutDock";
+import MobileNav from "@/components/MobileNav";
 import { PeekProvider } from "@/components/PlayerPeek";
 import { MatchPreviewProvider } from "@/components/MatchPreview";
 import { LiveProvider } from "@/lib/live";
@@ -193,14 +194,19 @@ export default function Page() {
   const meta = TABS.find((t) => t.key === tab)!;
 
   const isPromoted = !!nextS?.promoted?.includes(sel);
+  // 휴대폰 검색 — 아래 메뉴 SEARCH 로 열고, 고르거나 바깥을 누르면 닫는다
+  const [find, setFind] = useState(false);
+  useEffect(() => { if (find) document.querySelector<HTMLInputElement>(".global-search-wrap input")?.focus(); }, [find]);
   const pickTeam = (t: string) => { setHome(false); setSel(t); setTab("overview"); setNavOpen(false); };
   // 리그를 함께 받아 필요 시 리그 전환 후 팀 선택 (월드컵 탭에서 타 리그 클럽 클릭용)
   const pickLeagueTeam = (t: string, lg?: string, tb?: string) => {
+    setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
     setHome(false); setSel(t); setTab(TABS.some((x) => x.key === tb) ? (tb as TabKey) : "overview"); setNavOpen(false);
   };
   // 전역 검색: 선수 클릭 → 소속팀으로 이동 + Player 탭에 그 선수 카드 표시
   const pickPlayer = (club: string, lg: string, player: string) => {
+    setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
     setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false);
   };
@@ -310,17 +316,17 @@ export default function Page() {
             {!home && <div className="workspace-context">
               <div className="workspace-kicker">
                 <span className="context-pulse" />
-                {home ? "LEAGUE INTELLIGENCE" : `${leagueLabel} · CLUB WORKSPACE`}
+                {got?.d.standing?.rank ? `${leagueLabel} · #${got.d.standing.rank} · ${got.d.standing.points} PTS` : leagueLabel}
               </div>
               <div className="topbar">
                 <div className="tb-team">
                   {!home && ov?.logo && <img src={ov.logo} alt="" />}
                   <div>
-                    <h1>{home ? leagueName : sel}</h1>
+                    <h1>{sel}</h1>
                     <div className="tb-path">
-                      <span>{home ? "Situation room" : leagueName}</span>
+                      <span className="tb-tab">{meta.label}</span>
                       <span className="tb-sep">/</span>
-                      <span className="tb-tab">{home ? `${seasonLabel} 운영 현황` : meta.label}</span>
+                      <span>{meta.kr}</span>
                     </div>
                   </div>
                 </div>
@@ -330,8 +336,7 @@ export default function Page() {
                 </div>
               </div>
             </div>}
-            <div className="global-search-wrap">
-              <span className="search-caption">GLOBAL DATABASE</span>
+            <div className="global-search-wrap" data-open={find ? "1" : undefined} onClick={(e) => { if (e.target === e.currentTarget) setFind(false); }}>
               <GlobalSearch accent={accent} onPickPlayer={pickPlayer} onPickTeam={pickLeagueTeam} />
             </div>
           </header>
@@ -344,6 +349,12 @@ export default function Page() {
           </div>
         </div>
       </main>
+
+      <MobileNav at={!home ? "team" : homeView === "all" ? "all" : "league"} team={sel} logo={ov?.team === sel ? ov.logo : undefined}
+        onHome={() => { setHome(true); setHomeView("all"); setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
+        onLeague={() => { setHome(true); setHomeView("league"); setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
+        onTeam={() => { if (home) { setHome(false); setTab("overview"); } setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
+        onFind={() => setFind((v) => !v)} />
 
       {/* 전역 AI 어시스턴트 — 어느 탭/팀에서도 우하단 버블(⌘K)로 열림, 컨텍스트=현재 팀 */}
       <ScoutDock team={home ? "" : sel} league={league} accent={accent} onNavigate={pickLeagueTeam} />
