@@ -131,6 +131,27 @@ def test_middleware_sends_ready_page_or_passes_through(shelf) -> None:
     assert call("/api/overview/Fulham")["b"] == b"live" and call("/api/overview/Arsenal", method="HEAD")["b"] == b"live"
 
 
+def test_home_pages_know_the_teams_inside() -> None:
+    body = json.dumps({"results": [{"home": {"team": "Arsenal"}, "away": {"team": "Leeds United"}, "comp": "EPL"}], "note": "Chelsea wins"}).encode()
+    assert json.loads(ps._names_in(body, {"Arsenal", "Leeds United", "Chelsea"})) == ["Arsenal", "Leeds United"]   # 이름 칸만
+
+
+def test_home_is_computed_only_when_no_ready_page(shelf, monkeypatch) -> None:
+    """자정 뒤·뉴스로 빠졌을 때만 서버가 1분마다 채운다 — 미리 만든 것이 있으면 계산하지 않는다."""
+    import api.main as M
+    ran = []
+    for name in ("hub_pulse", "fixtures", "prediction_league", "home", "calendar", "league_lab"):
+        monkeypatch.setattr(M, name, lambda _n=name, **k: ran.append((_n, k)))
+    monkeypatch.setattr(M, "_hub_leagues", lambda: ["EPL", "LaLiga"])
+    ready = {"/api/hub/pulse", "/api/league-lab/EPL"}
+    monkeypatch.setattr(ps.SHELF, "has", lambda path, query, db: path in ready)
+    M._keep_home()
+    assert [n for n, _ in ran] == ["fixtures", "prediction_league", "home", "calendar", "league_lab"] and ran[-1][1] == {"league": "LaLiga"}
+    s, db = shelf
+    refresh(s, db)
+    assert s.has("/api/overview/Arsenal", "league=EPL", db) and not s.has("/api/overview/Fulham", "league=EPL", db) and s.hits == 0
+
+
 def test_recap_picks_follow_home_card_rule() -> None:
     def m(i, comp, big, goals=2, d=0, ovr=80, upset=""):
         return {"event_id": i, "comp_code": comp, "big": big, "upset": upset, "d_day": d,
@@ -177,7 +198,7 @@ def test_pages_use_one_clock() -> None:
     src = (ROOT / "api" / "main.py").read_text(encoding="utf-8")
     parts = re.split(r"^(?:async )?def (\w+)", src, flags=re.M)
     used = {name for name, body in zip(parts[1::2], parts[2::2]) if "date.today()" in body}
-    assert used <= {"calendar", "news", "scout_report", "_signals_league", "_compute_hub_body"}, used   # 미리 만들지 않는 것
+    assert used <= {"news", "scout_report", "_signals_league", "_compute_hub_body"}, used   # 미리 만들지 않는 것
 
 
 @pytest.mark.skipif(not (ROOT / "data" / "football.db").exists(), reason="서버 DB 필요(scripts/build_db.py)")

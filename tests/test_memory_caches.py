@@ -45,3 +45,18 @@ def test_memo_evicts_least_recently_used(monkeypatch) -> None:
         f(i)
         f("shared")
     assert n["calls"] == 1 + 40 and len(m._MEMO) <= 20   # 공용 값은 한 번만 계산(예전 규칙은 '처음 넣은 것'을 밀어내 다시 계산)
+
+
+def test_memo_key_is_the_same_however_it_is_called(monkeypatch) -> None:
+    """데우기(자리로 부름)가 만든 값을 요청(FastAPI 는 이름으로 부름)이 그대로 쓴다 — 홈 첫 방문이 전부 다시 계산했다(2026-12-28)."""
+    import api.main as m
+    monkeypatch.setattr(m, "_MEMO", {})
+    calls = []
+
+    @m._memo(ttl=60)
+    def lab(league: str = "EPL", days: int = 3) -> str:
+        calls.append((league, days))
+        return f"{league}{days}"
+    assert lab() == lab("EPL") == lab(league="EPL") == lab(days=3, league="EPL") == lab("EPL", days=3) == "EPL3"
+    assert len(calls) == 1 and len(m._MEMO) == 1
+    assert lab("EPL", 4) == lab(days=4) == "EPL4" and lab("LaLiga") == "LaLiga3" and len(calls) == 3

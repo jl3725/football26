@@ -61,6 +61,7 @@ _WARM_T0: list[float] = []
 _ETAGS: dict[str, str] = {}
 _HASHES: dict[str, tuple[float, int, str]] = {}        # 경로 → (수정 시각, 크기, sha256) — 같은 파일을 매번 다시 읽지 않게
 _ON_DB_SWAP: list = []
+_ON_TICK: list = []
 # 데이터를 바꿔 넣은 뒤 비울 계산 캐시 — 우리 모듈의 lru_cache 함수 전부 + 이 이름 규칙의 dict(설정 표 같은 상수는 안 걸린다)
 CACHE_NAME = re.compile(r"^_[A-Z0-9_]*(CACHE|MEMO|MEMO_LOCKS|SNAP|POOL|FRAME|CAL|TRACK|PROGRESS|CSV|PAIRS|LINKS|SCOPE)$")
 
@@ -142,9 +143,13 @@ def warming(on: bool, sec: float | None = None) -> None:
         STATE["warm_sec"] = None if sec is None else round(sec, 1)
 
 
+def is_warming() -> bool:
+    return bool(STATE.get("warming") and _WARM_T0 and time.monotonic() - _WARM_T0[0] < WARM_STALE)
+
+
 def swap_wait(now: dt.datetime | None = None) -> str:
     """지금 DB 를 바꿔 넣으면 안 되는 이유('' = 바꿔도 됨) — 데우는 중 · 직전 교체 SWAP_MIN_GAP 안."""
-    if STATE.get("warming") and _WARM_T0 and time.monotonic() - _WARM_T0[0] < WARM_STALE:
+    if is_warming():
         return "warming"
     if STATE.get("db_at"):
         try:
@@ -163,6 +168,11 @@ def _swapped_within(sec: float) -> bool:
     except ValueError:
         return False
     return last is not None and (dt.datetime.now(dt.timezone.utc) - last).total_seconds() < sec
+
+
+def on_tick(fn) -> None:
+    """1분마다 부를 가벼운 일(api: 홈 계산을 방문자보다 먼저). 데우는 중에는 쉰다."""
+    _ON_TICK.append(fn)
 
 
 def on_db_swap(fn) -> None:
@@ -443,6 +453,12 @@ def _loop() -> None:
         except Exception as e:  # noqa: BLE001 — 받기 실패는 다음 차례에(서비스엔 영향 없음)
             STATE["last_error"] = f"{type(e).__name__}: {str(e)[:120]}"
             print(f"[live-sync] 실패 {STATE['last_error']}", flush=True)
+        if not is_warming():
+            for fn in _ON_TICK:
+                try:
+                    fn()
+                except Exception as e:  # noqa: BLE001 — 못 해도 방문자가 올 때 계산한다
+                    print(f"[live-sync] 1분 일 실패 {type(e).__name__}: {str(e)[:80]}", flush=True)
         if now - last_trim >= TRIM_EVERY:                          # 요청이 쓰고 놓은 메모리도 주기적으로(src/memtrim.py)
             last_trim = now
             try:

@@ -36,6 +36,10 @@ REST = ("captains", "squad", "players", "schedule", "analytics", "lineup", "infl
 # 4,134장 중 960장을 버렸다
 SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", "influence": "own", "network": "own",
          "this-week": "near", "team-season": "near", "inbox": "league"}
+# 홈이 부르는 응답 — 리그마다 하나씩(league-lab 은 주소에, 나머지는 쿼리에 리그) · 전체 하나(web/lib/api.ts 의 주소 그대로).
+# 오늘 날짜·이적창 상태를 그대로 싣는 context·intl/hub·home/all 과 뉴스를 싣는 home 은 넣지 않는다(home/all 은 이미 만들어 둔 파일)
+HOME_LEAGUE = {"league-lab": "league", "calendar": "", "standings-live": "", "teams": "", "teams/next": ""}
+HOME_ONE = (("/api/hub/pulse", {}), ("/api/fixtures", {"days": 7, "limit": 6}), ("/api/league-map", {}), ("/api/prediction-league", {}))
 RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
 BUDGET = 150.0                  # 만드는 시간 상한(초) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
 
@@ -101,7 +105,22 @@ def recap_picks(results: list[dict], n: int = RECAPS) -> list[tuple[str, str]]:
     return [(str(r["event_id"]), str(r.get("comp_code") or "")) for r in out[:n]]
 
 
-def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + REST) -> tuple[list, dict]:
+def _names_in(body: bytes, squads: set[str]) -> str:
+    """응답에 나오는 우리 팀 이름(JSON) — 여러 리그 경기를 싣는 홈 응답의 관련 팀."""
+    found: set[str] = set()
+
+    def walk(x) -> None:
+        if isinstance(x, str):
+            if x in squads:
+                found.add(x)
+        elif isinstance(x, (list, dict)):
+            for v in x.values() if isinstance(x, dict) else x:
+                walk(v)
+    walk(json.loads(body))
+    return json.dumps(sorted(found), ensure_ascii=False)
+
+
+def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + REST, home: bool = True) -> tuple[list, dict]:
     """한 리그의 모든 팀 응답 — (행 [(열쇠, gzip 본문, 관련 팀 JSON)], 통계). 프로세스 하나가 리그 하나를 맡는다."""
     import api.main as M  # noqa: PLC0415
     import match_center as mc  # noqa: PLC0415
@@ -115,6 +134,16 @@ def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + RE
         near = {t} | {str(m[s]["team"]) for m in ms for s in ("home", "away")}
         for k, v in (("own", {t}), ("near", near), ("league", near | set(teams)), ("", set())):
             uses[k, t] = json.dumps(sorted(v), ensure_ascii=False)
+    if home:
+        for name, scope in HOME_LEAGUE.items():
+            path, q = (f"/api/{name}/{league}", {}) if name == "league-lab" else (f"/api/{name}", {"league": league})
+            try:
+                body = fetch(M.app, path, q)
+            except Exception as e:  # noqa: BLE001
+                print(f"[pages] {name} {league} 실패 {type(e).__name__}: {str(e)[:80]}")
+                body = None
+            if body:
+                rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), json.dumps(teams if scope else [], ensure_ascii=False)))
     for name in names:
         for t in teams:
             if time.time() > until:
@@ -132,9 +161,17 @@ def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + RE
 
 
 def _home_pages() -> tuple[list, dict]:
-    """홈 경기 리뷰 카드 — 끝난 경기만(진행 중은 1분마다 바뀐다)."""
+    """홈 전체 응답(결과·빅매치·리그 지도·예측 성적)과 경기 리뷰 카드 — 리뷰는 끝난 경기만(진행 중은 1분마다 바뀐다)."""
     import api.main as M  # noqa: PLC0415
     t0, rows = time.time(), []
+    squads: set[str] = set()
+    for lg in M.ds.available_leagues():
+        st = M.ds.read_table("standings", league=lg)
+        squads |= set() if st is None or st.empty else set(st["squad"].astype(str))
+    for path, q in HOME_ONE:
+        body = fetch(M.app, path, q)
+        if body:
+            rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), _names_in(body, squads)))
     for eid, comp in recap_picks(M.hub_pulse()["results"]):
         path, q = f"/api/review/{eid}", ({"comp": comp} if comp else {})
         try:
@@ -175,7 +212,7 @@ def build(file: Path = FILE, leagues: list[str] | None = None, procs: int | None
             for fn in (M._fx_sources, M._people_where, M._rumor_links, M._prev_lineup_pairs, M._sim_engine):
                 fn()
         with ProcessPoolExecutor(max_workers=n, mp_context=get_context(kind)) as ex:
-            jobs = ([ex.submit(_home_pages)] if home else []) + [ex.submit(_league_pages, lg, until, names) for lg in todo]
+            jobs = ([ex.submit(_home_pages)] if home else []) + [ex.submit(_league_pages, lg, until, names, home) for lg in todo]
             try:
                 for f in as_completed(jobs, timeout=budget + 60):
                     try:
@@ -275,7 +312,11 @@ class Shelf:
             self.lock.release()
         return self.con is not None
 
-    def get(self, path: str, query: str, db: Path) -> bytes | None:
+    def has(self, path: str, query: str, db: Path) -> bool:
+        """지금 이 주소를 미리 만든 것으로 보낼 수 있나(세지 않는다)."""
+        return self.get(path, query, db, count=False) is not None
+
+    def get(self, path: str, query: str, db: Path, count: bool = True) -> bytes | None:
         """미리 만든 응답(gzip) — 못 쓰면 None."""
         con = self.con
         if con is None or self.meta.get("date") != kst_date() or self.tried != self.now(db):
@@ -287,9 +328,9 @@ class Shelf:
         if row is None:                                   # 미리 만들지 않는 주소(뉴스·선수 상세 등)
             return None
         if self.changed and not self.changed.isdisjoint(json.loads(row[1])):
-            self.misses += 1                              # 있는데 뉴스가 달라져 못 쓴 것만 센다
+            self.misses += count                          # 있는데 뉴스가 달라져 못 쓴 것만 센다
             return None
-        self.hits += 1
+        self.hits += count
         return row[0]
 
     def status(self) -> dict:

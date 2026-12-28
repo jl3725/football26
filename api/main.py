@@ -61,15 +61,23 @@ def _memo(ttl: float = 3600.0, news: bool = False):
     """메모이즈(ttl 초) — 같은 키는 한 스레드만 계산하고 나머지는 결과를 기다린다.
     Render 무료(0.1 CPU)에서 데우기 스레드와 첫 요청이 같은 리그 전체 계산을 동시에 돌려 Overview 가 30초를 넘겼다(2026-10-15).
     news=True — 뉴스 표를 읽는 계산은 뉴스 파일(data/news_view.db) 시각도 열쇠에: 실행 중에 뉴스만 바뀌면(src/live_sync.py)
-    이 계산만 다시 한다(나머지 캐시는 그대로)."""
+    이 계산만 다시 한다(나머지 캐시는 그대로).
+    열쇠는 부르는 꼴과 상관없이 같다 — league_lab("EPL") 로 데워 둔 값을 FastAPI 의 league_lab(league="EPL") 이 못 찾아
+    홈 첫 방문이 전부 다시 계산했고(리그 랩 21초 · 결과 띠 14초), 같은 값이 메모리에 두 벌 남았다(2026-12-28)."""
     import functools
+    import inspect
     import threading
     import time as _t
 
     def deco(fn):
+        params = tuple(inspect.signature(fn).parameters.values())
+
+        def same(args, kwargs) -> tuple:                  # 자리·이름·기본값 어느 쪽으로 불러도 값의 줄 하나로
+            return args + tuple(kwargs[p.name] if p.name in kwargs else p.default for p in params[len(args):])
+
         @functools.wraps(fn)
         def wrapped(*args, **kwargs):
-            key = (fn.__name__, args, tuple(sorted(kwargs.items())), _db_stamp(), ds.news_mtime() if news else 0)
+            key = (fn.__name__, same(args, kwargs), _db_stamp(), ds.news_mtime() if news else 0)
             hit = _MEMO.get(key)
             if hit and hit[0] > _t.monotonic():
                 try:
@@ -1311,7 +1319,7 @@ def calendar(league: str = ACTIVE_LEAGUE):
 
     예전엔 수기 파일만 읽어 '26/27 개막 8/14' 같은 지난 일정이 시즌 내내 남았다.
     """
-    today = datetime.date.today()
+    today = _today_kst()
     iso = today.isoformat()
     events: list[dict] = []
 
@@ -8637,6 +8645,18 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
 
 
 @app.on_event("startup")
+def _keep_home() -> None:
+    """홈이 부르는 계산을 방문자보다 먼저 — 미리 만든 화면(page_shelf)이 없고(한국 자정 뒤 첫 배포본 전 · 뉴스로 빠진 것)
+    보관 시간이 지난 것만 다시 계산한다. 데우기 때 한 번, 그 뒤로 1분마다(live_sync). 있으면 아무 일도 안 한다."""
+    todo = [("/api/hub/pulse", "", hub_pulse, {}), ("/api/fixtures", "days=7&limit=6", fixtures, {"days": 7, "limit": 6}),
+            ("/api/prediction-league", "", prediction_league, {}), ("/api/home", f"league={ACTIVE_LEAGUE}", home, {}),
+            ("/api/calendar", f"league={ACTIVE_LEAGUE}", calendar, {})]
+    todo += [(f"/api/league-lab/{lg}", "", league_lab, {"league": lg}) for lg in _hub_leagues()]
+    for path, query, fn, kw in todo:
+        if not page_shelf.SHELF.has(path, query, ds.DB_PATH):
+            fn(**kw)
+
+
 def _warm_up() -> None:
     """서버가 뜨자마자 백그라운드에서 공용 계산을 미리 데운다.
 
@@ -8675,9 +8695,7 @@ def _warm_up() -> None:
                 settle()
             _prev_season()
             _hub_body()
-            hub_pulse()              # 홈 결과 띠·주목할 매치·우승 경쟁(로컬 0.9초 → 운영 수 초라 미리)
-            for lg in _hub_leagues():
-                league_lab(lg)       # 홈 LEAGUE FOCUS 분석 랩(13개 리그)
+            _keep_home()             # 홈 결과 띠·주목할 매치·빅매치·리그 랩 — 미리 만든 것이 있으면 계산하지 않는다
             settle()
             for lg in [x for x in _LEAGUE_LEVEL if not is_lite(x)]:
                 _stat_frame(lg)      # 선수 화면 세부 지표(8개 리그 템플릿 백분위) — 빌드 캐시면 파일 읽기만
@@ -8722,6 +8740,7 @@ def _warm_up() -> None:
         run()
 
     live_sync.on_db_swap(lambda: threading.Thread(target=run, name="warm-up", daemon=True).start())
+    live_sync.on_tick(_keep_home)
     threading.Thread(target=boot, name="warm-up", daemon=True).start()
     live_sync.start()
 
