@@ -32,8 +32,10 @@ export default function PredictionLeague() {
   if (!d || !d.available) return null;
   const shown = d.sources.filter((s) => s.n > 0);
   const c = d.common;
-  const best = c ? c.rank[0] : shown.length > 1 ? [...shown].sort((a, b) => (a.brier ?? 9) - (b.brier ?? 9))[0].key : null;
-  const lead = c ? c.scores[c.rank[0]] : null;
+  // 순위 = 확률 오차 순 — 화면이 직접 정렬(배포 직후 몇 분은 적중 수로 줄 세운 예전 서버 응답이 온다)
+  const order = c ? [...c.rank].sort((a, b) => (c.scores[a]?.brier ?? 9) - (c.scores[b]?.brier ?? 9)) : [];
+  const best = c ? order[0] : shown.length > 1 ? [...shown].sort((a, b) => (a.brier ?? 9) - (b.brier ?? 9))[0].key : null;
+  const lead = c ? c.scores[order[0]] : null;
   return (
     <section className="h5-sec">
       <SectionHead title="PREDICTION LEAGUE" kr="팬 vs 모델" meta={`${d.since?.slice(5).replace("-", "/")}부터`}
@@ -50,7 +52,7 @@ export default function PredictionLeague() {
               // 같은 경기 맞대결 값(셋 다 예측한 경기) — 없으면 출처별 전체 값
               const cs = c?.scores[s.key];
               const v = cs ?? s;
-              const rk = c ? c.rank.indexOf(s.key) : -1;
+              const rk = c ? order.indexOf(s.key) : -1;
               const tone = rk >= 0 ? RANK_TONE[Math.min(rk, 2)] : null;
               const gap = lead && cs && rk > 0 && lead.brier != null && cs.brier != null ? cs.brier - lead.brier : null, same = rk > 0 && c?.clear?.[s.key] === false;
               return (
