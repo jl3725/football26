@@ -42,6 +42,7 @@ from unidecode import unidecode
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import news_sources as gn  # noqa: E402
 from leagues import LEAGUES, data_path  # noqa: E402
+from news_view import no_urls  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FEEDS = ROOT / "data" / "news_feeds.json"
@@ -518,7 +519,7 @@ def bsky_articles(idx: TeamIndex, reg: dict) -> tuple[dict[str, list[dict]], int
                 continue
             p = it.get("post") or {}
             rec = p.get("record") or {}
-            text = _clean(rec.get("text"), 600)
+            text = no_urls(_clean(rec.get("text"), 600))          # 붙인 링크 주소가 제목이 됐다(2026-12-28)
             pub = str(rec.get("createdAt") or "")[:10]
             if not text or not _fresh(pub, 2):
                 continue

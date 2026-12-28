@@ -74,6 +74,10 @@ TRANSFER_WEAK = _rx("target", r"deal\b", "contract", r"exit\b", "departure", "sa
                     "departs", "release")
 # 이적 낱말의 다른 뜻 — 지우고 본다: 'bid to follow up'(시도) · 'deal with'(대처) · 연장전(prolongamento·prolongation) ·
 # 'fiducia rinnovata'(신뢰) · 'joins the cast·stars'(출연) · 대출·주식 · 'loan star'(임대 가서 활약하는 선수 기사)
+# 입장권 기사 — '사는 법·판매 개시·원정석 배정'의 사고파는 말은 이적이 아니다('수페르코파 티켓 예매 방법'이 TRANSFER 였다, 2026-12-28)
+TICKET = re.compile(r"\b(tickets?|ticketing|biglietti|entradas|billets|billetterie|eintrittskarten|bilhetes|ingressos)\b")
+TICKET_TRADE = re.compile(r"\b(acquist\w*|vendita|venta|compra\w*|cedid\w*|buy\w*|sale|sell\w*|sold|vente|achet\w*|verkauf\w*|kauf\w*|"
+                          r"releases?|allocations?|deal|acuerdo|accordo|ufficiale|official|confirmado|ticket transfer service)\b")
 NOT_TRANSFER = re.compile(r"\b(bid to (?!sign|land|bring|buy|secure|lure|keep|tie|re-sign)[a-z]+|deals? with|dealt with|loanee|"
                           r"prolongament\w*|prolongacion\w*|prolongation\w*|fiducia \w+|joins? (the )?(stars|cast|crew|board|"
                           r"band|show|line up of|celebrations)|housing loan|loan from|stock|shares|investing|loan star|"
@@ -150,6 +154,8 @@ JOIN_IDIOM = re.compile(r"\bjoin(s|ed|ing)? (in )?(the )?(drama|party|list|club 
 
 def _transfer_hit(f: str, strong_only: bool = False) -> bool:
     g = NOT_TRANSFER.sub(" ", JOIN_IDIOM.sub(" ", f))
+    if TICKET.search(f):
+        g = TICKET_TRADE.sub(" ", g)
     if BUSINESS_DEAL.search(g):
         return False
     if TRANSFER_STRONG.search(g):
@@ -194,6 +200,15 @@ HEDGE = _rx("urged", "urge ", "could", "would", "might", "ready to", "chance", "
 OPEN_MOVE = re.compile(r"\bofficial(?:ly)?\s+(?:move|bid|approach|offer|proposal|talks|contact|steps?|inquiry|enquiry|request|interest)\b|"
                        r"\b(?:prepar\w+|considering|intends?|expected|join(?:ed|s)?\s+the\s+race|calls?)\b.{0,40}\b(?:to\s+)?(?:sign|move|bid|offer|deal|transfer|steps?)\b|"
                        r"\bconfirms?\b.{0,40}\b(?:bid|interest|talks|race|calls)\b")
+# 이적 합의가 아닌 것 — 재계약 · 아직 제안·접촉 단계 · 무산·부인 · 지난 이적의 추가금·벌금. 2026-12-28 이적 지도의 '합의'에
+# "Benfica renew contract of … Nélson Semedo" · "Forest Set to Table £20m Bid" · "Sevilla receive €1m from … add-ons" 가 섞여 있었다
+STAY = re.compile(r"\brenew(?:s|ed|al)?\b|\bnew\s+(?:\w+\s+)?(?:deal|contract)\b|\bextend(?:s|ed)?\b.{0,50}\bcontract\b|\bcontract\s+extension\b|"
+                  r"\bextension\s+(?:to|until|through)\b|\bre\s+signs?\b|\bverlengt\b|\bcontractverlenging\b|\brinnov\w+|\brenueva\w*|\brenovacion\b|"
+                  r"\bverlangert\b|\bvertragsverlangerung\b|\bprolong(?:e|ation)\b|\bset\s+to\s+stay\b")
+NOT_YET = re.compile(r"\byet\s+to\b|\bset\s+to\s+(?:table|submit|open|hold|accelerate|end|make|launch|bid|offer|meet|rival|battle)\b|"
+                     r"\b(?:no|without|any|aucun|sin|senza)\s+(?:official\s+|officiel\s+)?(?:agreement|accord\w*|acuerdo|deal)\b|\baucun\s+accord\b|"
+                     r"\b(?:snub(?:s|bed)?|setback|fail(?:s|ed|ure)?|collaps\w+)\b|\b(?:fined|multad\w+)\b|"
+                     r"\b(?:add\s+ons?|windfall|sell\s+on)\b|\bde\s+variables\b")
 SOON = re.compile(r"\b(?:set|about|due|poised)\s+to\b|\bon\s+the\s+(?:verge|brink)\b|\bfinali[sz]ing\b")
 
 
@@ -204,6 +219,10 @@ def stage_cap(headline: str, stage: str) -> str:
         return stage
     f = _fold(headline)
     if HEDGE.search(f) or "?" in str(headline or ""):
+        return "talks" if TALKS.search(f) else "interest"
+    if STAY.search(f):
+        return "interest"
+    if NOT_YET.search(f):
         return "talks" if TALKS.search(f) else "interest"
     if stage == "done" and OPEN_MOVE.search(f):
         return "talks"

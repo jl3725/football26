@@ -79,28 +79,39 @@ class ClubIndex:
             "club", "de", "la", "le", "the", "united", "city", "real", "sporting", "athletic", "atletico", "inter", "royal",
             "u21", "u23", "u19", "b", "ii"}
 
+    AFFIX = {"fc", "cf", "sc", "ac", "afc", "cd", "ud", "sd", "rc", "fk", "sk", "kv"}
+
     def __init__(self, names_by_club: dict[str, set[str]], ours: set[str] | None = None):
         """ours = 우리 8개 리그 클럽 — 구별되는 한 낱말('Brugge')로도 찾는다. 그 밖(이적 기록의 상대 클럽)은 이름 전체만
         ('Defensa y Justicia' 의 'Defensa' 가 '수비진'으로 읽히지 않게)."""
         term_clubs: dict[str, set[str]] = defaultdict(set)
+        short: dict[str, set[str]] = defaultdict(set)
         for club, names in names_by_club.items():
             for n in names:
                 f = _fold(n)
                 if not f:
                     continue
                 term_clubs[f].add(club)
+                bare = [w for w in f.split() if w not in self.AFFIX]          # 'Inter Miami CF' → 'inter miami' — 없으면 'Inter' 로 읽힌다
+                if len(bare) >= 2:
+                    short[" ".join(bare)].add(club)
                 ws = [w for w in f.split() if w not in self.STOP and len(w) >= 4]
                 if len(ws) == 1 and (ours is None or club in ours):
                     term_clubs[ws[0]].add(club)
+        for t, cs in short.items():
+            if t not in term_clubs:                                   # 이미 다른 이름으로 쓰는 말이면 그대로 둔다
+                term_clubs[t] = cs
         self.terms = {t: next(iter(cs)) for t, cs in term_clubs.items() if len(cs) == 1}
         self.by_len = sorted(self.terms, key=len, reverse=True)
 
     # 출신을 나타내는 앞말 — 'from Real Madrid', 'del Betis', 'van Ajax' 뒤 클럽은 행선지가 아니다
     ORIGIN_BEFORE = {"from", "de", "del", "dal", "dalla", "van", "von", "vom", "du", "do", "da", "ex", "of"}
+    # 상대 팀 — 'best form vs. Real Sociedad' 는 경기 얘기다(비니시우스 → 레알 소시에다드 '합의', 2026-12-28)
+    OPPONENT_BEFORE = {"vs", "v", "against", "contra", "gegen", "contre", "tegen", "contro"}
 
     def find(self, text: str, drop_names=()) -> list[str]:
         """제목에 나온 클럽(나온 순서). drop_names(선수 이름)는 먼저 지운다 — 'Andrey Santos' 의 Santos 가 클럽이 되지 않게.
-        출신 앞말 바로 뒤 클럽은 'from:' 을 붙여 돌려준다."""
+        출신·상대 팀 앞말 바로 뒤 클럽은 'from:'(행선지 아님) 을 붙여 돌려준다."""
         f = f" {_fold(text)} "
         orig = unidecode(str(text or ""))
         for n in sorted((_fold(x) for x in drop_names if x), key=len, reverse=True):
@@ -114,7 +125,7 @@ class ClubIndex:
                 before = f[:i].split()[-1:] or [""]
                 # 한 낱말 이름은 원문에서 대문자로 시작할 때만 — 스페인어 'como'(~로서)가 Como 가 되지 않게
                 if " " in t or re.search(rf"\b({re.escape(t.capitalize())}|{re.escape(t.upper())})\b", orig):
-                    hits.append((i, ("from:" if before[0] in self.ORIGIN_BEFORE else "") + c))
+                    hits.append((i, ("from:" if before[0] in self.ORIGIN_BEFORE | self.OPPONENT_BEFORE else "") + c))
                 f = f[:i] + " " + "|" * len(t) + " " + f[i + len(t) + 2:]   # 같은 길이로 가려 위치 유지
                 i = f.find(f" {t} ")
         out: list[str] = []
@@ -287,7 +298,10 @@ def carry(old: pd.DataFrame, alive: set[str], today: dt.date | None = None) -> p
 
 
 def reliability(cl: pd.DataFrame) -> pd.DataFrame:
-    """매체·기자별 적중률 — 판정된 루머만, 베타 사전분포(전체 적중률)로 줄인 점수."""
+    """매체·기자별 적중률 — 판정된 루머만, 베타 사전분포(전체 적중률)로 줄인 점수. 지난 이적 기록 쪽은 예측이 아니라 세지 않는다."""
+    import news_archive  # noqa: PLC0415
+    if len(cl) and (forms := news_archive.learn(cl.to_dict("records"))):
+        cl = cl[[not news_archive.hit(h, s, forms) for h, s in zip(cl["headline"], cl["source"])]]
     done = cl[cl["status"] != "pending"].drop_duplicates(["link", "player", "dest"])
     if done.empty:
         return pd.DataFrame(columns=["kind", "name", "n", "hits", "rate", "score", "pending", "by_stage"])

@@ -5,7 +5,9 @@ import AiNote from "../AiNote";
 import EnOriginal from "../EnOriginal";
 import Icon from "../Icon";
 import { KIND, KindTag, md, outletRate, pct, STAGE, StageMeter, stageNote, TrackRecord } from "../NewsTab";
+import { stacks } from "../v2/stacks";
 import SectionHead from "../SectionHead";
+import Faces from "../news/Faces";
 import { SkelTab } from "../Skeleton";
 import { Badge, Face } from "../v2/kit";
 import { outletName } from "@/lib/names";
@@ -27,11 +29,16 @@ export default function News2({ ov, accent }: { ov: Overview; accent: string }) 
   const people = (js: string[] = [], ps: string[] = []) => (js.length > 0 || ps.length > 0) && <span className="nz2-p">{js.map((j) => <i key={j} title="기사에 인용된 기자·인사이더"><Icon name="mic" size={12} />{j}</i>)}{ps.slice(0, 4).map((p) => <i key={p}>{p}</i>)}</span>;
   const meta = (a: Article) => { const o = outletRate(a.source, d.track); return <span className="nz2-m">{a.is_new && <b style={{ background: accent }}>NEW</b>}{outletName(a.source)} · {day(a.published)}{o && <em title={`이 매체 이적 루머 적중 ${o.hits}/${o.n}(지난 닫힌 시장)`}>적중 {pct(o.rate)}</em>}</span>; };
   const tags = (a: Article) => <span className="nz2-t"><KindTag k={a.kind ?? "other"} />{a.kind === "transfer" && <StageMeter stage={a.stage ?? ""} track={d.track} />}</span>;
-  const pic = (a: Article) => <li key={a.link}><a href={a.link} target="_blank" rel="noreferrer"><span className="nz2-i"><img src={a.image} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.parentElement!.dataset.no = "1"; }} /><b aria-hidden="true">{outletName(a.source)}</b>{(a.players?.length ?? 0) > 0 && <span className="nz2-f">{a.players!.slice(0, 3).map((p) => face(p, 40))}</span>}</span><span className="nz2-b">{meta(a)}{tags(a)}<b>{a.headline}<EnOriginal text={a.headline_en} ko={a.headline} /></b>{a.descr && <small>{a.descr}</small>}{people(a.journalists, a.players)}</span></a></li>;
-  const line = (a: Article) => <li key={a.link}><a href={a.link} target="_blank" rel="noreferrer">{a.players?.length ? face(a.players[0], 44) : <span className={`nz2-k k-${a.kind ?? "other"}`}><Icon name={ICON[a.kind ?? "other"] ?? "file"} size={19} /></span>}<span className="nz2-b">{meta(a)}<b>{a.headline}<EnOriginal text={a.headline_en} ko={a.headline} /></b>{a.descr && <small>{a.descr}</small>}{tags(a)}{people(a.journalists, a.players)}</span></a></li>;
+  const link = (a: Article) => a.link;
+  // 글 기사 한 줄의 대략 높이(휴대폰) — 제목 줄 수 + 요약 두 줄 + 나온 사람
+  const tall = (a: Article) => 62 + 18 * Math.ceil(a.headline.length / 23) + (a.descr ? 36 : 0) + ((a.players?.length ?? 0) || (a.journalists?.length ?? 0) ? 28 : 0);
+  const pic = (a: Article, lead = false) => <li key={a.link} data-lead={lead || undefined}><a href={a.link} target="_blank" rel="noreferrer"><span className="nz2-i"><img src={a.image} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.parentElement!.dataset.no = "1"; }} /><b aria-hidden="true">{outletName(a.source)}</b>{(a.players?.length ?? 0) > 0 && <span className="nz2-f">{a.players!.slice(0, 3).map((p) => face(p, 40))}</span>}</span><span className="nz2-b">{meta(a)}{tags(a)}<b>{a.headline}<EnOriginal text={a.headline_en} ko={a.headline} /></b>{a.descr && <small>{a.descr}</small>}{people(a.journalists, a.players)}</span></a></li>;
+  const line = (a: Article, lead = false) => <li key={a.link} data-lead={lead || undefined}><a href={a.link} target="_blank" rel="noreferrer">{a.players?.length ? face(a.players[0], 44) : <span className={`nz2-k k-${a.kind ?? "other"}`}><Icon name={ICON[a.kind ?? "other"] ?? "file"} size={19} /></span>}<span className="nz2-b">{meta(a)}<b>{a.headline}<EnOriginal text={a.headline_en} ko={a.headline} /></b>{a.descr && <small>{a.descr}</small>}{tags(a)}{people(a.journalists, a.players)}</span></a></li>;
+  const small = (a: Article) => pic(a), row = (a: Article) => line(a);                                            // 큰 첫 기사는 앞쪽 목록에만
   return (
     <div className="fade tb2">
       {d.ai && <AiNote lines={d.ai.lines} at={d.ai.at} label="TODAY'S BRIEF" sub={`AI · 48시간 · ${d.ai.n ?? ""}건`} />}
+      {d.faces && <Faces xs={d.faces} team={team} league={ov.league} accent={accent} track={d.track} />}
       {stories.length > 0 && <section className="card"><SectionHead title="STORIES" kr="여러 매체가 다룬 이야기" meta={`최근 14일 · ${stories.length}건`} info={<><p>최근 14일 기사 중 같은 선수·같은 제목을 다룬 기사를 한 이야기로 묶음.</p><p className="muted">이적 이야기는 단계(관심 → 협상 → 합의 → 확정)와 지난 시장의 그 단계 성사율을 함께 표시.</p></>} /><ul className="st3" data-n={stories.length % 4 === 0 ? 4 : Math.min(3, stories.length)}>{stories.map((s) => <Story key={s.id} s={s} by={by} track={d.track} logo={ov.logo} face={face} people={people} />)}</ul></section>}
       <section className="card">
         <SectionHead title="ALL NEWS" kr="전체 기사" meta={`${shown.length}건 · 매체 ${sources.length}곳`} />
@@ -39,10 +46,10 @@ export default function News2({ ov, accent }: { ov: Overview; accent: string }) 
         {sources.length > 1 && <div className="nz2-s" role="group" aria-label="매체"><button type="button" aria-pressed={!src} onClick={() => setSrc("")}>전체 매체</button>{sources.slice(0, 12).map((s) => { const o = outletRate(s.name, d.track); return <button key={s.name} type="button" aria-pressed={src === s.name} onClick={() => setSrc(src === s.name ? "" : s.name)}>{s.name}<em>{s.n}</em>{o && <i>적중 {pct(o.rate)}</i>}</button>; })}</div>}
         {d.sparse && <p className="pv-empty">관련 기사 적음</p>}
         {!shown.length ? <p className="pv-empty">이 조건의 기사 없음</p> : <div className="nz2" data-one={!photo.length || !text.length ? "1" : undefined}>
-          {photo.length > 0 && <ul className="nz2-g">{photo.slice(0, lead).map(pic)}</ul>}
-          {text.length > 0 && <ul className="nz2-l">{text.slice(0, side).map(line)}</ul>}
-          {photo.length > lead && <ul className="nz2-g" data-wide="1">{photo.slice(lead).map(pic)}</ul>}
-          {text.length > side && <ul className="nz2-l" data-wide="1">{text.slice(side).map(line)}</ul>}
+          {photo.length > 0 && <ul className="nz2-g">{stacks(photo.slice(0, lead), link, pic, 480, () => 120, 120)}</ul>}
+          {text.length > 0 && <ul className="nz2-l">{stacks(text.slice(0, side), link, line, 520, tall)}</ul>}
+          {photo.length > lead && <ul className="nz2-g" data-wide="1">{stacks(photo.slice(lead), link, small, 480, () => 120)}</ul>}
+          {text.length > side && <ul className="nz2-l" data-wide="1">{stacks(text.slice(side), link, row, 520, tall)}</ul>}
         </div>}
       </section>
       {d.track && <section className="card nz2-r"><TrackRecord track={d.track} names={sources.map((x) => x.name)} jnames={[...new Set(d.articles.flatMap((a) => a.journalists ?? []))]} /></section>}

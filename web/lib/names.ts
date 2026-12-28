@@ -26,6 +26,13 @@ export function surname(name?: string | null): string {
   return t.slice(s).join(" ");
 }
 
+/** 한 그림에 성이 같은 선수가 둘이면 이름 첫 글자를 붙인다 — 인테르 'L. Martínez'(라우타로) · 'J. Martínez'(골키퍼). */
+export function surnames(names: string[]): (name: string) => string {
+  const key = (x: string) => surname(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), n = new Map<string, number>();      // 'Martínez' = 'Martinez'
+  for (const x of new Set(names)) n.set(key(x), (n.get(key(x)) ?? 0) + 1);
+  return (x) => { const s = surname(x); return (n.get(key(x)) ?? 0) > 1 && s !== x ? `${x.trim()[0]}. ${s}` : s; };
+}
+
 // 짧은 구단 이름 — 좁은 표·차트 라벨. 예전엔 '14자 넘으면 마지막 낱말'이라 'Newcastle United' → 'United',
 // 'Manchester City' → 'City' 였다(2026-11-03 팬 관점 점검: 예측 리그 '최근 결과'에 'United 0-1 Everton').
 //   · 구단 약어 낱말(FC·AC·AS·SV·VfB·1. …)을 빼고, 그래도 길면 United → Utd, 끝의 흔한 구단 낱말(Hotspur·Albion·Town …)을 뺀다

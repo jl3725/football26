@@ -177,9 +177,6 @@ html:has(.app[data-ui="2"]), body:has(.app[data-ui="2"]) { background: #121512; 
 .app[data-ui="2"] img[data-ph="raw"] { filter: grayscale(1) contrast(1.06); background: #2a302c; }
 .app[data-ui="2"] .en-chip { font-size: var(--t1); }
 
-/* 시안 비교용 단추 — main 에 합치기 전에 지운다 */
-.ui-switch { display: block; margin: 40px 0 0 auto; padding: 10px 0; background: none; border: 0; color: #abb3ab; font: 500 13px/1.4 var(--font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-
 /* 리포트 인쇄 — 흰 종이에 검은 글씨, 맨 위 띠만 색 그대로 */
 @media print {
   :root { color-scheme: light; }

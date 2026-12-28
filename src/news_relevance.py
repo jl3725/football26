@@ -13,6 +13,8 @@ from functools import lru_cache
 
 from unidecode import unidecode
 
+import news_archive
+
 MAX_DAYS = 60
 # 여러 클럽 이름에 흔한 낱말 — 이것만으로는 그 팀 기사라고 볼 수 없다
 GENERIC = {"city", "united", "town", "club", "real", "sporting", "athletic", "atletico", "olympique", "inter", "racing",
@@ -65,6 +67,12 @@ def _fold(s) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", unidecode(str(s or "")).lower()).split())
 
 
+@lru_cache(maxsize=16384)
+def _fold_word(w: str) -> str:
+    """낱말 하나 — 한 팀 기사 700건에 같은 낱말이 수십 번씩 나온다(뉴스 탭 한 번에 5만 번 접었다, 2026-12-28)."""
+    return _fold(w)
+
+
 @lru_cache(maxsize=512)
 def team_terms(team: str, extra: tuple = ()) -> tuple[str, ...]:
     """팀을 가리키는 말(접은 소문자) — 전체 이름, 구별되는 낱말(4자+), 추가 별칭(정식 이름·애칭)."""
@@ -97,7 +105,7 @@ def common_words(texts, terms, min_n: int = 5, share: float = 0.3) -> set[str]:
     low: dict[str, int] = {}
     for s in texts:
         for w in _WORD.findall(str(s or "")):
-            f = _fold(w)
+            f = _fold_word(w)
             if f in single:
                 n[f] = n.get(f, 0) + 1
                 if not w[:1].isupper():
@@ -129,7 +137,7 @@ def mentions(text, terms) -> bool:
             continue
         if words is None:
             words = _WORD.findall(str(text or ""))
-            folded = [_fold(w) for w in words]
+            folded = [_fold_word(w) for w in words]
         if _proper(words, folded, x):
             return True
     return False
@@ -152,6 +160,8 @@ def relevant(row: dict, terms, tagged: bool) -> bool:
         return False
     if promo(str(row.get("headline") or ""), str(row.get("source") or "")):
         return False
+    if news_archive.hit(str(row.get("headline") or ""), str(row.get("source") or "")):
+        return False                                    # 새 날짜로 다시 올라온 지난 이적 기록 쪽
     if other_squad(str(row.get("headline") or ""), f"{row.get('descr') or ''} {row.get('source') or ''}", str(row.get("link") or "")):
         return False                                    # 여자팀·유소년·다른 종목 — 선수 태그가 있어도(동명이인·같은 성)
     return tagged or mentions(f"{row.get('headline') or ''} {row.get('descr') or ''}", terms)

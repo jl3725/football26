@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { useTracking } from "@/lib/tracking";
-import { getTeams, getNextTeams, getOverview, getContext, getRecommend, getDiscover, setActiveLeague, type Team, type NextSeason, type Overview, type Context } from "@/lib/api";
+import { getTeams, getNextTeams, getOverview, getContext, getRecommend, getDiscover, getNews, getPlayers, getPlayerDetail, getHeatmaps, ahead, setActiveLeague, type Team, type NextSeason, type Overview, type Context } from "@/lib/api";
 import { accent as toAccent } from "@/lib/ui";
 import Sidebar from "@/components/Sidebar";
 import StatusBar from "@/components/StatusBar";
@@ -88,13 +88,13 @@ export default function Page() {
   const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
-  // UI v2 시안 — 이 브랜치에선 새 화면이 기본, ?ui=1 이면 예전 화면(비교용, 이 브라우저에 기억)
+  // 화면은 2.0(ui=3) 하나 — '이전 화면 보기' 버튼은 2026-12-28 에 없앴다. 그 버튼으로 옛 화면을 골라 둔 브라우저도 새 화면으로 돌아오게
+  // 저장해 둔 값은 지운다. ?ui=1 은 개발 비교용(그 주소로 연 동안만)
   const [ui, setUi] = useState("3");
-  const pickUi = (v: string) => { setUi(v); try { localStorage.setItem("ui", v); } catch { /* 이번 화면에서만 */ } };
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("ui");
-    if (q) { pickUi(q); return; }
-    try { setUi(localStorage.getItem("ui") || "3"); } catch { /* 기본값 */ }
+    if (q) setUi(q);
+    try { localStorage.removeItem("ui"); } catch { /* 저장소를 못 쓰는 브라우저 */ }
   }, []);
   const [urlReady, setUrlReady] = useState(false);
 
@@ -173,8 +173,18 @@ export default function Page() {
   // 개요가 17~28초 걸렸고(2026-10-22 측정), 탐색은 top=40 이라 탭이 쓰는 top=150 캐시도 못 데웠다.
   const warmed = useRef<Set<string>>(new Set());
   const onTabIntent = (k: TabKey) => {
-    if (k !== "transfer" || !sel || warmed.current.has(`${league}|${sel}`)) return;
-    warmed.current.add(`${league}|${sel}`);
+    // 뉴스·선수 화면은 미리 만들어 두지 못한다(뉴스는 2시간마다, 선수는 7천 명) — 누르기 직전에 먼저 부른다(운영 0.9~3.2초)
+    const once = `${k}|${league}|${sel}`;
+    if (!sel || tab === k || warmed.current.has(once)) return;
+    if (k === "news") { warmed.current.add(once); ahead(() => getNews(sel)); return; }
+    if (k === "player") {
+      warmed.current.add(once);
+      ahead(() => getHeatmaps(sel));
+      ahead(() => getPlayers(sel)).then((x) => { const p = urlPlayer || x?.players?.[0]?.player; if (p) ahead(() => getPlayerDetail(sel, p)); });
+      return;
+    }
+    if (k !== "transfer") return;
+    warmed.current.add(once);
     getRecommend(sel).catch(() => {});
     getDiscover(sel, { top: 150 }).catch(() => {});                // RecruitPool 첫 요청과 같은 주소
   };
@@ -345,7 +355,6 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "새 화면으로" : "이전 화면 보기"}</button>}
           </div>
         </div>
       </main>

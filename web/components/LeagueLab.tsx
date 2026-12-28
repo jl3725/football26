@@ -26,7 +26,7 @@ const diffWords = (d: number, fin: boolean) => {
 type Pt = { player: string; club: string; x: number; y: number; tip: string };
 function Scatter({ pts, xLabel, yLabel, league }: { pts: Pt[]; xLabel: string; yLabel: string; league: string }) {
   const peek = usePeek();
-  const W = useNarrow() ? 374 : 640, H = 300, L = 40, R = 14, T = 12, B = 36;
+  const W = useNarrow() ? 326 : 640, H = 300, L = 40, R = 14, T = 12, B = 36;
   const max = Math.max(2, Math.ceil(Math.max(...pts.map((p) => Math.max(p.x, p.y))) + 0.5));
   const step = max > 10 ? 2 : 1;
   const sx = (v: number) => L + (v / max) * (W - L - R);
@@ -176,7 +176,7 @@ export function BallWinners({ rows, league }: { rows: LabBallWinner[]; league: s
 export function TeamStyleMap({ teams, onPick, league }: { teams: TeamStyle[]; onPick: Pick; league: string }) {
   const narrow = useNarrow();
   if (teams.length < 3) return <p className="empty5">표본 부족</p>;
-  const W = narrow ? 374 : 640, H = 330, L = 40, R = 16, T = 14, B = 36;
+  const W = narrow ? 326 : 640, H = 330, L = 40, R = 16, T = 14, B = 36;
   const xs = teams.map((t) => t.xg_pg), ys = teams.map((t) => t.ga_pg);
   const x0 = Math.max(0, Math.min(...xs) - 0.2), x1 = Math.max(...xs) + 0.2;
   const y0 = Math.max(0, Math.min(...ys) - 0.2), y1 = Math.max(...ys) + 0.2;

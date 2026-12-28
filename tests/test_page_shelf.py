@@ -186,13 +186,24 @@ def test_home_is_computed_only_when_no_ready_page(shelf, monkeypatch) -> None:
     """자정 뒤·뉴스로 빠졌을 때만 서버가 1분마다 채운다 — 미리 만든 것이 있으면 계산하지 않는다."""
     import api.main as M
     ran = []
-    for name in ("hub_pulse", "fixtures", "prediction_league", "home", "calendar", "league_lab"):
+    for name in ("hub_pulse", "fixtures", "prediction_league", "home", "calendar", "league_lab", "league_window_map"):
         monkeypatch.setattr(M, name, lambda _n=name, **k: ran.append((_n, k)))
     monkeypatch.setattr(M, "_hub_leagues", lambda: ["EPL", "LaLiga"])
+    # 이적 지도 — 창이 열렸거나 2주 안에 열리는 리그만(그때만 첫 화면에 온다)
+    monkeypatch.setattr(M, "_league_window", lambda lg: {"is_open": lg == "EPL", "days": {"EPL": 20, "LaLiga": 4}.get(lg, 60)})
     ready = {"/api/hub/pulse", "/api/league-lab/EPL"}
     monkeypatch.setattr(ps.SHELF, "has", lambda path, query, db: path in ready)
     M._keep_home()
-    assert [n for n, _ in ran] == ["fixtures", "prediction_league", "home", "calendar", "league_lab"] and ran[-1][1] == {"league": "LaLiga"}
+    assert [n for n, _ in ran[:5]] == ["fixtures", "prediction_league", "home", "calendar", "league_lab"] and ran[4][1] == {"league": "LaLiga"}
+    # 리그 홈은 뉴스가 들어 있어 미리 못 만든다 — 큰 리그만 방문자보다 먼저, 시간 상한을 넘으면 다음 차례에
+    from leagues import is_lite
+    big = [x for x in M._LEAGUE_LEVEL if not is_lite(x)]
+    assert [r for r in ran[5:] if r[0] == "home"] == [("home", {"league": x}) for x in big] and len(big) >= 8
+    assert [r[1]["league"] for r in ran if r[0] == "league_window_map"] == [x for x in big if x in ("EPL", "LaLiga")]
+    ran.clear()
+    monkeypatch.setattr(M, "KEEP_SEC", -1.0)
+    M._keep_home()
+    assert [k for n, k in ran if n == "home"] == [{}]
     s, db = shelf
     refresh(s, db)
     assert s.has("/api/overview/Arsenal", "league=EPL", db) and not s.has("/api/overview/Fulham", "league=EPL", db) and s.hits == 0

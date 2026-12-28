@@ -57,6 +57,23 @@ _MEMO_LOCKS: dict = {}
 _MEMO_GUARD = __import__("threading").Lock()
 
 
+_MEMO_NEWS: list = [None]                                 # 지금 답들이 쓴 (뉴스 파일 시각, 한국 날짜)
+
+
+def _drop_old_news(now: tuple) -> int:
+    """뉴스가 바뀌거나 자정이 지나면 그 전 뉴스로 만든 답을 바로 버린다 — 열쇠가 달라 다시는 안 쓰이는데 보관 시간(6시간)이
+    끝날 때까지 남아, 2시간마다 한 벌씩 쌓였다(2026-12-28 운영 메모리 478MB / 한도 512MB)."""
+    if _MEMO_NEWS[0] == now:
+        return 0
+    with _MEMO_GUARD:
+        _MEMO_NEWS[0] = now
+        old = [k for k in list(_MEMO) if k[3] not in (0, now)]
+        for k in old:
+            _MEMO.pop(k, None)
+            _MEMO_LOCKS.pop(k, None)
+    return len(old)
+
+
 def _memo(ttl: float = 3600.0, news: bool = False):
     """메모이즈(ttl 초) — 같은 키는 한 스레드만 계산하고 나머지는 결과를 기다린다.
     Render 무료(0.1 CPU)에서 데우기 스레드와 첫 요청이 같은 리그 전체 계산을 동시에 돌려 Overview 가 30초를 넘겼다(2026-10-15).
@@ -78,6 +95,8 @@ def _memo(ttl: float = 3600.0, news: bool = False):
         @functools.wraps(fn)
         def wrapped(*args, **kwargs):
             key = (fn.__name__, same(args, kwargs), _db_stamp(), (ds.news_mtime(), _today_kst()) if news else 0)
+            if news:
+                _drop_old_news(key[3])
             hit = _MEMO.get(key)
             if hit and hit[0] > _t.monotonic():
                 try:
@@ -2387,7 +2406,10 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     groups: dict = {}
     proof = _wire_stage_by_url()
     from news_classify import agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
+    import news_archive  # noqa: PLC0415
     for link, team, src, title, title_en, pub, stage, players in rows:
+        if news_archive.hit(title_en or title, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에 떴다(2026-12-28)
+            continue
         stage = stage_cap(str(title_en or title or ""), stage)
         cap = proof.get(link)
         if cap and _WIRE_RANK[cap] < _WIRE_RANK[stage]:   # 증거가 못 받치는 단계는 내린다(공식 기록·여러 매체면 그대로)
@@ -2446,6 +2468,12 @@ def _tm_until_kr(s) -> str:
     return f"{'' if y == _today_kst().year else f'{y}/'}{mo}/{d} 복귀 예상"
 
 
+def _until_kr(s) -> str:
+    """결장 표의 복귀 예상(TM 날짜 또는 FotMob 글) → 한국어."""
+    t = str(s or "").strip()
+    return _tm_until_kr(t) if re.match(r"\d{1,2}/\d{1,2}/\d{4}$", t) else _fm_return_kr(t)
+
+
 def _fm_return_kr(s: str) -> str:
     """FotMob 복귀 예상 → 한국어. 'Early December 2026' → '12월 초 복귀 예상', 'Doubtful' → '출전 불투명'."""
     t = str(s or "").strip()
@@ -2460,7 +2488,7 @@ def _fm_return_kr(s: str) -> str:
     if low in fixed:
         return fixed[low]
     import re  # noqa: PLC0415
-    g = re.match(r"about (\d+)(?:-(\d+))? (day|week|month)s?$", low)
+    g = re.match(r"about (\d+)(?:-(\d+))? (day|week|month)s?$", re.sub(r"^about an? ", "about 1 ", low))
     if g:
         unit = {"day": "일", "week": "주", "month": "개월"}[g.group(3)]
         return f"약 {g.group(1)}{'~' + g.group(2) if g.group(2) else ''}{unit}"
@@ -3658,8 +3686,17 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     # 이 팀 기사에서 소문자로 자주 쓰인 이름 낱말(정식 이름의 'futbol'·'clube' 등)은 팀을 가리키지 못한다 — 뺀다
     weak = nr.common_words((f"{h} {d}" for h, d in zip(ta["headline"].fillna(""), ta["descr"].fillna(""))), terms)
     terms = tuple(t for t in terms if t not in weak)
-    rows = [r for _, r in ta.iterrows()
-            if nr.relevant(r.to_dict(), terms, bool(tagmap.get(str(r.get("link") or ""))))]
+    # 최근 기사부터 — 화면에 싣는 48건과 화제의 선수가 보는 2주를 채우면 그만(예전엔 60일치 700건을 전부 가렸다, 2026-12-28)
+    rows, end = [], ""
+    for _, r in ta.iterrows():
+        day = str(r.get("published") or r.get("first_seen") or "")[:10]
+        if len(rows) >= NEWS_MAX and end and day < end:
+            break
+        if nr.relevant(r.to_dict(), terms, bool(tagmap.get(str(r.get("link") or "")))):
+            rows.append(r)
+            if not end:
+                end = _days_before(min(day, today), NEWS_FACE_DAYS + 7)
+    faces = _news_faces(rows, tagmap)
     rows = rows[:NEWS_MAX]
     links = [str(r.get("link") or "") for r in rows]
     meta = _news_meta(links)               # 종류·이적 단계·기자(src/news_classify.py)
@@ -3699,12 +3736,41 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     ai = ai_notes.load("news").get("teams", {}).get(team)
     ai = {"lines": ai["lines"], "at": ai["at"], "n": ai.get("n")} if ai and ai.get("lines") else None
     return {"team": team, "color": tm.team_color(team), "articles": out, "sparse": len(out) < 3, "ai": ai,
-            "stories": stories, "kinds": kinds,
+            "faces": faces, "stories": stories, "kinds": kinds,
             "sources": [{"name": k, "n": v} for k, v in sorted(srcs.items(), key=lambda x: -x[1]) if k],
             "track": _news_track() or None}
 
 
+def _news_faces(rows: list, tagmap: dict) -> list[dict]:
+    """화제의 선수 — 화면에 싣는 48건이 아니라 최근 2주의 관련 기사 전체에서(src/news_faces.py). 2주의 끝 = 가장 최근 기사 날짜(수집이 하루 밀려도 비지 않게)."""
+    import news_faces  # noqa: PLC0415
+    xs = [(r, str(r.get("published") or r.get("first_seen") or "")[:10], tagmap[ln]) for r in rows if (ln := str(r.get("link") or "")) in tagmap]
+    if not xs:
+        return []
+    today = _today_kst().isoformat()
+    try:
+        end = datetime.date.fromisoformat(min(today, max(d for _, d, _ in xs)))
+    except ValueError:
+        return []
+    since = (end - datetime.timedelta(days=news_faces.DAYS)).isoformat()
+    xs = [x for x in xs if x[1] >= since]
+    meta = _news_meta([str(r.get("link") or "") for r, _, _ in xs])
+    return news_faces.faces([{"players": p, "day": d, "kind": (m := meta.get(str(r.get("link") or ""), {})).get("kind") or "other", "stage": m.get("stage") or "",
+                              "headline": str(r.get("headline_ko") or r.get("headline") or ""), "headline_en": str(r.get("headline") or ""),
+                              "source": str(r.get("source") or ""), "link": str(r.get("link") or "")} for r, d, p in xs], end)
+
+
 NEWS_MAX = 48
+NEWS_FACE_DAYS = 14                                       # src/news_faces.DAYS
+
+
+def _days_before(day: str, n: int) -> str:
+    try:
+        return (datetime.date.fromisoformat(day) - datetime.timedelta(days=n)).isoformat()
+    except ValueError:
+        return ""
+
+
 _TRACK: dict = {}
 
 
@@ -5974,8 +6040,8 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     # 클럽 표기 맞추기 — 우리 선수의 TM 현 소속 표기로 학습 + 리그 안에서만 비슷한 이름(src/rumor_map.make_canon).
     # 우리 클럽 전체에서 비슷한 이름을 고르던 때는 'RCD Espanyol Barcelona'→Barcelona 처럼 다른 클럽이 묶였다
     player_clubs = {k: {x["club"] for x in v} for k, v in where.items()}
-    moves = rm.names_from_moves([ds.read_table("transfers", league=lg, season=s) for lg in LEAGUES
-                                 for s in (None, f"{SEASON_START - 1}_{SEASON_START}")], club_league)
+    tables = [ds.read_table("transfers", league=lg, season=s) for lg in LEAGUES for s in (None, f"{SEASON_START - 1}_{SEASON_START}")]
+    moves = rm.names_from_moves(tables, club_league)
     canon = rm.make_canon(club_league, player_clubs, tm_rows, moves)
     claims = []
     if cp.exists():
@@ -5984,9 +6050,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     trust = rm.outlet_factor({k: v["score"] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")})
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
-    links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official)
+    links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official, sellers=rm.past_sellers(tables, canon))
     val = (links, where, club_league)
-    _RUMOR_LINKS["v"] = (key, _t.time() + 3600, val)
+    _RUMOR_LINKS["v"], _RUMOR_LINKS["canon"] = (key, _t.time() + 3600, val), canon
     return val
 
 
@@ -6581,7 +6647,11 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
         pass
     out_now = _out_now(team, league)
     past = _injury_past(base["signals"], out_now, ps.norm_name)
+    inj = _active_injuries(team, league)
     for i, s in enumerate(base["signals"]):
+        if s["type"] == "injury_new" and i not in past and (cur := inj.get(ps.norm_name(s.get("player")))):
+            # 결장 중인 선수는 지금 결장 표의 말로 — 다친 날의 문구('12월 말 복귀 예상')가 시간표·결장 명단(1/1)과 달랐다(2026-12-28)
+            s = {**s, "detail": " · ".join(x for x in (cur["injury"], _until_kr(cur["until"])) if x)}
         cat, pr = _INBOX_CAT.get(s["type"], ("squad", 25))
         key = ovr_of.get(ps.norm_name(s.get("player"))) or 0
         over = i in past
@@ -6607,8 +6677,6 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
                 pass
         add(cat, s["type"], s["tone"], s["icon"], s["title"], s["detail"], pr, s.get("date"), s.get("player", ""), s.get("photo", ""),
             {"kind": "player", "name": s["player"]} if s.get("player") else None)
-
-    inj = _active_injuries(team, league)
 
     # 2) 경기 브리핑 — 다음 경기 · 지난 경기 · 일정 과밀
     try:
@@ -6758,12 +6826,18 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
     lg_events = opp_events[:24] or [s for s in signals(team="", league=league, limit=80)["signals"]
                                      if s["type"] in ("injury_new", "injury_return", "manager", "value", "risk")
                                      and s.get("team") != team and fresh(s)][:24]
+    # TIMELINE — 지난 5주 ~ 다음 2주의 경기와 결장 기간(src/inbox_timeline.py)
+    try:
+        import inbox_timeline  # noqa: PLC0415
+        line = inbox_timeline.build(schedule(team, league, "")["matches"], base["signals"], inj, today, ps.norm_name)
+    except Exception:  # noqa: BLE001 — 일정이 없는 리그라도 소식함은 뜬다
+        line = None
     return {"team": team, "briefing": msgs[:3], "messages": msgs, "counts": counts, "league_events": lg_events,
-            "opponents": opponents if opp_events else [], "generated": today.isoformat()}
+            "opponents": opponents if opp_events else [], "generated": today.isoformat(), "timeline": line}
 
 
 @app.get("/api/home")
-@_memo(ttl=1800, news=True)
+@_memo(ttl=21600, news=True)                              # 열쇠에 DB·뉴스·한국 날짜 — 셋이 그대로면 답도 그대로(예전 30분마다 새로 계산)
 def home(league: str = ACTIVE_LEAGUE):
     """리그 홈 대시보드 집계 — 이적 펄스·시그널·감독교체·순위·뉴스 한 번에."""
     win = _league_window(league)
@@ -7432,6 +7506,33 @@ def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], f
                           "league_name": lname(lg) if lname else lg})
     deals.sort(key=lambda d: -d["fee_eur"])
     return deals, spend, n
+
+
+@app.get("/api/league-window/{league}")
+@_memo(ttl=21600, news=True)                              # 이적설(news_claims)은 뉴스와 함께 들어온다(live_sync)
+def league_window_map(league: str):
+    """리그 이적 지도 — 구단(순위·지출·수입) + 이번 시즌 이적(확정) + 아직 안 끝난 이적설. 고르기는 src/window_map.py."""
+    import rumor_map as rm  # noqa: PLC0415
+    import window_map as wm  # noqa: PLC0415
+    st = ds.read_table("standings", league=league)
+    if st is None or st.empty:
+        raise HTTPException(404, "league not found")
+    win = _league_window(league)
+    ranks = {str(r["squad"]): int(_num(r.get("rank"))) for _, r in st.iterrows()}
+    names = sorted(ranks, key=lambda t: ranks[t])
+    all_links, where, club_league = _rumor_links()
+    to_ours = _RUMOR_LINKS["canon"]                       # 이적설 지도와 같은 클럽 표기 규칙('RCD Espanyol Barcelona' 는 바르사가 아니다)
+    canon = lambda c: to_ours(c) or c  # noqa: E731
+    moves, totals = wm.deals(wm.season_rows(ds.read_table("transfers", league=league), win, league), names, canon)
+    lk = wm.links(all_links, names)
+    for x in lk:
+        c = where.get(rm.norm(x["player"])) or []
+        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 else None) or {}
+        x.update(photo=hit.get("photo", ""), ovr=hit.get("ovr"))
+    clubs = {c for x in moves + lk for c in (x["from"], x["to"]) if c in club_league} - set(names)
+    return {"league": league, "season": _data_season_label(), "window": win,
+            "teams": [{"team": t, "rank": ranks[t], "logo": tm.team_logo(t), "color": tm.team_color(t), "by": totals[t]} for t in names],
+            "deals": moves, "links": lk, "others": {c: {"logo": tm.team_logo(c), "league": club_league[c]} for c in sorted(clubs)}}
 
 
 @app.get("/api/deadline")
@@ -8738,6 +8839,9 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
             "percentiles": pcts, "has_xg": any(m["xg"] is not None for m in matches)}
 
 
+KEEP_SEC = 12.0                                           # 리그 홈 데우기 — 1분에 쓸 수 있는 시간
+
+
 def _keep_home() -> None:
     """홈이 부르는 계산을 방문자보다 먼저 — 미리 만든 화면(page_shelf)이 없고(한국 자정 뒤 첫 배포본 전 · 뉴스로 빠진 것)
     보관 시간이 지난 것만 다시 계산한다. 데우기 때 한 번, 그 뒤로 1분마다(live_sync). 있으면 아무 일도 안 한다."""
@@ -8748,6 +8852,19 @@ def _keep_home() -> None:
     for path, query, fn, kw in todo:
         if not page_shelf.SHELF.has(path, query, ds.DB_PATH):
             fn(**kw)
+    # 리그 홈 — 뉴스가 들어 있어 미리 만들어 두지 못하고, 처음 연 사람이 3~10초를 기다렸다(2026-12-28). 뉴스가 바뀔 때마다 방문자보다
+    # 먼저. 한 번에 KEEP_SEC 까지만 하고 나머지는 다음 1분에(방문자의 계산을 막지 않게). 라이트 리그는 첫 방문 때(메모리)
+    import time  # noqa: PLC0415
+
+    from leagues import is_lite  # noqa: PLC0415
+    t0 = time.monotonic()
+    for lg in [x for x in _LEAGUE_LEVEL if not is_lite(x)]:
+        if time.monotonic() - t0 > KEEP_SEC:
+            break
+        home(league=lg)
+        win = _league_window(lg)
+        if win.get("is_open") or (win.get("days") is not None and win["days"] <= 14):     # 이적 지도가 첫 화면에 오는 때(web/lib/window.ts)
+            league_window_map(league=lg)
 
 
 @app.on_event("startup")

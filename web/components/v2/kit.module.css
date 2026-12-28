@@ -4,7 +4,7 @@
 .face::before { content: ""; position: absolute; left: 0; bottom: 0; width: var(--d); height: var(--d); border-radius: var(--r2); background: linear-gradient(180deg, color-mix(in srgb, var(--club, #55605a) 74%, #fff), color-mix(in srgb, var(--club, #55605a) 34%, #0b0e0c)); }
 .face > span { position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 var(--r2) var(--r2); }
 .face img { position: absolute; left: 50%; bottom: 0; width: 114%; height: auto; transform: translateX(-50%); }
-.face > i { position: absolute; left: 0; bottom: 0; width: var(--d); height: var(--d); display: grid; place-items: center; font: 700 max(11px, calc(var(--d) * .32))/1 var(--font-display); font-style: normal; color: var(--txt); }
+.face > i { position: absolute; left: 0; bottom: 0; width: var(--d); height: var(--d); display: grid; place-items: center; font: 700 max(12px, calc(var(--d) * .32))/1 var(--font-display); font-style: normal; color: var(--txt); }
 .badge { display: block; object-fit: contain; filter: url(#crest); }
 .mean { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .mean::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: var(--r2); background: var(--ink3); }

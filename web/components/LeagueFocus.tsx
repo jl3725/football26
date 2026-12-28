@@ -192,6 +192,13 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
       )}
     </section>
   );
+  const race5 = (
+    <section className="card h5-card">
+      <SectionHead title="TITLE RACE" kr="우승 경쟁"
+        meta={lt.on ? <span className="lv5-meta"><i className="live-dot" />{lt.inPlay ? "LIVE 반영 중" : "방금 끝난 경기 잠정 반영"}</span> : "상위 4팀 누적 승점"} />
+      {!L ? wait(220) : race.length ? <TitleRace teams={race} league={league} onPick={onPick} marks={marks} /> : <p className="empty5">경기 기록 없음</p>}
+    </section>
+  );
   return (
     <div className="h5-stack">
       {full && (
@@ -201,12 +208,8 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
         </section>
       )}
       <Pair v2={v2} side={v2 ? null : <>{first}{boot}{play}{winners}</>} main={<>
-        <section className="card h5-card">
-          <SectionHead title="TITLE RACE" kr="우승 경쟁"
-            meta={lt.on ? <span className="lv5-meta"><i className="live-dot" />{lt.inPlay ? "LIVE 반영 중" : "방금 끝난 경기 잠정 반영"}</span> : "상위 4팀 누적 승점"} />
-          {!L ? wait(220) : race.length ? <TitleRace teams={race} league={league} onPick={onPick} marks={marks} /> : <p className="empty5">경기 기록 없음</p>}
-        </section>
-        {v2 ? first : <>{tots}{exp}{style}</>}
+        {v2 ? race5 : <div className="lf5-charts">{race5}{exp}{style}</div>}
+        {v2 ? first : tots}
       </>} />
       {v2 && (
         <>
