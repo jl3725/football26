@@ -1,13 +1,14 @@
 "use client";
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { activeLeague, fmtEur, type PlayerDetail } from "@/lib/api";
-import { useCutouts } from "@/lib/cutouts";
+import { useCutouts, useReady } from "@/lib/cutouts";
+import { sweep } from "@/lib/holo";
 import { liftHex } from "@/lib/match";
 import { formMeaning, ovrBand, signTone, ssMeaning } from "@/lib/meaning";
 import { seen } from "@/lib/motion";
 import { playerStory, signed, type PlayerStory } from "@/lib/playerStory";
 import { roleName, type RoleName } from "@/lib/roleName";
-import { hexA, tier } from "@/lib/ui";
+import { futTier, hexA, tier } from "@/lib/ui";
 import Info from "../Info";
 import { MeaningTag } from "../Meaning";
 import { contractLeft, glyphs, ym } from "../player/format";
@@ -42,7 +43,7 @@ export default function Player2({ d, team, accent, parts }: { d: PlayerDetail; t
 
 /** 선수 표지 — 이름 앞에 선수, 왼쪽에 역할명·팀 내 지위·폼, 오른쪽에 OVR, 아래 띠에 출전·골·도움·시장가치·계약. */
 function Cover({ d, team, role, chips }: { d: PlayerDetail; team: string; role: RoleName | null; chips: ReactNode }) {
-  const fm = d.form != null ? formMeaning(d.form) : null, t = tier(d.ovr), cut = useCutouts(activeLeague())(team, d.player), [bad, setBad] = useState(""), full = cut?.full && cut.full !== bad ? cut.full : "";
+  const fm = d.form != null ? formMeaning(d.form) : null, t = tier(d.ovr), cut = useCutouts(activeLeague())(team, d.player), [bad, setBad] = useState(""), want = cut?.full && cut.full !== bad ? cut.full : "", full = useReady(want) ? want : "";
   const log = d.season_log?.available ? d.season_log : null, all = log && log.by_comp.length > 1 ? log.total : null, vh = d.value_history ?? [], v0 = vh[0]?.value_eur, dv = v0 && d.value_eur ? Math.round(((d.value_eur - v0) / v0) * 100) : 0;
   const played = log?.matches.filter((m) => m.minutes > 0).length, shut = d.is_gk ? log?.matches.filter((m) => m.minutes >= 60 && m.has_stats && m.conceded === 0).length : undefined;
   const cells: { k: string; v: ReactNode; s: ReactNode }[] = [
@@ -53,8 +54,11 @@ function Cover({ d, team, role, chips }: { d: PlayerDetail; team: string; role: 
     ...(d.value_eur > 0 ? [{ k: "VALUE", v: fmtEur(d.value_eur), s: dv ? <><b style={{ color: signTone(dv).c }}>{dv > 0 ? "▲" : "▼"}{Math.abs(dv)}%</b> 시장가치</> : "시장가치" }] : []),
     ...(d.contract_until ? [{ k: "CONTRACT", v: ym(d.contract_until), s: <>{contractLeft(d.contract_until).replace(/^ \(|\)$/g, "")}{d.joined && <i>입단 {ym(d.joined)}</i>}</> }] : d.joined ? [{ k: "JOINED", v: ym(d.joined), s: "입단" }] : []),
   ];
+  // 열릴 때 빛이 한 번 지나간다(86+) — 손가락으로는 카드를 기울일 수 없으니
+  const card = useRef<HTMLElement>(null), lv = futTier(d.ovr);
+  useEffect(() => { if (lv !== "elite" && lv !== "gold") return; const t = setTimeout(() => sweep(card.current), 450); return () => clearTimeout(t); }, [d.player, lv]);
   return (
-    <section className="pc" aria-labelledby="pc-h" data-cut={full ? "1" : undefined} style={{ "--c": d.color, "--c2": liftHex(d.color), "--n": Math.max(9, glyphs(d.player)), "--k": cells.length } as CSSProperties}>
+    <section ref={card} className="pc" data-holo data-lv={lv} aria-labelledby="pc-h" data-cut={full ? "1" : undefined} style={{ "--c": d.color, "--c2": liftHex(d.color), "--n": Math.max(9, glyphs(d.player)), "--k": cells.length } as CSSProperties}>
       <h2 id="pc-h" className="pd-name">{d.player}</h2>
       {full ? <img className="pc-img" data-hero="cut" src={full} alt="" onError={() => setBad(full)} />
         : cut?.head ? <img className="pc-face" data-hero="round" src={cut.head} alt="" /> : d.photo ? <Photo className="pc-face" data-hero="round" src={d.photo} alt="" /> : null}
@@ -75,6 +79,7 @@ function Cover({ d, team, role, chips }: { d: PlayerDetail; team: string; role: 
         {chips}
       </div>
       <div className="pc-bar ts5-kpis" data-k={cells.length}>{cells.map((c) => <div key={c.k}><em>{c.k}</em><b>{c.v}</b><span>{c.s}</span></div>)}</div>
+      <i className="hl" aria-hidden />
     </section>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 // 전역 PlayerPeek — 화면 어디서든 선수 이름/토큰/칩 클릭 → 미니 프로필 팝오버.
 // 데이터: getDatabase() 세션 캐시로 즉시 표시 → getPlayerDetail 로 G/A·계약·시장가 추이 보강.
-import { morph } from "@/lib/morph";
+import { faceIn, fly, morph } from "@/lib/morph";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import FormPair, { RecentStrip, fmToSs } from "./FormPair";
 import { compEn, lgEn } from "@/lib/match";
 import { COMP_COLOR } from "./SeasonLog";
 import {
-  getDatabase, getPlayerDetail, fmtEur, activeLeague,
+  ahead, getDatabase, getPlayerDetail, getPlayers, fmtEur, activeLeague,
   type DbPlayer, type PlayerDetail,
 } from "@/lib/api";
 import { tier, roleClass } from "@/lib/ui";
@@ -57,6 +57,8 @@ function resolve(db: DbPlayer[], req: PeekReq): DbPlayer | null {
   return cands[0];
 }
 
+const soon = (c: string, lg: string) => { ahead(() => getPlayers(c, lg)); };      // 명단도 미리 — 미리 만들어 둔 응답이라 가볍다
+
 const PEEK_W = 316;
 const PEEK_H = 350; // 위/아래 배치 판단용 추정치
 
@@ -83,7 +85,9 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
     const below = ay + 8 + PEEK_H <= vh;
     const y = below ? ay + 8 : Math.max(8, ayTop - PEEK_H - 8);
     setPos({ x, y });
-    setReq(r);
+    const face = faceIn(t ?? null);
+    setReq(face && !r.hint?.photo ? { ...r, hint: { ...r.hint, photo: face.src } } : r);
+    fly(face, () => document.querySelector<HTMLImageElement>(".peek img.peek-photo"));   // 누른 카드·명단·포메이션의 얼굴이 창의 사진으로
   }, []);
 
   const close = useCallback(() => { setReq(null); setBase(null); setDetail(null); }, []);
@@ -101,9 +105,11 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
         const lg = hit?.league ?? req.league ?? activeLeague();
         const pname = hit?.player ?? req.name;
         if (!club) { setDetailLoading(false); return; }
-        getPlayerDetail(club, pname, lg)
-          .then((d) => { if (seq.current === my) { setDetail(d); setDetailLoading(false); } })
-          .catch(() => { if (seq.current === my) setDetailLoading(false); });
+        // 미리 부른 것으로 남긴다 — 프로필을 열면 선수 화면이 같은 답을 바로 쓴다(사진이 이어질 자리가 기다림 없이 그려진다)
+        ahead(() => getPlayerDetail(club, pname, lg)).then((d) => {
+          if (seq.current !== my) return;
+          setDetailLoading(false); if (d) { setDetail(d); soon(club, lg); }
+        });
       })
       .catch(() => { if (seq.current === my) setDetailLoading(false); });
   }, [req]);
@@ -266,6 +272,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
             <div className="peek-actions">
               {club && onOpenPlayer && (
                 <button className="primary" style={{ background: `linear-gradient(120deg, ${tc.light}, ${tc.deep})` }}
+                  onPointerEnter={() => soon(club, league || activeLeague())} onPointerDown={() => soon(club, league || activeLeague())}
                   onClick={(e) => morph(() => { onOpenPlayer(club, league || activeLeague(), name); close(); }, e.currentTarget.closest(".peek")?.querySelector<HTMLElement>(".peek-photo") ?? null, "[data-hero]")}>
                   프로필 열기
                 </button>

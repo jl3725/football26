@@ -7,6 +7,7 @@ import "./ui2-skin.css";
 import "./blend.css";
 import "./blend-tabs.css";
 import "./compose.css";
+import "./holo.css";
 
 const title = "SCOUT.AI — Football Decision Intelligence";
 const description = "8개 유럽 리그를 연결하는 스카우팅, 영입 적합도, 스쿼드 플래닝 운영 시스템";

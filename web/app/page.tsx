@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import dynamic from "next/dynamic";
 import { useTracking } from "@/lib/tracking";
 import { getTeams, getNextTeams, getOverview, getContext, getRecommend, getDiscover, getNews, getPlayers, getPlayerDetail, getHeatmaps, ahead, setActiveLeague, type Team, type NextSeason, type Overview, type Context } from "@/lib/api";
 import { accent as toAccent } from "@/lib/ui";
@@ -20,44 +19,42 @@ import { SkelTab } from "@/components/Skeleton";
 import { CrestFilter } from "@/components/v2/kit";
 import { GoTabCtx, scrollToWhenReady } from "@/lib/goTab";
 import { Blend, V2 } from "@/components/v2/Photo";
+import { faceIn, morph, tappedCrest } from "@/lib/morph";
+import { view } from "@/lib/view";
+import { mountHolo, tapped } from "@/lib/holo";
 import { DEFAULT_TEAM, LEAGUE_TABS, leagueLabel as leagueLabelOf, leagueName as leagueNameOf, leagueSeasonLabel } from "@/lib/leagues";
 
 // 화면별 코드 나누기 — 홈·팀 탭은 열 때 받는다(첫 화면 JS 를 줄여 모바일에서 덜 무겁게, 2026-10-22).
 // 첫 화면이 뜬 뒤 쉬는 시간에 나머지도 미리 받아 탭을 눌렀을 때 기다리지 않게 한다(prefetchViews — 같은 import 라 덩어리 하나).
-const skel = () => <SkelTab />;
-const HomeDashboard = dynamic(() => import("@/components/HomeDashboard"), { loading: skel });
-const OverviewTab = dynamic(() => import("@/components/OverviewTab"), { loading: skel });
-const SignalsTab = dynamic(() => import("@/components/SignalsTab"), { loading: skel });
-const AnalyticsTab = dynamic(() => import("@/components/AnalyticsTab"), { loading: skel });
-const SquadTab = dynamic(() => import("@/components/SquadTab"), { loading: skel });
-const Squad2 = dynamic(() => import("@/components/blend/Squad2"), { loading: skel });
-const Recruit2 = dynamic(() => import("@/components/blend/Recruit2"), { loading: skel });
-const Schedule2 = dynamic(() => import("@/components/blend/Schedule2"), { loading: skel });
-const Analytics2 = dynamic(() => import("@/components/blend/Analytics2"), { loading: skel });
-const Network2 = dynamic(() => import("@/components/blend/Network2"), { loading: skel });
-const Inbox2 = dynamic(() => import("@/components/blend/Inbox2"), { loading: skel });
-const News2 = dynamic(() => import("@/components/blend/News2"), { loading: skel });
-const NetworkTab = dynamic(() => import("@/components/NetworkTab"), { loading: skel });
-const ScheduleTab = dynamic(() => import("@/components/ScheduleTab"), { loading: skel });
-const PlayerTab = dynamic(() => import("@/components/PlayerTab"), { loading: skel });
-const TeamScreen = dynamic(() => import("@/components/team/TeamScreen"), { loading: skel });
+const HomeDashboard = view(() => import("@/components/HomeDashboard"), SkelTab);
+const OverviewTab = view(() => import("@/components/OverviewTab"), SkelTab);
+const SignalsTab = view(() => import("@/components/SignalsTab"), SkelTab);
+const AnalyticsTab = view(() => import("@/components/AnalyticsTab"), SkelTab);
+const SquadTab = view(() => import("@/components/SquadTab"), SkelTab);
+const Squad2 = view(() => import("@/components/blend/Squad2"), SkelTab);
+const Recruit2 = view(() => import("@/components/blend/Recruit2"), SkelTab);
+const Schedule2 = view(() => import("@/components/blend/Schedule2"), SkelTab);
+const Analytics2 = view(() => import("@/components/blend/Analytics2"), SkelTab);
+const Network2 = view(() => import("@/components/blend/Network2"), SkelTab);
+const Inbox2 = view(() => import("@/components/blend/Inbox2"), SkelTab);
+const News2 = view(() => import("@/components/blend/News2"), SkelTab);
+const NetworkTab = view(() => import("@/components/NetworkTab"), SkelTab);
+const ScheduleTab = view(() => import("@/components/ScheduleTab"), SkelTab);
+const PlayerTab = view(() => import("@/components/PlayerTab"), SkelTab);
+const TeamScreen = view(() => import("@/components/team/TeamScreen"), SkelTab);
 const V2_TABS = new Set<string>(["overview", "player", "squad", "schedule", "news", "signals", "analytics", "network", "transfer"]);      // 새 모양으로 옮긴 탭
-const PlayerScreen = dynamic(() => import("@/components/player/PlayerScreen"), { loading: skel });   // UI v2 시안
-const SquadScreen = dynamic(() => import("@/components/squad/SquadScreen"), { loading: skel });
-const ScheduleScreen = dynamic(() => import("@/components/schedule/ScheduleScreen"), { loading: skel });
-const NewsScreen = dynamic(() => import("@/components/news/NewsScreen"), { loading: skel });
-const InboxScreen = dynamic(() => import("@/components/inbox/InboxScreen"), { loading: skel });
-const TransferTab = dynamic(() => import("@/components/TransferTab"), { loading: skel });
-const NewsTab = dynamic(() => import("@/components/NewsTab"), { loading: skel });
-const VIEWS = [
-  () => import("@/components/HomeDashboard"), () => import("@/components/OverviewTab"), () => import("@/components/SignalsTab"),
-  () => import("@/components/AnalyticsTab"), () => import("@/components/SquadTab"), () => import("@/components/NetworkTab"),
-  () => import("@/components/ScheduleTab"), () => import("@/components/PlayerTab"), () => import("@/components/TransferTab"),
-  () => import("@/components/NewsTab"),
-];
+const PlayerScreen = view(() => import("@/components/player/PlayerScreen"), SkelTab);   // UI v2 시안
+const SquadScreen = view(() => import("@/components/squad/SquadScreen"), SkelTab);
+const ScheduleScreen = view(() => import("@/components/schedule/ScheduleScreen"), SkelTab);
+const NewsScreen = view(() => import("@/components/news/NewsScreen"), SkelTab);
+const InboxScreen = view(() => import("@/components/inbox/InboxScreen"), SkelTab);
+const TransferTab = view(() => import("@/components/TransferTab"), SkelTab);
+const NewsTab = view(() => import("@/components/NewsTab"), SkelTab);
+// 첫 화면이 뜬 뒤 미리 받을 것 — 지금 쓰는 화면만(예전 목록은 옛 화면을 가리켜, 새 탭들은 눌러야 받기 시작했다)
+const VIEWS = [OverviewTab, Inbox2, Analytics2, Squad2, Network2, Schedule2, PlayerTab, Recruit2, News2, HomeDashboard];
 
 function prefetchViews() {
-  const run = () => { for (const load of VIEWS) load().catch(() => {}); };
+  const run = () => { for (const v of VIEWS) v.preload(); };
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
   if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 6000 });
   else setTimeout(run, 3000);
@@ -97,6 +94,7 @@ export default function Page() {
     try { localStorage.removeItem("ui"); } catch { /* 저장소를 못 쓰는 브라우저 */ }
   }, []);
   const [urlReady, setUrlReady] = useState(false);
+  useEffect(() => mountHolo(), []);                          // 선수 카드의 빛·기울기, 방금 누른 것 기억(화면 전환용)
 
   // 글꼴 프리셋(?font=sport|modern|classic) — 고르면 이 브라우저에 기억
   useEffect(() => {
@@ -207,18 +205,25 @@ export default function Page() {
   // 휴대폰 검색 — 아래 메뉴 SEARCH 로 열고, 고르거나 바깥을 누르면 닫는다
   const [find, setFind] = useState(false);
   useEffect(() => { if (find) document.querySelector<HTMLInputElement>(".global-search-wrap input")?.focus(); }, [find]);
-  const pickTeam = (t: string) => { setHome(false); setSel(t); setTab("overview"); setNavOpen(false); };
+  // 누른 구단의 로고가 팀 화면 머리글로 이어진다 — 새 화면은 개요 응답을 기다리지 않고 누른 로고를 먼저 그린다(crest)
+  const [crest, setCrest] = useState({ of: "", src: "" });
+  const top = () => window.scrollTo({ top: 0, behavior: "instant" });
+  const toTeam = (t: string, go: () => void) => {
+    const c = tappedCrest();
+    morph(() => { if (c) setCrest({ of: t, src: c.currentSrc || c.src }); go(); top(); }, c, ".tb-team > img", "hero-crest");
+  };
+  const pickTeam = (t: string) => toTeam(t, () => { setHome(false); setSel(t); setTab("overview"); setNavOpen(false); });
   // 리그를 함께 받아 필요 시 리그 전환 후 팀 선택 (월드컵 탭에서 타 리그 클럽 클릭용)
-  const pickLeagueTeam = (t: string, lg?: string, tb?: string) => {
+  const pickLeagueTeam = (t: string, lg?: string, tb?: string) => toTeam(t, () => {
     setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
     setHome(false); setSel(t); setTab(TABS.some((x) => x.key === tb) ? (tb as TabKey) : "overview"); setNavOpen(false);
-  };
+  });
   // 전역 검색: 선수 클릭 → 소속팀으로 이동 + Player 탭에 그 선수 카드 표시
   const pickPlayer = (club: string, lg: string, player: string) => {
     setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
-    setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false);
+    setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false); top();
   };
   const leagueName = leagueNameOf(league);
   const leagueLabel = leagueLabelOf(league);
@@ -299,7 +304,7 @@ export default function Page() {
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
       <Sidebar teams={teams} sel={sel}
-        onSelect={(t) => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }}
+        onSelect={(t) => { const go = () => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }; if (t === sel && !home) go(); else toTeam(t, go); }}
         seasonLabel={seasonLabel} next={nextS} phase={ctx?.window?.phase} atHome={home && homeView === "league"} onHome={() => {
           setHome(true);
           setHomeView("league");                             // 사이드바 '리그 홈' = 지금 리그의 홈(전체 홈 아님)
@@ -330,7 +335,7 @@ export default function Page() {
               </div>
               <div className="topbar">
                 <div className="tb-team">
-                  {!home && ov?.logo && <img src={ov.logo} alt="" />}
+                  {!home && (crest.of === sel ? <img src={crest.src} alt="" /> : ov?.logo && <img src={ov.logo} alt="" />)}
                   <div>
                     <h1>{sel}</h1>
                     <div className="tb-path">
@@ -347,7 +352,7 @@ export default function Page() {
               </div>
             </div>}
             <div className="global-search-wrap" data-open={find ? "1" : undefined} onClick={(e) => { if (e.target === e.currentTarget) setFind(false); }}>
-              <GlobalSearch accent={accent} onPickPlayer={pickPlayer} onPickTeam={pickLeagueTeam} />
+              <GlobalSearch accent={accent} onPickPlayer={(c, l, p) => morph(() => pickPlayer(c, l, p), faceIn(tapped()), "[data-hero]")} onPickTeam={pickLeagueTeam} />
             </div>
           </header>
 

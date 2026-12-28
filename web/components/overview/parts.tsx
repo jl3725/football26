@@ -221,7 +221,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
             {ov.stars.map((st, i) => {
               const tt = tier(st.ovr);
               return (
-                <div className={`star-card hoverable fut ${futTier(st.ovr)}`} key={i} style={{ cursor: "pointer" }}
+                <div data-holo className={`star-card hoverable fut ${futTier(st.ovr)}`} key={i} style={{ cursor: "pointer" }}
                   onClick={(e) => peek(e, { name: st.player, club: ov.team, hint: { photo: st.photo, ovr: st.ovr, pos: st.pos, role: st.role, big_match: st.big_match } })}>
                   {st.big_match && <span className="star-bm" title="UCL/UEL 급 무대 검증">⚡</span>}
                   {st.photo ? <Photo src={st.photo} alt="" /> : <span className="star-ph" />}
@@ -233,6 +233,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
                   <FormPair season={st.form} recent={st.form_recent} n={st.recent_n} sm />
                   <div className="star-ga">{st.goals}G {st.assists}A</div>
                   {st.role && <span className={"role-tag sm " + roleClass(st.role)}>{st.role}</span>}
+                  <i className="hl" aria-hidden />
                 </div>
               );
             })}
