@@ -4,6 +4,7 @@ import { getCalendar, getOpsStatus, type CalEvent, type Context, type OpsState }
 import { seasonChip } from "@/lib/season";
 import { leagueSeasonLabel } from "@/lib/leagues";
 import { TONE } from "@/lib/meaning";
+import { dLabel, windowInfo } from "@/lib/window";
 
 // DATA 칩 — 수집 에이전트 상태 한 줄 요약(지연 > 일부 실패 > 정상), 누르면 /status
 const DATA_CHIP: Record<OpsState, { c: string; t: string }> = {
@@ -36,6 +37,7 @@ export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: str
   }, []);
 
   const today = now ?? new Date();
+  const win = ctx?.windows?.[league] ?? ctx?.window;      // 이 리그의 이적시장
   const chips = events.map((e) => {
     // 날짜는 KST 하루로 — 'YYYY-MM-DD' 를 UTC 자정으로 읽어 오늘 밤 챔스 매치데이가 오전 9시에 사라졌다(2026-10-20 점검).
     // 유럽 저녁 경기는 한국 다음 날 아침에 끝나므로 끝 날짜 + 8시간까지 '진행 중'으로 둔다
@@ -65,7 +67,7 @@ export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: str
         <div className="sb-season">
           <span className="sb-season-done" title={seasonChip(ctx.window, leagueSeasonLabel(league, ctx.data_season))}>{seasonChip(ctx.window, leagueSeasonLabel(league, ctx.data_season), true)}</span>
           {/* 이적시장은 열렸을 때만 — '마감'은 대부분의 날에 붙는 기본 상태라 뺐다 */}
-          {ctx.window.is_open && <span className="sb-season-open" style={{ background: accent }}>{ctx.window.kr} 이적시장 OPEN</span>}
+          {win?.is_open && <span className="sb-season-open" style={{ background: accent }}>{win.kr} 이적시장 {dLabel(windowInfo(win)?.days ?? null)}</span>}
         </div>
       )}
       {data && (

@@ -218,8 +218,8 @@ def make_canon(club_league: dict[str, str], player_clubs: dict[str, set[str]], t
     return canon
 
 
-def official_moves(tables: dict, win: dict, canon=None) -> dict[str, dict[str, dict]]:
-    """TM 이적 기록 → {선수 norm: {클럽: {fee, from, league}}} — 이번 창(닫혀 있으면 지난 창, season_context.current_window).
+def official_moves(tables: dict, win, canon=None) -> dict[str, dict[str, dict]]:
+    """TM 이적 기록 → {선수 norm: {클럽: {fee, from, league}}} — 이번 창(닫혀 있으면 지난 창). win = 창 하나 또는 리그 → 창(season_context.league_window — 리그마다 여닫는 날이 다르다).
     IN 은 우리 클럽(squad)으로, OUT 은 행선지(club — 우리 리그 밖이면 TM 이름 → canon). 임대도 이적으로 보고 임대 복귀는 뺀다.
     달력 연도 리그(MLS)의 겨울 창은 다음 해 시즌 행(api._window_filter 와 같은 규칙)."""
     from leagues import is_calendar  # noqa: PLC0415
@@ -227,9 +227,10 @@ def official_moves(tables: dict, win: dict, canon=None) -> dict[str, dict[str, d
     for lg, t in (tables or {}).items():
         if t is None or getattr(t, "empty", True) or not {"season_id", "window", "direction", "player"} <= set(t.columns):
             continue
-        sid = win["season_id"] + (1 if win.get("window") == "winter" and is_calendar(lg) else 0)
+        w = win(lg) if callable(win) else win
+        sid = w["season_id"] + (1 if w.get("window") == "winter" and is_calendar(lg) else 0)
         sub = t[(t["season_id"].astype(str).str.replace(r"\.0$", "", regex=True) == str(sid))
-                & (t["window"].astype(str) == str(win["window"]))]
+                & (t["window"].astype(str) == str(w["window"]))]
         for r in sub.to_dict("records"):
             fee = _s(r.get("fee_text"))
             if fee.lower().startswith("end of loan"):

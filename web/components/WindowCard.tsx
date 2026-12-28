@@ -24,8 +24,11 @@ export default function WindowCard({ team, league, w, tin, tout, accent }: {
   }, [team, league]);
   if (!info) return null;
 
-  const ins = tin.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
-  const outs = tout.filter((x) => !x.fee_text.toLowerCase().includes("loan")).slice(0, 5);
+  // 완전 이적 먼저, 그다음 임대 — 1월·마감 직전은 임대가 절반이라 빼면 '영입 없음'으로 보인다. 임대 복귀는 뺀다
+  const loan = (x: Transfer) => x.fee_text.toLowerCase().includes("loan");
+  const pickMoves = (xs: Transfer[]) => { const real = xs.filter((x) => !x.fee_text.toLowerCase().startsWith("end of loan")), perm = real.filter((x) => !loan(x)), tmp = real.filter(loan);
+    return { rows: [...perm, ...tmp].slice(0, 5), more: Math.max(0, real.length - 5), perm: perm.length, tmp: tmp.length }; };
+  const ins = pickMoves(tin), outs = pickMoves(tout), hot = info.phase === "deadline", n = (m: { perm: number; tmp: number }, k: string) => `${k} ${m.perm}${m.tmp ? ` · 임대 ${m.tmp}` : ""}`;
   // 진행 중 이적설 — 공식 기록(TM)이 있는 확정은 IN 칸이 맡는다. 단계는 증거로 정한 것(src/rumor_map: 확정 = 공식 기록 또는
   // 서로 다른 매체 둘 이상, 유보 표현 제목은 낮춤 — 예전엔 기사 하나가 '확정'이면 확정이라 비니시우스 → 아스날이 DONE 이었다). 부인된 설은 뺀다
   const links = rm && rm !== "err" && rm.available
@@ -33,23 +36,25 @@ export default function WindowCard({ team, league, w, tin, tout, accent }: {
   const roles = nd && nd !== "err" ? (nd.positions ?? []).filter((p) => p.level === "urgent" || p.level === "need").slice(0, 3) : [];
 
   return (
-    <section className="card wcd" style={{ ["--wc" as string]: accent }}>
-      <SectionHead title={`${info.en} WINDOW`} kr={`이 팀 ${info.kr} 이적 · ${w.label}`}
-        right={<span className="wcd-clock"><b>{dLabel(info.days)}</b> 마감 {mmdd(info.date)}</span>} />
+    <section className="card wcd" data-hot={hot ? "1" : undefined} style={{ ["--wc" as string]: accent }}>
+      <SectionHead title={hot ? "DEADLINE" : `${info.en} WINDOW`} kr={`이 팀 ${info.kr} 이적 · ${w.label}`}
+        right={<span className="wcd-clock"><b>{dLabel(info.days)}</b> {info.phase === "shut" ? "막판 발표 반영 중" : `마감 ${mmdd(info.date)}`}</span>} />
       <div className="wcd-grid">
         <div className="wcd-col">
-          <h3 className="wcd-h">IN <span>영입 {ins.length}</span></h3>
-          {ins.length === 0 && <p className="wcd-empty">아직 확정 영입 없음</p>}
-          {ins.map((x) => (
+          <h3 className="wcd-h">IN <span>{n(ins, "영입")}</span></h3>
+          {ins.rows.length === 0 && <p className="wcd-empty">아직 확정 영입 없음</p>}
+          {ins.rows.map((x) => (
             <div className="wcd-mv in" key={x.player}><b>{x.player}</b><span>← {x.club}</span><em>{feeLabel(x.fee_eur, x.fee_text)}</em></div>
           ))}
+          {ins.more > 0 && <p className="wcd-empty">외 {ins.more}명</p>}
         </div>
         <div className="wcd-col">
-          <h3 className="wcd-h">OUT <span>방출 {outs.length}</span></h3>
-          {outs.length === 0 && <p className="wcd-empty">아직 확정 방출 없음</p>}
-          {outs.map((x) => (
+          <h3 className="wcd-h">OUT <span>{n(outs, "방출")}</span></h3>
+          {outs.rows.length === 0 && <p className="wcd-empty">아직 확정 방출 없음</p>}
+          {outs.rows.map((x) => (
             <div className="wcd-mv out" key={x.player}><b>{x.player}</b><span>→ {x.club}</span><em>{feeLabel(x.fee_eur, x.fee_text)}</em></div>
           ))}
+          {outs.more > 0 && <p className="wcd-empty">외 {outs.more}명</p>}
         </div>
         <div className="wcd-col wide">
           <h3 className="wcd-h">LINKED <span>진행 중 이적설 · 열기 순</span></h3>

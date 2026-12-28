@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+import { dLabel, windowInfo } from "@/lib/window";
 import { useEffect, useState, type ReactNode } from "react";
 import { feeLabel, getHome, getIntlHub, getLeagueLab, type Fixture, type Home, type LeagueLab } from "@/lib/api";
 import LeagueFocus from "./LeagueFocus";
@@ -16,6 +18,8 @@ import { LEAGUES_ACTIVE } from "@/lib/leagues";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
 import Photo from "./v2/Photo";
+
+const DeadlineDay = dynamic(() => import("./deadline/DeadlineDay"), { ssr: false });   // 마감 며칠만 쓰는 화면 — 평소 홈 첫 화면에 싣지 않는다
 
 const ESPN_CODE: Record<string, string> = Object.fromEntries(LEAGUES_ACTIVE.map((l) => [l.key, l.espn]));
 const eurM = (v: number) => (v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
@@ -118,7 +122,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           {h.window.is_open && (
             <div className="hx-live">
               <span className="livedot" />
-              {`${h.window.label} ${h.window.kr ?? ""} 이적시장 OPEN`}
+              {`${h.window.label} ${h.window.kr ?? ""} 이적시장 OPEN · ${dLabel(windowInfo(h.window)?.days ?? null)}`}
             </div>
           )}
         </div>
@@ -137,6 +141,8 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       </div>
 
       {lab && <div style={{ marginTop: 18 }}><ResultsTicker results={lab.results ?? []} onPick={(t, lg) => pickTL(t, lg)} comps={[ESPN_CODE[league] ?? ""]} /></div>}
+
+      {h.window.closing && <DeadlineDay key={league} league={league} onPick={(t, lg) => pickTL(t, lg)} />}
 
       {/* ── 이번 주 경기(매치 센터) — 시즌 중엔 이적보다 먼저. 빅매치는 강조 카드 + 목록 배지 ── */}
       <Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />

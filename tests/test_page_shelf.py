@@ -30,12 +30,12 @@ def shelf(tmp_path):
     db, file = tmp_path / "football.db", tmp_path / "pages.db"
     db.write_bytes(b"db one")
     c = sqlite3.connect(file)
-    c.execute("CREATE TABLE pages (key TEXT PRIMARY KEY, body BLOB, teams TEXT) WITHOUT ROWID")
+    c.execute("CREATE TABLE pages (key TEXT, day TEXT, body BLOB, teams TEXT, PRIMARY KEY (key, day))")
     c.execute("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
-    c.executemany("INSERT INTO pages VALUES (?,?,?)", [
-        (AR, gzip.compress(b'{"team":"Arsenal"}'), json.dumps(["Arsenal", "Leeds United"])),
-        (CH, gzip.compress(b'{"team":"Chelsea"}'), json.dumps(["Chelsea"]))])
-    meta = {"db_sha": ps.sha256(db), "code_sig": "sig", "date": ps.kst_date(), "news": ps.news_sigs(rows, ["EPL"])}
+    c.executemany("INSERT INTO pages VALUES (?,?,?,?)", [
+        (AR, "", gzip.compress(b'{"team":"Arsenal"}'), json.dumps(["Arsenal", "Leeds United"])),
+        (CH, ps.kst_date(), gzip.compress(b'{"team":"Chelsea"}'), json.dumps(["Chelsea"]))])
+    meta = {"db_sha": ps.sha256(db), "code_sig": "sig", "date": ps.kst_date(), "days": {ps.kst_date(): ps.news_sigs(rows, ["EPL"])}}
     c.executemany("INSERT INTO meta VALUES (?,?)", [(k, json.dumps(v)) for k, v in meta.items()])
     c.commit()
     c.close()
@@ -76,6 +76,28 @@ def test_not_used_when_db_code_or_day_differs(shelf, monkeypatch) -> None:
     assert refresh(s, db) and ask(s, db) == "Arsenal"
     monkeypatch.setattr(ps, "kst_date", lambda now=None: "2099-01-01")  # 한국 날짜가 넘어감 — 'D-3' 같은 말이 틀려진다
     assert ask(s, db) is None and s.status()["ready"] is False
+
+
+def test_evening_build_carries_tomorrow(shelf, monkeypatch) -> None:
+    """자정이 지나면 배포본 없이도 '내일' 화면으로 — 날이 바뀌어 기간에서 빠진 부상 보도는 내일 지문이 이미 알고 있다."""
+    import datetime as dt
+    s, db = shelf
+    c = sqlite3.connect(s.file)
+    c.execute("INSERT INTO pages VALUES (?,?,?,?)", (CH, "2099-01-01", gzip.compress(b'{"team":"Chelsea D-2"}'), json.dumps(["Chelsea"])))
+    c.execute("UPDATE meta SET v = ? WHERE k = 'days'", (json.dumps({ps.kst_date(): ps.news_sigs(rows, ["EPL"]), "2099-01-01": {}}),))
+    c.commit()
+    c.close()
+    assert refresh(s, db) and ask(s, db, "Chelsea") == "Chelsea" and s.status()["until"] == "2099-01-01"
+    monkeypatch.setattr(ps, "kst_date", lambda now=None: "2099-01-01")
+    assert ask(s, db) == "Arsenal" and ask(s, db, "Chelsea") == "Chelsea D-2"   # 두 날 같은 화면은 한 벌 · 다른 화면은 내일 것
+    NEWS["EPL"] = []                                                    # 어제 보도가 사흘을 넘겨 빠졌다
+    assert s.stale(db, (1,)) and refresh(s, db) and not s.changed and not s.stale(db, (1,))
+    assert ask(s, db, "Chelsea") == "Chelsea D-2"
+    monkeypatch.setattr(ps, "kst_date", lambda now=None: "2099-01-02")  # 담지 않은 날
+    assert ask(s, db) is None and refresh(s, db) and ask(s, db) is None
+    at = lambda h: ps.days_for(dt.datetime(2026, 12, 28, h, 0, tzinfo=dt.timezone.utc))  # noqa: E731
+    assert at(5) == ["2026-12-28"] and at(6) == ["2026-12-28", "2026-12-29"]     # 한국 15시부터
+    assert at(13) == ["2026-12-28", "2026-12-29"] and at(15) == ["2026-12-29"]   # 22시 배포본 · 자정
 
 
 def test_news_injury_change_drops_only_related_teams(shelf) -> None:
@@ -204,7 +226,8 @@ def test_pages_travel_with_the_data_release(tmp_path, monkeypatch) -> None:
 def test_built_page_equals_live_answer(tmp_path) -> None:
     """실제로 만들어 보고(리눅스 = fork · 윈도 = spawn), 서버가 그 자리에서 계산한 답과 같은지."""
     import api.main as M
-    out = ps.build(tmp_path / "pages.db", leagues=["DanishSuperliga"], procs=2, budget=100, home=False, names=("overview", "influence"))
+    out = ps.build(tmp_path / "pages.db", leagues=["DanishSuperliga"], procs=2, budget=100, home=False, names=("overview", "influence"),
+                   days=[ps.kst_date()])
     assert out["skipped"] == 0 and out["pages"] == 2 * out["leagues"][0]["teams"] >= 20
     s = ps.Shelf(tmp_path / "pages.db")
     from code_sig import code_sig
@@ -214,6 +237,31 @@ def test_built_page_equals_live_answer(tmp_path) -> None:
         got = s.get(f"/api/{name}/{team}", "league=DanishSuperliga", M.ds.DB_PATH)
         assert json.loads(gzip.decompress(got)) == json.loads(ps.fetch(M.app, f"/api/{name}/{team}", {"league": "DanishSuperliga"})), name
     s.close()
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "football.db").exists(), reason="서버 DB 필요(scripts/build_db.py)")
+def test_tomorrow_page_equals_tomorrows_answer(tmp_path, monkeypatch) -> None:
+    """내일 것으로 담은 화면 = 내일이 됐을 때 서버가 계산할 답(D-1 이 하루 줄어 있다)."""
+    import datetime as dt
+
+    import api.main as M
+    import kst
+    import live_sync
+    lg, day = "DanishSuperliga", (kst.clock() + dt.timedelta(days=1)).isoformat()
+    out = ps.build(tmp_path / "pages.db", leagues=[lg], procs=2, budget=100, home=False, names=("overview", "squad"), days=[ps.kst_date(), day])
+    n = out["leagues"][0]["teams"]
+    assert out["skipped"] == 0 and out["pages"] == 2 * n and 2 * n <= out["stored"] <= 4 * n
+    team = str(M.ds.read_table("standings", league=lg)["squad"].iloc[0])
+    monkeypatch.setattr(ps.SHELF, "get", lambda *a, **k: None)
+    monkeypatch.setattr(ps.SHELF, "refresh", lambda *a: False)
+    monkeypatch.setattr(kst, "OVERRIDE", dt.date.fromisoformat(day))
+    live_sync.reset_caches()
+    c = sqlite3.connect(tmp_path / "pages.db")
+    for name in ("overview", "squad"):
+        body = c.execute("SELECT body FROM pages WHERE key = ? AND day IN (?, '')", (ps.key_of(f"/api/{name}/{team}", {"league": lg}), day)).fetchone()[0]
+        assert json.loads(gzip.decompress(body)) == json.loads(ps.fetch(M.app, f"/api/{name}/{team}", {"league": lg})), name
+    c.close()
+    live_sync.reset_caches()
 
 
 def test_pages_use_one_clock() -> None:

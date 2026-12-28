@@ -1,7 +1,6 @@
 """이적시장 감시 — 리그 이적 페이지 파싱, 우리 데이터에 없는 이적이 있는 클럽만 다시 받기, 마감 직전 60분 간격."""
 from __future__ import annotations
 
-import datetime as dt
 import sys
 from pathlib import Path
 
@@ -43,7 +42,12 @@ def test_parse_and_changed_clubs() -> None:
 
 
 def test_interval_tightens_before_deadline() -> None:
-    assert tw.interval_min(dt.date(2027, 1, 10), "winter") == 180
-    assert tw.interval_min(dt.date(2027, 1, 28), "winter") == 60
-    assert tw.interval_min(dt.date(2026, 8, 30), "summer") == 60
-    assert tw.interval_min(dt.date(2026, 7, 1), "summer") == 180
+    at = lambda *d: tw.interval_min({str(i): {"days": x} for i, x in enumerate(d)})  # noqa: E731
+    assert (at(22), at(4), at(2), at(-1)) == (180, 60, 30, 30)
+    assert at(30, 5) == 60                                               # 열린 리그 중 가장 가까운 마감
+
+
+def test_only_open_leagues_are_watched(monkeypatch) -> None:
+    opened = {"EPL": "winter", "MLS": "winter"}
+    monkeypatch.setattr(tw, "league_window", lambda lg, today=None: {"is_open": lg in opened, "window": opened.get(lg, "summer"), "days": 9})
+    assert list(tw.open_leagues(["EPL", "SwissSuperLeague", "MLS"])) == ["EPL"]   # 닫힌 리그 · 달력 연도 리그의 겨울은 뺀다

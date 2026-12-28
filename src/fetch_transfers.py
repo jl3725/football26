@@ -3,7 +3,7 @@ Transfermarkt 이적시장 IN/OUT 스크래퍼 (달력상 현재 시즌의 여�
 
 시즌 소속 클럽(season_clubs — 승격·강등 자동 반영)의 transfers 페이지에서
 Arrivals(영입)·Departures(방출)를 긁어 data/transfers[_<리그>]_<시즌>.csv 에 누적한다.
-컬럼: squad, season_id, window, direction(in/out), player, pos, age, nat, club, fee_eur, fee_text, photo
+컬럼: squad, season_id, window, direction(in/out), player, pos, age, nat, club, fee_eur, fee_text, photo, first_seen
 
 저장은 팀 단위 교체 — 두 창(여름·겨울)을 모두 받아온 팀의 이번 시즌 행만 바꾸고,
 요청이 실패한 팀(차단·타임아웃)은 기존 행을 그대로 둔다. 한 팀도 못 받으면 저장하지 않고 exit 1.
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import sys
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -114,6 +114,21 @@ def scrape_transfers(team: str, slug: str, vid: int, window: str = "s") -> list[
     return rows
 
 
+def stamp_first_seen(new: pd.DataFrame, old: pd.DataFrame, season: int, now: str | None = None) -> pd.DataFrame:
+    """이적마다 '우리가 처음 본 시각'(UTC) — 마감일 막판 이적을 가려내는 데 쓴다(TM 클럽 페이지엔 날짜가 없다).
+    전부터 있던 줄은 그 값(빈 값 = 기록을 시작하기 전)을 이어받고, 없던 줄만 지금. 그 팀·창을 처음 받는 것이면(기준이 없다) 빈 값."""
+    now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    key = ["squad", "window", "direction", "norm_key"]
+    mine = old[old["season_id"] == season]
+    seen = mine["first_seen"].fillna("").astype(str) if "first_seen" in mine.columns else pd.Series("", index=mine.index)
+    was = {tuple(map(str, k)): v for k, v in zip(mine[key].itertuples(index=False, name=None), seen)}
+    known = set(mine["squad"].astype(str))
+    new = new.copy()
+    new["first_seen"] = [was.get(tuple(map(str, k)), now if str(k[0]) in known else "")
+                         for k in new[key].itertuples(index=False, name=None)]
+    return new
+
+
 def main(argv=None) -> int:
     args = list(argv if argv is not None else sys.argv[1:])
     dry = "--dry" in args
@@ -180,15 +195,17 @@ def main(argv=None) -> int:
         print(f"\n[DRY] season {SEASON} · 총 {len(all_rows)}건 — 저장 안 함.")
         return 0
     cols = ["squad", "season_id", "window", "direction", "player", "norm_key", "pos",
-            "age", "nat", "club", "fee_eur", "fee_text", "photo"]
+            "age", "nat", "club", "fee_eur", "fee_text", "photo", "first_seen"]
     df_new = pd.DataFrame(all_rows, columns=[c for c in cols if c != "season_id"])
     df_new["season_id"] = SEASON
+    df_new["first_seen"] = ""
     df_new = df_new[cols]
     # 누적 — 이번에 받아온 팀의 이번 시즌 행만 교체. 과거 시즌·실패 팀 행은 보존.
     if OUT.exists():
         old = pd.read_csv(OUT)
         if "season_id" not in old.columns:        # 기존 25/26 데이터 마이그레이션
             old.insert(1, "season_id", 2025)
+        df_new = stamp_first_seen(df_new, old, SEASON)
         old = old[~((old["season_id"] == SEASON) & old["squad"].isin(ok_teams))]
         df_new = pd.concat([old.reindex(columns=cols), df_new], ignore_index=True)
     df_new.to_csv(OUT, index=False, encoding="utf-8")

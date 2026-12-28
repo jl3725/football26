@@ -7,7 +7,8 @@ this-week 10초). 계산은 로컬 0.2~1초인데 Render 무료(0.1 CPU)가 여�
 
   만들기  build() — scripts/precompute_team_units.py 마지막 단계. 앱을 그대로 불러(ASGI) 받은 JSON 을 gzip 으로 pages.db 에.
   보내기  Middleware — 아래가 모두 맞을 때만 미리 만든 것을 보내고, 하나라도 다르면 지금처럼 그 자리에서 계산한다.
-          · 같은 서버 DB(sha256) · 같은 코드 지문 · 같은 한국 날짜(D-3 같은 말이 날짜로 정해진다)
+          · 같은 서버 DB(sha256) · 같은 코드 지문 · 같은 한국 날짜(D-3 같은 말이 날짜로 정해진다) — 오후 배포본은 '내일' 것도
+            담는다(NEXT_FROM). 자정부터 새벽 첫 배포본(01:40~02:30)까지 두 시간 넘게 모든 팀 화면을 서버가 계산했다(2026-12-28)
           · 그 화면이 쓰는 팀(SCOPE)의 '뉴스 부상 보도'가 만들 때와 같음 — 뉴스는 배포본과 따로 2시간마다 들어온다. 다른
             뉴스에 기대는 응답(뉴스 탭·IN THE NEWS 등)은 여기 넣지 않는다. 서버가 막 떠서 뉴스가 아직 없으면 만들 때의 뉴스를
             믿는다(12/28 첫 배포: 뉴스를 받기 전 4분 동안 보도가 있던 25팀과 그 상대 화면을 전부 버렸다).
@@ -26,6 +27,8 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qsl, quote, urlencode
 
+import kst
+
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "data" / "runtime_cache" / "pages.db"
 # 팀마다 만들 응답 — 앞쪽(첫 화면)을 모든 팀이 먼저 갖게 한 줄씩 돈다. 주소는 화면(web/lib/api.ts)이 부르는 꼴 그대로
@@ -42,7 +45,10 @@ HOME_LEAGUE = {"league-lab": "league", "calendar": "", "standings-live": "", "te
 HOME_ONE = (("/api/hub/pulse", {}, True), ("/api/fixtures", {"days": 7, "limit": 6}, True),      # True = 나오는 팀의 부상 보도를 쓴다
             ("/api/league-map", {}, False), ("/api/prediction-league", {}, False))
 RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
-BUDGET = 150.0                  # 만드는 시간 상한(초) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
+BUDGET = 150.0                  # 만드는 시간 상한(초, 하루치마다) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
+NEXT_FROM = 15                  # 한국 시각 이 시부터 만드는 배포본은 내일 화면도 — 자정 전 마지막 배포본(22시쯤)이 새벽을 맡는다
+# 앞 단계가 데워 둔 계산 중 날짜와 상관없는 것(일정·이름 색인·지난 시즌 라인업) — '내일' 프로세스가 물려받아도 되는 것
+DATELESS = {"_fx_sources", "_people_where", "_prev_index", "_prev_lineup_pairs"}
 
 
 def key_of(path: str, query: str | dict = "") -> str:
@@ -52,7 +58,15 @@ def key_of(path: str, query: str | dict = "") -> str:
 
 
 def kst_date(now: dt.datetime | None = None) -> str:
-    return ((now or dt.datetime.now(dt.timezone.utc)) + dt.timedelta(hours=9)).date().isoformat()
+    return kst.clock(now).isoformat()
+
+
+def days_for(now: dt.datetime | None = None) -> list[str]:
+    """이번 배포본이 담을 한국 날짜 — 오늘, 오후부터는 내일도."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    today = kst.clock(now)
+    late = (now + dt.timedelta(hours=9)).hour >= NEXT_FROM
+    return [today.isoformat()] + ([(today + dt.timedelta(days=1)).isoformat()] if late else [])
 
 
 def news_sigs(rows_fn, leagues) -> dict[str, str]:
@@ -136,7 +150,9 @@ def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + RE
         for k, v in (("own", {t}), ("near", near), ("league", near | set(teams)), ("", set())):
             uses[k, t] = json.dumps(sorted(v), ensure_ascii=False)
     if home:
-        for name, scope in HOME_LEAGUE.items():
+        # 마감 이틀 전부터만 — 홈 DEADLINE DAY 의 '아직 못 메운 자리'(팀마다 계산이라 서버에서 하면 무겁다)
+        extra = {"deadline/needs": "league"} if M._league_window(league)["closing"] else {}
+        for name, scope in {**HOME_LEAGUE, **extra}.items():
             path, q = (f"/api/{name}/{league}", {}) if name == "league-lab" else (f"/api/{name}", {"league": league})
             try:
                 body = fetch(M.app, path, q)
@@ -169,7 +185,8 @@ def _home_pages() -> tuple[list, dict]:
     for lg in M.ds.available_leagues():
         st = M.ds.read_table("standings", league=lg)
         squads |= set() if st is None or st.empty else set(st["squad"].astype(str))
-    for path, q, injuries in HOME_ONE:
+    extra = (("/api/deadline", {}, False),) if any(w["closing"] for w in M._all_windows().values()) else ()
+    for path, q, injuries in HOME_ONE + extra:
         body = fetch(M.app, path, q)
         if body:
             rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), _names_in(body, squads) if injuries else "[]"))
@@ -184,58 +201,95 @@ def _home_pages() -> tuple[list, dict]:
     return rows, {"league": "home", "pages": len(rows), "skipped": 0, "sec": round(time.time() - t0, 1)}
 
 
-def build(file: Path = FILE, leagues: list[str] | None = None, procs: int | None = None, budget: float = BUDGET, home: bool = True,
-          names: tuple[str, ...] = FIRST + REST) -> dict:
-    """pages.db 를 새로 만든다 — 다른 캐시(선수 표 등)를 만든 뒤에. 임시 파일에 다 쓴 다음 바꿔 넣는다."""
+def _as_day(day: str) -> None:
+    """만드는 프로세스를 그 날로 맞춘다 — 날짜가 든 계산은 비우고, 날짜와 상관없는 큰 색인만 물려받는다."""
+    import api.main as M  # noqa: PLC0415
+    kst.OVERRIDE = dt.date.fromisoformat(day)
+    SHELF.file = FILE.with_name("pages.building")         # 이미 있는 pages.db 의 답을 다시 담지 않게 — 늘 새로 계산
+    if day != kst_date():
+        for k in [k for k in list(M._MEMO) if k[0] not in DATELESS]:
+            M._MEMO.pop(k, None)
+        M._RUMOR_LINKS.clear()
+
+
+def _day_news(leagues: list[str]) -> dict[str, str]:
+    import api.main as M  # noqa: PLC0415
+    return news_sigs(M._news_injury_rows, leagues)
+
+
+def _build_day(day: str, todo: list[str], all_lg: list[str], procs: int, budget: float, home: bool, names: tuple[str, ...],
+               put) -> tuple[dict, list[dict]]:
+    """하루치 — 리그마다 프로세스 하나. put(행들)으로 넘긴다. (그 날 기준 부상 보도 지문, 통계)."""
     from concurrent.futures import ProcessPoolExecutor, TimeoutError, as_completed  # noqa: PLC0415, A004
     from multiprocessing import get_context  # noqa: PLC0415
+    until, stats = time.time() + budget, []
+    # 리눅스(배포본 작업)는 fork — 앞 단계가 이미 데워 둔 선수 표·색인을 그대로 물려받는다. 리그마다 7~10초이던 준비가 없어진다
+    with ProcessPoolExecutor(max_workers=procs, mp_context=get_context("spawn" if sys.platform == "win32" else "fork"),
+                             initializer=_as_day, initargs=(day,)) as ex:
+        news = ex.submit(_day_news, all_lg)
+        jobs = ([ex.submit(_home_pages)] if home else []) + [ex.submit(_league_pages, lg, until, names, home) for lg in todo]
+        try:
+            for f in as_completed(jobs, timeout=budget + 60):
+                try:
+                    rows, s = f.result()
+                except Exception as e:  # noqa: BLE001 — 한 리그가 안 돼도 나머지는 싣는다
+                    print(f"[pages] 건너뜀 {type(e).__name__}: {str(e)[:120]}")
+                    continue
+                put(rows)
+                stats.append({**s, "day": day})
+            return news.result(timeout=60), stats
+        except TimeoutError:                                            # 멈춘 프로세스가 데이터 배포를 붙잡지 않게 — 만든 데까지만
+            print(f"::warning title=미리 만든 화면 시간 초과::{day} {len(stats)}/{len(jobs)}묶음까지만")
+            sigs = news.result() if news.done() and not news.exception() else {}
+            for p in list((ex._processes or {}).values()):
+                p.kill()
+            return sigs, stats
 
+
+def build(file: Path = FILE, leagues: list[str] | None = None, procs: int | None = None, budget: float = BUDGET, home: bool = True,
+          names: tuple[str, ...] = FIRST + REST, days: list[str] | None = None) -> dict:
+    """pages.db 를 새로 만든다 — 다른 캐시(선수 표 등)를 만든 뒤에. 임시 파일에 다 쓴 다음 바꿔 넣는다.
+    days = 담을 한국 날짜(기본 days_for). 이틀치면 두 날이 같은 응답은 한 벌만(day = '')."""
     import api.main as M  # noqa: PLC0415
     from code_sig import code_sig  # noqa: PLC0415
     from leagues import is_lite  # noqa: PLC0415
-    t0, until = time.time(), time.time() + budget
+    t0 = time.time()
+    days = days or days_for()
     all_lg = list(M.ds.available_leagues())
     todo = sorted(leagues or all_lg, key=lambda x: (is_lite(x), x))       # 방문이 많은 리그부터
-    meta = {"db_sha": sha256(M.ds.DB_PATH), "code_sig": code_sig(ROOT), "date": kst_date(),
-            "news": news_sigs(M._news_injury_rows, all_lg)}
+    meta = {"db_sha": sha256(M.ds.DB_PATH), "code_sig": code_sig(ROOT), "date": days[0], "days": {}}
     tmp = file.with_name(file.name + ".tmp")
     file.parent.mkdir(parents=True, exist_ok=True)
     tmp.unlink(missing_ok=True)
     c = sqlite3.connect(tmp)
-    stats = []
+    stats: list[dict] = []
     try:
-        c.execute("CREATE TABLE pages (key TEXT PRIMARY KEY, body BLOB, teams TEXT)")
+        c.execute("CREATE TABLE pages (key TEXT, day TEXT, body BLOB, teams TEXT, PRIMARY KEY (key, day))")
         c.execute("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
         n = procs or min(4, os.cpu_count() or 1)
-        # 리눅스(배포본 작업)는 fork — 앞 단계가 이미 데워 둔 선수 표·색인을 그대로 물려받는다. 리그마다 7~10초이던 준비가 없어진다
-        kind = "spawn" if sys.platform == "win32" else "fork"
-        if kind == "fork":
+        if sys.platform != "win32":
             for fn in (M._fx_sources, M._people_where, M._rumor_links, M._prev_lineup_pairs, M._sim_engine):
                 fn()
-        with ProcessPoolExecutor(max_workers=n, mp_context=get_context(kind)) as ex:
-            jobs = ([ex.submit(_home_pages)] if home else []) + [ex.submit(_league_pages, lg, until, names, home) for lg in todo]
-            try:
-                for f in as_completed(jobs, timeout=budget + 60):
-                    try:
-                        rows, s = f.result()
-                    except Exception as e:  # noqa: BLE001 — 한 리그가 안 돼도 나머지는 싣는다
-                        print(f"[pages] 건너뜀 {type(e).__name__}: {str(e)[:120]}")
-                        continue
-                    c.executemany("INSERT OR REPLACE INTO pages VALUES (?,?,?)", rows)
-                    stats.append(s)
-            except TimeoutError:                                        # 멈춘 프로세스가 데이터 배포를 붙잡지 않게 — 만든 데까지만
-                print(f"::warning title=미리 만든 화면 시간 초과::{len(stats)}/{len(jobs)}묶음까지만")
-                for p in list((ex._processes or {}).values()):
-                    p.kill()
-        if meta["date"] == kst_date():                                   # 만드는 사이 자정을 넘겼으면 날짜가 섞인다 — 빈 채로 둔다
-            c.executemany("INSERT INTO meta VALUES (?,?)", [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
+        for i, day in enumerate(days):
+            def put(rows: list, day: str = day, first: bool = i == 0) -> None:
+                if not first:                                            # 어제 것과 글자까지 같으면 그 줄을 두 날 모두에
+                    same = [r for r in rows if c.execute("SELECT 1 FROM pages WHERE key = ? AND body = ? AND teams = ?", r).fetchone()]
+                    c.executemany("UPDATE pages SET day = '' WHERE key = ?", [(r[0],) for r in same])
+                    keys = {r[0] for r in same}
+                    rows = [r for r in rows if r[0] not in keys]
+                c.executemany("INSERT OR REPLACE INTO pages VALUES (?,?,?,?)", [(k, day, body, teams) for k, body, teams in rows])
+            news, got = _build_day(day, todo, all_lg, n, budget, home, names, put)
+            meta["days"][day] = news
+            stats += got
+        c.executemany("INSERT INTO meta VALUES (?,?)", [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
         c.commit()
+        stored = c.execute("SELECT count(*) FROM pages").fetchone()[0]
     finally:
         c.close()
     os.replace(tmp, file)
-    out = {"pages": sum(s["pages"] for s in stats), "skipped": sum(s["skipped"] for s in stats),
+    out = {"pages": sum(s["pages"] for s in stats if s["day"] == days[0]), "stored": stored, "days": days, "skipped": sum(s["skipped"] for s in stats),
            "mb": round(file.stat().st_size / 2**20, 1), "sec": round(time.time() - t0, 1), "leagues": stats}
-    print(f"[pages] {out['pages']}장 · 못 만든 것 {out['skipped']} · {out['mb']}MB ({out['sec']}s)")
+    print(f"[pages] {'·'.join(days)} {out['pages']}장(담은 줄 {stored}) · 못 만든 것 {out['skipped']} · {out['mb']}MB ({out['sec']}s)")
     return out
 
 
@@ -256,6 +310,7 @@ class Shelf:
         self.tried: tuple = ()                            # 마지막으로 확인한 (pages.db, 서버 DB) 파일 모습
         self.changed: frozenset[str] = frozenset()
         self.news_key: tuple = ()
+        self.day = ""                                     # changed 를 센 날
         self.lock = threading.Lock()
         self.hits = self.misses = 0
 
@@ -279,7 +334,7 @@ class Shelf:
             if all(stamp):
                 con = sqlite3.connect(f"file:{self.file.as_posix()}?mode=ro", uri=True, check_same_thread=False)
                 meta = {k: json.loads(v) for k, v in con.execute("SELECT k, v FROM meta")}
-                if meta.get("code_sig") == sig and meta.get("db_sha") and meta["db_sha"] == sha256(db):
+                if meta.get("code_sig") == sig and meta.get("days") and meta.get("db_sha") and meta["db_sha"] == sha256(db):
                     self.meta, self.con = meta, con
                 else:
                     con.close()
@@ -288,8 +343,8 @@ class Shelf:
         self.tried = stamp
 
     def stale(self, db: Path, news_key: tuple) -> bool:
-        """다시 확인할 것이 있나 — 파일이 바뀌었거나, 뉴스가 바뀌었는데 아직 안 셌거나."""
-        return self.tried != self.now(db) or (self.con is not None and self.news_key != news_key)
+        """다시 확인할 것이 있나 — 파일이 바뀌었거나, 뉴스나 날짜가 바뀌었는데 아직 안 셌거나."""
+        return self.tried != self.now(db) or (self.con is not None and (self.news_key != news_key or self.day != kst_date()))
 
     def refresh(self, db: Path, sig_fn, news_key: tuple, rows_fn, leagues) -> bool:
         """지금 서버 DB·코드로 만든 것인지 확인하고 열고, 만든 뒤 '부상 보도'가 달라진 팀을 센다 — 그 팀이 나오는 화면은 미리
@@ -297,15 +352,15 @@ class Shelf:
         if not self.lock.acquire(blocking=False):
             return self.con is not None                   # 다른 스레드가 확인 중
         try:
-            stamp = self.now(db)
+            stamp, day = self.now(db), kst_date()
             if stamp != self.tried:
                 self._open(db, sig_fn() if stamp[0] else "", stamp)
-            if self.con is not None and not news_key:        # 뉴스가 아직 없다 — 만들 때의 뉴스가 가장 최근 것
-                self.changed, self.news_key = frozenset(), ()
-            elif self.con is not None and self.news_key != news_key:
-                was, new = self.meta.get("news") or {}, news_sigs(rows_fn, leagues)
+            if self.con is not None and (not news_key or day not in self.meta["days"]):
+                self.changed, self.news_key, self.day = frozenset(), news_key, day   # 뉴스가 아직 없다 — 만들 때의 뉴스가 가장 최근 것
+            elif self.con is not None and (self.news_key, self.day) != (news_key, day):
+                was, new = self.meta["days"][day], news_sigs(rows_fn, leagues)
                 self.changed = frozenset(t for t in {*was, *new} if was.get(t) != new.get(t))
-                self.news_key = news_key
+                self.news_key, self.day = news_key, day
         except Exception as e:  # noqa: BLE001 — 확인을 못 하면 쓰지 않는다(예전처럼 그 자리에서 계산)
             print(f"[pages] 확인 실패 {type(e).__name__}: {str(e)[:80]}", flush=True)
             self.con = None
@@ -319,11 +374,11 @@ class Shelf:
 
     def get(self, path: str, query: str, db: Path, count: bool = True) -> bytes | None:
         """미리 만든 응답(gzip) — 못 쓰면 None."""
-        con = self.con
-        if con is None or self.meta.get("date") != kst_date() or self.tried != self.now(db):
+        con, day = self.con, kst_date()
+        if con is None or day not in self.meta["days"] or self.tried != self.now(db):
             return None
         try:
-            row = con.execute("SELECT body, teams FROM pages WHERE key = ?", (key_of(path, query),)).fetchone()
+            row = con.execute("SELECT body, teams FROM pages WHERE key = ? AND day IN (?, '')", (key_of(path, query), day)).fetchone()
         except sqlite3.Error:
             return None
         if row is None:                                   # 미리 만들지 않는 주소(뉴스·선수 상세 등)
@@ -335,7 +390,8 @@ class Shelf:
         return row[0]
 
     def status(self) -> dict:
-        return {"ready": self.con is not None and self.meta.get("date") == kst_date(), "date": self.meta.get("date"),
+        days = self.meta.get("days") or {}
+        return {"ready": self.con is not None and kst_date() in days, "date": self.meta.get("date"), "until": max(days, default=None),
                 "changed_teams": len(self.changed), "hits": self.hits, "misses": self.misses}
 
 
