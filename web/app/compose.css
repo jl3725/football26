@@ -65,7 +65,7 @@ img[src*="/wappen/"] { filter: drop-shadow(0 0 .7px rgb(255 255 255 / .75)) drop
 small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 10px 이던 곳 */
 
 /* ── 뉴스 ── 사진이 없거나 막힌 기사 · 남은 사진 기사는 전체 폭 네 칸 */
-.nz2-g[data-wide] { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .nz2-g[data-wide] > li:first-child { grid-column: auto; } .nz2-g[data-wide] > li:first-child .nz2-i { height: 152px; } .nz2-g[data-wide] > li:first-child .nz2-b > b { font-size: var(--t3); }
+.nz2-g[data-wide] { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1120px) { .nz2-g[data-wide] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nz2-i > img { position: relative; z-index: 1; } .nz2-f { z-index: 2; } .nz2-i > b { position: absolute; inset: 0; display: grid; place-items: center; } .nz2-i { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 26%, #151c28), #0e131c); } .nz2-i > b { padding: 0 14px; font: 800 var(--t5)/1.1 var(--font-display); letter-spacing: .02em; text-align: center; color: var(--w1); }
 
@@ -92,7 +92,12 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
 
   /* 볼 만한 경기 — 두 팀·예측을 낮은 줄로 */
   .wt5-grid { gap: 8px; } .wt5 { gap: 6px; padding: 11px 13px; } .wt5-team { padding: 0; } .wt5-team .crest { width: 20px !important; height: 20px !important; } .wt5-why { padding-top: 7px; }
-  .nz2-g[data-wide] { grid-template-columns: minmax(0, 1fr); } .nz2-g[data-wide] > li:first-child a { grid-template: auto / 116px minmax(0, 1fr); } .nz2-g[data-wide] > li:first-child .nz2-i { height: 100%; min-height: 116px; }
+  .nz2-g[data-wide] { grid-template-columns: minmax(0, 1fr); }
+  /* 소식함·뉴스 — 옆으로 넘기는 줄. 소식함은 세 줄씩, 뉴스는 쌓은 묶음(사진 넷·글 다섯) 하나가 한 장 */
+  :is(.ix2-m > div > .ix2-g > ul, .nz2 .nz2-g, .nz2 .nz2-l, .st3[data-n]) { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } :is(.ix2-g > ul, .nz2-g, .nz2-l, .st3)::-webkit-scrollbar { display: none; } :is(.ix2-g > ul, .nz2-g, .nz2-l, .st3) > li { scroll-snap-align: start; min-width: 0; }
+  .ix2-m > div > .ix2-g > ul, .st3[data-n] { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc(100% - 26px); }
+  .ix2-m > div > .ix2-g > ul { grid-template-rows: repeat(3, auto); } .ix2-m > div > .ix2-g > ul:not(:has(> :nth-child(4))), .st3[data-n="1"] { grid-auto-columns: 100%; } .ix2-m > div > .ix2-g > ul:not(:has(> :nth-child(3))) { grid-template-rows: repeat(2, auto); } .ix2-m > div > .ix2-g > ul:not(:has(> :nth-child(2))) { grid-template-rows: auto; }
+  .nz2 :is(.nz2-g, .nz2-l) { display: flex; gap: 12px; align-items: stretch; } .nz2 .nz2-l { gap: 20px; } .nz2 .nz2-u { display: block; flex: 0 0 calc(100% - 26px); border: 0; } .nz2 .nz2-u:only-child { flex-basis: 100%; } .nz2 .nz2-u > ul { display: grid; align-content: stretch; height: 100%; gap: 10px; margin: 0; padding: 0; } .nz2 .nz2-l .nz2-u > ul { gap: 0; }
   /* 한 줄 = 한 화면 폭의 카드 — 볼 만한 경기는 두 줄씩, 베스트 XI 는 그림 | 명단, 이적 소식은 다섯 줄씩 */
   :is(.wt5-rest, .lf5-charts, .tots5, .ho2 .pl5, .bz5-list, .lm-orbs) { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } :is(.wt5-rest, .lf5-charts, .tots5, .pl5, .bz5-list, .lm-orbs)::-webkit-scrollbar { display: none; }
   :is(.wt5-rest, .lf5-charts, .tots5, .pl5, .bz5-list) > * { scroll-snap-align: start; } :is(.wt5-rest, .lf5-charts, .ho2 .pl5) { margin-inline: -13px; padding-inline: 13px; scroll-padding-inline: 13px; }

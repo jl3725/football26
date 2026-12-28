@@ -54,3 +54,23 @@ def test_news_articles_reads_only_needed_rows(tmp_path, monkeypatch) -> None:
     top = ds.news_articles("team IN (?, ?)", ["Arsenal", "Chelsea"], order="published DESC, rowid", limit=5)
     assert len(top) == 5 and list(top["published"]) == sorted(top["published"], reverse=True)
     assert ds.news_articles("first_seen >= ?", ("2999-01-01",), cols="link").empty
+
+
+def test_web_addresses_are_not_part_of_the_headline(tmp_path) -> None:
+    """기자 SNS 글에 붙은 링크 주소가 기사 제목 끝에 그대로 보였다(2026-12-28)."""
+    f = news_view.no_urls
+    assert f("Nico Paz is on a list of options www.nytimes.com/athletic/781...") == "Nico Paz is on a list of options"
+    assert f("The latest piece. inews.co.uk/sport/f") == "The latest piece."
+    assert f("@paultenorio.bsky.social과 공동 보도 https://x.y/z") == "@paultenorio.bsky.social과 공동 보도"      # 계정 이름은 둔다
+    for keep in ("3-0/4-1 승리", "J.League/K.League 비교", "https://x.com/a", "", None):                         # 주소뿐인 글은 그대로
+        assert f(keep) == keep
+    src, dst = tmp_path / "news.db", tmp_path / "news_view.db"
+    _news_db(src, 4)
+    c = sqlite3.connect(src)
+    c.execute("UPDATE articles SET headline_ko = '제목 www.nytimes.com/athletic/1...', headline = 'Win 2/2' WHERE link = 'https://x/1'")
+    c.commit()
+    c.close()
+    news_view.build(src, dst, log=lambda *_: None)
+    c = sqlite3.connect(dst)
+    assert c.execute("SELECT headline, headline_ko, link FROM news_articles WHERE link = 'https://x/1'").fetchone() == ("Win 2/2", "제목", "https://x/1")
+    c.close()

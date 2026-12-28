@@ -10,6 +10,7 @@ import { CATS, CAT_EN, isRecent, TONE, useRead } from "../SignalsTab";
 import { SkelTab } from "../Skeleton";
 import Tracking from "../Tracking";
 import { Badge, Face } from "../v2/kit";
+import Timeline from "../inbox/Timeline";
 import { MSG_ICON, Who } from "./kit";
 
 // Inbox 2.0 — 영입 후보 소식 → 중요한 셋(큰 얼굴) → 분류마다 한 묶음(같은 선수의 소식은 한 칸) → 다음 상대 소식은 상대별로.
@@ -44,6 +45,7 @@ export default function Inbox2({ ov, accent }: { ov: Overview; accent: string })
         {d.briefing.length > 0 && <ul className="ix2-b">{d.briefing.map((m) => <li key={m.id} style={{ "--k": TONE[m.tone] ?? "#8a94a8" } as React.CSSProperties}><button type="button" onClick={open([m])}>{pic(m, 104)}<span><em>{CAT_EN[m.cat] ?? m.cat.toUpperCase()}{unread(m) && <i>NEW</i>}{m.date && <small>{md(m.date)}</small>}</em><b>{m.player ? surname(m.player) : m.title}</b>{m.player && <strong>{m.title}</strong>}<span>{m.detail}</span></span></button></li>)}</ul>}
         <div className="ix2-c" role="group" aria-label="분류">{CATS.filter(([k]) => k === "all" || d.counts[k]).map(([k, l]) => <button key={k} type="button" aria-pressed={cat === k} onClick={() => setCat(k)}><Icon name={CAT_ICON[k]} size={15} />{l}<em>{k === "all" ? d.messages.length : d.counts[k]}</em></button>)}</div>
       </section>
+      {d.timeline && <Timeline d={d.timeline} team={team} league={ov.league} accent={accent} open={(e, name, photo) => peek(e, { name, club: team, league: ov.league, hint: { photo } })} />}
       <div className="ix2-m">
         <div>{main.map(box)}
           {!groups.length && <p className="pv-empty">소식 없음</p>}</div>

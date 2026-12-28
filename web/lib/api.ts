@@ -135,7 +135,26 @@ const transient = (e: unknown) => {
   const s = (e as { status?: number })?.status;
   return s === undefined ? true : s === 502 || s === 503 || s === 504;   // status 없음 = 네트워크 오류·시간 초과
 };
+// 누르기 직전에 먼저 부른 요청 — 탭에 마우스를 올리거나 손을 댄 순간 보내 두고, 화면이 같은 주소를 부르면 그 답을 쓴다(한 번, 1분 안).
+const _early = new Map<string, { at: number; p: Promise<unknown> }>();
+let _ahead = false;
+/** fetcher 를 '미리' 로 부른다 — ahead(() => getNews(team)). 실패는 버리고 화면이 다시 부른다. */
+export function ahead<T>(call: () => Promise<T>): Promise<T | null> {
+  _ahead = true;
+  try { return call().catch(() => null); } finally { _ahead = false; }
+}
+
 async function j<T>(url: string): Promise<T> {
+  const e = _early.get(url), fresh = e && Date.now() - e.at < 60_000;
+  if (_ahead) {
+    if (fresh) return e.p as Promise<T>;
+    const p = once<T>(url);
+    _early.set(url, { at: Date.now(), p });
+    p.catch(() => _early.delete(url));
+    return p;
+  }
+  if (e) _early.delete(url);
+  if (fresh) { try { return await (e.p as Promise<T>); } catch { /* 아래에서 다시 */ } }
   try {
     return await once<T>(url);
   } catch (e) {
@@ -375,8 +394,11 @@ export type Article = {
 // 여러 매체가 다룬 같은 이야기(src/news_stories.py)
 export type NewsStory = { id: string; kind: string; stage: string; title: string; title_en: string; players: string[];
   sources: string[]; journalists: string[]; first: string; last: string; links: string[] };
+export type NewsFace = { player: string; n: number; days: number[]; kinds: Record<string, number>;
+  articles: { headline: string; headline_en: string; source: string; link: string; kind: string; stage: string; day: string }[] };
 export type News = { team: string; color: string; articles: Article[]; sparse: boolean;
   ai?: { lines: string[]; at: string; n?: number } | null;   // 최근 48시간 AI 요약 1~3줄
+  faces?: NewsFace[];                                        // 화제의 선수 — 최근 2주(src/news_faces.py)
   stories?: NewsStory[]; kinds?: Record<string, number>; sources?: { name: string; n: number }[];
   track?: NewsTrack | null };
 // 매체·기자 적중률(src/news_reliability.py) — 이적 루머 vs 실제 이적(닫힌 시장), 단계별 실제 성사율
@@ -653,7 +675,10 @@ export type Signals = { team: string; window: Window; counts: Record<string, num
 // 팀 인박스(/api/inbox) — 자동 감지 + 경기 브리핑 + 팀·선수 폼 + 선발 제외. prio 상위 3 = briefing
 export type InboxMsg = { id: string; cat: string; type: string; tone: string; icon: string; title: string; detail: string; prio: number;
   date: string; player: string; photo: string; action: { kind: "match"; fixture: unknown } | { kind: "player"; name: string } | null };
-export type Inbox = { team: string; briefing: InboxMsg[]; messages: InboxMsg[]; counts: Record<string, number>; league_events: Signal[]; opponents?: string[]; generated: string };   // opponents 있으면 OPPONENT WATCH
+export type InboxTimeline = { from: string; to: string; today: string; out: number; more: number;      // 경기와 결장 기간(src/inbox_timeline.py)
+  matches: { date: string; kst: string; opp: string; logo: string; home: boolean; comp: string; score: string; res: string; done: boolean }[];
+  lanes: { player: string; photo: string; now: boolean; ban: boolean; why: string; spans: { from: string; to: string; back: string; rough: boolean; why: string; note?: string }[] }[] };
+export type Inbox = { team: string; briefing: InboxMsg[]; messages: InboxMsg[]; counts: Record<string, number>; league_events: Signal[]; opponents?: string[]; generated: string; timeline?: InboxTimeline | null };   // opponents 있으면 OPPONENT WATCH
 // THIS WEEK(감독용, Overview 맨 위 — /api/this-week, src/this_week.py)
 export type WeekAbsence = { player: string; injury: string; until: string; ovr: number | null; photo: string; starter: boolean };
 export type ThisWeek = { team: string; today: string; week: Fixture[]; congestion: number; absences: WeekAbsence[];
