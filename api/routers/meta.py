@@ -1,7 +1,6 @@
 """서비스 메타데이터와 상태 확인 라우트."""
 from __future__ import annotations
 
-import datetime as dt
 import os
 
 from fastapi import APIRouter, Response
@@ -13,7 +12,8 @@ import infra_health
 import live_sync
 import page_shelf
 import memtrim
-from season_context import current_window, season_label
+import kst
+from season_context import all_windows, current_window, season_label
 
 router = APIRouter(prefix="/api", tags=["meta"])
 
@@ -21,9 +21,10 @@ router = APIRouter(prefix="/api", tags=["meta"])
 @router.get("/context")
 def context():
     return {
-        "today": str(dt.date.today()),
+        "today": kst.today().isoformat(),   # 한국 날짜 — 화면의 다른 날짜와 같게
         "data_season": season_label(),
         "window": current_window(),
+        "windows": all_windows(),      # 리그마다 다른 이적시장 날짜(FIFA 등록 기간)
     }
 
 

@@ -61,7 +61,7 @@ def _memo(ttl: float = 3600.0, news: bool = False):
     """메모이즈(ttl 초) — 같은 키는 한 스레드만 계산하고 나머지는 결과를 기다린다.
     Render 무료(0.1 CPU)에서 데우기 스레드와 첫 요청이 같은 리그 전체 계산을 동시에 돌려 Overview 가 30초를 넘겼다(2026-10-15).
     news=True — 뉴스 표를 읽는 계산은 뉴스 파일(data/news_view.db) 시각도 열쇠에: 실행 중에 뉴스만 바뀌면(src/live_sync.py)
-    이 계산만 다시 한다(나머지 캐시는 그대로).
+    이 계산만 다시 한다(나머지 캐시는 그대로). '최근 3일' 처럼 날짜로 자르는 것들이라 한국 날짜도 넣는다(자정에 새로).
     열쇠는 부르는 꼴과 상관없이 같다 — league_lab("EPL") 로 데워 둔 값을 FastAPI 의 league_lab(league="EPL") 이 못 찾아
     홈 첫 방문이 전부 다시 계산했고(리그 랩 21초 · 결과 띠 14초), 같은 값이 메모리에 두 벌 남았다(2026-12-28)."""
     import functools
@@ -77,7 +77,7 @@ def _memo(ttl: float = 3600.0, news: bool = False):
 
         @functools.wraps(fn)
         def wrapped(*args, **kwargs):
-            key = (fn.__name__, same(args, kwargs), _db_stamp(), ds.news_mtime() if news else 0)
+            key = (fn.__name__, same(args, kwargs), _db_stamp(), (ds.news_mtime(), _today_kst()) if news else 0)
             hit = _MEMO.get(key)
             if hit and hit[0] > _t.monotonic():
                 try:
@@ -106,7 +106,9 @@ def _memo(ttl: float = 3600.0, news: bool = False):
     return deco
 from leagues import ACTIVE_LEAGUE, SEASON_START, league_config, data_path  # noqa: E402
 from leagues import LEAGUES as _LEAGUES_CFG, LEAGUE_CODES as _LEAGUE_CODES  # noqa: E402
+from season_context import all_windows as _all_windows  # noqa: E402
 from season_context import current_window as _current_window  # noqa: E402
+from season_context import league_window as _league_window  # noqa: E402
 from season_context import season_label as _data_season_label  # noqa: E402
 from team_analysis import (  # noqa: E402  (streamlit 비의존)
     espn_assign_slots, slot_xy, slot_kind, formation_slots, display_slot,
@@ -125,6 +127,7 @@ from player_names import read_lineup_csv  # noqa: E402
 import manager_bio as _mbio  # noqa: E402  (감독 카드 첫 줄·공석 판정 — 네트워크 없음)
 from wiki_text import tidy_intro as _tidy_intro  # noqa: E402  (위키 소개 첫 괄호 — 원어·생년월일)
 from injury_names import ko as _inj_ko  # noqa: E402  (TM 부상명 한글 — data/injury_names_ko.json)
+import kst  # noqa: E402  (오늘 = 한국 날짜)
 import page_shelf  # noqa: E402  (미리 만든 팀 화면 응답 — Publish Data 가 만들고 여기선 읽어 보낸다)
 import fee_comps as _fee  # noqa: E402  (적정 이적료 — 시장가치 × 사는 리그·나이 배수 + 비슷한 이적)
 
@@ -235,11 +238,12 @@ def _team_row(table: str, team: str, league: str, key: str = "squad"):
     return hit.iloc[0] if not hit.empty else None
 
 
-def _window_filter(tt, win, league: str | None = None):
+def _window_filter(tt, win, league: str | None = None, season: bool = False):
     """이적 DF 를 활성 윈도우로 필터. 해당 윈도우 데이터가 없으면 — 창이 열려 있으면 빈 표(막 열린 겨울 창에 지난 여름 거래가
     '이번 창'으로 보이지 않게, 2026-12-21), 닫혀 있으면 (원본, False)(지난 창 기록이 없는 리그).
     달력 연도 리그(MLS)의 겨울 창은 다음 해 시즌 몫이다 — (2026, winter) 행은 지난 1월(2026 시즌 개막 전) 거래 777건이라
-    1월 창 '빅딜'이 전부 MLS 지난 거래로 채워졌다(2026-12-21 점검)."""
+    1월 창 '빅딜'이 전부 MLS 지난 거래로 채워졌다(2026-12-21 점검).
+    season=True — 그 시즌 지금까지(겨울이면 여름 이적도). '떠난 선수' 처럼 창이 바뀌어도 사라지면 안 되는 것에."""
     if tt is None or "season_id" not in tt.columns or "window" not in tt.columns:
         return tt, False
     sid = win["season_id"]
@@ -247,8 +251,10 @@ def _window_filter(tt, win, league: str | None = None):
         from leagues import is_calendar  # noqa: PLC0415
         if is_calendar(league):
             sid += 1
-    f = tt[(pd.to_numeric(tt["season_id"], errors="coerce") == sid)
-           & (tt["window"].astype(str) == win["window"])]
+    ids, wins = pd.to_numeric(tt["season_id"], errors="coerce"), tt["window"].astype(str)
+    f = tt[(ids == sid) & (wins == win["window"])]
+    if season and win.get("window") == "winter":
+        f = tt[((ids == sid) & (wins == "winter")) | ((ids == win["season_id"]) & (wins == "summer"))]
     if f.empty:
         return (f, False) if win.get("is_open") else (tt, False)
     return f, True
@@ -472,7 +478,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
             manager["changed_at"] = str(mgr.get("change_detected_at") or "")[:10]
 
     # 이적 — 현재 활성 윈도우(26/27 등)만. 없으면 폴백. 임대복귀는 제외.
-    win = _current_window()
+    win = _league_window(league)
     tr = ds.read_table("transfers", league=league)
     tin, tout = [], []
     if tr is not None and "squad" in tr.columns:
@@ -559,7 +565,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
         if "left_for" in sq.columns:
             sq = sq[sq["left_for"].isna() | (sq["left_for"].astype(str).str.strip() == "")]
         if deps:
-            sq = sq[~sq["player"].map(_dep_last).isin(deps.keys())]
+            sq = sq[~sq["player"].map(lambda n: _dep_of(n, deps) is not None)]
         _lo = _loans_out(team, league)
         if _lo:
             sq = sq[~sq["player"].map(lambda n: _is_loaned(n, _lo))]     # 임대 보낸 선수
@@ -1350,20 +1356,10 @@ def calendar(league: str = ACTIVE_LEAGUE):
         if isinstance(last, str) and last != nxt_league:
             events.append({"name": f"{lname} 최종전", "start": last, "end": last, "icon": "🏁", "kind": "kickoff"})
 
-    # 이적시장 — 열려 있으면 그 창, 아니면 다음 창(겨울 1/1~2/3 → 여름 6/14~9/1)
-    win = _current_window()
-    y = int(win["season_id"])
-    windows = [("겨울 이적시장", f"{y + 1}-01-01", f"{y + 1}-02-03"), ("여름 이적시장", f"{y + 1}-06-14", f"{y + 1}-09-01")]
-    if win["is_open"]:
-        name = "여름 이적시장" if win["window"] == "summer" else "겨울 이적시장"
-        end = f"{y}-09-01" if win["window"] == "summer" else f"{y + 1}-02-03"
-        start = f"{y}-06-14" if win["window"] == "summer" else f"{y + 1}-01-01"
-        events.append({"name": name, "start": start, "end": end, "icon": "🔁", "kind": "window"})
-    else:
-        for name, start, end in windows:
-            if end >= iso:
-                events.append({"name": name, "start": start, "end": end, "icon": "🔁", "kind": "window"})
-                break
+    # 이적시장 — 이 리그 날짜(FIFA 등록 기간)로 열려 있으면 이번 창, 아니면 다음 창
+    win = _league_window(league)
+    nxt = win if win["is_open"] else _league_window(league, datetime.date.fromisoformat(win["opens"]))
+    events.append({"name": f"{nxt['kr']} 이적시장", "start": nxt["opens"], "end": nxt["closes"], "icon": "🔁", "kind": "window"})
 
     events.sort(key=lambda e: e["start"])
     return {"events": events}
@@ -1780,7 +1776,7 @@ def _loans_out(team: str, league: str) -> dict:
     # 위키 1군 표에 있는데 TM 계약 명단상 다른 팀 소속 — 임대 섹션을 따로 두지 않는 위키 표(Man City 등).
     # 팔린 선수(이번 창 이탈)는 위키가 늦게 고친 것이라 뺀다.
     try:
-        deps = _departures(team, league, _current_window())
+        deps = _departures(team, league, _league_window(league))
     except Exception:  # noqa: BLE001
         deps = {}
     for r in _wiki_squad(team, league):
@@ -1788,7 +1784,7 @@ def _loans_out(team: str, league: str) -> dict:
             continue
         k = _person_key(r.get("player"))
         c = ca.get(k)
-        if k in out or c is None or str(c.get("squad")) == team or _dep_last(r.get("player")) in deps                 or _dup(r.get("player")):
+        if k in out or c is None or str(c.get("squad")) == team or _dep_of(r.get("player"), deps)                 or _dup(r.get("player")):
             continue
         ph = str(c.get("tm_photo") or "")
         out[k] = {"player": str(r.get("player") or ""), "club": str(c.get("squad") or ""),
@@ -3608,7 +3604,7 @@ def transfers(team: str, league: str = ACTIVE_LEAGUE, window: str = "current"):
     if tr is None:
         raise HTTPException(404, "transfers not found")
     tt = tr[tr["squad"] == team].copy()
-    win = _current_window()
+    win = _league_window(league)
     filtered = False
     if window == "current":
         tt, filtered = _window_filter(tt, win, league)
@@ -4226,7 +4222,7 @@ def _gone_keys(team: str, league: str) -> set[tuple[str, str]]:
     """이번(최근) 이적창에 팀을 떠난 선수 — 시즌 초 몇 경기 뛰고 이적한 선수(Everton Ndiaye 등)를
     현재 베스트 XI·벤치에서 뺄 때 쓴다(2026-10 전 팀 점검: scripts/audit_team_pages.py)."""
     try:
-        return {_person_key(v["player"]) for v in _departures(team, league, _current_window()).values()}
+        return {_person_key(v["player"]) for v in _departures(team, league, _league_window(league)).values()}
     except Exception:  # noqa: BLE001
         return set()
 
@@ -5060,7 +5056,7 @@ def _compute_needs(team: str, league: str) -> dict:
         byline[ln].append({"ovr": _player_ovr(r), "age": int(_num(r.get("age"))),
                            "min": int(_num(r.get("minutes")))})
 
-    win = _current_window()
+    win = _league_window(league)
     tr = ds.read_table("transfers", league=league)
     ins_line, outs_line, signings, departures = {}, {}, [], []
     if tr is not None and "squad" in tr.columns:
@@ -5183,7 +5179,7 @@ def _position_needs(team: str, league: str) -> dict:
 
     ① 뎁스: 포메이션 수요(베스트 XI) + 백업(수요의 절반, 최소 1)만큼 '팀 수준 옵션'(OVR ≥ 팀 OVR − 7, 2·3포지션은 0.5명)이 있나
     ② 지금 가용: 부상 때문에 이 자리 최선 조합(수요 인원) 평균 OVR 이 얼마나 떨어졌나(6주+ 장기 부상은 가산)
-    ③ 이번 창 순증감: 나간 주요 선수(OVR ≥ 팀 OVR − 9, 지난 시즌 값) − 들어온 주요 선수 = 대체 안 된 자리
+    ③ 이번 시즌 순증감(겨울이면 여름 + 겨울): 나간 주요 선수(OVR ≥ 팀 OVR − 9, 지난 시즌 값) − 들어온 주요 선수 = 대체 안 된 자리
     ④ 주전 폼: 주전의 LAST 5 폼(src/recent_form.py)이 60 미만
     ⑤ 나이·계약: 31세+ 주전에 젊은 후계 없음 · 주전 계약 내년까지
     시급 50+ · 보강 필요 30+ · 관찰 15+ · 충분. ①②③(장기 부상·대체 안 됨)은 '1월 창', ④⑤만이면 '여름 창'."""
@@ -5217,12 +5213,14 @@ def _position_needs(team: str, league: str) -> dict:
                       "contract": str(r.get("tm_contract_until") or "")[:4],
                       "joined": str(r.get("tm_joined_date") or "")[:10]})
     demand = _formation_bucket_needs(team, league) or {}
-    # 이번 창 이동(임대 제외) — 떠난 선수 OVR 은 지난 시즌 이 팀 시절 값(없으면 이적료 기준점)
+    # 시즌 이동(임대 제외) — 겨울 창이 열렸다고 여름에 못 메운 자리가 메워진 게 아니다. 떠난 선수 OVR 은 지난 시즌 이 팀 시절 값(없으면 이적료 기준점)
     moves: dict = {}
+    win_ = _league_window(league)
+    span = "이번 시즌" if win_["window"] == "winter" else "이번 창"
     trt = ds.read_table("transfers", league=league)
     prev = _prev_frame(league)
     if trt is not None and "squad" in trt.columns:
-        tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), _current_window(), league)
+        tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), win_, league, season=True)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
         for _, r in tt.iterrows():
             b = _pos_bucket({"tm_position": r.get("pos")})
@@ -5238,7 +5236,7 @@ def _position_needs(team: str, league: str) -> dict:
             ph = str(r.get("photo") or "")
             moves.setdefault(b, {"in": [], "out": []}).setdefault(d_, []).append(
                 {"player": name, "ovr": ovr, "fee": str(r.get("fee_text") or ""), "age": int(_num(r.get("age"))) or None,
-                 "photo": ph if ph.startswith("http") and "default" not in ph else ""})
+                 "photo": ph if ph.startswith("http") and "default" not in ph else "", "_now": str(r.get("window")) == win_["window"]})
     lvl_opt = team_ovr - 7
     roles = []
     for b in ps.ROLES:
@@ -5285,7 +5283,7 @@ def _position_needs(team: str, league: str) -> dict:
             sig["unreplaced"] = unrep
             pts += min(40, 20 * unrep)
             jan = True
-            reasons.append(f"이번 창 주요 선수 {len(q_out)}명 나감 · {len(q_in)}명 영입 — 대체 안 된 자리 {unrep}")
+            reasons.append(f"{span} 주요 선수 {len(q_out)}명 나감 · {len(q_in)}명 영입 — 대체 안 된 자리 {unrep}")
         starters = sorted([c for c in prim if c["out_w"] < 1], key=lambda c: -c["ovr"])[:max(1, d)]
         cold = [c for c in starters if c["recent"] is not None and c["recent"] < 60]
         if cold and d:
@@ -5310,6 +5308,8 @@ def _position_needs(team: str, league: str) -> dict:
         pts = min(100.0, pts)
         level = "urgent" if pts >= 50 else "need" if pts >= 30 else "watch" if pts >= 15 else "ok"
         verdict = ""
+        cur = {d_: [{k: v for k, v in x.items() if k != "_now"} for x in mv[d_] if x["_now"]] for d_ in ("out", "in")}   # 화면의 '이번 창 이동'
+        q_out, q_in = [x for x in q_out if x["_now"] or unrep > 0], [x for x in q_in if x["_now"]]
         if q_out or q_in:
             verdict = "대체 안 됨" if unrep > 0 else ("업그레이드" if q_in and q_out and
                                                     max(x["ovr"] or 0 for x in q_in) > max(x["ovr"] or 0 for x in q_out)
@@ -5322,7 +5322,7 @@ def _position_needs(team: str, league: str) -> dict:
                                  "injured": c["injured"], "absence": c.get("absence"), "until": c["until"],
                                  "recent": c["recent"], "age": c["age"],
                                  "photo": c["photo"]} for c in depth[:6]],
-                      "window": {"out": mv["out"], "in": mv["in"], "verdict": verdict}})
+                      "window": {**cur, "verdict": verdict}})
     roles.sort(key=lambda x: (-x["urgency"], x["role"]))
     return {"team": team, "team_ovr": round(team_ovr, 1), "roles": roles}
 
@@ -5960,7 +5960,7 @@ def _rumor_links() -> tuple[dict, dict, dict]:
         claims = c[c["status"].astype(str) == "pending"].to_dict("records")
     trust = rm.outlet_factor({k: v["score"] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")})
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
-    official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _current_window(), canon)
+    official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
     links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official)
     val = (links, where, club_league)
     _RUMOR_LINKS["v"] = (key, _t.time() + 3600, val)
@@ -6090,7 +6090,7 @@ def signals(team: str = "", league: str = ACTIVE_LEAGUE, limit: int = 60):
     team 지정 시 해당 팀만, 없으면 리그 전체(순위표에 있는 팀만 — 다른 리그 팀 데이터 혼입 방지).
     리그 전체 신호(_signals_league)를 한 번 계산해 거르기만 한다 — 예전엔 팀마다 리그 표 6개를 처음부터 훑어
     Inbox 한 번(우리 팀·상대·리그 둘)에 4번 계산했다(운영 첫 Inbox 8초, 2026-10-22). 정렬은 안정 정렬이라 결과 같음."""
-    win = _current_window()
+    win = _league_window(league)
     st = ds.read_table("standings", league=league)
     valid = set(st["squad"].tolist()) if st is not None else set()
 
@@ -6707,7 +6707,7 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
 @_memo(ttl=1800, news=True)
 def home(league: str = ACTIVE_LEAGUE):
     """리그 홈 대시보드 집계 — 이적 펄스·시그널·감독교체·순위·뉴스 한 번에."""
-    win = _current_window()
+    win = _league_window(league)
 
     # 1) 이적 펄스 (이번 창 · 영구이적만)
     tr = ds.read_table("transfers", league=league)
@@ -7346,7 +7346,9 @@ def _compute_hub_body() -> bytes:
 
 
 def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], float, int]:
-    """전체 홈 이적 칸 — (이번 창 영입 상위, 지출 합 €, 영입 수). 영구 이적만(임대 제외)."""
+    """전체 홈 이적 칸 — (이번 창 영입 상위, 지출 합 €, 영입 수). 영구 이적만(임대·자기 2군에서 올린 선수 제외 —
+    DEADLINE DAY 보드와 같은 기준. 예전엔 'Man City U21 → Man City' 도 영입으로 세어 같은 화면의 두 숫자가 75·55 로 달랐다)."""
+    from rumor_map import own_reserve  # noqa: PLC0415
     deals: list[dict] = []
     spend, n = 0.0, 0
     for lg in leagues:
@@ -7356,6 +7358,7 @@ def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], f
         tt, _wf = _window_filter(tr.copy(), win, lg)
         tt = tt[(tt["direction"] == "in")
                 & ~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
+        tt = tt[pd.Series([not own_reserve(c, str(q)) for c, q in zip(tt["club"], tt["squad"])], index=tt.index, dtype=bool)].copy()
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         spend += float(tt["_fee"].sum())
         n += int(len(tt))
@@ -7372,6 +7375,39 @@ def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], f
     return deals, spend, n
 
 
+@app.get("/api/deadline")
+@_memo(ttl=1800)
+def deadline():
+    """DEADLINE DAY — 리그별 남은 날·이번 창 영입 수 · 방금 들어온 영입 · 막판 협상(src/deadline_board.py). 마감 이틀 전부터 홈이 부른다."""
+    import deadline_board as db_  # noqa: PLC0415
+    import rumor_map as rm  # noqa: PLC0415
+    today, wins = _today_kst(), _all_windows()
+    links, where, club_league = _rumor_links()
+    rows = {lg: db_.window_rows(ds.read_table("transfers", league=lg), w, lg) for lg, w in wins.items()}
+    late = sorted((x for lg, w in wins.items() if w["is_open"] for x in db_.late_moves(rows[lg], lg, today)),
+                  key=lambda x: (x["seen"], x["fee_eur"]), reverse=True)
+    talks = db_.on_table(links, club_league, {lg for lg, w in wins.items() if w["is_open"]}, today)
+    for x in late + talks:
+        x["to_logo"] = tm.team_logo(x["to"])
+        x["from_logo"] = tm.team_logo(x["from"]) if x["from"] in club_league else ""
+    for x in talks:
+        c = where.get(rm.norm(x["player"])) or []
+        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 else None)
+        x.update(photo=(hit or {}).get("photo", ""), ovr=(hit or {}).get("ovr"), pid=(hit or {}).get("name"), pleague=(hit or {}).get("league"))
+    return {"today": today.isoformat(), "leagues": [db_.league_row(lg, w, rows[lg]) for lg, w in wins.items()], "late": late[:60], "talks": talks}
+
+
+@app.get("/api/deadline/needs")
+@_memo(ttl=21600)
+def deadline_needs(league: str = ACTIVE_LEAGUE):
+    """그 리그에서 마감 전 아직 시급한 자리 — 팀마다 많아야 둘(_position_needs 'urgent')."""
+    import deadline_board as db_  # noqa: PLC0415
+    st = ds.read_table("standings", league=league)
+    teams_ = [] if st is None or st.empty else [str(x) for x in st.sort_values("rank")["squad"]]
+    out = db_.open_roles([_position_needs(t, league) for t in dict.fromkeys(teams_)])
+    return {"league": league, "clubs": len(set(teams_)), "teams": [{**t, "logo": tm.team_logo(t["team"]), "color": tm.team_color(t["team"])} for t in out]}
+
+
 def _hub_fresh_window(body: bytes) -> bytes:
     """미리 만든 전체 홈(home_all.json)은 만든 시각의 이적시장 상태다 — 창이 열리고 닫히는 날(1/1 · 2/3 · 6/14 · 9/1) 다음
     재계산(하루 두 번)까지 '마감'으로 보였다. 창 상태가 다르면 창에 따른 칸(window · top_deals · 지출 · 영입 수)만 지금 기준으로."""
@@ -7381,9 +7417,8 @@ def _hub_fresh_window(body: bytes) -> bytes:
     except ValueError:
         return body
     w = d.get("window") or {}
-    if w == win:
-        return body
     d["window"] = win                       # 날짜 칸(opens·closes — 화면 D-n)은 늘 지금 값으로
+    d["windows"] = _all_windows()           # 리그마다 다른 날짜(세리에A 12/28 개장 · 스위스 2/15 마감 …)
     if (w.get("state"), w.get("season_id")) != (win["state"], win["season_id"]):
         names = {x.get("key"): x.get("name") for x in d.get("leagues") or []}
         deals, spend, n = _hub_deals(_hub_leagues(), win, lambda lg: names.get(lg) or lg)
@@ -7395,7 +7430,7 @@ def _hub_fresh_window(body: bytes) -> bytes:
 def _hub_body() -> bytes:
     """메모리(DB-mtime·창 상태) 캐시 → 디스크 프리컴퓨트(배포본) → 즉석 계산 순."""
     w = _current_window()
-    key = (_db_mtime(), w["state"], w["season_id"])
+    key = (_db_mtime(), w["state"], w["season_id"], _today_kst().isoformat())   # 남은 날 수가 들어 있어 날마다 새로
     if _HUB_CACHE["body"] is not None and _HUB_CACHE["key"] == key:
         return _HUB_CACHE["body"]
     try:
@@ -7653,7 +7688,7 @@ def _attach_model(m: dict, before: str | None = None) -> None:
 
 
 def _today_kst() -> datetime.date:
-    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
+    return kst.today()
 
 
 BIG_MIN = 35   # 빅매치 기준 — 챔스 가산(30)만으로는 넘지 못하게(LASK 대 리버풀 같은 경기 제외)
@@ -8804,13 +8839,36 @@ def _dep_last(nm) -> str:
     return t[-1].lower() if t else str(nm).lower()
 
 
+def _dep_of(name, deps: dict) -> dict | None:
+    """이 선수가 떠난 선수면 그 이탈 기록 — 성만 보면 남아 있는 사람이 함께 빠진다(2026-12-28 점검: 브라가 히카르두 오르타 ←
+    떠난 안드레 오르타, 인테르 피오 에스포시토 ← 떠난 세바스티아노 … 29명이 핵심 선수에서 빠져 있었다).
+    성 + 이름 첫 글자가 같거나, 한쪽 이름이 다른 쪽에 통째로 들어 있으면(Malick Diouf ⊂ El Hadji Malick Diouf) 같은 사람."""
+    from unidecode import unidecode  # noqa: PLC0415
+    last, pk = _dep_last(name), _person_key(name)
+    toks = lambda n: set(unidecode(str(n or "")).lower().replace("-", " ").split())  # noqa: E731
+    mine = toks(name)
+    for v in deps.values():
+        if _dep_last(v["player"]) == last:
+            other = toks(v["player"])
+            if _person_key(v["player"]) == pk or mine <= other or other <= mine:
+                return v
+    return None
+
+
 def _departures(team: str, league: str, win: dict) -> dict:
-    """이번 창 이탈 선수 — 이적 OUT(순수 임대아웃 제외·임대종료 포함) + players_full left_for.
-    left_for 미동기 리그(LaLiga)에서도 이적 테이블로 이탈을 잡는다. 반환 {last_name: {player, club, pos}}."""
+    """이번 시즌 이탈 선수(여름 창이면 그 여름, 겨울 창이면 여름 + 겨울) — 이적 OUT(순수 임대아웃 제외·임대종료 포함) + players_full left_for.
+    left_for 미동기 리그(LaLiga)에서도 이적 테이블로 이탈을 잡는다. 반환 {성: {player, club, pos}} — 성이 같은 두 명이 나갔으면
+    둘째부터는 이름 전체가 열쇠(마드리드 곤살로·프란 가르시아 중 한 명만 '떠난 선수'였다)."""
     dep: dict[str, dict] = {}
     tr = ds.read_table("transfers", league=league)
     if tr is not None and "squad" in tr.columns:
-        tw, _wf = _window_filter(tr[tr["squad"] == team].copy(), win, league)
+        # 겨울 창에서도 여름에 떠난 선수는 떠난 것 — 이번 창만 보면 1/1 에 '떠난 선수'가 EPL 181명 → 1명이 되고 헐 시티 라인업에
+        # 여름에 나간 드라메가 돌아왔다(2026-12-28 날짜를 옮겨 점검). 여름에 나갔다 겨울에 돌아온 선수는 뺀다
+        tw, _wf = _window_filter(tr[tr["squad"] == team].copy(), win, league, season=True)
+        if win.get("window") == "winter" and not tw.empty:
+            w_ = tw["window"].astype(str)
+            back = {_person_key(p) for p in tw.loc[(w_ == "winter") & (tw["direction"] == "in"), "player"]}
+            tw = tw[~((w_ == "summer") & (tw["direction"] == "out") & tw["player"].map(_person_key).isin(back))]
         # 같은 창에서 다시 영입된 선수는 이탈이 아니다 — 임대 종료(out) 후 완전 영입(in)이 함께 기록된다
         # (예: Hincapié 'End of loan → Leverkusen' + '€40m ← Leverkusen' 이 '떠난 선수'와 벤치에 동시에 나왔다)
         # 단, 임대 복귀(in, End of loan) 뒤 완전 이적(out)한 선수(Kiwior → Porto)는 실제로 떠난 것이라 남긴다.
@@ -8821,7 +8879,10 @@ def _departures(team: str, league: str, win: dict) -> dict:
         tt = tt[~(tt["fee_text"].map(eol) & tt["player"].map(_dep_last).isin(signed))]
         for _, r in tt.iterrows():
             ph = str(r.get("photo") or "")
-            dep[_dep_last(r.get("player"))] = {"player": str(r.get("player") or ""),
+            k = _dep_last(r.get("player"))
+            if k in dep and _person_key(dep[k]["player"]) != _person_key(r.get("player")):
+                k = str(r.get("player") or "").lower()
+            dep[k] = {"player": str(r.get("player") or ""),
                 "club": str(r.get("club") or ""), "pos": str(r.get("pos") or ""),
                 "photo": ph if ph.startswith("http") else ""}   # 이적 기록의 TM 사진(떠난 선수는 현재 명단에 없다)
     full = _pf(league)
@@ -8843,7 +8904,7 @@ def projection(team: str, league: str = ACTIVE_LEAGUE):
     season = _placements(team, league)
     if season is None:
         raise HTTPException(404, "lineup data not found")
-    win = _current_window()
+    win = _league_window(league)
     resolve = _players_lookup(league)
     next_label = win["label"]
 
@@ -8908,15 +8969,15 @@ def projection(team: str, league: str = ACTIVE_LEAGUE):
 
     projected, diagnosis = [], []
     for p in season["placements"]:
-        key = _last(p["player"])
-        if key in departing and p["player"] != "—":
-            rep = _pick_replacement(p["kind"], departing[key].get("line"))
+        left = _dep_of(p["player"], departing) if p["player"] != "—" else None
+        if left:
+            rep = _pick_replacement(p["kind"], left.get("line"))
             projected.append({**p, "player": rep["player"], "ovr": rep["ovr"], "photo": rep["photo"], "changed": True})
             sev = "핵심" if (p.get("ovr") or 0) >= 80 else "로테이션"
             note = (f"{rep['player']} 승격" if rep["src"] == "squad"
                     else (f"영입 {rep['player']}로 대체" if rep["src"] == "signing" else "대체자 영입 필요"))
             diagnosis.append({"kind": "loss", "severity": sev, "player": p["player"], "slot": p["slot"],
-                              "line": p["kind"], "to": departing[key]["club"], "replacement": rep["player"],
+                              "line": p["kind"], "to": left["club"], "replacement": rep["player"],
                               "note": f"{sev} {p['slot']} 이탈 → {note}", "photo": p.get("photo", "")})
         else:
             projected.append({**p, "changed": False})

@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getHomeAll, getFixtures, getHubPulse, getLeagueLab, fmtEur, feeLabel, type HomeAll, type Fixture, type HubMover, type HubPulse, type LeagueLab, type Trend, type HubSnapshot } from "@/lib/api";
 import { ResultsTicker, WatchGrid, OverUnder, InjuryImpact, OVER_UNDER_INFO, INJURY_IMPACT_INFO } from "./HubPulse";
@@ -15,6 +16,7 @@ import { usePeek } from "./PlayerPeek";
 import { usePins } from "@/lib/pins";
 import { HomeTracking } from "./Tracking";
 import WindowStrip from "./WindowStrip";
+import { LEAGUES_ACTIVE } from "@/lib/leagues";
 import { BIG, lgEn } from "@/lib/match";
 import { seasonLongLabel, seasonStatusText } from "@/lib/season";
 import SeasonOpener from "./SeasonOpener";
@@ -25,6 +27,8 @@ import Photo, { Blend, V2 } from "./v2/Photo";
 import Home2 from "./blend/Home2";
 import MatchCover from "./blend/MatchCover";
 import Poster from "./team/Poster";
+
+const DeadlineDay = dynamic(() => import("./deadline/DeadlineDay"), { ssr: false });   // 마감 며칠만 쓰는 화면 — 평소 홈 첫 화면에 싣지 않는다
 
 // 무료 서버(Render)가 잠들었다 깨는 중이면 첫 요청이 시간 초과될 수 있어 15초 뒤 한 번만 더 시도한다.
 function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
@@ -290,10 +294,13 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
         {switcher}
       </header>
   </>;
+  const board = LEAGUES_ACTIVE.some((l) => !l.lite && !!d.windows?.[l.key]?.closing);
   const windowEl = <>
       {/* 이적시장 기간 — 맨 위 TRANSFER WINDOW 띠(열리기 2주 전엔 한 줄 예고) */}
-      <WindowStrip w={d.window} spend={s?.spend_eur ?? 0} signings={s?.signings ?? 0} wire={d.buzz}
+      <WindowStrip w={d.window} windows={d.windows} board={board} spend={s?.spend_eur ?? 0} signings={s?.signings ?? 0} wire={d.buzz}
         onDeals={() => document.getElementById("top-transfers")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+      {/* 마감 이틀 전 ~ 다음 날 — 라이트 리그만 마감인 날(덴마크·스위스)은 그 리그 홈에서만 */}
+      {board && <DeadlineDay onPick={onPick} />}
   </>;
   const mapEl = <>
       {leagueMap}

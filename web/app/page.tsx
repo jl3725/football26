@@ -267,7 +267,7 @@ export default function Page() {
   }
 
   const seasonLabel = ctx ? leagueSeasonLabel(league, ctx.data_season) : "";   // MLS = '2026'
-  const win = ctx?.window;
+  const win = ctx?.windows?.[league] ?? ctx?.window;      // 이적시장 날짜는 리그마다 다르다
   const isV2 = ui === "2" && (home || V2_TABS.has(tab));
 
   return (

@@ -6,7 +6,8 @@
 Transfermarkt 부하·차단 위험이 커서, 여기선 리그 전체 이적 페이지 1장(리그당 1 요청, 모든 클럽의 IN/OUT)을 보고
 우리 데이터에 없는 이름이 있는 클럽만 src/fetch_transfers.py <클럽> 으로 다시 받는다(팀 단위 교체).
 
-주기: 마감 7일 전부터는 60분, 그 전엔 180분. 창이 닫혀 있으면 바로 끝(season_context.current_window).
+리그마다 창이 열려 있을 때만 본다(season_context.league_window — FIFA 등록 기간). 주기: 열린 리그 중 가장 가까운 마감이 이틀 안이면
+30분, 7일 안이면 60분, 그 전엔 180분. 열린 리그가 없으면 바로 끝. 마감 이틀 전부터는 새 이적을 커밋한 뒤 배포본도 바로 만든다.
 GH 작업 한 번에 최대 5.5시간, 창이 열려 있으면 자기 자신을 다시 실행(예약 실행 지연과 무관 — match_watch 와 같은 방식).
 
     python scripts/transfer_watch.py                  # GH Actions
@@ -33,17 +34,26 @@ import player_registry as preg  # noqa: E402
 import run_ledger  # noqa: E402
 import team_names  # noqa: E402
 import tm_http  # noqa: E402
-from leagues import LEAGUES, data_path, league_config  # noqa: E402
-from season_context import current_window  # noqa: E402
+from leagues import LEAGUES, data_path, is_calendar, league_config  # noqa: E402
+from season_context import DEADLINE, league_window  # noqa: E402
 
 REPO = os.getenv("GITHUB_REPOSITORY", "jl3725/football26")
-WINDOW_END = {"summer": (9, 1), "winter": (2, 3)}   # season_context 와 같은 마감일
 
 
-def interval_min(today: dt.date, window: str) -> int:
-    m, d = WINDOW_END[window]
-    end = dt.date(today.year if not (window == "winter" and today.month > 6) else today.year + 1, m, d)
-    return 60 if (end - today).days <= 7 else 180
+def open_leagues(leagues: list[str], today: dt.date | None = None) -> dict[str, dict]:
+    """지금 창이 열린 리그 → 창. 달력 연도 리그(MLS)의 겨울 창은 뺀다 — 새 시즌 파일로 넘어가기 전엔 지난 1월 기록과 비교하게 돼
+    모든 클럽이 '새 이적 있음'으로 나온다."""
+    out = {}
+    for lg in leagues:
+        w = league_window(lg, today)
+        if w["is_open"] and not (w["window"] == "winter" and is_calendar(lg)):
+            out[lg] = w
+    return out
+
+
+def interval_min(wins: dict[str, dict]) -> int:
+    left = min((w["days"] for w in wins.values()), default=99)
+    return 30 if left <= DEADLINE else 60 if left <= 7 else 180
 
 
 def league_page(lg: str, season_id: int, window: str) -> str:
@@ -135,20 +145,21 @@ def commit(msg: str) -> None:
     _git("reset", "-q", "--hard", "origin/main")
 
 
-def dispatch_self(dry: bool) -> None:
+def dispatch(workflow: str, what: str, dry: bool) -> None:
     if dry:
-        print("[transfer-watch] (dry-run) 이어 달리기 실행했을 것")
+        print(f"[transfer-watch] (dry-run) {what} 실행했을 것")
         return
     tok = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
-    r = requests.post(f"https://api.github.com/repos/{REPO}/actions/workflows/transfer_watch.yml/dispatches",
+    r = requests.post(f"https://api.github.com/repos/{REPO}/actions/workflows/{workflow}/dispatches",
                       headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
                       json={"ref": "main"}, timeout=20)
-    print(f"[transfer-watch] 이어 달리기 요청 → {r.status_code}")
+    print(f"[transfer-watch] {what} 요청 → {r.status_code}")
 
 
-def one_round(leagues: list[str], season_id: int, window: str, dry: bool) -> int:
+def one_round(wins: dict[str, dict], dry: bool) -> int:
     n_changed = 0
-    for lg in leagues:
+    for lg, w in wins.items():
+        season_id, window = int(w["season_id"]), w["window"]
         p = data_path("transfers", lg)
         ours = pd.read_csv(p) if p.exists() else pd.DataFrame(columns=["squad", "season_id", "window", "direction", "player"])
         try:
@@ -170,30 +181,31 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-minutes", type=float, default=330)
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--force", action="store_true", help="창이 닫혀 있어도(지난 여름 창 기준) 비교")
+    ap.add_argument("--force", action="store_true", help="창이 닫혀 있어도(가장 최근 창 기준) 비교")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    win = current_window()
-    if not win["is_open"] and not a.force:
-        print(f"[transfer-watch] 이적시장 닫힘({win['state']}) — 종료")
-        return 0
-    window = win["window"] if win["is_open"] else "summer"
     leagues = a.leagues or list(LEAGUES)
     started = time.time()
     while True:
-        today = dt.date.today()
         if not a.dry_run:
             sync()
-        n = one_round(leagues, int(win["season_id"]), window, a.dry_run)
+        wins = {lg: league_window(lg) for lg in leagues} if a.force else open_leagues(leagues)
+        if not wins:
+            print("[transfer-watch] 열린 이적시장 없음 — 종료")
+            return 0
+        print("[transfer-watch] 열린 리그 " + ", ".join(f"{lg} D-{w['days']}" for lg, w in wins.items()))
+        n = one_round(wins, a.dry_run)
         if n and not a.dry_run:
             commit(f"chore(data): 이적시장 감시 — 새 이적 {n}개 클럽 [skip ci]")
+            if any(w["days"] <= DEADLINE for w in wins.values()):        # 마감 직전 — 다음 정기 배포본(몇 시간 뒤)을 기다리지 않는다
+                dispatch("publish_data.yml", "데이터 배포본", a.dry_run)
         if a.once:
             return 0
-        wait = interval_min(today, window) * 60
+        wait = interval_min(wins) * 60
         if time.time() - started + wait > a.max_minutes * 60:
-            if current_window()["is_open"]:
-                dispatch_self(a.dry_run)
+            if open_leagues(leagues):
+                dispatch("transfer_watch.yml", "이어 달리기", a.dry_run)
             return 0
         time.sleep(wait)
 

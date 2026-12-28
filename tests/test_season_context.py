@@ -4,6 +4,7 @@ import datetime as dt
 
 import pytest
 
+import transfer_windows
 from leagues import parse_season_start
 from season_context import current_window, season_label, season_phase
 
@@ -51,11 +52,13 @@ def test_season_phase(calendar: int, state: str, data: int, phase: str) -> None:
     [
         (dt.date(2026, 12, 21), "2027-01-01", None, "겨울"),        # 닫힘 — 다음 창 여는 날(화면 'D-11 개장')
         (dt.date(2027, 1, 1), "2027-01-01", "2027-02-03", None),
-        (dt.date(2027, 2, 4), "2027-06-14", None, "여름"),
+        (dt.date(2027, 2, 5), "2027-06-14", None, "여름"),
         (dt.date(2027, 9, 1), "2027-06-14", "2027-09-01", None),
     ],
 )
-def test_window_dates(date: dt.date, opens: str, closes: str | None, next_kr: str | None) -> None:
+def test_window_dates(date: dt.date, opens: str, closes: str | None, next_kr: str | None, tmp_path, monkeypatch) -> None:
+    """FIFA 날짜가 없을 때의 기본값 — 실제 날짜는 tests/test_transfer_windows.py."""
+    monkeypatch.setattr(transfer_windows, "FILE", tmp_path / "none.csv")
     w = current_window(date)
     assert (w["opens"], w["closes"], w["next_kr"]) == (opens, closes, next_kr)
 

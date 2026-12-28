@@ -34,8 +34,8 @@ def test_hub_snapshot_window_is_refreshed(monkeypatch) -> None:
     d = json.loads(m._hub_fresh_window(body))
     assert d["window"]["state"] == "winter" and d["top_deals"][0]["player"] == "new"
     assert d["summary"] == {"spend_eur": 1e7, "signings": 1, "injured": 3}   # 창과 무관한 칸은 그대로
-    same = json.dumps({"window": now}).encode()
-    assert m._hub_fresh_window(same) is same                                 # 창 정보가 같으면 손대지 않음
+    same = json.loads(m._hub_fresh_window(json.dumps({"window": now, "top_deals": [{"player": "keep"}]}).encode()))
+    assert same["top_deals"][0]["player"] == "keep" and set(same["windows"]) == set(m._LEAGUES_CFG)   # 거래는 그대로, 리그별 날짜는 늘 지금 값
     old_schema = json.dumps({"window": {"state": "winter", "season_id": 2026}, "top_deals": [{"player": "keep"}]}).encode()
     d = json.loads(m._hub_fresh_window(old_schema))                         # 같은 창 · 옛 형식(날짜 칸 없음) — 창 정보만 지금 값
     assert d["window"] == now and d["top_deals"][0]["player"] == "keep"

@@ -31,7 +31,18 @@ export type Window = {
   phase?: "in_season" | "offseason" | "stale"; data_season_id?: number;
   // 열려 있으면 이번 창 여는 날·마감일, 닫혀 있으면 다음 창 여는 날(closes null) — lib/window.ts
   opens?: string; closes?: string | null; next_kr?: string | null;
+  // days = 마감(또는 개장)까지 한국 날짜로 남은 날, closing = 마감 이틀 전 ~ 다음 날, tz = 그 리그 시간대
+  days?: number; closing?: boolean; last_closed?: string | null; tz?: string;
 };
+export type Windows = Record<string, Window>;      // 리그마다 다른 이적시장 날짜(FIFA 등록 기간)
+
+// ── DEADLINE DAY(/api/deadline · src/deadline_board.py) — 마감 이틀 전부터만 부른다 ──
+export type DeadlineLeague = Pick<Window, "window" | "state" | "is_open" | "kr" | "opens" | "closes" | "next_kr" | "closing" | "tz"> & { league: string; signings: number; loans: number; spend_eur: number };
+export type LateMove = { player: string; from: string; to: string; pos: string; age: number | null; fee_eur: number; fee_text: string; loan: boolean; photo: string; league: string; seen: string; to_logo: string; from_logo: string };
+export type Talk = { player: string; from: string; to: string; league: string; stage: "agreed" | "talks"; agree: string; blocked: boolean; heat: number; outlets: number; last: string; headline: string; link: string | null; source: string;
+  to_logo: string; from_logo: string; photo: string; ovr: number | null; pleague: string | null };
+export type Deadline = { today: string; leagues: DeadlineLeague[]; late: LateMove[]; talks: Talk[] };
+export type DeadlineNeeds = { league: string; clubs: number; teams: { team: string; logo: string; color: string; roles: { role: string; label: string; urgency: number; reason: string; in: string[] }[] }[] };
 
 export type Overview = {
   team: string;
@@ -342,7 +353,9 @@ export type Transfers = {
   summary: { spend: number; income: number; net: number; in_count: number; out_count: number };
 };
 
-export type Context = { today: string; data_season: string; window: Window };
+export type Context = { today: string; data_season: string; window: Window; windows?: Windows };
+export const getDeadline = () => j<Deadline>("/api/deadline");
+export const getDeadlineNeeds = (league: string) => j<DeadlineNeeds>(`/api/deadline/needs?league=${encodeURIComponent(league)}`);
 
 export type Article = {
   headline: string; headline_en: string; descr: string;
@@ -722,7 +735,7 @@ export type TotsPlayer = { slot: string; kind: string; x: number; y: number; pla
 export type InjuryImpactRow = { team: string; logo: string; league: string; n: number; loss: number; key: string[]; ovr: number };
 // 선수 동향 — OVR 변화. basis 2w = 2주 전 대비(기록 2주+ 쌓인 뒤), season = 지난 시즌 대비
 export type HubMover = HubForm & { delta: number; ovr_prev: number; basis: "2w" | "season"; minutes: number };
-export type HomeAll = { window: Context["window"]; leagues: { key: string; name: string }[]; top_deals: HubDeal[]; buzz: HubBuzz[]; manager_changes: HubChange[]; snapshots: HubSnapshot[]; injuries: HubInjury[]; hot_form: HubForm[]; goal_leaders: HubGoal[]; prospects: HubForm[]; veterans: HubForm[]; value_picks: HubValue[]; risers: HubRiser[]; contracts: HubContract[];
+export type HomeAll = { window: Context["window"]; windows?: Windows; leagues: { key: string; name: string }[]; top_deals: HubDeal[]; buzz: HubBuzz[]; manager_changes: HubChange[]; snapshots: HubSnapshot[]; injuries: HubInjury[]; hot_form: HubForm[]; goal_leaders: HubGoal[]; prospects: HubForm[]; veterans: HubForm[]; value_picks: HubValue[]; risers: HubRiser[]; contracts: HubContract[];
   movers_up?: HubMover[]; movers_down?: HubMover[]; movers_basis?: "2w" | "season";
   golden_boot?: Record<string, HubBoot[]>; tots?: Record<string, TotsPlayer[]>; injury_impact?: InjuryImpactRow[];
   // 리그 전체 집계(목록은 리그별 상위 몇 건뿐) — 예전 스냅샷엔 없을 수 있음
