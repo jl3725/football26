@@ -39,7 +39,8 @@ SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", 
 # 홈이 부르는 응답 — 리그마다 하나씩(league-lab 은 주소에, 나머지는 쿼리에 리그) · 전체 하나(web/lib/api.ts 의 주소 그대로).
 # 오늘 날짜·이적창 상태를 그대로 싣는 context·intl/hub·home/all 과 뉴스를 싣는 home 은 넣지 않는다(home/all 은 이미 만들어 둔 파일)
 HOME_LEAGUE = {"league-lab": "league", "calendar": "", "standings-live": "", "teams": "", "teams/next": ""}
-HOME_ONE = (("/api/hub/pulse", {}), ("/api/fixtures", {"days": 7, "limit": 6}), ("/api/league-map", {}), ("/api/prediction-league", {}))
+HOME_ONE = (("/api/hub/pulse", {}, True), ("/api/fixtures", {"days": 7, "limit": 6}, True),      # True = 나오는 팀의 부상 보도를 쓴다
+            ("/api/league-map", {}, False), ("/api/prediction-league", {}, False))
 RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
 BUDGET = 150.0                  # 만드는 시간 상한(초) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
 
@@ -168,10 +169,10 @@ def _home_pages() -> tuple[list, dict]:
     for lg in M.ds.available_leagues():
         st = M.ds.read_table("standings", league=lg)
         squads |= set() if st is None or st.empty else set(st["squad"].astype(str))
-    for path, q in HOME_ONE:
+    for path, q, injuries in HOME_ONE:
         body = fetch(M.app, path, q)
         if body:
-            rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), _names_in(body, squads)))
+            rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), _names_in(body, squads) if injuries else "[]"))
     for eid, comp in recap_picks(M.hub_pulse()["results"]):
         path, q = f"/api/review/{eid}", ({"comp": comp} if comp else {})
         try:

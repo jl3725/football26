@@ -131,6 +131,30 @@ def test_middleware_sends_ready_page_or_passes_through(shelf) -> None:
     assert call("/api/overview/Fulham")["b"] == b"live" and call("/api/overview/Arsenal", method="HEAD")["b"] == b"live"
 
 
+def test_news_key_is_empty_until_news_arrives(tmp_path, monkeypatch) -> None:
+    import api.main as M
+    monkeypatch.setattr(M.ds, "NEWS_VIEW_PATH", tmp_path / "news_view.db")
+    assert M._news_key() == ()                                          # 뉴스 표가 없으면 서버 DB 시각으로 대신하지 않는다
+    (tmp_path / "news_view.db").write_bytes(b"x")
+    assert M._news_key()[1] == M._today_kst().isoformat() and M._news_key()[0] > 0
+
+
+def test_server_start_runs_the_warm_up(monkeypatch) -> None:
+    """서버가 뜰 때 데우기와 데이터 자동 받기가 시작되나 — 시작 표시가 옆 함수로 옮겨 붙어 운영이 새 데이터를 못 받을 뻔했다(2026-12-28)."""
+    import threading
+
+    import api.main as M
+    import live_sync
+    assert [f.__name__ for f in M.app.router.on_startup] == ["_warm_up"]
+    started, threads = [], []
+    monkeypatch.setattr(live_sync, "start", lambda: started.append(1))
+    monkeypatch.setattr(live_sync, "_ON_TICK", [])
+    monkeypatch.setattr(live_sync, "_ON_DB_SWAP", [])
+    monkeypatch.setattr(threading, "Thread", lambda *a, **k: type("T", (), {"start": lambda self: threads.append(k.get("name"))})())
+    M._warm_up()
+    assert started == [1] and threads == ["warm-up"] and live_sync._ON_TICK == [M._keep_home] and len(live_sync._ON_DB_SWAP) == 1
+
+
 def test_home_pages_know_the_teams_inside() -> None:
     body = json.dumps({"results": [{"home": {"team": "Arsenal"}, "away": {"team": "Leeds United"}, "comp": "EPL"}], "note": "Chelsea wins"}).encode()
     assert json.loads(ps._names_in(body, {"Arsenal", "Leeds United", "Chelsea"})) == ["Arsenal", "Leeds United"]   # 이름 칸만

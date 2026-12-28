@@ -139,8 +139,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 def _news_key() -> tuple:
     """미리 만든 화면이 뉴스를 다시 셀 때 — 뉴스 파일이나 한국 날짜가 바뀌면. 뉴스가 아직 없으면(서버가 막 떴을 때) 빈 값."""
-    t = ds.news_mtime()
-    return (t, _today_kst().isoformat()) if t else ()
+    return (ds.news_mtime(), _today_kst().isoformat()) if ds.NEWS_VIEW_PATH.exists() else ()   # 없으면 news_mtime 은 서버 DB 시각
 
 
 def _pages_refresh() -> None:
@@ -8644,7 +8643,6 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
             "percentiles": pcts, "has_xg": any(m["xg"] is not None for m in matches)}
 
 
-@app.on_event("startup")
 def _keep_home() -> None:
     """홈이 부르는 계산을 방문자보다 먼저 — 미리 만든 화면(page_shelf)이 없고(한국 자정 뒤 첫 배포본 전 · 뉴스로 빠진 것)
     보관 시간이 지난 것만 다시 계산한다. 데우기 때 한 번, 그 뒤로 1분마다(live_sync). 있으면 아무 일도 안 한다."""
@@ -8657,6 +8655,7 @@ def _keep_home() -> None:
             fn(**kw)
 
 
+@app.on_event("startup")
 def _warm_up() -> None:
     """서버가 뜨자마자 백그라운드에서 공용 계산을 미리 데운다.
 
