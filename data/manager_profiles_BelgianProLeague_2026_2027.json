@@ -62,21 +62,6 @@
     "appointed_date": "2026-06-23",
     "appointed_source": "fotmob"
   },
-  "Charleroi": {
-    "name": "Mario Kohnen",
-    "wiki_title": "Mario Kohnen",
-    "appointed": "Apr 2026",
-    "nationality": "",
-    "style": "",
-    "formation": "",
-    "focus": "",
-    "photo_url": "",
-    "club_ko": "스포르팅 샤를루아",
-    "bio_ko": "",
-    "bio_source": "",
-    "appointed_date": "2026-04-07",
-    "appointed_source": "fotmob"
-  },
   "Gent": {
     "name": "Rik De Mil",
     "wiki_title": "Rik De Mil",
@@ -98,6 +83,21 @@
     "appointed_date": "2025-12-10",
     "appointed_source": "fotmob"
   },
+  "Charleroi": {
+    "name": "Mario Kohnen",
+    "wiki_title": "Mario Kohnen",
+    "appointed": "Apr 2026",
+    "nationality": "",
+    "style": "",
+    "formation": "",
+    "focus": "",
+    "photo_url": "",
+    "club_ko": "스포르팅 샤를루아",
+    "bio_ko": "",
+    "bio_source": "",
+    "appointed_date": "2026-04-07",
+    "appointed_source": "fotmob"
+  },
   "Genk": {
     "name": "Timmy Simons",
     "wiki_title": "Timmy Simons",
@@ -116,6 +116,27 @@
       "end": 2026,
       "club_ko": "OH 뢰번"
     }
+  },
+  "Lommel": {
+    "name": "Lee Johnson",
+    "wiki_title": "Lee Johnson (footballer)",
+    "appointed": "Mar 2025",
+    "nationality": "",
+    "style": "",
+    "formation": "",
+    "focus": "",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Lee_Johnson_27-08-2016_1.jpg/250px-Lee_Johnson_27-08-2016_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "bio_ko": "",
+    "bio_source": "",
+    "prev_job": {
+      "club": "Fleetwood Town",
+      "start": 2023,
+      "end": 2023,
+      "club_ko": "플리트우드 타운"
+    },
+    "departed": true,
+    "appointed_date": "2025-03-05",
+    "appointed_source": "fotmob"
   },
   "Standard Liège": {
     "name": "Vincent Euvrard",
@@ -180,49 +201,6 @@
     "appointed_date": "2026-11-06",
     "appointed_source": "fotmob"
   },
-  "Lommel": {
-    "name": "Lee Johnson",
-    "wiki_title": "Lee Johnson (footballer)",
-    "appointed": "Mar 2025",
-    "nationality": "",
-    "style": "",
-    "formation": "",
-    "focus": "",
-    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Lee_Johnson_27-08-2016_1.jpg/250px-Lee_Johnson_27-08-2016_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "bio_ko": "",
-    "bio_source": "",
-    "prev_job": {
-      "club": "Fleetwood Town",
-      "start": 2023,
-      "end": 2023,
-      "club_ko": "플리트우드 타운"
-    },
-    "departed": true,
-    "appointed_date": "2025-03-05",
-    "appointed_source": "fotmob"
-  },
-  "Westerlo": {
-    "name": "Issame Charaï",
-    "wiki_title": "Issame Charaï",
-    "appointed": "Jun 2025",
-    "nationality": "",
-    "style": "",
-    "formation": "",
-    "focus": "",
-    "photo_url": "",
-    "bio_ko": "",
-    "bio_source": "",
-    "club_ko": "KVC 베스테를로",
-    "prev_job": {
-      "club": "Morocco U23",
-      "start": 2022,
-      "end": 2024,
-      "club_ko": ""
-    },
-    "departed": true,
-    "appointed_date": "2025-06-17",
-    "appointed_source": "fotmob"
-  },
   "Sint-Truiden": {
     "name": "Jonas De Roeck",
     "wiki_title": "Jonas De Roeck",
@@ -243,6 +221,21 @@
     },
     "appointed_date": "2026-11-09",
     "appointed_source": "fotmob"
+  },
+  "Westerlo": {
+    "name": "Yoni Buyens",
+    "wiki_title": "Yoni Buyens",
+    "appointed": "",
+    "nationality": "",
+    "style": "",
+    "formation": "",
+    "focus": "",
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Yoni_Buyens_2.png/250px-Yoni_Buyens_2.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "bio_ko": "요니 뷔옌스(1988년 3월 10일생)는 벨기에의 전 축구 선수이자 현 축구 감독으로, 현재 K.V.C. 베스테를로의 아카데미 코치 겸 감독 대행을 맡고 있다.",
+    "bio_source": "en-wiki-translated",
+    "previous_name": "Issame Charaï",
+    "club_ko": "KVC 베스테를로",
+    "job_role": "interim"
   },
   "OH Leuven": {
     "name": "Dirk Kuyt",
