@@ -74,11 +74,12 @@ function Play({ sides, foe, xy, colors, cs, prev, from, to, poss, seed, onDone }
   const seen = [...prev, ...cs.slice(0, k), ...(act && hit ? [act] : [])], sc = [goals(seen, 0), goals(seen, 1)], club = (s: 0 | 1) => (s ? { team: foe.name, league: foe.kind === "club" ? foe.league : null, color: colors[1] } : { team: "MY XI", league: null, color: colors[0] });
   return (
     <div className={a.live}>
-      <div className={a.stage} data-goal={act && hit && act.result === "goal" ? act.side : undefined} style={{ "--h": colors[0], "--a": colors[1] } as CSSProperties}>
+      <div className={a.box}><div className={a.stage} data-goal={act && hit && act.result === "goal" ? act.side : undefined}>
         <Field sides={sides} xy={xy} colors={colors} chances={cs} poss={poss} from={from - 1} to={to} seed={seed} clock={clock} />
         {act && <GoalScene key={act.rec.id} rec={act.rec} wing={wing(act)} att={club(act.side)} def={club(act.side ? 0 : 1)} keeper={act.keeper} paused={false} men={{ s: act.shooter, a: act.helper ?? undefined, k: sides[act.side ? 0 : 1].xi.find((m) => m.role === "GK") }} onGoal={() => setHit(true)} onEnd={leave} />}
         {act && hit && act.result === "goal" && <strong className={a.shout} aria-hidden="true">GOAL</strong>}
         <div className={a.bug}><span data-side="0">MY XI</span><b>{sc[0]}</b><i>–</i><b>{sc[1]}</b><span data-side="1">{foe.crest ? <Crest src={foe.crest} name={foe.name} size={24} /> : foe.name.slice(0, 3).toUpperCase()}</span><em>{Math.max(0, min)}′</em></div>
+      </div>
         <div className={a.speed}><button type="button" aria-pressed={fast} onClick={() => setFast((x) => !x)}>{fast ? "2배속 중" : "2배속"}</button>{act && <button type="button" onClick={leave}>장면 넘기기</button>}<button type="button" onClick={over}>{to === 45 ? "전반 종료로" : "경기 종료로"}</button></div>
       </div>
       <div className={a.side}><Feed cs={seen} foe={foe} colors={colors} /></div>
@@ -125,8 +126,8 @@ export default function Match({ save, put, d, i, xi, onClose, onSquad }: { save:
   const full = () => { if (won.current == null) { const r = finish(base.current, i, { opp: foe.name, crest: foe.crest, gf, ga, mom: mom.name, rating: mom.rating }); won.current = r.coin; put(r.save); } setPhase("ft"); };
   const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => m.id === id) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
   return (
-    <Full label={`${foe.name} 경기`} onClose={phase === "pre" || phase === "ft" ? onClose : undefined} className={a.match}>
-      <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined} style={{ "--h": colors[0], "--ho": inkOn(colors[0]), "--a": colors[1] } as CSSProperties}><Team s={me} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
+    <Full label={`${foe.name} 경기`} onClose={phase === "pre" || phase === "ft" ? onClose : undefined} className={a.match} style={{ "--h": colors[0], "--ho": inkOn(colors[0]), "--a": colors[1] } as CSSProperties}>
+      <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined}><Team s={me} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
       {phase === "pre" && <Pre me={pre} foe={foe} i={i} mine={colors[0]} onGo={go} onSquad={onSquad} />}
       {phase === "h1" && <Play key="1" sides={sides1} foe={foe} xy={xy} colors={colors} cs={h1.chances} prev={[]} from={1} to={45} poss={h1.poss} seed={seed} onDone={() => setPhase("ht")} />}
       {phase === "ht" && <Half me={me} foe={foe} cs={h1.chances} poss={h1.poss} bench={bench} d={d} onGo={second} />}

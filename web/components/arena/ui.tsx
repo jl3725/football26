@@ -43,11 +43,11 @@ export function Versus({ label, l, r, max, fix = 0, unit = "" }: { label: string
   return <div className={a.vs} data-lead={lead}><b>{l.toFixed(fix)}{unit}</b><span><i style={{ width: `${Math.min(100, (l / m) * 100)}%` }} /></span><em>{label}</em><span><i style={{ width: `${Math.min(100, (r / m) * 100)}%` }} /></span><b>{r.toFixed(fix)}{unit}</b></div>;
 }
 /** 전체 화면 창 — Esc 로 닫고, 열려 있는 동안 뒤 화면은 안 움직인다. */
-export function Full({ label, onClose, children, className = "" }: { label: string; onClose?: () => void; children: ReactNode; className?: string }) {
+export function Full({ label, onClose, children, className = "", style }: { label: string; onClose?: () => void; children: ReactNode; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null), close = useRef(onClose); close.current = onClose;
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null, key = (e: KeyboardEvent) => { if (e.key === "Escape") close.current?.(); }, o = document.body.style.overflow;
     ref.current?.focus(); document.body.style.overflow = "hidden"; window.addEventListener("keydown", key); return () => { document.body.style.overflow = o; window.removeEventListener("keydown", key); was?.focus?.(); };
   }, []);
-  return <div ref={ref} className={`${a.full} ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
+  return <div ref={ref} className={`${a.full} ${className}`} style={style} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;
 }
