@@ -112,6 +112,7 @@ Crystal Palace,Bartosz Mazurek,Central Midfield,19,Red Bull Salzburg,25000000.0,
 Crystal Palace,Conor Gallagher,Central Midfield,26,Tottenham Hotspur,30000000.0,,08/11/2026
 Crystal Palace,Otávio,Goalkeeper,21,Cruzeiro Esporte Clube,15000000.0,,31/10/2026
 Crystal Palace,Tyler Morton,Defensive Midfield,24,Olympique Lyon,30000000.0,,06/10/2026
+Everton,Christian Kofane,Centre-Forward,20,Bayer 04 Leverkusen,40000000.0,14,28/12/2026
 Everton,Chris Wood,Centre-Forward,35,Nottingham Forest,2500000.0,,26/12/2026
 Everton,Roberto Fernández,Centre-Forward,24,RCD Espanyol Barcelona,30000000.0,,26/12/2026
 Everton,Luis Suárez,Centre-Forward,29,Sporting CP,32000000.0,,26/12/2026
@@ -119,7 +120,6 @@ Everton,Farès Ghedjemis,Right Winger,24,Frosinone Calcio,15000000.0,,22/12/2026
 Everton,Amar Memić,Right Midfield,25,FC Viktoria Plzen,7000000.0,,21/12/2026
 Everton,John Stones,Centre-Back,32,Inter Milan,7000000.0,,20/12/2026
 Everton,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,20/12/2026
-Everton,Christian Kofane,Centre-Forward,20,Bayer 04 Leverkusen,40000000.0,14,18/12/2026
 Everton,Yassir Zabiri,Centre-Forward,21,Racing Santander,40000000.0,,17/12/2026
 Everton,Alisson,Right Winger,21,Shakhtar Donetsk,22000000.0,,09/12/2026
 Everton,Destiny Udogie,Left-Back,24,Tottenham Hotspur,23000000.0,,07/12/2026
@@ -132,11 +132,11 @@ Everton,Andrés Gómez,Left Winger,24,Clube de Regatas Vasco da Gama,15000000.0,
 Everton,Jamie Gittens,Left Winger,22,Chelsea FC,22000000.0,,11/11/2026
 Everton,Kevin De Bruyne,Attacking Midfield,35,SSC Napoli,5000000.0,,11/11/2026
 Everton,Vitor Roque,Centre-Forward,21,Sociedade Esportiva Palmeiras,32000000.0,,03/11/2026
-Everton,Kelvin Yeboah,Centre-Forward,26,Minnesota United FC,7000000.0,,31/10/2026
 Everton,Orri Óskarsson,Centre-Forward,22,Real Sociedad,20000000.0,,30/10/2026
 Everton,Marcus Rashford,Left Winger,29,Manchester United,25000000.0,,30/10/2026
 Everton,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,14/10/2026
 Everton,Estéban Lepaul,Centre-Forward,26,Stade Rennais FC,45000000.0,,12/10/2026
+Everton,Gabriel Sara,Central Midfield,27,Galatasaray,25000000.0,,11/10/2026
 Fulham,Sławomir Abramowicz,Goalkeeper,22,Jagiellonia Bialystok,7000000.0,91,02/12/2026
 Fulham,Linus Gechter,Centre-Back,22,Hertha BSC,7000000.0,,30/11/2026
 Fulham,Saël Kumbedi,Right-Back,21,VfL Wolfsburg,15000000.0,,27/11/2026
@@ -166,7 +166,7 @@ Leeds United,Zaidu,Left-Back,29,FC Porto,5000000.0,,29/10/2026
 Leeds United,Igor Paixão,Left Winger,26,Olympique Marseille,35000000.0,,17/10/2026
 Leeds United,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,14/10/2026
 Leeds United,Estéban Lepaul,Centre-Forward,26,Stade Rennais FC,45000000.0,,12/10/2026
-Liverpool,Alejandro Balde,Left-Back,23,FC Barcelona,35000000.0,54,26/12/2026
+Liverpool,Alejandro Balde,Left-Back,23,FC Barcelona,35000000.0,58,26/12/2026
 Liverpool,Facundo Herrera,Centre-Back,20,CA Boca Juniors,14000000.0,,24/12/2026
 Liverpool,Jerónimo Gómez Mattar,Attacking Midfield,18,CA Newell's Old Boys,3500000.0,,22/12/2026
 Liverpool,Arthur Avom,Central Midfield,22,FC Lorient,20000000.0,,21/12/2026
@@ -191,7 +191,7 @@ Liverpool,Konstantinos Tzolakis,Goalkeeper,24,Hull City,30000000.0,,28/10/2026
 Liverpool,Lennart Karl,Attacking Midfield,18,FC Bayern Munich,60000000.0,,27/10/2026
 Liverpool,Luka Vušković,Centre-Back,19,Brighton & Hove Albion,75000000.0,,25/10/2026
 Liverpool,David Otorbi,Right Winger,19,Valencia CF,10000000.0,,25/10/2026
-Manchester City,Holmes Júnior,Centre-Back,17,Girona FC,10000000.0,,26/12/2026
+Manchester City,Holmes Júnior,Centre-Back,17,Girona FC,10000000.0,,27/12/2026
 Manchester City,Ibrahima Dione,Centre-Forward,17,ASC HLM Dakar,125000.0,,25/12/2026
 Manchester City,Pio Esposito,Centre-Forward,21,Inter Milan,70000000.0,,07/12/2026
 Manchester City,Malo Gusto,Right-Back,23,Chelsea FC,32000000.0,,11/11/2026
@@ -212,7 +212,7 @@ Manchester Utd,Leonel Flores,Right Winger,19,CA Boca Juniors,17000000.0,,26/12/2
 Manchester Utd,Darwin Núñez,Centre-Forward,27,Al-Diriyah FC,16000000.0,,24/12/2026
 Manchester Utd,Éder Militão,Centre-Back,28,Real Madrid,14000000.0,,22/12/2026
 Manchester Utd,Gregor Kobel,Goalkeeper,29,Borussia Dortmund,40000000.0,,21/12/2026
-Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,60000000.0,57,21/12/2026
+Manchester Utd,Victor Osimhen,Centre-Forward,27,Galatasaray,60000000.0,58,21/12/2026
 Manchester Utd,Renato Veiga,Centre-Back,23,Villarreal CF,35000000.0,,20/12/2026
 Manchester Utd,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,20/12/2026
 Manchester Utd,Mohamed Simakan,Centre-Back,26,Al-Nassr FC,20000000.0,,20/12/2026
@@ -229,7 +229,7 @@ Manchester Utd,Kyriani Sabbe,Right-Back,21,Club Brugge KV,15000000.0,,14/12/2026
 Manchester Utd,Bart Verbruggen,Goalkeeper,24,Brighton & Hove Albion,45000000.0,,13/12/2026
 Manchester Utd,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,12/12/2026
 Manchester Utd,Destiny Udogie,Left-Back,24,Tottenham Hotspur,23000000.0,,09/12/2026
-Newcastle United,Bilal El Khannouss,Attacking Midfield,22,VfB Stuttgart,35000000.0,48,27/12/2026
+Newcastle United,Bilal El Khannouss,Attacking Midfield,22,VfB Stuttgart,35000000.0,57,27/12/2026
 Newcastle United,Younes Ebnoutalib,Centre-Forward,23,Eintracht Frankfurt,28000000.0,,27/12/2026
 Newcastle United,Reda Belahyane,Defensive Midfield,22,SS Lazio,20000000.0,,26/12/2026
 Newcastle United,Anis Hadj Moussa,Right Winger,24,Feyenoord Rotterdam,32000000.0,,25/12/2026
@@ -270,11 +270,12 @@ Sunderland,Jack Moylan,Attacking Midfield,25,Cardiff City,9000000.0,,05/12/2026
 Sunderland,Sydie Peck,Central Midfield,22,Sheffield United,18000000.0,,13/11/2026
 Sunderland,Dion Beljo,Centre-Forward,24,GNK Dinamo Zagreb,20000000.0,,11/11/2026
 Sunderland,Kevin Viveros,Centre-Forward,26,Club Athletico Paranaense,22000000.0,,29/09/2026
+Tottenham Hotspur,Giorgi Kvernadze,Left Winger,23,Frosinone Calcio,15000000.0,,28/12/2026
 Tottenham Hotspur,Roberto Fernández,Centre-Forward,24,RCD Espanyol Barcelona,30000000.0,,26/12/2026
 Tottenham Hotspur,Marcus Thuram,Centre-Forward,29,Inter Milan,50000000.0,,26/12/2026
 Tottenham Hotspur,Tomás Aranda,Attacking Midfield,19,CA Boca Juniors,20000000.0,,26/12/2026
 Tottenham Hotspur,Phil Foden,Attacking Midfield,26,Manchester City,60000000.0,,22/12/2026
-Tottenham Hotspur,Dušan Vlahović,Centre-Forward,26,Beşiktaş JK,32000000.0,,21/12/2026
+Tottenham Hotspur,Dušan Vlahović,Centre-Forward,26,Beşiktaş JK,32000000.0,1,21/12/2026
 Tottenham Hotspur,Ollie Watkins,Centre-Forward,30,Al-Hilal SFC,22000000.0,,20/12/2026
 Tottenham Hotspur,Tornike Kvaratskhelia,Left Winger,16,Dinamo Tbilisi,2500000.0,,20/12/2026
 Tottenham Hotspur,Sega Mbodji,Right Winger,17,Génération Foot,300000.0,,20/12/2026
@@ -294,4 +295,3 @@ Tottenham Hotspur,Marcus Tavernier,Left Winger,27,AFC Bournemouth,40000000.0,,06
 Tottenham Hotspur,Younes Ebnoutalib,Centre-Forward,23,Eintracht Frankfurt,28000000.0,,02/11/2026
 Tottenham Hotspur,Alex Freeman,Right-Back,22,Villarreal CF,30000000.0,,02/11/2026
 Tottenham Hotspur,Otávio,Goalkeeper,21,Cruzeiro Esporte Clube,15000000.0,,31/10/2026
-Tottenham Hotspur,Aleksey Batrakov,Attacking Midfield,21,Galatasaray,35000000.0,,28/10/2026
