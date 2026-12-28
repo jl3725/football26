@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { NewsFace, NewsTrack } from "@/lib/api";
 import { useCutouts } from "@/lib/cutouts";
-import { outletName, surname } from "@/lib/names";
+import { outletName, surname, surnames } from "@/lib/names";
 import { KIND, KindTag, StageMeter } from "../NewsTab";
 import { usePeek } from "../PlayerPeek";
 import SectionHead from "../SectionHead";
@@ -21,6 +21,7 @@ export default function Faces({ xs, team, league, accent, track }: { xs: NewsFac
   // 폭을 기사 수만큼 나눠 갖는다(무대 폭의 %) — 몇 명이든 넘치지 않고, 셋뿐이어도 지나치게 커지지 않게
   const part = (n: number) => .42 + .58 * Math.sqrt(n / top), all = show.reduce((a, p) => a + part(p.n), 0), size = (n: number) => Math.min((part(n) / all) * 97, part(n) * (narrow ? 34 : 19)), peak = Math.max(1, ...f.days);
   const kinds = KINDS.filter((k) => f.kinds[k]).sort((a, b) => f.kinds[b] - f.kinds[a]);
+  const short = surnames(show.map((p) => p.player));
   return (
     <section className={`card ${s.card}`} style={{ "--ac": accent } as CSSProperties}>
       <SectionHead title="IN THE NEWS" kr="화제의 선수" meta="최근 2주" info={<><p>최근 2주 기사 제목·요약에 이름이 나온 이 팀 선수. 얼굴 크기 = 기사 수(같은 제목은 한 건), 아래 띠 = 기사 종류.</p></>} />
@@ -30,7 +31,7 @@ export default function Faces({ xs, team, league, accent, track }: { xs: NewsFac
           return (
             <button type="button" key={p.player} aria-pressed={p === f} onClick={() => setWho(p.player)} style={{ "--d": `${size(p.n).toFixed(2)}cqw`, zIndex: 20 - i } as CSSProperties} data-big={i < 3 ? "1" : undefined} title={`${p.player} · 기사 ${p.n}건`}>
               <span className={s.pic}>{ok ? <img src={src} alt="" onError={() => setBad((b) => [...b, src])} /> : <em>{surname(p.player).slice(0, 2)}</em>}</span>
-              <b>{surname(p.player)}</b><strong>{p.n}<small>건</small></strong>
+              <b>{short(p.player)}</b><strong>{p.n}<small>건</small></strong>
               <span className={s.mix} aria-hidden="true">{KINDS.filter((k) => p.kinds[k]).map((k) => <i key={k} className={`k-${k}`} style={{ flex: p.kinds[k] }} />)}</span>
             </button>
           );

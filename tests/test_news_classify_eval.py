@@ -68,3 +68,14 @@ def test_weak_word_only_in_headline():
     assert nc.rule_kind("Real Betis 2-1 Sevilla: the derby report", "La llegada del equipo al estadio y el contrato del técnico") != "transfer"
     # 제목의 애매한 낱말은 이적
     assert nc.rule_kind("Liverpool target Dutch midfielder", "") == "transfer"
+
+
+def test_ticket_sales_are_not_transfers() -> None:
+    """입장권을 사고파는 말('acquisto'·'vendita'·'deal')이 이적으로 읽혔다(2026-12-28) — 진짜 이적이 함께 있으면 이적."""
+    for h in ("Biglietti Supercoppa Italiana 2026: come acquistarli per Inter-Lazio, prezzi a San Siro e tutte le informazioni",
+              "UFFICIALE – NAPOLI-LECCE, IN VENDITA I BIGLIETTI: PREZZI E MODALITÀ D'ACQUISTO",
+              "SeatGeek Lands Ticketing Deal for Chicago Fire’s New Downtown Stadium",
+              "Nottingham Forest Releases 3,214-Ticket Allocation for Newcastle United Away Fixture"):
+        assert nc.rule_kind(h) != "transfer", h
+    for h in ("Ajax Face Transfer Competition for Hamza Abdelkarim and Cup Ticket Backlash", "Inter agree deal to sign Nico Paz from Como"):
+        assert nc.rule_kind(h) == "transfer", h

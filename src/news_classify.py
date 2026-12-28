@@ -74,6 +74,10 @@ TRANSFER_WEAK = _rx("target", r"deal\b", "contract", r"exit\b", "departure", "sa
                     "departs", "release")
 # 이적 낱말의 다른 뜻 — 지우고 본다: 'bid to follow up'(시도) · 'deal with'(대처) · 연장전(prolongamento·prolongation) ·
 # 'fiducia rinnovata'(신뢰) · 'joins the cast·stars'(출연) · 대출·주식 · 'loan star'(임대 가서 활약하는 선수 기사)
+# 입장권 기사 — '사는 법·판매 개시·원정석 배정'의 사고파는 말은 이적이 아니다('수페르코파 티켓 예매 방법'이 TRANSFER 였다, 2026-12-28)
+TICKET = re.compile(r"\b(tickets?|ticketing|biglietti|entradas|billets|billetterie|eintrittskarten|bilhetes|ingressos)\b")
+TICKET_TRADE = re.compile(r"\b(acquist\w*|vendita|venta|compra\w*|cedid\w*|buy\w*|sale|sell\w*|sold|vente|achet\w*|verkauf\w*|kauf\w*|"
+                          r"releases?|allocations?|deal|acuerdo|accordo|ufficiale|official|confirmado|ticket transfer service)\b")
 NOT_TRANSFER = re.compile(r"\b(bid to (?!sign|land|bring|buy|secure|lure|keep|tie|re-sign)[a-z]+|deals? with|dealt with|loanee|"
                           r"prolongament\w*|prolongacion\w*|prolongation\w*|fiducia \w+|joins? (the )?(stars|cast|crew|board|"
                           r"band|show|line up of|celebrations)|housing loan|loan from|stock|shares|investing|loan star|"
@@ -150,6 +154,8 @@ JOIN_IDIOM = re.compile(r"\bjoin(s|ed|ing)? (in )?(the )?(drama|party|list|club 
 
 def _transfer_hit(f: str, strong_only: bool = False) -> bool:
     g = NOT_TRANSFER.sub(" ", JOIN_IDIOM.sub(" ", f))
+    if TICKET.search(f):
+        g = TICKET_TRADE.sub(" ", g)
     if BUSINESS_DEAL.search(g):
         return False
     if TRANSFER_STRONG.search(g):

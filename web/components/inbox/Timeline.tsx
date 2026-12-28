@@ -1,7 +1,7 @@
 "use client";
 import type { CSSProperties, MouseEvent } from "react";
 import type { InboxTimeline } from "@/lib/api";
-import { clubShort, surname } from "@/lib/names";
+import { clubShort, surnames } from "@/lib/names";
 import SectionHead from "../SectionHead";
 import { useNarrow } from "../TeamSeason";
 import { Badge, Face } from "../v2/kit";
@@ -14,6 +14,7 @@ export default function Timeline({ d, team, league, accent, open }: { d: InboxTi
   const narrow = useNarrow(), now = T(d.today), a = narrow ? now - 17 : T(d.from), b = narrow ? now + 11 : T(d.to), span = b - a + 1;
   const x = (t: number) => Math.min(100, Math.max(0, ((t - a) / span) * 100)), mid = (day: string) => x(T(day) + .5);
   const ms = d.matches.filter((m) => T(m.date) >= a && T(m.date) <= b), next = ms.find((m) => !m.done), lanes = d.lanes.filter((l) => l.spans.some((v) => !v.to || T(v.to) > a + 2));
+  const short = surnames(lanes.map((l) => l.player));
   const wide = narrow ? 245 : 880, px = (t: string) => [...t].reduce((n, c) => n + (c > "\u1100" ? 12.5 : 6.8), 16), fits = (t: string, w: number) => (w / 100) * wide > px(t);      // 막대보다 긴 글은 넣지 않는다(잘린 '허벅…' 대신 설명 풍선)
   return (
     <section className={`card ${s.card}`} style={{ "--ac": accent, "--today": `${x(now + .5)}%` } as CSSProperties}>
@@ -37,7 +38,7 @@ export default function Timeline({ d, team, league, accent, open }: { d: InboxTi
           return (
             <button type="button" className={s.row} key={l.player} data-now={l.now ? "1" : undefined} onClick={(e) => open(e, l.player, l.photo)}>
               <span className={s.who}><Face club={team} league={league} name={l.player} size={narrow ? 32 : 40} color={l.now ? "var(--danger)" : "var(--positive)"} />
-                <span><b>{surname(l.player)}</b><small>{l.now ? (l.ban ? "출장 정지" : "결장 중") : `${md(last.to)} 복귀`}</small></span></span>
+                <span><b>{short(l.player)}</b><small>{l.now ? (l.ban ? "출장 정지" : "결장 중") : `${md(last.to)} 복귀`}</small></span></span>
               <span className={s.track}>{l.spans.map((v, i) => {
                 const from = v.from ? T(v.from) : Math.max(a, T(v.to || d.today) - 7), end = v.to ? T(v.to) : now + 1, back = v.back ? T(v.back) : 0;
                 if (end <= a) return null;
