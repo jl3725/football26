@@ -1,6 +1,3 @@
-{"t": "2026-12-14T03:30:01+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 486.0, "run": "49204761409"}
-{"t": "2026-12-14T03:30:19+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 18.0, "run": "49204761409"}
-{"t": "2026-12-14T03:30:25+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "49204761409"}
 {"t": "2026-12-14T05:18:45+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 380.0, "run": "49217578278"}
 {"t": "2026-12-14T05:19:45+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 60.0, "run": "49217578278"}
 {"t": "2026-12-14T05:19:50+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "49217578278"}
@@ -679,3 +676,7 @@
 {"t": "2026-12-28T01:40:55+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "52202586438"}
 {"t": "2026-12-28T01:41:01+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "52202586438"}
 {"t": "2026-12-28T01:42:11+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 70.0, "run": "52202586438"}
+{"t": "2026-12-28T03:29:12+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 546.0, "run": "52216012360"}
+{"t": "2026-12-28T03:29:23+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "52216012360"}
+{"t": "2026-12-28T03:29:55+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 31.0, "run": "52216012360"}
+{"t": "2026-12-28T03:31:06+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 71.0, "run": "52216012360"}
