@@ -1,12 +1,12 @@
 import { still } from "./motion";
 
 // 선수 카드의 빛 — 마우스가 지나가는 카드 하나만 기울고 빛난다. 카드마다 듣지 않고 문서에서 한 번만 듣는다(카드가 수백 장이어도 같다).
-// 값은 CSS 변수로만 넘긴다: --hx·--hy = 빛의 자리(0~1), --on = 켜진 정도. 그리는 일은 app/holo.css.
+// 값은 CSS 변수로만 넘긴다: --hx·--hy = 빛의 자리(0~1), --lit = 켜진 정도. 그리는 일은 app/holo.css.
 let last: HTMLElement | null = null;
 /** 방금 누른 것 — 화면을 옮길 때 그 안의 구단 로고를 다음 화면 머리글로 이어 붙이는 데 쓴다. */
 export const tapped = (): HTMLElement | null => (last?.isConnected ? last : null);
 
-const off = (e: HTMLElement) => { for (const v of ["--hx", "--hy", "--on"]) e.style.removeProperty(v); delete e.dataset.lit; };
+const off = (e: HTMLElement) => { for (const v of ["--hx", "--hy", "--lit"]) e.style.removeProperty(v); delete e.dataset.lit; };
 
 /** 빛이 한 번 지나간다 — 손가락으로는 '올려 두기'가 없으니 고른 순간에. */
 export function sweep(e: HTMLElement | null): void {
@@ -25,7 +25,7 @@ export function mountHolo(): () => void {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       const r = e.getBoundingClientRect(); if (!r.width) return;
-      e.dataset.lit = "1"; e.style.setProperty("--on", "1");
+      e.dataset.lit = "1"; e.style.setProperty("--lit", "1");
       e.style.setProperty("--hx", Math.min(1, Math.max(0, (x - r.left) / r.width)).toFixed(3)); e.style.setProperty("--hy", Math.min(1, Math.max(0, (y - r.top) / r.height)).toFixed(3));
     });
   };

@@ -137,8 +137,19 @@ def fix_tsx(text: str) -> str:
     return "".join(line(s) for s in text.splitlines(keepends=True))
 
 
+def clash() -> list[str]:
+    """@property 로 등록한 이름이 :root 토큰과 같은 것 — 등록하면 형식이 안 맞는 토큰 값이 버려져, 그 토큰을 쓰는 화면 전체의 색이 사라진다
+    (2026-12-28 홀로그램의 '켜짐' 값 --on 이 '밝은 바탕 위 글자색' --on 을 0 으로 만들어 흰 버튼의 글자가 안 보였다)."""
+    css = [f.read_text(encoding="utf-8") for f in WEB.glob("app/**/*.css")] + [f.read_text(encoding="utf-8") for f in WEB.glob("components/**/*.css")]
+    tokens = {n for t in css for b in re.findall(r":root\s*\{([^}]*)\}", t) for n in re.findall(r"(--[\w-]+)\s*:", b)}
+    return sorted({n for t in css for n in re.findall(r"@property\s+(--[\w-]+)", t)} & tokens)
+
+
 def main() -> int:
     write, svg, bad = "--write" in sys.argv, svg_classes(), 0
+    if same := clash():
+        print(f"@property 이름이 디자인 토큰과 겹침: {', '.join(same)} — 이름을 바꾸세요")
+        return 1
     for f in sorted([*WEB.glob("app/**/*.css"), *WEB.glob("components/**/*.css"), *WEB.glob("app/**/*.tsx"), *WEB.glob("components/**/*.tsx")]):
         if f.name in SKIP:
             continue
