@@ -88,13 +88,13 @@ export default function Page() {
   const [homeView, setHomeView] = useState<"all" | "league" | "INTL">("all");   // 전체 홈 · 리그 홈 · 국가대표
   const [intlComp, setIntlComp] = useState<string | undefined>(undefined);       // ?wc=1(예전 링크) → 월드컵 기록
   const [navOpen, setNavOpen] = useState(false);
-  // UI v2 시안 — 이 브랜치에선 새 화면이 기본, ?ui=1 이면 예전 화면(비교용, 이 브라우저에 기억)
+  // 화면은 2.0(ui=3) 하나 — '이전 화면 보기' 버튼은 2026-12-28 에 없앴다. 그 버튼으로 옛 화면을 골라 둔 브라우저도 새 화면으로 돌아오게
+  // 저장해 둔 값은 지운다. ?ui=1 은 개발 비교용(그 주소로 연 동안만)
   const [ui, setUi] = useState("3");
-  const pickUi = (v: string) => { setUi(v); try { localStorage.setItem("ui", v); } catch { /* 이번 화면에서만 */ } };
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("ui");
-    if (q) { pickUi(q); return; }
-    try { setUi(localStorage.getItem("ui") || "3"); } catch { /* 기본값 */ }
+    if (q) setUi(q);
+    try { localStorage.removeItem("ui"); } catch { /* 저장소를 못 쓰는 브라우저 */ }
   }, []);
   const [urlReady, setUrlReady] = useState(false);
 
@@ -355,7 +355,6 @@ export default function Page() {
 
           <div className="content" key={home ? "home" : tab}>
             {renderTab()}
-            {(home || V2_TABS.has(tab)) && <button className="ui-switch" onClick={() => pickUi(ui === "1" ? "3" : "1")}>{ui === "1" ? "새 화면으로" : "이전 화면 보기"}</button>}
           </div>
         </div>
       </main>

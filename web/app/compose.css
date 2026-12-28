@@ -69,6 +69,9 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
 @media (max-width: 1120px) { .nz2-g[data-wide] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nz2-i > img { position: relative; z-index: 1; } .nz2-f { z-index: 2; } .nz2-i > b { position: absolute; inset: 0; display: grid; place-items: center; } .nz2-i { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 26%, #151c28), #0e131c); } .nz2-i > b { padding: 0 14px; font: 800 var(--t5)/1.1 var(--font-display); letter-spacing: .02em; text-align: center; color: var(--w1); }
 
+/* 선수 화면이 한 줄로 쌓이는 폭 — 가로 선수 띠가 스크롤을 따라 내려와 상세 글자 위에 겹쳤다(2026-12-28). 따라오는 건 넓은 화면의 세로 목록만 */
+@media (max-width: 1180px) { .pl-grid, .pl-detail { position: static; } .tabbar, .ov2-j { background: #07090d; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
 /* ── 휴대폰 ── */
 .mnav { display: none; }
 @media (max-width: 760px) {
@@ -83,6 +86,11 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
   .workspace-header:has(.global-search-wrap[data-open]) { display: block; } .global-search-wrap[data-open], .workspace-header.is-home .global-search-wrap[data-open] { position: fixed; inset: 0; z-index: 49; display: block; width: auto; padding: 14px 13px 90px; background: rgb(5 7 11 / .8); backdrop-filter: blur(6px); }
   .workspace-header { gap: 0; margin-bottom: 10px; } .workspace-rail { margin-bottom: 8px; } .topbar { align-items: center; } .workspace-kicker { margin-bottom: 4px; }
   .tab { min-height: 42px; padding: 6px 11px; } .tab .ti { display: none !important; } .tabbar { margin-bottom: 14px; }
+
+  /* 붙는 줄(탭 · 화면 안 이동) — 화면 폭을 다 덮는 불투명한 한 덩어리. 반투명·흐림·오른쪽 페이드와 줄 사이 틈으로 지나가는 내용이 비쳤다 */
+  .tabbar, .ov2-j { width: auto; max-width: none; margin-inline: -13px; border-width: 0 0 1px; border-radius: 0; background: #07090d; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; box-shadow: none; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .tabbar { top: 0; padding: 4px 13px; } .ov2-j { top: 50px; padding: 5px 13px; } .at-home .ov2-j { top: 0; margin-inline: -13px; } .tabbar::-webkit-scrollbar, .ov2-j::-webkit-scrollbar { display: none; }
+  .mnav { background: #090c12; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
   /* 옆으로 넘기는 줄 — 오른쪽 카드가 살짝 보여 더 있다는 걸 안다. 정보는 그대로, 길이만 줄인다 */
   .h5-cols { grid-template-columns: minmax(0, 1fr); }
