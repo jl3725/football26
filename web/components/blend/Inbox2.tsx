@@ -5,6 +5,7 @@ import { useMatchPreview } from "@/lib/matchPreview";
 import { surname } from "@/lib/names";
 import Icon from "../Icon";
 import { usePeek } from "../PlayerPeek";
+import { stacks } from "../v2/stacks";
 import SectionHead from "../SectionHead";
 import { CATS, CAT_EN, isRecent, TONE, useRead } from "../SignalsTab";
 import { SkelTab } from "../Skeleton";
@@ -35,7 +36,7 @@ export default function Inbox2({ ov, accent }: { ov: Overview; accent: string })
   const pic = (m: InboxMsg, size: number) => { const r = rival(m); return m.player ? <Face club={team} league={ov.league} name={m.player} size={size} color={TONE[m.tone]} /> : r?.logo ? <Badge src={r.logo} size={Math.round(size * 0.86)} /> : <span className="ix2-i" style={{ width: size, height: size }}><Icon name={MSG_ICON[m.type] ?? "bell"} size={Math.round(size * 0.46)} color="var(--k)" /></span>; };
   const foes = (d.opponents?.length ? d.opponents : [...new Set(d.league_events.map((s) => s.team))]).map((t) => ({ t, xs: d.league_events.filter((s) => s.team === t) as (Signal & { vs?: string })[] })).filter((x) => x.xs.length);
   const box = (g: (typeof groups)[number]) => <section key={g.k} className="card ix2-g"><h3><Icon name={CAT_ICON[g.k]} size={17} />{CAT_EN[g.k]}<span>{g.ko}</span></h3>
-          <ul>{g.xs.map((xs) => { const m = xs[0], more = xs.slice(1), hot = xs.some(unread); return <li key={m.id} data-new={hot ? "1" : undefined} style={{ "--k": TONE[m.tone] ?? "#8a94a8" } as React.CSSProperties}><button type="button" onClick={open(xs)}>{pic(m, 54)}<span><b>{m.player ? surname(m.player) : m.title}{hot && <i>NEW</i>}</b>{m.player && <strong>{m.title}{m.date && <small>{md(m.date)}</small>}</strong>}<span>{m.detail}</span>{more.map((x) => <span key={x.id} className="ix2-o"><i style={{ background: TONE[x.tone] }} />{md(x.date)} {x.title}{x.title !== m.title || x.detail !== m.detail ? ` · ${x.detail}` : ""}</span>)}</span></button></li>; })}</ul></section>;
+          <ul>{stacks(g.xs, (xs) => xs[0].id, (xs) => { const m = xs[0], more = xs.slice(1), hot = xs.some(unread); return <li key={m.id} data-new={hot ? "1" : undefined} style={{ "--k": TONE[m.tone] ?? "#8a94a8" } as React.CSSProperties}><button type="button" onClick={open(xs)}>{pic(m, 54)}<span><b>{m.player ? surname(m.player) : m.title}{hot && <i>NEW</i>}</b>{m.player && <strong>{m.title}{m.date && <small>{md(m.date)}</small>}</strong>}<span>{m.detail}</span>{more.map((x) => <span key={x.id} className="ix2-o"><i style={{ background: TONE[x.tone] }} />{md(x.date)} {x.title}{x.title !== m.title || x.detail !== m.detail ? ` · ${x.detail}` : ""}</span>)}</span></button></li>; }, 290, (xs) => 82 + 28 * (xs.length - 1))}</ul></section>;
   const late = ["value", "manager"], main = cat === "all" ? groups.filter((g) => !late.includes(g.k)) : groups, rest = cat === "all" ? groups.filter((g) => late.includes(g.k)) : [];
   return (
     <div className="fade tb2">

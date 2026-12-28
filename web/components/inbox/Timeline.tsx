@@ -43,7 +43,8 @@ export default function Timeline({ d, team, league, accent, open }: { d: InboxTi
                 const from = v.from ? T(v.from) : Math.max(a, T(v.to || d.today) - 7), end = v.to ? T(v.to) : now + 1, back = v.back ? T(v.back) : 0;
                 if (end <= a) return null;
                 const w = Math.max(1.2, x(end) - x(from)), n = v.from ? missed(v).length : 0, long = `${v.why}${n ? ` · ${n}경기` : ""}`, text = [long, v.why, n ? `${n}경기` : ""].find((t) => t && fits(t, w));
-                const wait = Math.max(6, x(back || b + 1) - x(end)), says = !back ? v.note || "복귀 미정" : [`${md(v.back)}${v.rough ? "쯤" : ""} 복귀 예상`, `${md(v.back)} 복귀`].find((t, k) => fits(t, wait) || k || x(end) + wait + (px(t) / wide) * 100 < 100)!;
+                const wait = Math.max(6, x(back || b + 1) - x(end)), room = (t: string) => fits(t, wait) || x(end) + wait + (px(t) / wide) * 100 < 100,
+                  says = !back ? v.note || "복귀 미정" : [`${md(v.back)}${v.rough ? "쯤" : ""} 복귀 예상`, `${md(v.back)} 복귀`].find(room) ?? md(v.back);
                 return (
                   <span key={i}>
                     <i className={s.bar} data-open={v.from ? undefined : "1"} data-back={v.to ? "1" : undefined} style={{ left: `${x(from)}%`, width: `${w}%` }}
