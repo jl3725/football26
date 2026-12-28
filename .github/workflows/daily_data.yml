@@ -215,6 +215,10 @@ jobs:
       - name: Log predictions (팬 vs 모델 성적표)
         run: bash scripts/ci_try.sh "log_predictions" python scripts/log_predictions.py
 
+      # 예측 확률 보정 — 말한 확률과 실제 적중률을 맞추는 온도를 끝난 경기로 다시 배운다(data/model_wdl.json, 2026-12-28)
+      - name: Win probability calibration (예측 확률 보정)
+        run: bash scripts/ci_try.sh "wdl_calibration" python scripts/calibrate_model.py --write
+
       # 선수 평점 일일 기록(변경분만) — 화면의 'OVR ▲▼ 2주 전 대비' 원천(src/rating_history.py).
       # 위 단계에서 만든 football.db 를 써서 운영 API 와 같은 값이 남는다.
       - name: Record player ratings (평점 추이)

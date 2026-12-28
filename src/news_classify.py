@@ -189,6 +189,14 @@ HEDGE = _rx("urged", "urge ", "could", "would", "might", "ready to", "chance", "
             "potrebbe", "podria", "konnte", "pourrait", "zou kunnen", "poderia", "progett", "sogna", "sueña", "suena con")
 
 
+# '확정'으로 읽힌 앞일 — '공식 제안/움직임(official move·bid)'의 official 과 '곧(set to·finalising)'은 아직 끝난 일이 아니다.
+# 2026-12-28 홈 이적 소식: "Liverpool prepare official move for Barcelona star" 가 DONE 으로 떴다
+OPEN_MOVE = re.compile(r"\bofficial(?:ly)?\s+(?:move|bid|approach|offer|proposal|talks|contact|steps?|inquiry|enquiry|request|interest)\b|"
+                       r"\b(?:prepar\w+|considering|intends?|expected|join(?:ed|s)?\s+the\s+race|calls?)\b.{0,40}\b(?:to\s+)?(?:sign|move|bid|offer|deal|transfer|steps?)\b|"
+                       r"\bconfirms?\b.{0,40}\b(?:bid|interest|talks|race|calls)\b")
+SOON = re.compile(r"\b(?:set|about|due|poised)\s+to\b|\bon\s+the\s+(?:verge|brink)\b|\bfinali[sz]ing\b")
+
+
 def stage_cap(headline: str, stage: str) -> str:
     """확정·합의 단계를 제목의 유보 표현으로 낮춘다 — 협상 낱말이 있으면 협상, 아니면 관심. 물음표 제목도 유보.
     규칙 분류·AI 분류·이적설 주장(src/rumor_map)·이적 속보 배지가 같은 함수를 쓴다(이미 쌓인 주장도 읽을 때 낮춘다)."""
@@ -197,6 +205,10 @@ def stage_cap(headline: str, stage: str) -> str:
     f = _fold(headline)
     if HEDGE.search(f) or "?" in str(headline or ""):
         return "talks" if TALKS.search(f) else "interest"
+    if stage == "done" and OPEN_MOVE.search(f):
+        return "talks"
+    if stage == "done" and SOON.search(f):
+        return "agreed"
     return stage
 
 

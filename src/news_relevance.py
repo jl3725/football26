@@ -45,6 +45,16 @@ WOMEN_URL = re.compile(r"[/_-](?:women|womens|wsl|femenino|femenina|futbol-femen
                        r"kadin\w*|ladies|liga-f)(?=[/_.-]|$)", re.I)
 
 
+# 베팅 상품 홍보('Bet Builder Tips', 'Bet £10 get £50 in free bets') — 팀 뉴스가 아니다. 'Sky Bet Championship'(대회 이름)·
+# 'bet365 Stadium'(경기장)이 섞이지 않게 상품 표현만 본다. 업체 이름은 매체 칸에서만(2026-12-28 아스날 뉴스에 베팅 광고)
+PROMO = re.compile(r"\bbet\s*builders?\b|\bfree\s+bets?\b|\bbet\s+[£€$]\s?\d|\bbest\s+bets?\b|\baccumulator\b|\bacca\b", re.I)
+BOOKIE = re.compile(r"\bbet\s*club\b|\b(bet365|betfair|betfred|betway|betmgm|paddy\s*power|william\s*hill|ladbrokes|unibet|bwin|draftkings|fanduel|boylesports|betvictor)\b", re.I)
+
+
+def promo(headline: str, outlet: str = "") -> bool:
+    return bool(PROMO.search(headline or "") or BOOKIE.search(outlet or ""))
+
+
 def other_squad(headline: str, rest: str = "", link: str = "") -> bool:
     """여자팀·다른 종목(제목·요약·매체·주소) 또는 유소년(제목) 기사인가."""
     return bool(OTHER_SQUAD.search(f"{headline} {rest}") or YOUTH.search(headline or "")
@@ -139,6 +149,8 @@ def recent(published, first_seen, today: dt.date | None = None, days: int = MAX_
 def relevant(row: dict, terms, tagged: bool) -> bool:
     """기사 하나(dict: headline, descr, published, first_seen)가 이 팀 기사인가."""
     if not recent(row.get("published"), row.get("first_seen")):
+        return False
+    if promo(str(row.get("headline") or ""), str(row.get("source") or "")):
         return False
     if other_squad(str(row.get("headline") or ""), f"{row.get('descr') or ''} {row.get('source') or ''}", str(row.get("link") or "")):
         return False                                    # 여자팀·유소년·다른 종목 — 선수 태그가 있어도(동명이인·같은 성)

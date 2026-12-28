@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import agent_registry as reg
@@ -125,3 +126,30 @@ def late_feeds(status: dict) -> list[str]:
                 when = f"마지막 성공 {f['age_h']:.0f}시간 전" if f["age_h"] is not None else "성공 기록 없음"
                 out.append(f"{a['en']} · {f['label']} — {when}(허용 {f['max_age_h']:.0f}시간, {', '.join(f['runners'])})")
     return out
+
+
+# ── 공개 화면 ───────────────────────────────────────────────────────────────────────────────────────────────────────
+# 방문자에게 필요한 것 = 무엇이 언제 갱신됐고 지금 이전 데이터로 보이는 게 무엇인지. 파일·워크플로·종료 코드·점검 원문은
+# 관리 화면(/status/admin, ?view=admin)에만(2026-12-28 — 공개 화면에 daily_data.yml·src/llm.py·exit 75 가 그대로 보였다)
+_INTERNAL = re.compile(r"\s*(?:[·,]\s*)?이 PC[^·,()]*(?=$|[·,])|\s*\([^()]*(?:이 PC|\.py|\.yml|\.json|\.csv|src/|data/|scripts/|[a-z]+_[a-z]+)[^()]*\)")
+_BEHIND = {"watchdog", "serving"}      # 화면 자료가 아니라 운영 도구 — 공개 화면에서는 뺀다
+
+
+def _plain(text: str) -> str:
+    return _INTERNAL.sub("", str(text or "")).strip()
+
+
+def public_view(status: dict) -> dict:
+    """전체 상태 → 공개용. 상태·마지막 갱신·주기·출처만."""
+    agents = []
+    for a in status["agents"]:
+        if a["key"] in _BEHIND:
+            continue
+        feeds = [{"key": f["key"], "label": _plain(f["label"]), "state": f["state"], "cadence": _plain(f["cadence"]), "last_ok": f["last_ok"],
+                  "age_h": f["age_h"], "down_age_h": f["down_age_h"], "fallback": bool(f["fallback"])} for f in a["feeds"]]
+        agents.append({"key": a["key"], "en": a["en"], "ko": a["ko"], "does": _plain(a["does"]), "sources": [_plain(x) for x in a["sources"]],
+                       "state": a["state"], "feeds": feeds})
+    wd = status.get("watchdog")
+    return {"generated": status["generated"], "agents": agents,
+            "counts": {s: sum(1 for a in agents for f in a["feeds"] if f["state"] == s) for s in RANK},
+            "check": {"at": wd["checked"], "n": len(wd["results"]), "bad": sum(1 for v in wd["results"].values() if v)} if wd else None}

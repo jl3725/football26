@@ -33,11 +33,11 @@ ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "data" / "runtime_cache" / "pages.db"
 # 팀마다 만들 응답 — 앞쪽(첫 화면)을 모든 팀이 먼저 갖게 한 줄씩 돈다. 주소는 화면(web/lib/api.ts)이 부르는 꼴 그대로
 FIRST = ("overview", "this-week", "inbox", "team-season")
-REST = ("captains", "squad", "players", "schedule", "analytics", "lineup", "influence", "network", "team-trends", "identity", "heatmaps", "transfers")
+REST = ("captains", "squad", "players", "schedule", "analytics", "lineup", "influence", "network", "team-trends", "identity", "heatmaps", "transfers", "needs")
 # 부상 보도를 쓰는 범위 — own 그 팀만 · near 상대까지(예측·상대 결장) · league 리그 전체(받은 소식의 리그 소식). 없는 이름은 부상을
 # 안 쓴다. 가짜 보도를 넣어 바뀌는 응답을 재서 정했다(tests/test_page_shelf.py 가 지킨다) — 상대까지 넓게 잡으면 12팀 보도에
 # 4,134장 중 960장을 버렸다
-SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", "influence": "own", "network": "own",
+SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", "influence": "own", "network": "own", "needs": "own",
          "this-week": "near", "team-season": "near", "inbox": "league"}
 # 홈이 부르는 응답 — 리그마다 하나씩(league-lab 은 주소에, 나머지는 쿼리에 리그) · 전체 하나(web/lib/api.ts 의 주소 그대로).
 # 오늘 날짜·이적창 상태를 그대로 싣는 context·intl/hub·home/all 과 뉴스를 싣는 home 은 넣지 않는다(home/all 은 이미 만들어 둔 파일)

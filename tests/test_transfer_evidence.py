@@ -136,3 +136,23 @@ def test_personal_terms_and_block() -> None:
 def test_fans_and_message_hedges() -> None:
     assert nc.stage_cap("Arsenal fans ‘agree’ on £66m January transfer", "agreed") == "interest"
     assert nc.stage_cap("Antonio Nusa sends official transfer message to Arsenal", "done") == "interest"
+
+
+def test_official_move_and_set_to_are_not_done():
+    """2026-12-28 홈 이적 소식: '공식 절차 준비 중'이 DONE 이었다. '공식 제안'·'곧 이적'은 끝난 일이 아니다."""
+    import news_classify as nc
+    for h in ("Liverpool prepare official move for Barcelona star", "Chelsea make official move to sign €100m Arsenal target",
+              "Lille president Olivier Letang confirms Fenerbahçe bid for Ayase Ueda", "Newcastle United have joined the race to sign 17-year-old wonderkid"):
+        assert nc.stage_cap(h, "done") == "talks", h
+    for h in ("David Neres set to leave Napoli in January", "Real Madrid finalising JJ Gabriel signing", "Toronto FC set to name Brian Priske head coach"):
+        assert nc.stage_cap(h, "done") == "agreed", h
+    for h in ("OFFICIAL: Breel Embolo joins Schalke 04", "Here we go! Yosha Vagnoman to Stuttgart, confirmed", "Arsenal confirm signing of Illan Meslier"):
+        assert nc.stage_cap(h, "done") == "done", h
+
+
+def test_same_story_across_leagues_is_one_line():
+    import api.main as M
+    a, b, c = ({"title": "리버풀, 바르셀로나 스타 영입 추진", "source": "Football365 외 4곳", "league": "EPL"},
+               {"title": "리버풀, 바르셀로나 스타 영입 추진", "source": "Football365 외 13곳", "league": "LaLiga"},
+               {"title": "브릴 엠볼로, 샬케 입단", "source": "BBC", "league": "Bundesliga"})
+    assert M._one_story([a, c, b]) == [c, b]

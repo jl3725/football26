@@ -31,7 +31,8 @@ COLS = ["event_id", "date", "kickoff", "comp_code", "home", "away", "home_league
         "model_h", "model_d", "model_a", "model_score", "fans_h", "fans_d", "fans_a", "fans_n",
         "elo_h", "elo_d", "elo_a", "logged_at", "hg", "ag", "result",
         # model_ver: 기록 당시 모델 버전(비어 있으면 v2 시절) · v3r_*: v3 를 '그 경기 전 데이터만으로' 다시 계산한 값(참고, v3 이전 경기)
-        "model_ver", "v3r_h", "v3r_d", "v3r_a",
+        # model_t: 그때 적용한 확률 보정 온도(비어 있으면 보정 전 — scripts/calibrate_model.py 가 되돌려 다시 배운다)
+        "model_ver", "model_t", "v3r_h", "v3r_d", "v3r_a",
         # elo_ver: Elo 기준 버전(own-v1) · clubelo_*: 예전 ClubElo 기록(10/15~10/24)
         "elo_ver", "clubelo_h", "clubelo_d", "clubelo_a"]
 ELO_VER = "own-v1"
@@ -46,7 +47,7 @@ def _row(m: dict, now: str) -> dict:
             "model_h": mo.get("h"), "model_d": mo.get("d"), "model_a": mo.get("a"), "model_score": mo.get("score"),
             "fans_h": fa.get("h"), "fans_d": fa.get("d"), "fans_a": fa.get("a"), "fans_n": fa.get("n"),
             "elo_h": el.get("h"), "elo_d": el.get("d"), "elo_a": el.get("a"), "logged_at": now,
-            "model_ver": pm.MODEL_VERSION if mo else None, "elo_ver": ELO_VER if el else None}
+            "model_ver": pm.MODEL_VERSION if mo else None, "model_t": mo.get("t"), "elo_ver": ELO_VER if el else None}
 
 
 def _blank(v) -> bool:

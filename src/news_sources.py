@@ -122,7 +122,7 @@ def _strip_outlet(title: str, outlet: str) -> str:
 SPAM = re.compile(r"live\s*-?\s*stream|livestream|streaming|watch\s*live|live\s*free|free\s*(tv|online|live)|en\s*direct|"
                   r"direct\s*gratuit|en\s*vivo|in\s*diretta|promo\s*code|bonus|betting\s*tips|[！-～]|[!@#~+]{2,}", re.I)
 # 같은 클럽의 다른 종목·여자팀·유소년 — 1군 축구 기사만. 규칙은 화면 관련성과 한 곳(src/news_relevance.other_squad)
-from news_relevance import other_squad  # noqa: E402
+from news_relevance import other_squad, promo  # noqa: E402
 
 
 # 베팅 예측·배당 기사('Pronostic Bruges – RC Lens : prono, cotes', 'voorspelling - Odds') — 제목이나 매체 이름으로
@@ -132,7 +132,7 @@ BETTING = re.compile(r"\b(prono|pronostic|pronostico|pron[oó]stico|odds|cotes|b
 
 def keep(headline: str, outlet: str) -> bool:
     return not (SPAM.search(headline) or other_squad(headline, outlet or "") or SPAM.search(outlet or "")
-                or BETTING.search(headline) or BETTING.search(outlet or ""))
+                or BETTING.search(headline) or BETTING.search(outlet or "") or promo(headline, outlet))
 
 
 def parse(content: bytes, team: str, per_query: int = PER_QUERY) -> list[dict]:

@@ -59,6 +59,25 @@ def cross_calibration() -> dict:
     return v if (v.get("n") or 0) >= 30 else {}
 
 
+_WDL: dict = {}
+
+
+def wdl_temperature() -> float:
+    """승·무·패 확률 보정(온도) — scripts/calibrate_model.py 가 끝난 예측 기록으로 매일 다시 배운다. 파일이 없으면 1(보정 없음).
+    predict() 안이 아니라 화면 쪽(api._attach_model)에서 적용한다 — 백테스트는 보정 전 모델을 잰다."""
+    import json  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    p = Path(__file__).resolve().parent.parent / "data" / "model_wdl.json"
+    try:
+        key = p.stat().st_mtime
+        if _WDL.get("key") != key:
+            t = float(json.loads(p.read_text(encoding="utf-8")).get("t") or 1.0)
+            _WDL.update(key=key, val=t if 0.4 <= t <= 1.3 else 1.0)
+    except (OSError, ValueError):
+        return 1.0
+    return _WDL["val"]
+
+
 def cross_lambdas(fh: float, fa: float, d_ovr: float, p: dict = PARAMS, mu: tuple | None = None) -> tuple[float, float]:
     """리그 간 기대 득점(Elo·결장 보정 전) — 리그 안 공격·수비(fh = 홈 공격 + 원정 수비)는 덜, OVR 차(d_ovr = (홈 − 원정)/10)는 크게.
     운영(predict)과 백테스트(scripts/backtest_cross.py)가 같은 식을 쓴다."""

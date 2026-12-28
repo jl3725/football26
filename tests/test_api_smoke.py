@@ -124,7 +124,10 @@ def test_scout_requires_explicit_public_opt_in(
 def test_ops_intl_digest_endpoints() -> None:
     """설계도 1~3단계 새 엔드포인트 — DATA STATUS · A매치 · 주간 요약 · 선수 뉴스가 깨지지 않고 모양이 맞는지."""
     ops = get("/api/ops/status").json()
-    assert {"counts", "agents", "recent_failures"} <= set(ops) and len(ops["agents"]) >= 10
+    assert {"counts", "agents"} <= set(ops) and len(ops["agents"]) >= 10
+    assert "recent_failures" not in ops                              # 공개용 — 내부 실패 기록은 관리 화면에만(2026-12-28)
+    full = get("/api/ops/status", params={"view": "admin"}).json()
+    assert {"counts", "agents", "recent_failures"} <= set(full) and len(full["agents"]) > len(ops["agents"])
     intl = get("/api/intl/team/Arsenal", params={"league": "EPL"}).json()
     assert {"window", "state", "squad_state", "players", "summary"} <= set(intl)
     dg = get("/api/digest", params={"league": "EPL"}).json()

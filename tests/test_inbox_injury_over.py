@@ -37,3 +37,36 @@ def test_unknown_table_does_not_judge() -> None:
     assert not M._injury_over(NEW, [NEW], None, ps.norm_name)
     old = _s("injury_return", "Martín Zubimendi", "2026-10-01")          # 그 부상보다 앞선 복귀
     assert not M._injury_over(NEW, [NEW, old], None, ps.norm_name)
+
+
+def _past(sigs, out):
+    return M._injury_past(sigs, out, ps.norm_name)
+
+
+def test_only_the_latest_injury_event_is_current() -> None:
+    """사카: 11/10 부상 → 12/18 복귀 → 12/26 재부상(결장 중). 지금 상태는 12/26 하나뿐."""
+    s = [_s("injury_new", "Bukayo Saka", "2026-11-10"), _s("injury_return", "Bukayo Saka", "2026-12-18"), _s("injury_new", "Bukayo Saka", "2026-12-26")]
+    assert _past(s, {ps.norm_name("Bukayo Saka")}) == {0, 1}
+    assert _past(s, None) == {0, 1}
+    assert _past(s, set()) == {0, 1, 2}                                  # 결장 명단에 없으면 마지막 부상도 끝난 일
+
+
+def test_return_is_current_unless_the_player_is_out_again() -> None:
+    assert _past([NEW, BACK], set()) == {0}
+    assert _past([NEW, BACK], {ps.norm_name("Martín Zubimendi")}) == {0, 1}   # 복귀 뒤 다시 결장 — '복귀'를 새 소식으로 올리지 않는다
+
+
+def test_same_day_follows_the_absence_list_and_players_do_not_mix() -> None:
+    same = [_s("injury_return", "A B", "2026-12-20"), _s("injury_new", "A B", "2026-12-20"), _s("manager", "", "2026-12-20"), _s("injury_new", "C D", "2026-12-01")]
+    out = {ps.norm_name("A B"), ps.norm_name("C D")}
+    assert _past(same, out) == {0}
+    assert _past(same, {ps.norm_name("C D")}) == {1}
+
+
+def test_missed_games_while_injured_are_not_a_lineup_drop() -> None:
+    """2026-12-28 바르셀로나 페드리: 12/18 복귀인데 12/15·12/20 결장이 '최근 2경기 선발 제외 · 부상 아님'으로 나왔다."""
+    norm = str.lower
+    sig = [{"type": "injury_return", "player": "Pedri", "date": "2026-12-18"}, {"type": "injury_return", "player": "Pedri", "date": "2026-10-02"},
+           {"type": "injury_new", "player": "Yamal", "date": "2026-12-19"}]
+    assert M._back_from(sig, norm) == {"pedri": "2026-12-18"}
+    assert M._back_from([], norm) == {}
