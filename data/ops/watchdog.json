@@ -1,14 +1,12 @@
 {
- "checked": "2026-12-27T14:54:52+00:00",
+ "checked": "2026-12-28T18:15:18+00:00",
  "results": {
   "ovr": [],
   "season": [],
   "hub": [],
   "frontend": [],
   "backend": [],
-  "workflows": [
-   "daily_data.yml 최근 실행 failure (2026-12-27T11:22) https://github.com/jl3725/football26/actions/runs/52101030620"
-  ],
+  "workflows": [],
   "news": [],
   "tm_agent": [],
   "coverage": [],
@@ -18,11 +16,7 @@
   ],
   "names": [],
   "xg": [],
-  "agents": [
-   "STATS · Sofascore 평점 — 마지막 성공 85시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
-   "STATS · Sofascore 경기별 평점·팀 xG(14개 리그 + 컵·유럽) — 마지막 성공 85시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
-   "ANALYST · 팬 투표 — 마지막 성공 88시간 전(허용 24시간, local-fanvote)"
-  ],
+  "agents": [],
   "expectations": [],
   "screen": [],
   "squads": [],
@@ -36,17 +30,33 @@
    "AI 주간 서술 낡음 2개 리그: Championship(2026-12-22), DanishSuperliga(2026-12-21) — src/ai_notes.py run_digest 검증·예산 확인"
   ],
   "managers": [
-   "감독이 떠났는데 후임을 못 찾은 팀 4: Lommel Lee Johnson, Westerlo Issame Charaï, Çorum FK Burak Yılmaz, Basel Slaviša Jokanović"
+   "감독이 떠났는데 후임을 못 찾은 팀 3: Lommel Lee Johnson, Çorum FK Burak Yılmaz, Basel Slaviša Jokanović"
   ],
   "scout_answers": []
  },
- "ai_cause": "- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인) (managers)",
+ "ai_cause": "- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(managers 점검)",
  "seen": {
-  "workflows|daily_data.yml 최근 실행 failure (#)": {
-   "first": "2026-12-24",
-   "last": "2026-12-27"
-  },
   "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
+   "first": "2026-12-24",
+   "last": "2026-12-28"
+  },
+  "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2026-12-28"
+  },
+  "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2026-12-28"
+  },
+  "digest|ai 주간 서술 낡음 #개 리그: championship(#), danishsuperliga(#) — src/ai_notes.py run_digest 검증·예산 확인": {
+   "first": "2026-12-26",
+   "last": "2026-12-28"
+  },
+  "managers|감독이 떠났는데 후임을 못 찾은 팀 # lommel lee johnson, çorum fk burak yılmaz, basel slaviša jokanović": {
+   "first": "2026-12-28",
+   "last": "2026-12-28"
+  },
+  "workflows|daily_data.yml 최근 실행 failure (#)": {
    "first": "2026-12-24",
    "last": "2026-12-27"
   },
@@ -60,18 +70,6 @@
   },
   "agents|analyst · 팬 투표 — 마지막 성공 #시간 전(허용 #시간, local-fanvote)": {
    "first": "2026-12-25",
-   "last": "2026-12-27"
-  },
-  "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
-   "first": "2026-12-24",
-   "last": "2026-12-27"
-  },
-  "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
-   "first": "2026-12-24",
-   "last": "2026-12-27"
-  },
-  "digest|ai 주간 서술 낡음 #개 리그: championship(#), danishsuperliga(#) — src/ai_notes.py run_digest 검증·예산 확인": {
-   "first": "2026-12-26",
    "last": "2026-12-27"
   },
   "managers|감독이 떠났는데 후임을 못 찾은 팀 # lommel lee johnson, westerlo issame charaï, çorum fk burak yılmaz, basel slaviša jokanović": {
