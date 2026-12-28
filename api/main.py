@@ -57,6 +57,23 @@ _MEMO_LOCKS: dict = {}
 _MEMO_GUARD = __import__("threading").Lock()
 
 
+_MEMO_NEWS: list = [None]                                 # 지금 답들이 쓴 (뉴스 파일 시각, 한국 날짜)
+
+
+def _drop_old_news(now: tuple) -> int:
+    """뉴스가 바뀌거나 자정이 지나면 그 전 뉴스로 만든 답을 바로 버린다 — 열쇠가 달라 다시는 안 쓰이는데 보관 시간(6시간)이
+    끝날 때까지 남아, 2시간마다 한 벌씩 쌓였다(2026-12-28 운영 메모리 478MB / 한도 512MB)."""
+    if _MEMO_NEWS[0] == now:
+        return 0
+    with _MEMO_GUARD:
+        _MEMO_NEWS[0] = now
+        old = [k for k in list(_MEMO) if k[3] not in (0, now)]
+        for k in old:
+            _MEMO.pop(k, None)
+            _MEMO_LOCKS.pop(k, None)
+    return len(old)
+
+
 def _memo(ttl: float = 3600.0, news: bool = False):
     """메모이즈(ttl 초) — 같은 키는 한 스레드만 계산하고 나머지는 결과를 기다린다.
     Render 무료(0.1 CPU)에서 데우기 스레드와 첫 요청이 같은 리그 전체 계산을 동시에 돌려 Overview 가 30초를 넘겼다(2026-10-15).
@@ -78,6 +95,8 @@ def _memo(ttl: float = 3600.0, news: bool = False):
         @functools.wraps(fn)
         def wrapped(*args, **kwargs):
             key = (fn.__name__, same(args, kwargs), _db_stamp(), (ds.news_mtime(), _today_kst()) if news else 0)
+            if news:
+                _drop_old_news(key[3])
             hit = _MEMO.get(key)
             if hit and hit[0] > _t.monotonic():
                 try:
