@@ -247,12 +247,13 @@ function Drawer({ m: m0, onClose }: { m: Fixture; onClose: () => void }) {
                 return (
                   <div key={i}>
                     {ov === undefined ? <Skel h={120} r={12} /> : !ov ? <p className="pv-empty">데이터 없음</p> : ov.stars.slice(0, 3).map((p) => (
-                      <button className={`pv-star fut ${futTier(p.ovr)}`} key={p.player}
+                      <button data-holo className={`pv-star fut ${futTier(p.ovr)}`} key={p.player}
                         onClick={(e) => peek(e, { name: p.player, club: side.team, league: side.league ?? undefined })}>
                         {p.photo ? <Photo src={p.photo} alt="" /> : <span className="pv-ph" />}
                         <span className="pv-star-t"><b>{p.player}</b>
                           <em>{p.pos}</em><FormPair season={p.form} recent={p.form_recent} n={p.recent_n} sm /></span>
                         <span className="pv-star-o" title={`OVR ${p.ovr} · ${ovrMeaning(p.ovr).label}`}>{p.ovr}</span>
+                        <i className="hl" aria-hidden />
                       </button>
                     ))}
                   </div>

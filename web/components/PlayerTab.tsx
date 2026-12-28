@@ -520,7 +520,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
             const t = tier(p.ovr);
             const isA = sel === p.player, isB = cmp === p.player;
             return (
-              <button key={p.player} className={`pl-card fut ${futTier(p.ovr)}${isA ? " active" : ""}`}
+              <button key={p.player} data-holo className={`pl-card fut ${futTier(p.ovr)}${isA ? " active" : ""}`}
                 onClick={() => onCard(p.player)}
                 style={{ position: "relative", ...(isA ? { borderColor: accent } : isB ? { borderColor: CB } : {}) }}>
                 {cmpMode && (isA || isB) && <span style={{ position: "absolute", top: 4, left: 5, fontSize: "var(--t1)", fontWeight: 800, color: isA ? accent : CB }}>{isA ? "A" : "B"}</span>}
@@ -530,6 +530,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
                 <div className="pl-name">{p.player}</div>
                 <div className="pl-pos">{p.pos} · {p.age > 0 ? p.age : "—"} · <span style={{ color: t.light, fontWeight: 600 }}>{t.ko}</span></div>
                 {p.role && <span className={"pl-role role-tag sm " + roleClass(p.role)}>{p.role}</span>}
+                <i className="hl" aria-hidden />
               </button>
             );
           })}

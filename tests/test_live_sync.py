@@ -122,3 +122,24 @@ def test_disabled_outside_render(monkeypatch):
     monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.delenv("LIVE_SYNC", raising=False)
     assert live_sync.enabled() is False
+
+
+def test_build_brings_news_and_never_fails(tmp_path, monkeypatch, capsys):
+    """배포 빌드가 뉴스도 받아 둔다(서버가 뜨고 4분 동안 뉴스가 비던 것) — 원본은 서버에서만 지우고, 실패해도 배포는 계속."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fetch_live_data as f
+    raw = tmp_path / "news.db"
+    monkeypatch.setattr(news_store, "DB", raw)
+    monkeypatch.setattr(live_sync, "sync_news", lambda: raw.write_bytes(b"x") or True)
+    monkeypatch.delenv("RENDER", raising=False)
+    f._news()
+    assert raw.exists()                                                   # 내 PC 에서 돌려도 원본은 그대로
+    monkeypatch.setenv("RENDER", "true")
+    f._news()
+    assert not raw.exists()
+
+    def boom():
+        raise OSError("끊김")
+    monkeypatch.setattr(live_sync, "sync_news", boom)
+    f._news()
+    assert "뉴스 건너뜀" in capsys.readouterr().out

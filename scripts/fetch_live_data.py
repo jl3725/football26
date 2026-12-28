@@ -10,6 +10,7 @@ Render 빌드용 — 서버 DB·캐시를 빌드에서 새로 만들지 않고 d
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import time
@@ -19,6 +20,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import live_sync  # noqa: E402
+
+
+def _news() -> None:
+    """뉴스도 빌드에서 받아 둔다 — 배포본에는 뉴스가 없어, 예전엔 서버가 뜨고 4분쯤 지나 첫 받기가 끝날 때까지 모든 팀의
+    뉴스가 비어 보였다(2026-12-28 배포에서 확인). 못 받으면 예전처럼 실행 중에 받는다(src/live_sync.py)."""
+    t0 = time.monotonic()
+    try:
+        ok = live_sync.sync_news()
+        if os.getenv("RENDER"):                     # 서버에는 화면 표(news_view.db)만 — 원본 230MB 는 싣지 않는다(내 PC 의 원본은 건드리지 않음)
+            import news_store  # noqa: PLC0415
+            news_store.DB.unlink(missing_ok=True)
+        print(f"[fetch-live] 뉴스 {'받음' if ok else '그대로'} ({time.monotonic() - t0:.0f}초)", flush=True)
+    except Exception as e:  # noqa: BLE001 — 뉴스 때문에 배포가 멈추면 안 된다
+        print(f"[fetch-live] 뉴스 건너뜀 {type(e).__name__}: {str(e)[:120]}", flush=True)
 
 
 def main() -> int:
@@ -39,6 +54,7 @@ def main() -> int:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "precompute_team_units.py")], cwd=ROOT)
         if r.returncode:
             print("[fetch-live] team_units 건너뜀(API 가 즉석 계산으로 대체)", flush=True)
+    _news()
     return 0
 
 
