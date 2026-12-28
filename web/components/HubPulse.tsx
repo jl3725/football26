@@ -91,7 +91,7 @@ export function WatchGrid({ items, onPick, big = [] }: { items: WatchMatch[]; on
   return (
     <div className="wt5-grid">
       {big.map((m, i) => <div className="wt5-big" key={m.event_id ?? `b${i}`}><MatchCard m={m} onPick={(t, l) => l && onPick(t, l)} /></div>)}
-      {items.map((m, at) => {
+      <div className="wt5-rest">{items.map((m, at) => {
         const { date, time } = splitKst(m.kst);
         const lv = m.event_id ? live[m.event_id] : undefined;
         const played = lv && lv.state !== "pre";
@@ -124,7 +124,7 @@ export function WatchGrid({ items, onPick, big = [] }: { items: WatchMatch[]; on
             )}
           </div>
         );
-      })}
+      })}</div>
     </div>
   );
 }
@@ -140,7 +140,7 @@ export function TitleRace({ teams: base, onPick, league, marks }: { teams: RaceT
     return { ...t, points: [...t.points, last + (mk.res === "W" ? 3 : mk.res === "D" ? 1 : 0)], prov: mk };
   }).sort((a, b) => (b.points[b.points.length - 1] ?? 0) - (a.points[a.points.length - 1] ?? 0)), [base, marks]);
   const narrow = useNarrow();      // 휴대폰 — 통째로 줄이면 글자가 6px 가 된다. 그림 폭을 화면 폭에 맞춘다
-  const W = narrow ? 374 : 640, H = 250, L = narrow ? 22 : 30, R = narrow ? 58 : 96, T = 14, B = 26;
+  const W = narrow ? 326 : 640, H = narrow ? 290 : 250, L = narrow ? 22 : 30, R = narrow ? 58 : 96, T = 14, B = 26;
   const games = Math.max(1, ...teams.map((t) => t.points.length));
   const maxP = Math.max(3, ...teams.map((t) => t.points[t.points.length - 1] ?? 0));
   const yMax = Math.ceil((maxP + 1) / 5) * 5;

@@ -192,7 +192,15 @@ def test_home_is_computed_only_when_no_ready_page(shelf, monkeypatch) -> None:
     ready = {"/api/hub/pulse", "/api/league-lab/EPL"}
     monkeypatch.setattr(ps.SHELF, "has", lambda path, query, db: path in ready)
     M._keep_home()
-    assert [n for n, _ in ran] == ["fixtures", "prediction_league", "home", "calendar", "league_lab"] and ran[-1][1] == {"league": "LaLiga"}
+    assert [n for n, _ in ran[:5]] == ["fixtures", "prediction_league", "home", "calendar", "league_lab"] and ran[4][1] == {"league": "LaLiga"}
+    # 리그 홈은 뉴스가 들어 있어 미리 못 만든다 — 큰 리그만 방문자보다 먼저, 시간 상한을 넘으면 다음 차례에
+    from leagues import is_lite
+    big = [x for x in M._LEAGUE_LEVEL if not is_lite(x)]
+    assert ran[5:] == [("home", {"league": x}) for x in big] and len(big) >= 8
+    ran.clear()
+    monkeypatch.setattr(M, "KEEP_SEC", -1.0)
+    M._keep_home()
+    assert [k for n, k in ran if n == "home"] == [{}]
     s, db = shelf
     refresh(s, db)
     assert s.has("/api/overview/Arsenal", "league=EPL", db) and not s.has("/api/overview/Fulham", "league=EPL", db) and s.hits == 0

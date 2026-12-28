@@ -6763,7 +6763,7 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
 
 
 @app.get("/api/home")
-@_memo(ttl=1800, news=True)
+@_memo(ttl=21600, news=True)                              # 열쇠에 DB·뉴스·한국 날짜 — 셋이 그대로면 답도 그대로(예전 30분마다 새로 계산)
 def home(league: str = ACTIVE_LEAGUE):
     """리그 홈 대시보드 집계 — 이적 펄스·시그널·감독교체·순위·뉴스 한 번에."""
     win = _league_window(league)
@@ -8738,6 +8738,9 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
             "percentiles": pcts, "has_xg": any(m["xg"] is not None for m in matches)}
 
 
+KEEP_SEC = 12.0                                           # 리그 홈 데우기 — 1분에 쓸 수 있는 시간
+
+
 def _keep_home() -> None:
     """홈이 부르는 계산을 방문자보다 먼저 — 미리 만든 화면(page_shelf)이 없고(한국 자정 뒤 첫 배포본 전 · 뉴스로 빠진 것)
     보관 시간이 지난 것만 다시 계산한다. 데우기 때 한 번, 그 뒤로 1분마다(live_sync). 있으면 아무 일도 안 한다."""
@@ -8748,6 +8751,16 @@ def _keep_home() -> None:
     for path, query, fn, kw in todo:
         if not page_shelf.SHELF.has(path, query, ds.DB_PATH):
             fn(**kw)
+    # 리그 홈 — 뉴스가 들어 있어 미리 만들어 두지 못하고, 처음 연 사람이 3~10초를 기다렸다(2026-12-28). 뉴스가 바뀔 때마다 방문자보다
+    # 먼저. 한 번에 KEEP_SEC 까지만 하고 나머지는 다음 1분에(방문자의 계산을 막지 않게). 라이트 리그는 첫 방문 때(메모리)
+    import time  # noqa: PLC0415
+
+    from leagues import is_lite  # noqa: PLC0415
+    t0 = time.monotonic()
+    for lg in [x for x in _LEAGUE_LEVEL if not is_lite(x)]:
+        if time.monotonic() - t0 > KEEP_SEC:
+            break
+        home(league=lg)
 
 
 @app.on_event("startup")
