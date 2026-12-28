@@ -97,6 +97,10 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
   :is(.wt5-rest, .lf5-charts, .tots5, .ho2 .pl5, .bz5-list, .lm-orbs) { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } :is(.wt5-rest, .lf5-charts, .tots5, .pl5, .bz5-list, .lm-orbs)::-webkit-scrollbar { display: none; }
   :is(.wt5-rest, .lf5-charts, .tots5, .pl5, .bz5-list) > * { scroll-snap-align: start; } :is(.wt5-rest, .lf5-charts, .ho2 .pl5) { margin-inline: -13px; padding-inline: 13px; scroll-padding-inline: 13px; }
   .wt5-rest { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: min(86%, 330px); gap: 8px; }
+  .wt5-rest:not(:has(> :nth-child(3))) { grid-auto-columns: 100%; }
+  :is(.wd-grid, .wire) { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } :is(.wd-grid, .wire)::-webkit-scrollbar { display: none; } :is(.wd-grid, .wire) > * { scroll-snap-align: start; }
+  .wd-grid { display: flex; gap: 10px; margin-inline: -13px; padding-inline: 13px; scroll-padding-inline: 13px; } .wd-grid > * { flex: 0 0 min(86%, 330px); }
+  .wire { display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, auto); grid-auto-columns: calc(100% - 26px); column-gap: 18px; }
   .lf5-charts, .ho2 .pl5 { display: flex; gap: 12px; } .lf5-charts > *, .ho2 .pl5 > * { flex: 0 0 min(94%, 360px); } .ho2 .pl5-board, .ho2 .pl5-split { padding: 15px 13px; } .pl5-rh, .pl5-rr { grid-template-columns: minmax(0, 1fr) 28px 32px 28px; }
   .tots5 { grid-template-columns: repeat(2, calc(100% - 26px)); } .tots5[data-subs] .tots5-list { grid-row: 1 / span 2; grid-column: 2; } .tots5-row { padding: 6px 0; }
   .bz5-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-auto-columns: calc(100% - 26px); column-gap: 18px; }
