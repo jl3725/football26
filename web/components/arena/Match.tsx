@@ -1,17 +1,18 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { beats, EDGE, goals, lambdas, PLAN, playHalf, ratings, reply, scenes, SUBS, TIRED, units, type Chance, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
 import { foeOf, mySide, type Foe, type Rival } from "@/lib/arena/rivals";
 import { slotOvr } from "@/lib/arena/squad";
 import { finish, REWARD, seedOf, type Live, type Save } from "@/lib/arena/store";
 import { STYLE, type Card, type Data } from "@/lib/arena/types";
 import { surname } from "@/lib/names";
+import type { Move } from "@/lib/arena/play";
 import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
 import { clubBg, inkOn } from "../player/format";
 import GoalScene from "../schedule/GoalScene";
 import { Face } from "../v2/kit";
-import Field from "./Field";
+import Pitch, { type Ctl, type Say } from "./Pitch";
 import { Coin, Crest, Full, Up, Versus } from "./ui";
 import a from "./arena.module.css";
 
@@ -56,31 +57,28 @@ function Pre({ me, foe, i, mine, onGo, onSquad }: { me: Side; foe: Foe; i: numbe
   );
 }
 
-/** 중계 한 반 — 시계가 흐르고, 장면이 나는 분에 멈춰 골문 카메라로. */
+/** 중계 한 반 — 2D 경기장에서 시계가 흐르고, 기회가 나면 전개부터 슛까지 이어 보여 준다. 골은 골문 앞에서 한 번 더. */
 function Play({ sides, foe, xy, colors, cs, prev, from, to, poss, seed, onDone }: { sides: [Side, Side]; foe: Foe; xy: [[number, number][], [number, number][]]; colors: [string, string]; cs: Chance[]; prev: Chance[]; from: number; to: number; poss: number; seed: number; onDone: () => void }) {
-  const clock = useRef(from - 1), [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Chance | null>(null), [hit, setHit] = useState(false), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0] })), [cs, poss]), idx = useRef(0), done = useRef(false), end = useRef(onDone); end.current = onDone;
+  const [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [again, setAgain] = useState<Chance | null>(null), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0] })), [cs, poss]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false);
+  const over = () => { if (done.current) return; done.current = true; setK(cs.length); setAct(null); onDone(); };
   const wing = (c: Chance) => { const s = sides[c.side].xi.indexOf(c.helper as Man), p = s >= 0 ? xy[c.side][s] : null; return p ? Math.max(-1, Math.min(1, (p[0] - 50) / 38)) : 0; };
-  const over = useCallback(() => { if (done.current) return; done.current = true; idx.current = cs.length; setK(cs.length); setAct(null); end.current(); }, [cs]);
-  useEffect(() => {
-    if (act) return; let raf = 0, last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.08, (now - last) / 1000); last = now; const nx = cs[idx.current]; clock.current = Math.min(to, clock.current + dt * (fast ? 11 : 4.6));
-      if (nx && clock.current >= nx.min) { clock.current = nx.min; if (show.has(nx)) { setHit(false); setAct(nx); setMin(nx.min); return; } idx.current += 1; setK(idx.current); }
-      setMin((m) => (m === Math.floor(clock.current) ? m : Math.floor(clock.current))); if (clock.current >= to && !cs[idx.current]) { setTimeout(over, 500); return; } raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
-  }, [act, cs, fast, over, show, to]);
-  const leave = () => { idx.current += 1; setK(idx.current); setAct(null); setHit(false); };
-  const seen = [...prev, ...cs.slice(0, k), ...(act && hit ? [act] : [])], sc = [goals(seen, 0), goals(seen, 1)], club = (s: 0 | 1) => (s ? { team: foe.name, league: foe.kind === "club" ? foe.league : null, color: colors[1] } : { team: "MY XI", league: null, color: colors[0] });
+  const goal = act && hit && act.chance.result === "goal" ? act.chance : null, seen = [...prev, ...cs.slice(0, k), ...(act && hit && !cs.slice(0, k).includes(act.chance) ? [act.chance] : [])], sc = [goals(seen, 0), goals(seen, 1)], club = (s: 0 | 1) => (s ? { team: foe.name, league: foe.kind === "club" ? foe.league : null, color: colors[1] } : { team: "MY XI", league: null, color: colors[0] });
+  const skip = () => { if (again) setAgain(null); else ctl.current.skip = true; };
   return (
     <div className={a.live}>
-      <div className={a.box}><div className={a.stage} data-goal={act && hit && act.result === "goal" ? act.side : undefined}>
-        <Field sides={sides} xy={xy} colors={colors} chances={cs} poss={poss} from={from - 1} to={to} seed={seed} clock={clock} />
-        {act && <GoalScene key={act.rec.id} rec={act.rec} wing={wing(act)} att={club(act.side)} def={club(act.side ? 0 : 1)} keeper={act.keeper} paused={false} men={{ s: act.shooter, a: act.helper ?? undefined, k: sides[act.side ? 0 : 1].xi.find((m) => m.role === "GK") }} onGoal={() => setHit(true)} onEnd={leave} />}
-        {act && hit && act.result === "goal" && <strong className={a.shout} aria-hidden="true">GOAL</strong>}
-        <div className={a.bug}><span data-side="0">MY XI</span><b>{sc[0]}</b><i>–</i><b>{sc[1]}</b><span data-side="1">{foe.crest ? <Crest src={foe.crest} name={foe.name} size={24} /> : foe.name.slice(0, 3).toUpperCase()}</span><em>{Math.max(0, min)}′</em></div>
+      <div className={a.box}><div className={a.stage} data-goal={goal ? goal.side : undefined}>
+        <Pitch sides={sides} xy={xy} colors={colors} chances={cs} show={show} poss={poss} from={from} to={to} seed={seed} fast={fast} paused={!!again} ctl={ctl} bar={bar}
+          on={{ onMin: setMin, onAct: (m) => { setAct(m); setHit(false); if (m) setMin(m.chance.min); }, onSay: setSay, onHit: () => setHit(true), onSeen: setK, onLeave: (c) => { if (c.result === "goal") setAgain(c); }, onDone: over }} />
+        {again && <GoalScene key={again.rec.id} rec={again.rec} wing={wing(again)} att={club(again.side)} def={club(again.side ? 0 : 1)} keeper={again.keeper} paused={false} men={{ s: again.shooter, a: again.helper ?? undefined, k: sides[again.side ? 0 : 1].xi.find((m) => m.role === "GK") }} onGoal={() => undefined} onEnd={() => setAgain(null)} />}
+        {again && <b className={a.again}>REPLAY <i>골문 앞 다시 보기</i></b>}
+        {goal && <div className={a.gcard} style={{ "--c": colors[goal.side] } as CSSProperties}><strong>GOAL</strong><em>{goal.min}′</em><p>{surname(goal.shooter.name)} 득점{goal.helper ? <span>{surname(goal.helper.name)} 도움</span> : null}</p></div>}
+        <div className={a.bug} data-hot={goal ? "1" : undefined}><span data-side="0">MY XI</span><b>{sc[0]}</b><i>–</i><b>{sc[1]}</b><span data-side="1">{foe.crest ? <Crest src={foe.crest} name={foe.name} size={24} /> : foe.name.slice(0, 3).toUpperCase()}</span><em>{Math.max(0, min)}′</em></div>
       </div>
-        <div className={a.speed}><button type="button" aria-pressed={fast} onClick={() => setFast((x) => !x)}>{fast ? "2배속 중" : "2배속"}</button>{act && <button type="button" onClick={leave}>장면 넘기기</button>}<button type="button" onClick={over}>{to === 45 ? "전반 종료로" : "경기 종료로"}</button></div>
+        <div className={a.strip} data-side={say?.side ?? 0} data-goal={goal ? "1" : undefined} style={{ "--c": colors[say?.side ?? 0], "--gc": inkOn(colors[say?.side ?? 0]) } as CSSProperties}>
+          <p><b>{again ? "REPLAY" : say?.tag ?? "KICK OFF"}</b><span>{again ? `${surname(again.shooter.name)} 득점 · ${again.min}′` : say?.ko ?? (from === 1 ? "전반 시작" : "후반 시작")}</span></p>
+          <div className={a.speed}><button type="button" aria-pressed={fast} onClick={() => setFast((x) => !x)}>{fast ? "2배속 중" : "2배속"}</button><button type="button" disabled={!act && !again} onClick={skip}>장면 넘기기</button><button type="button" onClick={over}>{to === 45 ? "전반 종료로" : "경기 종료로"}</button></div>
+          <div className={a.prog} data-on={act ? "1" : undefined} ref={(e) => { bar.current = e; }} aria-hidden="true">{act?.steps.map((x, i) => <i key={i} data-on={(say?.step ?? -1) >= i ? "1" : undefined} style={{ left: `${((x.at / act.hit) * 100).toFixed(1)}%` }} />)}</div>
+        </div>
       </div>
       <div className={a.side}><Feed cs={seen} foe={foe} colors={colors} /></div>
       <Stats cs={seen} poss={poss} />

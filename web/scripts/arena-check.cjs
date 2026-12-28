@@ -2,8 +2,8 @@
 // 진짜 선수표 대신 같은 분포의 가짜 카드 1,365장을 쓴다(API 없이 CI 에서 돈다). 난수는 씨앗 고정이라 결과가 늘 같다.
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "arena-")), web = path.join(__dirname, "..");
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "pack", "squad", "rivals"].map((f) => path.join(web, "lib/arena", `${f}.ts`))], { stdio: "inherit" });
-const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), X = require(path.join(out, "xi"));
+execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "pack", "squad", "rivals", "play"].map((f) => path.join(web, "lib/arena", `${f}.ts`))], { stdio: "inherit" });
+const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), Y = at("play"), X = require(path.join(out, "xi"));
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
 const r0 = R.rng(7), SHARE = [["world", 12, 90, 93], ["elite", 69, 86, 89], ["star", 153, 82, 85], ["regular", 412, 77, 81], ["squad", 719, 72, 76]], POS = [["GK", 105], ["CB", 276], ["LB", 106], ["RB", 109], ["DM", 130], ["CM", 134], ["AM", 121], ["LW", 115], ["RW", 105], ["ST", 164]];
@@ -25,7 +25,18 @@ const many = (a, b, n, plan) => { let w = 0, d = 0, g = 0, x = 0; for (let i = 0
 { const v = [-8, -4, 0, 4, 8].map((k) => many(side(80 + k), side(80), 2500).w); ok("전력이 높을수록 많이 이긴다", v.every((x, i) => !i || x > v[i - 1]), v.map(pc).join(" < ")); }
 { const a = play(side(80), side(79), 5), b = play(side(80), side(79), 5); ok("같은 씨앗 = 같은 경기", JSON.stringify(a) === JSON.stringify(b), `${a[0]}-${a[1]}`); }
 { const base = many(side(80), side(80), 5000), up = many(side(80, "press"), side(80, "possession"), 5000), no = many(side(80, "press"), side(80, "counter"), 5000); ok("상성 우위는 작게", up.w > base.w && up.w - base.w < 0.08 && no.w < base.w, `${pc(base.w)} → ${pc(up.w)} / 불리 ${pc(no.w)}`); }
-{ const n = 400; let miss = 0, bad2 = 0; for (let i = 0; i < n; i++) for (const c of play(side(82), side(78), i)[2]) { miss += c.result !== "goal" && !c.rec.miss; bad2 += c.result === "goal" && (Math.abs(c.rec.end[0]) > 3.66 || c.rec.end[1] > 2.44 || !!c.rec.miss); } ok("골은 골문 안, 나머지는 놓친 슛으로", !miss && !bad2, `${miss + bad2}`); }
+{ const n = 400; let miss = 0, bad2 = 0, early = 0; for (let i = 0; i < n; i++) for (const c of play(side(82), side(78), i)[2]) { early += c.min < 3 || (c.min > 45 && c.min < 48); miss += c.result !== "goal" && !c.rec.miss; bad2 += c.result === "goal" && (Math.abs(c.rec.end[0]) > 3.66 || c.rec.end[1] > 2.44 || !!c.rec.miss); } ok("첫 슛은 셋째 분부터", !early, `${early}`); ok("골은 골문 안, 나머지는 놓친 슛으로", !miss && !bad2, `${miss + bad2}`); }
+
+// 2-2) 2D 그림 — 슛마다 전개가 경기장 안에서, 사람이 뛸 수 있는 빠르기로, 그 선수의 그 자리 슛으로 끝난다
+{ const A = side(82, "counter"), B = side(80), xy = X.FORMATIONS["4-3-3"].map((s) => [s.x, s.y]), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), len = [], c = { out: 0, chain: 0, last: 0, fast: 0, text: 0, off: 0, same: 0, set: 0 }; let n = 0, top = 0;
+  for (let i = 0; i < 500; i++) for (const h of play(A, B, i)[2]) {
+    const me = h.side ? B : A, m = Y.moveOf(h, me, xy, i), s = m.steps, z = s[s.length - 1]; n++; len.push(m.hit);
+    c.same += JSON.stringify(m.steps) !== JSON.stringify(Y.moveOf(h, me, xy, i).steps); c.out += s.some((x) => [x.a, x.b].some(([p, q]) => Math.abs(p) > 34.2 || q < -4.5 || q > 90));
+    c.chain += s.some((x, k) => k && (near(x.a, s[k - 1].b) > 0.01 || x.at < s[k - 1].at + s[k - 1].dur || (s[k - 1].kind === "pass" && s[k - 1].to !== x.who) || (s[k - 1].kind !== "pass" && s[k - 1].who !== x.who))); c.last += z.kind !== "shot" || near(z.a, h.rec.shot) > 0.01 || me.xi[z.who] !== h.shooter || (h.helper && !s.some((x) => x.who === m.helper && x.to === z.who));
+    c.text += s.some((x) => !x.tag || /undefined|NaN/.test(x.ko)) || !m.end.ko; const D = Y.datesOf(m, Y.lineOf); for (const l of D.values()) l.forEach((x, k) => { if (!k || m.set) return; const v = near(x.p, l[k - 1].p) / Math.max(0.01, x.t - l[k - 1].t); if (near(x.p, l[k - 1].p) > 0.5) { top = Math.max(top, v); c.fast += v > 13; } });
+    const t = s.find((x) => x.tag === "THROUGH BALL"); if (t) c.off += D.get(t.to).find((x) => Math.abs(x.t - t.at) < 1e-6).p[1] < Y.lineOf(t.a[1]); if (m.set && m.set !== "pen") { const p = Y.setPlaces(m, me, h.side ? A : B, xy, xy); c.set += p.att.size + 1 < 11 || p.def.size !== 11; }
+  }
+  len.sort((a, b) => a - b); ok("전개가 경기장 안·끊기지 않음·같은 그림", !c.out && !c.chain && !c.same, `${n}장면 — 벗어남 ${c.out} · 끊김 ${c.chain} · 다름 ${c.same}`); ok("그 선수의 그 자리 슛으로 끝남", !c.last && !c.text, `${c.last + c.text}`); ok("뛸 수 있는 빠르기·온사이드", !c.fast && !c.off && !c.set, `가장 빠르게 ${top.toFixed(1)}m/s · 어김 ${c.fast} · 오프사이드 ${c.off} · 세트피스 자리 ${c.set}`); ok("장면 길이(슛까지)", len[Math.floor(n / 2)] < 7 && len[n - 1] < 9.05, `가운데 ${len[Math.floor(n / 2)].toFixed(1)}초 · 가장 길게 ${len[n - 1].toFixed(1)}초`); }
 
 // 3) 30일 — 코인과 스쿼드가 자라는 속도
 { const U = 40, own30 = [], coins = [], first = []; const clubs = Array.from({ length: 84 }, (_, i) => ({ ovr: 70 + (i / 83) * 17 })), RW = [[60, 25, 15], [100, 40, 15], [180, 70, 20]];

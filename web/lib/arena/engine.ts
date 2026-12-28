@@ -52,7 +52,8 @@ function chance(min: number, side: 0 | 1, me: Side, opp: Side, r: Rng, i: number
 /** 전반(1)·후반(2). 씨앗과 지시가 같으면 늘 같은 경기. */
 export function playHalf(n: 1 | 2, a: Side, b: Side, seed: number, plan: [Plan, Plan] = ["keep", "keep"]): Half {
   const r = rng(seed + n * 7919), l = lambdas(a, b, plan, n === 2), share = n === 1 ? 0.46 : 0.54, from = n === 1 ? 1 : 46, to = n === 1 ? 45 : 90, chances: Chance[] = [];
-  ([0, 1] as const).forEach((s) => { const k = poisson((l[s] * share) / PER, r); for (let i = 0; i < k; i++) chances.push(chance(from + Math.floor(r() * (to - from + 1)), s, s ? b : a, s ? a : b, r, i)); });
+  // 킥오프하자마자 나오는 슛은 그림이 따라갈 수 없다 — 셋째 분부터
+  ([0, 1] as const).forEach((s) => { const k = poisson((l[s] * share) / PER, r); for (let i = 0; i < k; i++) chances.push(chance(from + 2 + Math.floor(r() * (to - from - 1)), s, s ? b : a, s ? a : b, r, i)); });
   chances.sort((x, y) => x.min - y.min || x.side - y.side);
   chances.forEach((c, i) => { const p = chances[i - 1]; if (p && c.min <= p.min) { c.min = Math.min(to, p.min + 1); c.rec.minute = `${c.min}'`; } });                     // 같은 분에 두 장면이 겹치지 않게
   const x = units(a, n === 2), y = units(b, n === 2), hold = (s: Style) => (s === "possession" ? 7 : s === "counter" ? -6 : 0);
