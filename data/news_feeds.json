@@ -159,7 +159,7 @@
    "fail": 0,
    "ok": "2026-12-28",
    "items": 100,
-   "match_rate": 0.55
+   "match_rate": 0.56
   },
   "https://le10sport.com/fr/rss/": {
    "outlet": "le10sport",
@@ -257,7 +257,7 @@
    "country": "Belgium",
    "via": "seed",
    "added": "2026-10-21",
-   "fail": 0,
+   "fail": 1,
    "ok": "2026-12-28",
    "items": 180,
    "match_rate": 0.6
@@ -277,7 +277,7 @@
    "country": "England",
    "via": "discover",
    "added": "2026-10-21",
-   "match_rate": 0.14,
+   "match_rate": 0.1,
    "fail": 0,
    "ok": "2026-12-28",
    "items": 50
@@ -288,7 +288,7 @@
    "via": "discover",
    "added": "2026-10-21",
    "match_rate": 1.0,
-   "fail": 0,
+   "fail": 1,
    "ok": "2026-12-28",
    "items": 10
   },
@@ -358,7 +358,7 @@
    "via": "discover",
    "added": "2026-11-18",
    "match_rate": 0.33,
-   "fail": 0,
+   "fail": 1,
    "ok": "2026-12-28",
    "items": 12
   },
@@ -377,7 +377,7 @@
    "country": "England",
    "via": "discover",
    "added": "2026-12-02",
-   "match_rate": 0.7,
+   "match_rate": 0.6,
    "fail": 0,
    "ok": "2026-12-28",
    "items": 10
@@ -417,10 +417,10 @@
    "country": "England",
    "via": "discover",
    "added": "2026-12-16",
-   "match_rate": 0.35,
-   "fail": 9,
-   "ok": "2026-12-27",
-   "items": 31
+   "match_rate": 0.58,
+   "fail": 0,
+   "ok": "2026-12-28",
+   "items": 33
   }
  },
  "rejected": {
