@@ -2387,7 +2387,10 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     groups: dict = {}
     proof = _wire_stage_by_url()
     from news_classify import agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
+    import news_archive  # noqa: PLC0415
     for link, team, src, title, title_en, pub, stage, players in rows:
+        if news_archive.hit(title_en or title, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에 떴다(2026-12-28)
+            continue
         stage = stage_cap(str(title_en or title or ""), stage)
         cap = proof.get(link)
         if cap and _WIRE_RANK[cap] < _WIRE_RANK[stage]:   # 증거가 못 받치는 단계는 내린다(공식 기록·여러 매체면 그대로)
@@ -5974,8 +5977,8 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     # 클럽 표기 맞추기 — 우리 선수의 TM 현 소속 표기로 학습 + 리그 안에서만 비슷한 이름(src/rumor_map.make_canon).
     # 우리 클럽 전체에서 비슷한 이름을 고르던 때는 'RCD Espanyol Barcelona'→Barcelona 처럼 다른 클럽이 묶였다
     player_clubs = {k: {x["club"] for x in v} for k, v in where.items()}
-    moves = rm.names_from_moves([ds.read_table("transfers", league=lg, season=s) for lg in LEAGUES
-                                 for s in (None, f"{SEASON_START - 1}_{SEASON_START}")], club_league)
+    tables = [ds.read_table("transfers", league=lg, season=s) for lg in LEAGUES for s in (None, f"{SEASON_START - 1}_{SEASON_START}")]
+    moves = rm.names_from_moves(tables, club_league)
     canon = rm.make_canon(club_league, player_clubs, tm_rows, moves)
     claims = []
     if cp.exists():
@@ -5984,9 +5987,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     trust = rm.outlet_factor({k: v["score"] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")})
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
-    links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official)
+    links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official, sellers=rm.past_sellers(tables, canon))
     val = (links, where, club_league)
-    _RUMOR_LINKS["v"] = (key, _t.time() + 3600, val)
+    _RUMOR_LINKS["v"], _RUMOR_LINKS["canon"] = (key, _t.time() + 3600, val), canon
     return val
 
 
@@ -7432,6 +7435,33 @@ def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], f
                           "league_name": lname(lg) if lname else lg})
     deals.sort(key=lambda d: -d["fee_eur"])
     return deals, spend, n
+
+
+@app.get("/api/league-window/{league}")
+@_memo(ttl=3600)
+def league_window_map(league: str):
+    """리그 이적 지도 — 구단(순위·지출·수입) + 이번 시즌 이적(확정) + 아직 안 끝난 이적설. 고르기는 src/window_map.py."""
+    import rumor_map as rm  # noqa: PLC0415
+    import window_map as wm  # noqa: PLC0415
+    st = ds.read_table("standings", league=league)
+    if st is None or st.empty:
+        raise HTTPException(404, "league not found")
+    win = _league_window(league)
+    ranks = {str(r["squad"]): int(_num(r.get("rank"))) for _, r in st.iterrows()}
+    names = sorted(ranks, key=lambda t: ranks[t])
+    all_links, where, club_league = _rumor_links()
+    to_ours = _RUMOR_LINKS["canon"]                       # 이적설 지도와 같은 클럽 표기 규칙('RCD Espanyol Barcelona' 는 바르사가 아니다)
+    canon = lambda c: to_ours(c) or c  # noqa: E731
+    moves, totals = wm.deals(wm.season_rows(ds.read_table("transfers", league=league), win, league), names, canon)
+    lk = wm.links(all_links, names)
+    for x in lk:
+        c = where.get(rm.norm(x["player"])) or []
+        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 else None) or {}
+        x.update(photo=hit.get("photo", ""), ovr=hit.get("ovr"))
+    clubs = {c for x in moves + lk for c in (x["from"], x["to"]) if c in club_league} - set(names)
+    return {"league": league, "season": _data_season_label(), "window": win,
+            "teams": [{"team": t, "rank": ranks[t], "logo": tm.team_logo(t), "color": tm.team_color(t), "by": totals[t]} for t in names],
+            "deals": moves, "links": lk, "others": {c: {"logo": tm.team_logo(c), "league": club_league[c]} for c in sorted(clubs)}}
 
 
 @app.get("/api/deadline")

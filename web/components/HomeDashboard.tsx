@@ -19,6 +19,7 @@ import { liftHex } from "@/lib/match";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
 import Photo from "./v2/Photo";
+import WindowMap from "./window/WindowMap";
 
 const DeadlineDay = dynamic(() => import("./deadline/DeadlineDay"), { ssr: false });   // 마감 며칠만 쓰는 화면 — 평소 홈 첫 화면에 싣지 않는다
 
@@ -129,89 +130,10 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   const feat = deals[0];
   const maxSpend = Math.max(1, ...h.transfers.net_spend.map((n) => n.spend));
 
-  return (
-    <div className="fade home">
-      {/* ── HERO ── */}
-      <div className="hx" style={{ ["--tc" as any]: accent }}>
-        <div className="hx-glow" style={{ background: `radial-gradient(60% 120% at 85% 0%, ${accent}44, transparent 70%)` }} />
-        {/* 시즌·이적창 상태가 칩·키커·메타 세 번 반복되던 것 → 키커 한 줄(+ⓘ 상세), 칩은 이적시장이 열렸을 때만 */}
-        <div className="hx-top">
-          {switcher}
-          {h.window.is_open && (
-            <div className="hx-live">
-              <span className="livedot" />
-              {`${h.window.label} ${h.window.kr ?? ""} 이적시장 OPEN · ${dLabel(windowInfo(h.window)?.days ?? null)}`}
-            </div>
-          )}
-        </div>
-
-        <div className="hx-cover"><div>
-        <div className="hx-kicker">{inSeason ? leagueSeasonLabel(league, h.season) : nextLabel} SEASON
-          <Info label="시즌 상태"><p>{seasonStatusText(h.window, leagueSeasonLabel(league, h.season), nextLabel)}</p></Info>
-        </div>
-        <h1 className="hx-title">{leagueLabel === "EPL" ? "PREMIER LEAGUE" : leagueLabel}</h1>
-        </div>{h.standings.length > 2 && <Podium rows={h.standings.slice(0, 3)} onPick={onPickTeam} />}</div>
-
-        <div className="kpis">
-          <div className="kpi"><div className="kpi-n teko" style={{ color: accent }}>{eurM(h.kpi.spend)}</div><div className="kpi-l">이적 총지출</div></div>
-          <div className="kpi"><div className="kpi-n teko">{h.kpi.deals}</div><div className="kpi-l">영입 건수</div></div>
-          <div className="kpi"><div className="kpi-n teko">{h.kpi.mgr_changes}</div><div className="kpi-l">감독 교체</div></div>
-          <div className="kpi"><div className="kpi-n teko">{h.kpi.injuries}</div><div className="kpi-l">부상·복귀 소식</div></div>
-        </div>
-      </div>
-
-      {lab && <div style={{ marginTop: 18 }}><ResultsTicker results={lab.results ?? []} onPick={(t, lg) => pickTL(t, lg)} comps={[ESPN_CODE[league] ?? ""]} /></div>}
-
-      {h.window.closing && <DeadlineDay key={league} league={league} onPick={(t, lg) => pickTL(t, lg)} />}
-
-      {/* ── 이번 주 경기(매치 센터) — 시즌 중엔 이적보다 먼저. 빅매치는 강조 카드 + 목록 배지 ── */}
-      <LeagueFixtures head={<Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />} league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
-
-      {lab && (lab.results ?? []).length > 0 && (
-        <>
-          <Sec en="MATCH RECAP" kr="경기 리뷰" />
-          <MatchRecap results={lab.results!} extra={pendingFixtures(lab, league)} />
-        </>
-      )}
-
-      {lab && (lab.watch ?? []).length > 0 && (
-        <>
-          <Sec en="MATCHES TO WATCH" kr="주목할 매치" />
-          <WatchGrid items={lab.watch!} onPick={(t, lg) => pickTL(t, lg)} />
-        </>
-      )}
-
-      {/* ── 이번 주에 바뀐 것: 폼 ▲▼ · 부상 변동 · 뉴스 언급 · 루머 · A매치 (규칙 기반 주간 요약) ── */}
-      <Sec en="WEEKLY DIGEST" kr="이번 주 요약" />
-      <WeeklyDigest league={league} />
-
-      {/* ── 리그 집중: 전체 순위표 · 우승 경쟁 · 전력 대비 · 베스트 XI · 득점왕 · 기대값 · 도움왕 · 팀 스타일 · 볼 위닝 · 부상 타격 ── */}
-      <Sec en="LEAGUE FOCUS" kr="리그 집중" />
-      <LeagueFocus league={league} lab={lab} onPick={(t, lg) => pickTL(t, lg)} full />
-
-      {/* ── 이적 속보 (LIVE 피드) ── */}
-      {h.buzz && h.buzz.length > 0 && (
-        <>
-          <Sec en="TRANSFER WIRE" kr="이적 속보" accent={accent}
-            right={<span className="wire-live"><span className="wc-dot" />LIVE</span>} />
-          <div className="card">
-            <div className="wire">
-              {h.buzz.slice(0, 12).map((b, i) => (
-                <a className="wire-row" key={i} href={b.link || undefined} target="_blank" rel="noreferrer">
-                  <span className={`wire-tag ${b.tier === "done" || b.tier === "agreed" ? "agreed" : "rumor"}`}>{WIRE_KO[b.tier] ?? "루머"}</span>
-                  <div className="wire-mid">
-                    <b>{b.title}</b>
-                    <span>{[b.source, b.published ? b.published.slice(5) : ""].filter(Boolean).join(" · ")}</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ── 이적시장 ── */}
-      <Sec en="TRANSFER MARKET" kr="이적 시장" accent={accent} />
+  // 이적시장 — 창이 열려 있거나 두 주 안에 열리면 경기 다음 자리로 올린다(빼거나 겹쳐 보이지 않게 한 곳에만)
+  const hot = ["open", "deadline", "shut", "soon"].includes(windowInfo(h.window)?.phase ?? "");
+  const market = (
+    <WindowMap key={league} league={league} accent={accent} onPick={onPickTeam}>
       <div className="home-grid">
         <div className="card">
           {feat && (
@@ -256,6 +178,93 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
           </div>
         </div>
       </div>
+    </WindowMap>
+  );
+
+  return (
+    <div className="fade home">
+      {/* ── HERO ── */}
+      <div className="hx" style={{ ["--tc" as any]: accent }}>
+        <div className="hx-glow" style={{ background: `radial-gradient(60% 120% at 85% 0%, ${accent}44, transparent 70%)` }} />
+        {/* 시즌·이적창 상태가 칩·키커·메타 세 번 반복되던 것 → 키커 한 줄(+ⓘ 상세), 칩은 이적시장이 열렸을 때만 */}
+        <div className="hx-top">
+          {switcher}
+          {h.window.is_open && (
+            <div className="hx-live">
+              <span className="livedot" />
+              {`${h.window.label} ${h.window.kr ?? ""} 이적시장 OPEN · ${dLabel(windowInfo(h.window)?.days ?? null)}`}
+            </div>
+          )}
+        </div>
+
+        <div className="hx-cover"><div>
+        <div className="hx-kicker">{inSeason ? leagueSeasonLabel(league, h.season) : nextLabel} SEASON
+          <Info label="시즌 상태"><p>{seasonStatusText(h.window, leagueSeasonLabel(league, h.season), nextLabel)}</p></Info>
+        </div>
+        <h1 className="hx-title">{leagueLabel === "EPL" ? "PREMIER LEAGUE" : leagueLabel}</h1>
+        </div>{h.standings.length > 2 && <Podium rows={h.standings.slice(0, 3)} onPick={onPickTeam} />}</div>
+
+        <div className="kpis">
+          <div className="kpi"><div className="kpi-n teko" style={{ color: accent }}>{eurM(h.kpi.spend)}</div><div className="kpi-l">이적 총지출</div></div>
+          <div className="kpi"><div className="kpi-n teko">{h.kpi.deals}</div><div className="kpi-l">영입 건수</div></div>
+          <div className="kpi"><div className="kpi-n teko">{h.kpi.mgr_changes}</div><div className="kpi-l">감독 교체</div></div>
+          <div className="kpi"><div className="kpi-n teko">{h.kpi.injuries}</div><div className="kpi-l">부상·복귀 소식</div></div>
+        </div>
+      </div>
+
+      {lab && <div style={{ marginTop: 18 }}><ResultsTicker results={lab.results ?? []} onPick={(t, lg) => pickTL(t, lg)} comps={[ESPN_CODE[league] ?? ""]} /></div>}
+
+      {h.window.closing && <DeadlineDay key={league} league={league} onPick={(t, lg) => pickTL(t, lg)} />}
+
+      {/* ── 이번 주 경기(매치 센터) — 시즌 중엔 이적보다 먼저. 빅매치는 강조 카드 + 목록 배지 ── */}
+      <LeagueFixtures head={<Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />} league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
+
+      {hot && market}
+
+      {lab && (lab.results ?? []).length > 0 && (
+        <>
+          <Sec en="MATCH RECAP" kr="경기 리뷰" />
+          <MatchRecap results={lab.results!} extra={pendingFixtures(lab, league)} />
+        </>
+      )}
+
+      {lab && (lab.watch ?? []).length > 0 && (
+        <>
+          <Sec en="MATCHES TO WATCH" kr="주목할 매치" />
+          <WatchGrid items={lab.watch!} onPick={(t, lg) => pickTL(t, lg)} />
+        </>
+      )}
+
+      {/* ── 이번 주에 바뀐 것: 폼 ▲▼ · 부상 변동 · 뉴스 언급 · 루머 · A매치 (규칙 기반 주간 요약) ── */}
+      <Sec en="WEEKLY DIGEST" kr="이번 주 요약" />
+      <WeeklyDigest league={league} />
+
+      {/* ── 리그 집중: 전체 순위표 · 우승 경쟁 · 전력 대비 · 베스트 XI · 득점왕 · 기대값 · 도움왕 · 팀 스타일 · 볼 위닝 · 부상 타격 ── */}
+      <Sec en="LEAGUE FOCUS" kr="리그 집중" />
+      <LeagueFocus league={league} lab={lab} onPick={(t, lg) => pickTL(t, lg)} full />
+
+      {/* ── 이적 속보 (LIVE 피드) ── */}
+      {h.buzz && h.buzz.length > 0 && (
+        <>
+          <Sec en="TRANSFER WIRE" kr="이적 속보" accent={accent}
+            right={<span className="wire-live"><span className="wc-dot" />LIVE</span>} />
+          <div className="card">
+            <div className="wire">
+              {h.buzz.slice(0, 12).map((b, i) => (
+                <a className="wire-row" key={i} href={b.link || undefined} target="_blank" rel="noreferrer">
+                  <span className={`wire-tag ${b.tier === "done" || b.tier === "agreed" ? "agreed" : "rumor"}`}>{WIRE_KO[b.tier] ?? "루머"}</span>
+                  <div className="wire-mid">
+                    <b>{b.title}</b>
+                    <span>{[b.source, b.published ? b.published.slice(5) : ""].filter(Boolean).join(" · ")}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {!hot && market}
 
       {/* ── 자동 감지 ── */}
       <Sec en="LIVE SIGNALS" kr="자동 감지" accent={accent}

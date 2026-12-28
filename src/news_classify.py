@@ -194,6 +194,15 @@ HEDGE = _rx("urged", "urge ", "could", "would", "might", "ready to", "chance", "
 OPEN_MOVE = re.compile(r"\bofficial(?:ly)?\s+(?:move|bid|approach|offer|proposal|talks|contact|steps?|inquiry|enquiry|request|interest)\b|"
                        r"\b(?:prepar\w+|considering|intends?|expected|join(?:ed|s)?\s+the\s+race|calls?)\b.{0,40}\b(?:to\s+)?(?:sign|move|bid|offer|deal|transfer|steps?)\b|"
                        r"\bconfirms?\b.{0,40}\b(?:bid|interest|talks|race|calls)\b")
+# 이적 합의가 아닌 것 — 재계약 · 아직 제안·접촉 단계 · 무산·부인 · 지난 이적의 추가금·벌금. 2026-12-28 이적 지도의 '합의'에
+# "Benfica renew contract of … Nélson Semedo" · "Forest Set to Table £20m Bid" · "Sevilla receive €1m from … add-ons" 가 섞여 있었다
+STAY = re.compile(r"\brenew(?:s|ed|al)?\b|\bnew\s+(?:\w+\s+)?(?:deal|contract)\b|\bextend(?:s|ed)?\b.{0,50}\bcontract\b|\bcontract\s+extension\b|"
+                  r"\bextension\s+(?:to|until|through)\b|\bre\s+signs?\b|\bverlengt\b|\bcontractverlenging\b|\brinnov\w+|\brenueva\w*|\brenovacion\b|"
+                  r"\bverlangert\b|\bvertragsverlangerung\b|\bprolong(?:e|ation)\b|\bset\s+to\s+stay\b")
+NOT_YET = re.compile(r"\byet\s+to\b|\bset\s+to\s+(?:table|submit|open|hold|accelerate|end|make|launch|bid|offer|meet|rival|battle)\b|"
+                     r"\b(?:no|without|any|aucun|sin|senza)\s+(?:official\s+|officiel\s+)?(?:agreement|accord\w*|acuerdo|deal)\b|\baucun\s+accord\b|"
+                     r"\b(?:snub(?:s|bed)?|setback|fail(?:s|ed|ure)?|collaps\w+)\b|\b(?:fined|multad\w+)\b|"
+                     r"\b(?:add\s+ons?|windfall|sell\s+on)\b|\bde\s+variables\b")
 SOON = re.compile(r"\b(?:set|about|due|poised)\s+to\b|\bon\s+the\s+(?:verge|brink)\b|\bfinali[sz]ing\b")
 
 
@@ -204,6 +213,10 @@ def stage_cap(headline: str, stage: str) -> str:
         return stage
     f = _fold(headline)
     if HEDGE.search(f) or "?" in str(headline or ""):
+        return "talks" if TALKS.search(f) else "interest"
+    if STAY.search(f):
+        return "interest"
+    if NOT_YET.search(f):
         return "talks" if TALKS.search(f) else "interest"
     if stage == "done" and OPEN_MOVE.search(f):
         return "talks"

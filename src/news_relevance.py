@@ -13,6 +13,8 @@ from functools import lru_cache
 
 from unidecode import unidecode
 
+import news_archive
+
 MAX_DAYS = 60
 # 여러 클럽 이름에 흔한 낱말 — 이것만으로는 그 팀 기사라고 볼 수 없다
 GENERIC = {"city", "united", "town", "club", "real", "sporting", "athletic", "atletico", "olympique", "inter", "racing",
@@ -152,6 +154,8 @@ def relevant(row: dict, terms, tagged: bool) -> bool:
         return False
     if promo(str(row.get("headline") or ""), str(row.get("source") or "")):
         return False
+    if news_archive.hit(str(row.get("headline") or ""), str(row.get("source") or "")):
+        return False                                    # 새 날짜로 다시 올라온 지난 이적 기록 쪽
     if other_squad(str(row.get("headline") or ""), f"{row.get('descr') or ''} {row.get('source') or ''}", str(row.get("link") or "")):
         return False                                    # 여자팀·유소년·다른 종목 — 선수 태그가 있어도(동명이인·같은 성)
     return tagged or mentions(f"{row.get('headline') or ''} {row.get('descr') or ''}", terms)

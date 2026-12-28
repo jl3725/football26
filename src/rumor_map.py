@@ -125,6 +125,30 @@ def own_reserve(raw, team: str) -> bool:
     return bool(toks) and tnm.best(" ".join(toks), [team]) == team
 
 
+# 전 소속팀으로 '돌아간다'는 말 — 있으면 지난 이적 얘기가 아니라 복귀다
+RETURN = re.compile(r"\b(?:return\w*|back\s+(?:to|at)|recall\w*|reunion|comeback|buy\s+back|recompra|vuelve|vuelta|regres\w+|torna\w*|ritorn\w+|retour|"
+                    r"zuruck|ruckkehr|terug\w*|geri\s+don\w+|retorn\w+|volta)\b")
+
+
+def stays(headline: str, origin) -> bool:
+    """지금 소속팀과 계약했다는 제목인가 — 'Jacob Murphy signs Newcastle deal after Liverpool enquiry'."""
+    o = norm(origin).split()
+    return bool(o and re.search(rf"\bsign(?:s|ed)?\s+(?:a\s+|new\s+)*(?:{re.escape(o[0])})\b", norm(headline)))
+
+
+def past_sellers(tables, canon) -> dict[str, set[str]]:
+    """{선수 norm: 그 선수를 완전 이적으로 판 전 소속팀} — 지난 두 시즌 이적 표에서. 임대는 돌아갈 수 있어 뺀다."""
+    from deadline_board import _back, _is_loan  # noqa: PLC0415
+    out: dict[str, set[str]] = {}
+    for t in tables:
+        if t is None or getattr(t, "empty", True) or "fee_text" not in t.columns:
+            continue
+        for p, d, c, f in zip(t["player"], t["direction"], t["club"], t["fee_text"]):
+            if d == "in" and not _is_loan(f) and not _back(f):
+                out.setdefault(norm(p), set()).add(canon(str(c)) or str(c))
+    return out
+
+
 def names_from_moves(tables, clubs) -> dict[str, str]:
     """이적 기록 양쪽 줄에서 배운 클럽 줄임말 {'Man United': 'Manchester Utd', 'QPR': …} — 이적 하나는 두 구단에 한 줄씩 남는다:
     우리 표기 구단의 '나감 → Man United' 와 같은 선수·같은 창의 'Manchester Utd ← 들어옴' 이 만나면 한 표(선수 한 명 = 한 표).
@@ -261,11 +285,13 @@ def stage_from_votes(votes: dict[str, tuple[str, float]]) -> tuple[str, float]:
 
 
 def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
-            official: dict[str, dict[str, dict]] | None = None) -> dict[tuple[str, str], dict]:
+            official: dict[str, dict[str, dict]] | None = None,
+            sellers: dict[str, set[str]] | None = None) -> dict[tuple[str, str], dict]:
     """원천 → {(선수 norm, 행선지 클럽): 연결}. canon(이름[, 리그]) = 우리 클럽 표기(8개 리그 밖이면 None → 원래 이름).
     tm_rows: {player, target_club, current_club, probability, date, age, pos, value, league(target_club 의 리그)}
     claims : {player, origin, dest, stage, source, journalists, date, link, headline}
-    official: official_moves() — 공식 이적 기록(있으면 단계를 증거로 정한다, SUPPORT_MIN)."""
+    official: official_moves() — 공식 이적 기록(있으면 단계를 증거로 정한다, SUPPORT_MIN).
+    sellers : past_sellers() — 선수를 판 전 소속팀. 그 팀 이름이 든 '완료' 기사는 대개 지난 이적 얘기다(돌아간다는 말이 없으면)."""
     out: dict[tuple[str, str], dict] = {}
     official = official or {}
 
@@ -316,11 +342,20 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
         stage_cap = lambda h, st: st  # noqa: E731
         agree_kind = lambda h: ""  # noqa: E731
         is_blocked = lambda h: False  # noqa: E731
+    import news_archive  # noqa: PLC0415 — 새 날짜로 다시 올라온 지난 이적 기록 쪽은 이적설이 아니다
+    claims = list(claims)
+    old_pages = news_archive.learn(claims)
     for c in claims:
+        if old_pages and news_archive.hit(_s(c.get("headline")), _s(c.get("source")), old_pages):
+            continue
         d = parse_date(c.get("date"))
         st = stage_cap(_s(c.get("headline")), str(c.get("stage") or ""))
         if d is None or st not in STAGE_W or (today - d).days > MAX_AGE:
             continue
+        head = _s(c.get("headline"))
+        if st in ("agreed", "done") and (stays(head, c.get("origin")) or (
+                club(c.get("dest")) in (sellers or {}).get(norm(c.get("player")), ()) and not RETURN.search(norm(head)))):
+            st = "interest"
         lk = link(c.get("player"), c.get("origin"), c.get("dest"))
         if lk is None:
             continue
@@ -330,7 +365,6 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
                            "link": _s(c.get("link")) or None, "headline": _s(c.get("headline")), "trust": round(rel(src), 2)})
         # 매체 한 곳 = 한 표(그 매체가 말한 가장 높은 단계 — 부인은 다른 단계가 없을 때만). 같은 매체 기사 여러 건은 한 표,
         # 남의 보도를 옮긴 기사(인용부호·'보도에 따르면')는 매체와 상관없이 한 연결에서 모두 합쳐 한 표
-        head = _s(c.get("headline"))
         vk = "cited" if st in ("talks", "agreed", "done") and cites_other(head) else (src or _s(c.get("link")))
         if st in ("agreed", "done"):
             k_ = agree_kind(head)

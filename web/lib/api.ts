@@ -354,6 +354,14 @@ export type Transfers = {
 };
 
 export type Context = { today: string; data_season: string; window: Window; windows?: Windows };
+// ── 리그 이적 지도(/api/league-window · src/window_map.py) — 구단을 둥글게 놓고 확정 이적·이적설을 선으로 ──
+export type WinDeal = { player: string; from: string; to: string; pos: string; age: number | null; fee_eur: number; fee_text: string; loan: boolean; photo: string; window: string };
+export type WinLink = { player: string; from: string; to: string; stage: string; heat: number; outlets: number; last: string; pos: string; blocked: boolean; photo: string; ovr: number | null };
+export type WinSum = { in: number; out: number; spend: number; income: number };
+export type LeagueWindow = { league: string; season: string; window: Window; teams: { team: string; rank: number; logo: string; color: string; by: Record<string, WinSum> }[];
+  deals: WinDeal[]; links: WinLink[]; others: Record<string, { logo: string; league: string }> };
+export const getLeagueWindow = (league: string) => j<LeagueWindow>(`/api/league-window/${encodeURIComponent(league)}`);
+
 export const getDeadline = () => j<Deadline>("/api/deadline");
 export const getDeadlineNeeds = (league: string) => j<DeadlineNeeds>(`/api/deadline/needs?league=${encodeURIComponent(league)}`);
 

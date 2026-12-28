@@ -557,15 +557,18 @@ def _load_rumor_links(n2p_by_league: dict, base: tuple | None = None) -> list[di
         r = pd.read_csv(rp)
         scores = {str(x.name): float(x.score) for x in r[(r["kind"] == "outlet") & (~r["few"].astype(bool))].itertuples()}
     # 공식 이적 기록(TM, 이번 창) — 화면(api._rumor_links)과 같은 증거 규칙(src/rumor_map.SUPPORT_MIN)
+    from leagues import SEASON_START  # noqa: PLC0415
     from season_context import league_window  # noqa: PLC0415
-    tables = {}
+    tables, last = {}, []
     for lg in LEAGUE_META:
         try:
             tables[lg] = pd.read_csv(data_path("transfers", lg))
+            last.append(pd.read_csv(data_path("transfers", lg, f"{SEASON_START - 1}_{SEASON_START}")))
         except (OSError, ValueError):
             continue
     official = rm.official_moves(tables, league_window, canon)
-    links = rm.collect(tm_rows, claims, canon, rm.outlet_factor(scores), dt.date.today(), official=official)
+    links = rm.collect(tm_rows, claims, canon, rm.outlet_factor(scores), dt.date.today(), official=official,
+                       sellers=rm.past_sellers([*tables.values(), *last], canon))
     rows = []
     for lk in links.values():
         if lk["heat"] <= 0:
