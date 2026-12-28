@@ -28,9 +28,9 @@ export function surname(name?: string | null): string {
 
 /** 한 그림에 성이 같은 선수가 둘이면 이름 첫 글자를 붙인다 — 인테르 'L. Martínez'(라우타로) · 'J. Martínez'(골키퍼). */
 export function surnames(names: string[]): (name: string) => string {
-  const n = new Map<string, number>();
-  for (const x of new Set(names)) n.set(surname(x), (n.get(surname(x)) ?? 0) + 1);
-  return (x) => { const s = surname(x); return (n.get(s) ?? 0) > 1 && s !== x ? `${x.trim()[0]}. ${s}` : s; };
+  const key = (x: string) => surname(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), n = new Map<string, number>();      // 'Martínez' = 'Martinez'
+  for (const x of new Set(names)) n.set(key(x), (n.get(key(x)) ?? 0) + 1);
+  return (x) => { const s = surname(x); return (n.get(key(x)) ?? 0) > 1 && s !== x ? `${x.trim()[0]}. ${s}` : s; };
 }
 
 // 짧은 구단 이름 — 좁은 표·차트 라벨. 예전엔 '14자 넘으면 마지막 낱말'이라 'Newcastle United' → 'United',
