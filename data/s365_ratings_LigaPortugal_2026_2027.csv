@@ -52,25 +52,25 @@ Alverca,Zakaria Kassary,221348,3,53,6.636
 Alverca,Vasco Moreira,189200,2,44,6.536
 Alverca,Cédric Nuozzi,218349,1,12,6.7
 Alverca,Mofe Jemide,177308,1,11,6.4
-Arouca,Ignacio De Arruabarrena,14935,15,1350,6.813
-Arouca,Jose Fontán,80938,15,1326,7.178
-Arouca,Orest Lebedenko,67554,15,1259,6.756
-Arouca,Taichi Fukui,122111,15,1258,7.246
+Arouca,Ignacio De Arruabarrena,14935,16,1440,6.825
+Arouca,Jose Fontán,80938,16,1416,7.186
+Arouca,Orest Lebedenko,67554,16,1349,6.799
+Arouca,Taichi Fukui,122111,16,1348,7.189
+Arouca,Javier Sánchez,69257,15,1327,7.074
+Arouca,Espen van Ee,137381,16,1277,6.807
 Arouca,Tiago Esgaio,68879,14,1238,6.7
-Arouca,Javier Sánchez,69257,14,1237,7.101
-Arouca,Espen van Ee,137381,15,1187,6.762
-Arouca,Naïs Djouahra,78281,15,1160,7.077
-Arouca,Alfonso Trezza,74771,15,1153,6.877
-Arouca,Ivan Barbero,74037,15,1075,6.99
+Arouca,Naïs Djouahra,78281,16,1235,7.078
+Arouca,Alfonso Trezza,74771,16,1228,6.915
+Arouca,Ivan Barbero,74037,16,1159,7.049
+Arouca,Hyun-ju Lee,135591,11,491,6.601
+Arouca,Pablo Gozalbez,72818,12,481,6.571
 Arouca,Mateo Flores,176753,11,459,6.623
-Arouca,Pablo Gozalbez,72818,11,454,6.581
-Arouca,Hyun-ju Lee,135591,10,428,6.63
 Arouca,Dylan Nandin,88046,13,295,6.436
 Arouca,Pedro Santos,126657,9,258,6.633
-Arouca,Gabriel Rukavina,114597,7,225,6.528
-Arouca,Brian Mansilla,110291,10,180,6.468
+Arouca,Gabriel Rukavina,114597,8,240,6.533
+Arouca,Brian Mansilla,110291,11,195,6.478
+Arouca,Leo Shahar,144548,3,193,6.587
 Arouca,Boris Popović,98975,2,114,7.253
-Arouca,Leo Shahar,144548,2,109,6.73
 Arouca,Diogo Monteiro,86649,1,17,4.8
 Arouca,Fally Mayulu,135707,1,10,6.2
 Benfica,Samuel Dahl,96812,15,1324,6.725
@@ -99,30 +99,30 @@ Benfica,Richard Rios,73584,2,39,6.515
 Benfica,Souffian El Karouani,100813,2,19,6.663
 Benfica,Gonçalo Moreira,144643,1,11,6.5
 Benfica,Amar Dedić,88635,1,9,6.7
-Braga,Bernardo,179688,15,1350,6.347
-Braga,Victor Gomez,71696,14,1111,6.596
-Braga,Pau Victor,81565,14,1102,7.17
-Braga,Joao Moutinho,809,14,1086,7.033
-Braga,Ricardo Horta,5866,12,957,7.295
-Braga,Jean-Baptiste Gorby,105151,12,848,6.724
+Braga,Bernardo,179688,16,1440,6.419
+Braga,Victor Gomez,71696,15,1201,6.611
+Braga,Pau Victor,81565,15,1182,7.159
+Braga,Joao Moutinho,809,15,1131,7.023
+Braga,Ricardo Horta,5866,13,1002,7.264
+Braga,Jean-Baptiste Gorby,105151,13,938,6.789
+Braga,Sergio Barcia,83698,11,866,6.471
 Braga,Gustaf Lagerbielke,101297,10,815,6.849
-Braga,Sergio Barcia,83698,10,776,6.41
+Braga,Diogo Travassos,149912,11,800,6.54
 Braga,Vitor Carvalho,50029,11,731,6.852
-Braga,Diogo Travassos,149912,10,710,6.444
-Braga,Fran Navarro,100634,11,621,6.649
-Braga,Gabri Martinez,136569,11,591,6.82
-Braga,Gabriel Silva,79273,11,580,6.935
-Braga,Mario Dorgeles,116661,11,568,6.606
+Braga,Fran Navarro,100634,12,666,6.673
+Braga,Gabriel Silva,79273,12,655,7.16
+Braga,Gabri Martinez,136569,12,636,6.825
+Braga,Mario Dorgeles,116661,12,613,6.672
+Braga,Adrian Bajrami,132882,8,582,6.582
 Braga,Adrian Leon Barišić,97079,7,510,7.008
-Braga,Adrian Bajrami,132882,7,492,6.451
-Braga,Ege Tiknaz,140329,8,463,7.043
+Braga,Ege Tiknaz,140329,9,508,7.013
 Braga,Bright Arrey-Mbi,79467,6,371,6.443
 Braga,Jovan Milosevic,135395,8,365,6.847
 Braga,Diego Rodrigues,144713,7,206,6.904
 Braga,Denis Huseinbasic,116832,6,174,6.616
 Braga,Tommy Marqués,203139,6,162,6.499
 Braga,Jonas Wind,55978,5,105,6.773
-Braga,Flinto Costa,269954,3,61,6.757
+Braga,Flinto Costa,269954,4,76,6.766
 Casa Pia,André Geraldes,7772,15,1340,6.378
 Casa Pia,David Sousa,73270,14,1216,6.711
 Casa Pia,Pedro Rosas,189195,15,1075,6.64
@@ -224,54 +224,55 @@ Famalicão,Umar Abubakar,217040,6,95,6.417
 Famalicão,Leny Meyer,114856,4,94,6.555
 Famalicão,Matheus Mattara,221707,1,19,5.9
 Famalicão,Juvenal Correia,267032,1,15,6.6
-Gil Vicente FC,Jonathan Buatu,27562,15,1350,6.78
-Gil Vicente FC,Lucão,79717,15,1350,6.64
-Gil Vicente FC,Ricardo Esgaio,10826,14,1232,6.449
-Gil Vicente FC,Murilo,41944,14,1101,7.297
-Gil Vicente FC,Santi Garcia,131637,13,1091,7.026
-Gil Vicente FC,David Moreira,200811,13,1017,6.82
-Gil Vicente FC,Gil Martins,158309,14,1014,6.818
-Gil Vicente FC,Andreas Lausen,243723,13,893,6.783
-Gil Vicente FC,Diogo Prioste,150667,13,887,6.672
+Gil Vicente FC,Jonathan Buatu,27562,16,1440,6.794
+Gil Vicente FC,Lucão,79717,16,1440,6.631
+Gil Vicente FC,Ricardo Esgaio,10826,15,1322,6.439
+Gil Vicente FC,Santi Garcia,131637,14,1181,7.001
+Gil Vicente FC,Murilo,41944,15,1170,7.268
+Gil Vicente FC,David Moreira,200811,14,1107,6.834
+Gil Vicente FC,Gil Martins,158309,15,1048,6.807
+Gil Vicente FC,Andreas Lausen,243723,14,949,6.82
+Gil Vicente FC,Diogo Prioste,150667,14,908,6.669
 Gil Vicente FC,Marvin Elimbi,90877,9,801,6.609
-Gil Vicente FC,Walace França,152620,9,544,6.979
-Gil Vicente FC,Ze Carlos,118061,12,519,6.694
-Gil Vicente FC,Héctor Hernández,8020,9,519,6.847
-Gil Vicente FC,Joelson Fernandes,78286,9,399,6.6
+Gil Vicente FC,Walace França,152620,10,622,6.869
+Gil Vicente FC,Ze Carlos,118061,13,588,6.695
+Gil Vicente FC,Héctor Hernández,8020,10,531,6.844
+Gil Vicente FC,Joelson Fernandes,78286,10,420,6.615
 Gil Vicente FC,Antonio Espigares,136358,5,392,6.179
 Gil Vicente FC,Weverson,79059,8,343,6.913
+Gil Vicente FC,José Silva,198059,7,340,6.797
 Gil Vicente FC,Mohamed Kaba,244345,9,305,6.222
-Gil Vicente FC,José Silva,198059,6,250,7.156
+Gil Vicente FC,Agustín Moreira,122490,4,211,6.565
 Gil Vicente FC,Tidjany Touré,136630,9,208,6.685
 Gil Vicente FC,Facundo Cáseres,83204,3,182,6.535
-Gil Vicente FC,Agustín Moreira,122490,3,133,6.31
 Gil Vicente FC,Carlos Eduardo,189202,2,107,6.232
 Gil Vicente FC,Martín Fernández,85112,1,63,6.5
 Gil Vicente FC,Guilherme Gomes,180222,3,50,6.532
-Gil Vicente FC,Mohamed Bamba,199814,1,20,6.1
-Marítimo,Paulo Henrique,37986,14,1207,6.309
-Marítimo,Martín Tejón,136554,14,1173,6.902
-Marítimo,Romain Correia,66999,13,1169,6.578
-Marítimo,Adrián Butzke,104750,14,1104,6.613
-Marítimo,Igor Juliao,14559,13,1082,6.239
+Gil Vicente FC,Mohamed Bamba,199814,2,32,6.287
+Marítimo,Paulo Henrique,37986,15,1297,6.301
+Marítimo,Romain Correia,66999,14,1259,6.559
+Marítimo,Martín Tejón,136554,15,1236,6.876
+Marítimo,Adrián Butzke,104750,15,1194,6.627
+Marítimo,Igor Juliao,14559,14,1153,6.28
+Marítimo,Vladan Danilovic,80343,12,949,6.861
 Marítimo,Rodri Andrade,101002,13,939,6.435
-Marítimo,Raphael Guzzo,27491,11,879,6.742
-Marítimo,Vladan Danilovic,80343,11,859,6.804
-Marítimo,Rafael Fernandes,115715,8,716,6.527
+Marítimo,Raphael Guzzo,27491,12,906,6.723
+Marítimo,Rafael Fernandes,115715,9,806,6.547
 Marítimo,Gábor Szalai,133485,7,613,6.361
+Marítimo,Simo Bouzaidi,178503,11,613,6.852
 Marítimo,Fran Vieites,72949,6,540,6.117
 Marítimo,Alfonso Pastor,78821,6,540,6.1
-Marítimo,Simo Bouzaidi,178503,10,530,6.797
-Marítimo,Maxime Dominguez,37871,8,444,6.639
-Marítimo,Samuel Bamba,135171,10,405,7.022
-Marítimo,Tomas Tavares,69906,6,358,6.45
+Marítimo,Maxime Dominguez,37871,9,507,6.634
+Marítimo,Samuel Bamba,135171,11,476,6.974
+Marítimo,Tomas Tavares,69906,7,377,6.463
+Marítimo,Gonçalo Tabuaço,178148,3,270,6.3
+Marítimo,Maurice Boakye,176736,10,230,6.64
 Marítimo,Nilton,73135,6,223,6.265
-Marítimo,Maurice Boakye,176736,9,203,6.633
 Marítimo,Bryan Limbombe,74019,4,187,6.328
-Marítimo,Gonçalo Tabuaço,178148,2,180,6.35
 Marítimo,Israel Ayuma,179583,7,148,6.457
 Marítimo,Ibrahim Alani,203856,4,148,6.697
 Marítimo,Mons Bassouamina,91377,6,143,6.406
+Marítimo,Nathanael Ogbeta,88273,1,19,6.7
 Moreirense,Andre Ferreira,46781,15,1350,6.107
 Moreirense,Dinis Pinto,106376,14,1190,6.683
 Moreirense,Guilherme Liberato,178422,13,1105,6.564
@@ -372,7 +373,6 @@ Rio Ave,Simon Garcia,146089,3,195,6.4
 Rio Ave,Brandon Aguilera,64248,3,145,6.382
 Rio Ave,Jakub Brabec,12111,2,88,7.482
 Rio Ave,Ze Carlos,82421,2,36,5.661
-Rio Ave,Caike,,1,22,6.4
 Rio Ave,Antoine Wenck,244353,1,17,6.4
 Santa Clara,Guilherme Romão,48739,15,1296,6.834
 Santa Clara,Lucas França,41615,14,1260,6.843
@@ -387,8 +387,8 @@ Santa Clara,Lucas Soares,68868,9,735,6.622
 Santa Clara,Emanuel Moreira,178433,8,706,6.749
 Santa Clara,Tiago Ribeiro,114662,12,612,7.21
 Santa Clara,Luis Fernando,144648,14,591,6.871
+Santa Clara,Emanuel Moreira,,7,562,6.96
 Santa Clara,Sorriso,196592,10,540,6.994
-Santa Clara,Emanuel Moreira,,6,540,6.983
 Santa Clara,Vasconcelos,144707,10,434,6.794
 Santa Clara,Diogo Calila,65035,4,354,6.915
 Santa Clara,Henrique Silva,202331,5,238,6.626
