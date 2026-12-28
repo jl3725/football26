@@ -98,5 +98,8 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: ARENA rules (odds · guarantees · match balance · economy)
+        run: node scripts/arena-check.cjs
+
       - name: Build
         run: npm run build

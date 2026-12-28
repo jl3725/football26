@@ -5580,6 +5580,71 @@ def database(league: str = ACTIVE_LEAGUE):
     return Response(content=body, media_type="application/json")
 
 
+_ARENA_CACHE = "arena_body.pkl"
+_ARENA_BODY: dict = {"key": None, "body": None}
+
+
+def _arena_clubs() -> list[dict]:
+    """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향."""
+    import arena_pool as ap  # noqa: PLC0415
+    out = []
+    for lg in ds.available_leagues():
+        ms = ds.read_table("match_stats", league=lg)
+        avg = {}
+        if ms is not None and {"squad", "poss", "tackles"} <= set(ms.columns):
+            t = ms.assign(_p=pd.to_numeric(ms["poss"], errors="coerce"), _t=pd.to_numeric(ms["tackles"], errors="coerce"))
+            avg = {str(c): (ap.num(g["_p"].mean()), ap.num(g["_t"].mean())) for c, g in t.groupby("squad")}
+        base = [sum(xs) / len(xs) if (xs := [v[i] for v in avg.values() if v[i] is not None]) else 0.0 for i in (0, 1)]        # 리그마다 재는 법이 달라 그 리그 평균과의 차이로
+        for club, ab in _club_abs(lg).items():
+            if ab < ap.MIN_CLUB:
+                continue
+            try:
+                lu = lineup(club, lg)
+            except HTTPException:
+                continue
+            season = lu["season"]
+            xi = ap.lineup_of(season["placements"], lu["bench"])
+            if len(xi) != 11:
+                continue
+            out.append({"team": club, "league": lg, "logo": tm.team_logo(club), "color": lu["color"], "formation": season["formation"] or "",
+                        "ovr": round(sum(x["ovr"] for x in xi) / 11, 1), "style": tuple(None if v is None else v - base[i] for i, v in enumerate(avg.get(club, (None, None)))), "xi": xi})
+    for c, s in zip(out, ap.styles([c["style"] for c in out])):
+        c["style"] = s
+    out.sort(key=lambda c: -c["ovr"])
+    return out
+
+
+@app.get("/api/arena")
+def arena():
+    """ARENA(게임) 재료 — 카드 선수(OVR 72+)와 상대 구단. 계산은 전부 화면이 한다(src/arena_pool.py). 배포본에 미리 만들어 둔다."""
+    import arena_pool as ap  # noqa: PLC0415
+    from api.services.player_data import _disk_get as disk_get  # noqa: PLC0415
+    key = _db_mtime()
+    if _ARENA_BODY["body"] is None or _ARENA_BODY["key"] != key:
+        body = disk_get(_ARENA_CACHE)
+        if body is None:
+            rows = {}
+            for lg in ds.available_leagues():
+                full = _pf(lg)
+                if full is None or "player" not in full.columns:
+                    continue
+                df = full
+                if "left_for" in df.columns:
+                    df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
+                for _, r in df.iterrows():
+                    ovr = _player_ovr(r)
+                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r)) if ovr >= ap.MIN_OVR else None
+                    if e and (e[0] not in rows or rows[e[0]][4] < e[4]):
+                        rows[e[0]] = e
+            if not rows:
+                raise HTTPException(404, "players not found")
+            pool = sorted(rows.values(), key=lambda e: (-e[4], e[1]))
+            crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool})}
+            body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        _ARENA_BODY.update(key=key, body=body)
+    return Response(content=_ARENA_BODY["body"], media_type="application/json")
+
+
 _FM_LEAGUE_CODE = {"EPL": "eng.1", "LaLiga": "esp.1", "SerieA": "ita.1", "Bundesliga": "ger.1", "Ligue1": "fra.1",
                    "LigaPortugal": "por.1", "Eredivisie": "ned.1", "BelgianProLeague": "bel.1"}
 _FM_LEAGUE_CODE.update({k: c.espn for k, c in _LEAGUES_CFG.items() if c.espn and k not in _FM_LEAGUE_CODE})   # 라이트 리그
