@@ -17,7 +17,9 @@
 .hl::after { z-index: 3; opacity: calc(var(--on) * var(--glare, .5)); background: radial-gradient(circle at calc(var(--hx) * 100%) calc(var(--hy) * 100%), rgb(255 255 255 / .62), rgb(255 255 255 / .12) 34%, transparent 62%); mix-blend-mode: soft-light; }
 
 /* 86+ — 금속: 결이 있는 금빛 띠가 빛을 따라 움직인다 */
-.fut.gold > .hl::before { opacity: calc(.12 + var(--on) * .5); background: linear-gradient(112deg, transparent 30%, rgb(255 226 150 / .75) 46%, rgb(255 247 214 / .9) 50%, rgb(255 214 110 / .7) 54%, transparent 70%) calc(120% - var(--hx) * 140%) 0 / 240% 100% no-repeat, repeating-linear-gradient(96deg, rgb(255 236 180 / .1) 0 1px, transparent 1px 4px); }
+.fut.gold > .hl::before { opacity: calc(.1 + var(--on) * .26); -webkit-mask-image: linear-gradient(#000 34%, rgb(0 0 0 / .5) 62%); mask-image: linear-gradient(#000 34%, rgb(0 0 0 / .5) 62%); background: linear-gradient(112deg, transparent 30%, rgb(255 226 150 / .75) 46%, rgb(255 247 214 / .9) 50%, rgb(255 214 110 / .7) 54%, transparent 70%) calc(120% - var(--hx) * 140%) 0 / 240% 100% no-repeat, repeating-linear-gradient(96deg, rgb(255 236 180 / .1) 0 1px, transparent 1px 4px); }
+/* 빛이 닿은 카드의 작은 회색 글자는 한 단계 밝게 — 빛에 묻히지 않게 */
+.fut:is([data-lit], [data-sweep]) :is(.star-meta, .pl-pos, .fp-i em) { color: var(--txt); }
 /* 77+ — 은은한 빛만 */
 .fut.silver > .hl { --glare: .42; }
 .fut.bronze > .hl { display: none; }
