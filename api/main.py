@@ -130,7 +130,9 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 def _news_key() -> tuple:
-    return ds.news_mtime(), datetime.date.today().isoformat()
+    """미리 만든 화면이 뉴스를 다시 셀 때 — 뉴스 파일이나 한국 날짜가 바뀌면. 뉴스가 아직 없으면(서버가 막 떴을 때) 빈 값."""
+    t = ds.news_mtime()
+    return (t, _today_kst().isoformat()) if t else ()
 
 
 def _pages_refresh() -> None:
@@ -2121,7 +2123,7 @@ def _injury_returns(league: str) -> dict:
             if d:
                 k = (sq, ps.norm_name(pl))
                 seen[k] = max(seen.get(k, ""), d)
-    recent = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
+    recent = (_today_kst() - datetime.timedelta(days=14)).isoformat()
     out = {}
     for sq, pl in zip(inj["squad"].astype(str), inj["player"].astype(str)):
         k = (sq, ps.norm_name(pl))
@@ -2155,7 +2157,7 @@ def _news_injury_rows(league: str, days: int = 3, min_sources: int = 2) -> list[
     import sqlite3  # noqa: PLC0415
     if not ds.db_path("news_articles").exists():
         return []
-    since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    since = (_today_kst() - datetime.timedelta(days=days)).isoformat()
     try:
         c = sqlite3.connect(f"file:{ds.db_path('news_articles')}?mode=ro", uri=True)
         try:
@@ -2211,7 +2213,7 @@ def _injury_events(league: str, days: int = 60) -> list[dict]:
     예전엔 TM 변화만 봐서 TM 이 며칠 늦는 동안 빠졌다(사카 10/21 바이에른전 부상, 2026-10-23 사용자).
     → [{date, event('new'|'return'), squad, player, injury, until, source}] 최신순."""
     import positions as ps  # noqa: PLC0415
-    since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    since = (_today_kst() - datetime.timedelta(days=days)).isoformat()
     ev: list[dict] = []
     for table, src in (("transfermarkt_injury_changes", "Transfermarkt"), ("fotmob_injury_changes", "FotMob")):
         t = ds.read_table(table, league=league)
@@ -2363,7 +2365,7 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
     teams = [] if st is None or st.empty else sorted(set(st["squad"].astype(str)))
     if not teams or not ds.db_path("news_articles").exists():
         return []
-    since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    since = (_today_kst() - datetime.timedelta(days=days)).isoformat()
     try:
         c = sqlite3.connect(f"file:{ds.db_path('news_articles')}?mode=ro", uri=True)
         try:
@@ -2426,7 +2428,7 @@ def _tm_until_kr(s) -> str:
     if not m:
         return str(s or "")
     d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    return f"{'' if y == datetime.date.today().year else f'{y}/'}{mo}/{d} 복귀 예상"
+    return f"{'' if y == _today_kst().year else f'{y}/'}{mo}/{d} 복귀 예상"
 
 
 def _fm_return_kr(s: str) -> str:
@@ -5621,7 +5623,7 @@ def network(team: str, league: str = ACTIVE_LEAGUE):
     from leagues import LEAGUES  # noqa: PLC0415
     from unidecode import unidecode  # noqa: PLC0415
 
-    today = datetime.date.today()
+    today = _today_kst()
     pf = _pf(league)
     if pf is None or "squad" not in pf.columns:
         return {"available": False, "reason": "선수 데이터 없음"}
@@ -5952,7 +5954,7 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     trust = rm.outlet_factor({k: v["score"] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")})
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _current_window(), canon)
-    links = rm.collect(tm_rows, claims, canon, trust, datetime.date.today(), official=official)
+    links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official)
     val = (links, where, club_league)
     _RUMOR_LINKS["v"] = (key, _t.time() + 3600, val)
     return val

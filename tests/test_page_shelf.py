@@ -93,6 +93,15 @@ def test_news_injury_change_drops_only_related_teams(shelf) -> None:
     assert not s.refresh(db, lambda: "sig", (4,), broken, ["EPL"]) and ask(s, db, "Arsenal") is None   # 못 세면 안 쓴다
 
 
+def test_server_without_news_trusts_the_build(shelf) -> None:
+    """막 뜬 서버는 뉴스를 몇 분 뒤에 받는다 — 그동안 보도가 있던 팀 화면을 버리지 않는다(2026-12-28 첫 배포에서 25팀)."""
+    s, db = shelf
+    NEWS.clear()                                                        # 뉴스 파일이 없어 보도 0건
+    assert refresh(s, db, key=()) and not s.stale(db, ())
+    assert ask(s, db, "Chelsea") == "Chelsea" and not s.changed
+    assert s.stale(db, (5,)) and refresh(s, db, key=(5,)) and ask(s, db, "Chelsea") is None   # 뉴스가 오면 그때 센다
+
+
 def test_middleware_sends_ready_page_or_passes_through(shelf) -> None:
     s, db = shelf
     calls = []
@@ -160,3 +169,40 @@ def test_built_page_equals_live_answer(tmp_path) -> None:
         got = s.get(f"/api/{name}/{team}", "league=DanishSuperliga", M.ds.DB_PATH)
         assert json.loads(gzip.decompress(got)) == json.loads(ps.fetch(M.app, f"/api/{name}/{team}", {"league": "DanishSuperliga"})), name
     s.close()
+
+
+def test_pages_use_one_clock() -> None:
+    """팀 화면은 한국 날짜만 쓴다 — 서버 날짜(UTC)를 섞으면 오전 9시에 부상 보도 기간·재직 기간이 바뀌어 미리 만든 것과 달라진다."""
+    import re
+    src = (ROOT / "api" / "main.py").read_text(encoding="utf-8")
+    parts = re.split(r"^(?:async )?def (\w+)", src, flags=re.M)
+    used = {name for name, body in zip(parts[1::2], parts[2::2]) if "date.today()" in body}
+    assert used <= {"calendar", "news", "scout_report", "_signals_league", "_compute_hub_body"}, used   # 미리 만들지 않는 것
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "football.db").exists(), reason="서버 DB 필요(scripts/build_db.py)")
+def test_scope_covers_every_injury_report(monkeypatch) -> None:
+    """가짜 '부상 보도'를 넣어 응답이 바뀌는 범위가 SCOPE 안인지 — 새 화면이 부상을 쓰기 시작하면 여기서 걸린다."""
+    import api.main as M
+    import live_sync
+    lg, day = "DanishSuperliga", M._today_kst().isoformat()
+    monkeypatch.setattr(ps.SHELF, "get", lambda *a: None)                # 미리 만든 것이 있어도 그 자리에서 계산
+    monkeypatch.setattr(ps.SHELF, "refresh", lambda *a: False)
+    pf = M._pf(lg)
+    teams = sorted(set(M.ds.read_table("standings", league=lg)["squad"].astype(str)))
+    team = teams[0]
+    stars = {t: list(pf[pf["squad"].astype(str) == t].sort_values("minutes", ascending=False)["player"].astype(str)[:4]) for t in teams}
+
+    def answers(hurt: list[str]) -> dict:
+        live_sync.reset_caches()
+        monkeypatch.setattr(M, "_news_injury_rows", lambda league, days=3, min_sources=2: [
+            {"squad": t, "player": p, "fotmob_id": "", "kind": "reported", "expected_return": "보도 A 외 1곳", "match_id": "",
+             "match_date": day, "fetched": day} for t in hurt for p in stars[t]] if league == lg else [])
+        return {n: ps.fetch(M.app, f"/api/{n}/{team}", {"league": lg}) for n in ps.FIRST + ps.REST}
+    none, others, every = answers([]), answers(teams[1:]), answers(teams)
+    live_sync.reset_caches()
+    assert all(none.values())
+    wide = {n for n in none if none[n] != others[n]}
+    own = {n for n in none if others[n] != every[n]}
+    assert wide and wide <= {n for n, v in ps.SCOPE.items() if v != "own"}, wide
+    assert {"overview", "squad"} <= own <= set(ps.SCOPE), own

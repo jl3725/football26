@@ -8,8 +8,9 @@ this-week 10초). 계산은 로컬 0.2~1초인데 Render 무료(0.1 CPU)가 여�
   만들기  build() — scripts/precompute_team_units.py 마지막 단계. 앱을 그대로 불러(ASGI) 받은 JSON 을 gzip 으로 pages.db 에.
   보내기  Middleware — 아래가 모두 맞을 때만 미리 만든 것을 보내고, 하나라도 다르면 지금처럼 그 자리에서 계산한다.
           · 같은 서버 DB(sha256) · 같은 코드 지문 · 같은 한국 날짜(D-3 같은 말이 날짜로 정해진다)
-          · 그 화면에 나오는 팀(그 팀 + 한 달 안 상대)의 '뉴스 부상 보도'가 만들 때와 같음 — 뉴스는 배포본과 따로 2시간마다
-            들어온다. 다른 뉴스에 기대는 응답(뉴스 탭·IN THE NEWS 등)은 여기 넣지 않는다.
+          · 그 화면이 쓰는 팀(SCOPE)의 '뉴스 부상 보도'가 만들 때와 같음 — 뉴스는 배포본과 따로 2시간마다 들어온다. 다른
+            뉴스에 기대는 응답(뉴스 탭·IN THE NEWS 등)은 여기 넣지 않는다. 서버가 막 떠서 뉴스가 아직 없으면 만들 때의 뉴스를
+            믿는다(12/28 첫 배포: 뉴스를 받기 전 4분 동안 보도가 있던 25팀과 그 상대 화면을 전부 버렸다).
 """
 from __future__ import annotations
 
@@ -30,6 +31,11 @@ FILE = ROOT / "data" / "runtime_cache" / "pages.db"
 # 팀마다 만들 응답 — 앞쪽(첫 화면)을 모든 팀이 먼저 갖게 한 줄씩 돈다. 주소는 화면(web/lib/api.ts)이 부르는 꼴 그대로
 FIRST = ("overview", "this-week", "inbox", "team-season")
 REST = ("captains", "squad", "players", "schedule", "analytics", "lineup", "influence", "network", "team-trends", "identity", "heatmaps", "transfers")
+# 부상 보도를 쓰는 범위 — own 그 팀만 · near 상대까지(예측·상대 결장) · league 리그 전체(받은 소식의 리그 소식). 없는 이름은 부상을
+# 안 쓴다. 가짜 보도를 넣어 바뀌는 응답을 재서 정했다(tests/test_page_shelf.py 가 지킨다) — 상대까지 넓게 잡으면 12팀 보도에
+# 4,134장 중 960장을 버렸다
+SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", "influence": "own", "network": "own",
+         "this-week": "near", "team-season": "near", "inbox": "league"}
 RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
 BUDGET = 150.0                  # 만드는 시간 상한(초) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
 
@@ -103,10 +109,12 @@ def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + RE
     st = M.ds.read_table("standings", league=league)
     teams = [] if st is None or st.empty else sorted(set(st["squad"].astype(str)))
     src = M._fx_sources()["rows"]
-    near: dict[str, str] = {}
+    uses: dict[tuple[str, str], str] = {}                 # (범위, 팀) → 관련 팀 JSON
     for t in teams:
-        ms = mc.matches_from(src, M._today_kst(), 31, team=t)
-        near[t] = json.dumps(sorted({t} | {str(m[s]["team"]) for m in ms for s in ("home", "away")}), ensure_ascii=False)
+        ms = mc.matches_from(src, M._today_kst(), 45, team=t) + mc.results_from(src, M._today_kst(), 75, team=t)[:6]
+        near = {t} | {str(m[s]["team"]) for m in ms for s in ("home", "away")}
+        for k, v in (("own", {t}), ("near", near), ("league", near | set(teams)), ("", set())):
+            uses[k, t] = json.dumps(sorted(v), ensure_ascii=False)
     for name in names:
         for t in teams:
             if time.time() > until:
@@ -119,7 +127,7 @@ def _league_pages(league: str, until: float, names: tuple[str, ...] = FIRST + RE
                 print(f"[pages] {name} {t} 실패 {type(e).__name__}: {str(e)[:80]}")
                 body = None
             if body:
-                rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), near[t]))
+                rows.append((key_of(path, q), gzip.compress(body, 6, mtime=0), uses[SCOPE.get(name, ""), t]))
     return rows, {"league": league, "teams": len(teams), "pages": len(rows), "skipped": skipped, "sec": round(time.time() - t0, 1)}
 
 
@@ -254,7 +262,9 @@ class Shelf:
             stamp = self.now(db)
             if stamp != self.tried:
                 self._open(db, sig_fn() if stamp[0] else "", stamp)
-            if self.con is not None and self.news_key != news_key:
+            if self.con is not None and not news_key:        # 뉴스가 아직 없다 — 만들 때의 뉴스가 가장 최근 것
+                self.changed, self.news_key = frozenset(), ()
+            elif self.con is not None and self.news_key != news_key:
                 was, new = self.meta.get("news") or {}, news_sigs(rows_fn, leagues)
                 self.changed = frozenset(t for t in {*was, *new} if was.get(t) != new.get(t))
                 self.news_key = news_key
@@ -274,8 +284,10 @@ class Shelf:
             row = con.execute("SELECT body, teams FROM pages WHERE key = ?", (key_of(path, query),)).fetchone()
         except sqlite3.Error:
             return None
-        if row is None or (self.changed and not self.changed.isdisjoint(json.loads(row[1]))):
-            self.misses += 1
+        if row is None:                                   # 미리 만들지 않는 주소(뉴스·선수 상세 등)
+            return None
+        if self.changed and not self.changed.isdisjoint(json.loads(row[1])):
+            self.misses += 1                              # 있는데 뉴스가 달라져 못 쓴 것만 센다
             return None
         self.hits += 1
         return row[0]
