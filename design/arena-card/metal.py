@@ -49,6 +49,7 @@ edge = lambda d: 1 - sm(-U, U, d)                                               
 def mark(cx, cy, s):                                                  # 'S.' 심볼 — 두 원호와 점
     r, w = .30 * s, .15 * s; a = np.abs(np.hypot(X - cx, (Y - (cy - r * .98)) * 1.0) - r) - w; b = np.abs(np.hypot(X - cx, Y - (cy + r * .98)) - r) - w
     top = np.maximum(a, -np.maximum(-(X - cx) + w * .2, -(Y - (cy - r * .75)) )); bot = np.maximum(b, -np.maximum((X - cx) + w * .2, (Y - (cy + r * .75)))); return np.minimum(np.minimum(top, bot), circ(cx + .74 * s, cy + r * 1.75, .17 * s))
+crown = lambda: poly([(35, 19.5), (31.5, 5.5), (41, 9.8), (50, .9), (59, 9.8), (68.5, 5.5), (65, 19.5)])
 SHAPE = {
  "squad": lambda: poly([(1.5, 1.5), (83, 1.5), (98.5, 15), (98.5, 140.5), (17, 140.5), (1.5, 127)]),
  "regular": lambda: poly([(5, 1.5), (83, 1.5), (98.5, 15), (98.5, 137), (95, 140.5), (17, 140.5), (1.5, 127), (1.5, 5)]),
@@ -57,8 +58,8 @@ SHAPE = {
  "world": lambda: poly([(10, 5), (34, 5), (39, .8), (61, .8), (66, 5), (90, 5), (90, 9), (94.5, 9), (94.5, 13.5), (98.7, 13.5), (98.7, 129.5), (94.8, 129.5), (94.8, 133.6), (90.6, 133.6), (90.6, 137.8), (62, 137.8), (59, 141.2), (41, 141.2), (38, 137.8), (9.4, 137.8), (9.4, 133.6), (5.2, 133.6), (5.2, 129.5), (1.3, 129.5), (1.3, 13.5), (5.5, 13.5), (5.5, 9), (10, 9)]),
  "historic": lambda: smin(np.maximum(box(1.5, 8, 98.5, 140.5), -np.minimum(np.minimum(circ(1.5, 8, 9), circ(98.5, 8, 9)), np.minimum(circ(1.5, 140.5, 9), circ(98.5, 140.5, 9)))), circ(50, 25.5, 24.8), 5),
  "form": lambda: poly([(1.5, 12), (12, 1.5), (66, 1.5), (71, 6), (90, 6), (98.5, 14.5), (98.5, 88), (95, 93), (95, 118), (98.5, 123), (98.5, 130), (88, 140.5), (31, 140.5), (28, 138.7), (11, 138.7), (1.5, 129.5), (1.5, 54), (5, 49), (5, 24), (1.5, 19)]),
- "month": lambda: np.where(Y < 40, np.maximum(box(1.5, 1.5, 98.5, 200, 30), -1e3), np.maximum(box(1.5, -60, 98.5, 140.5, 0), (np.abs(X - 50) + (Y - 140.5) - 41.5) * .7071))}
-FW = dict(squad=3.1, regular=3.9, star=4.0, elite=5.4, world=6.4, historic=5.6, form=5.2, month=5.4); MET = dict(squad="bronze", regular="silver", star="blue", elite="gold", world="gold", historic="gold", form="gun", month="gold")
+ "month": lambda: np.minimum(np.where(Y < 60, box(1.5, 7, 98.5, 220, 29), np.maximum(box(1.5, -60, 98.5, 140.5, 0), (np.abs(X - 50) + (Y - 140.5) - 41.5) * .7071)), crown())}
+FW = dict(squad=3.1, regular=3.9, star=4.0, elite=5.4, world=6.4, historic=5.6, form=5.2, month=6.6); MET = dict(squad="bronze", regular="silver", star="blue", elite="gold", world="gold", historic="gold", form="gun", month="gold")
 PLATE = {"squad": lambda: poly([(0, 111.5), (100, 108.5), (100, 122.5), (0, 125.5)]), "regular": lambda: poly([(0, 110.5), (100, 108.6), (100, 122.8), (0, 124.7)]), "star": lambda: poly([(8, 117), (14, 109), (92, 109), (96, 117), (90, 125), (12, 125)]), "elite": lambda: poly([(9, 109), (91, 109), (94, 112), (94, 122), (91, 125), (9, 125), (6, 122), (6, 112)]), "world": lambda: poly([(10, 104.5), (90, 104.5), (90, 107.3), (93, 107.3), (93, 117.2), (90, 117.2), (90, 120), (10, 120), (10, 117.2), (7, 117.2), (7, 107.3), (10, 107.3)]), "historic": lambda: np.maximum(box(6, 107, 94, 123), -np.minimum(np.minimum(circ(6, 107, 3.4), circ(94, 107, 3.4)), np.minimum(circ(6, 123, 3.4), circ(94, 123, 3.4)))),
  "form": lambda: poly([(3, 112.5), (8, 108.5), (99, 106.5), (97, 120.5), (92, 124.5), (1, 126.5)]), "month": lambda: box(5.5, 107, 94.5, 123, 3.2)}
 MINI = False; GOLDPLATE = False; SEED = 4
@@ -79,7 +80,7 @@ def build(tier):
     elif tier == "form":
         h = bev(t, 0, 1.9, 1.2, .7) + bev(t, 2.2, 3.5, .5, .35) + bev(t, 3.8, fw, 1.0, .5); on(edge(2.0 - t) * edge(t - 3.7), "crim")
     elif tier == "month":
-        h = bev(t, 0, 1.9, 1.4, .8) + bev(t, 4.4, fw, 1.0, .45); on(edge(1.9 - t) * edge(t - 4.4), "porc", 1); th = np.arctan2(Y - 71, (X - 50) * 1.42); bd = np.hypot((th / (2 * np.pi) * 96 - np.round(th / (2 * np.pi) * 96)) * 4.3, t - 3.15) - .52; g = edge(bd); on(g, "gold"); en[:] = np.where(g > .5, 0, en); h = h + .5 * sm(0, -.5, bd)
+        h = bev(t, 0, 1.8, 1.5, .75) + bev(t, 2.2, 3.0, .9, .3) + bev(t, 5.5, fw, 1.1, .45); on(edge(3.0 - t) * edge(t - 5.5), "porc", 1); on(edge(1.8 - t) * edge(t - 2.2), "black", 1); th = np.arctan2(Y - 71, (X - 50) * 1.42); bd = np.hypot((th / (2 * np.pi) * 96 - np.round(th / (2 * np.pi) * 96)) * 4.3, t - 4.25) - .62; g = edge(bd); on(g, "gold"); en[:] = np.where(g > .5, 0, en); h = h + .5 * sm(0, -.5, bd)
     else:
         h = bev(t, 0, 1.7, 1.5, .75) + bev(t, 4.5, fw, 1.1, .45); on(edge(1.7 - t) * edge(t - 4.5), "obsid", 1); th = np.arctan2(Y - 71, (X - 50) * 1.42); tick = lines(th / (2 * np.pi) * 180, .32) * edge(2.3 - t) * edge(t - 3.9); on(tick, "gold"); h = h + tick * .35
     a = edge(d) * edge(t - fw); p = plate(tier); ph = -p; pa = edge(p) * edge(d + .6)                                                    # 명판
@@ -90,12 +91,14 @@ def build(tier):
     else: h = np.where(pa > .5, .9 + bev(ph, 0, 1.25, 1.2, .55), h); on(edge(p + 1.25), "black" if tier in ("world", "month") else "obsid", 1); hl = edge(p + 2.0) * edge(-p - 2.35); on(hl, "gold")
     if GOLDPLATE and tier == 'world': on(edge(p + 1.25), 'gold', 0); h = h - .25 * edge(p + 2.0) * edge(-p - 2.35)
     alb[:] = np.where((pa > .5)[..., None] & (ph < (1.0 if tier == "form" else 1.2))[..., None], m, alb); en[:] = np.where((pa > .5) & (ph < 1.2), 0, en); a = np.maximum(a, pa)
-    if tier in ("world", "elite", "historic"):                                                                                                 # 위쪽 명패에 심볼
-        cy = dict(elite=6.2, world=7.2, historic=10.6)[tier]; k = dict(elite=5.2, world=6.4, historic=5.6)[tier]
-        if tier != "elite": tb = poly([(38, 1.8), (62, 1.8), (66, 7), (60, 13.4), (40, 13.4), (34, 7)]) if tier == "world" else box(37, 3.6, 63, 17.2, 6.4); ta = edge(tb); h = np.where(ta > .5, .9 + bev(-tb, 0, 1.0, 1.1, .5), h); on(edge(tb + 1.0), "black" if tier == "world" else "obsid", 1); alb[:] = np.where(((ta > .5) & (tb > -1.0))[..., None], m, alb); en[:] = np.where((ta > .5) & (tb > -1.0), 0, en); a = np.maximum(a, ta * edge(d))
+    if tier in ("world", "elite", "historic", "month"):                                                                                                 # 위쪽 명패에 심볼
+        cy = dict(elite=6.2, world=7.2, historic=10.6, month=12)[tier]; k = dict(elite=5.2, world=6.4, historic=5.6, month=5)[tier]
+        if tier != "elite": tb = poly([(38, 1.8), (62, 1.8), (66, 7), (60, 13.4), (40, 13.4), (34, 7)]) if tier == "world" else crown() if tier == "month" else box(37, 3.6, 63, 17.2, 6.4); ta = edge(tb); h = np.where(ta > .5, .9 + bev(-tb, 0, 1.0, 1.1, .5), h); on(edge(tb + 1.0), "black" if tier in ("world", "month") else "obsid", 1); alb[:] = np.where(((ta > .5) & (tb > -1.0))[..., None], m, alb); en[:] = np.where((ta > .5) & (tb > -1.0), 0, en); a = np.maximum(a, ta * edge(d))
         else: tb = poly([(38, 1.6), (62, 1.6), (59, 11), (41, 11)]); ta = edge(tb); h = np.where(ta > .5, 1.0 + bev(-tb, 0, 99, .9, .7), h); a = np.maximum(a, ta * edge(d)); en[:] = np.where(ta > .5, 0, en); alb[:] = np.where((ta > .5)[..., None], m, alb)
         if tier == "historic":
             st = np.minimum(np.minimum(star(43.2, 10.2, 2.7), star(50, 9.0, 3.3)), star(56.8, 10.2, 2.7)); g = edge(st); on(g, "pale"); en[:] = np.where(g > .5, 0, en); h = h + g * 1.0 * sm(0, -1.2, st)
+        elif tier == "month":
+            jw = np.minimum(np.minimum(circ(31.5, 5.2, 1.5), circ(68.5, 5.2, 1.5)), circ(50, 1.9, 1.7)); g = edge(jw); on(g, "pale"); en[:] = np.where(g > .5, 0, en); h = h + g * 1.2 * sm(0, -1.4, jw); a = np.maximum(a, g)
         else:
             s_ = mark(50 - k * .2, cy, k); g = edge(s_); (on(g, "gold"), en.__setitem__(slice(None), np.where(g > .5, 0, en))) if tier == "world" else None; h = h + (g * .8 * sm(0, -.5, s_) if tier == "world" else -.7 * g)
     if tier in ("squad", "regular", "star", "historic", "form") and not MINI:                                                                                       # 오른쪽 아래 작은 각인
@@ -118,7 +121,7 @@ def build(tier):
         b = b + .5 * sh_; ba[:] = mix(ba, col("crim"), np.clip(sh_, 0, 1)[..., None]); inlay = sh_
     elif tier == "month":                                              # 흰 도자기에 금 상감 — 열두 달 문자판
         ba[:] = col("porc"); g1 = guilloche(cx, cy, 2.7, 2.3, 12, .0, .13) * sm(38, 37, r) * sm(6, 10, r); g3 = np.maximum(edge(np.abs(r - 39.5) - .32), edge(np.abs(r - 45.5) - .2)); th2 = th + np.pi / 2; bar = lines(th2 / (2 * np.pi) * 12 + .5, .5) * edge(np.abs(r - 42.5) - 2.8); dot = lines(th2 / (2 * np.pi) * 60, .22) * edge(np.abs(r - 44.4) - .8); ray = lines(th / (2 * np.pi) * 120, .13) * sm(47, 50, r)
-        inlay = np.maximum(np.maximum(g1 * .75, g3), np.maximum(np.maximum(bar, dot), ray * .6)); b = .26 * inlay; ba[:] = mix(ba, col("gold") * .8, np.clip(inlay, 0, 1)[..., None]); be = 1 - (inlay > .5)
+        inlay = np.maximum(np.maximum(g1 * .75, g3), np.maximum(np.maximum(bar, dot), ray * .6)); b = .26 * inlay; ba[:] = mix(ba, col("gold") * .8, np.clip(inlay, 0, 1)[..., None]); be = 1 - (inlay > .5); pr = (X * .7 + Y * .5) / 30 + .55 * low(4, 71) + .16 * low(9, 72); ba[:] = ba * (1 + (be * (inlay < .3))[..., None] * .105 * np.cos(2 * np.pi * (pr[..., None] + np.array([0, .33, .62], F)))); b = b + .30 * low(5, 73) + .10 * low(12, 74)
     else:
         w1, w2 = low(5, 3) * 9, low(5, 4) * 9; v1 = np.abs(gf(low(4, 11), 3) + .35 * low(11, 12) + .12 * low(30, 13)); gy, gx = np.gradient(v1); vein = 1 - sm(.0, 1, v1 / (np.hypot(gy, gx) / U + .02) / (.42 + .8 * np.clip(low(8, 21), 0, 1.4))); flake = (noise(1.6, 1.6, 31) > 3.0) * sm(.9, .2, v1); con = low(6, 41) * .9 + low(14, 42) * .22; b = con * .8
         dial = np.maximum(lines(th / (2 * np.pi) * 90, .26) * edge(np.abs(r - 36.6) - 1.5), lines(th / (2 * np.pi) * 18, .6) * edge(np.abs(r - 35.8) - 2.4)); rim = np.maximum(np.maximum(edge(np.abs(r - 39.2) - .24), edge(np.abs(r - 32.6) - .12)), edge(np.abs(r - 40.3) - .09)); ros = guilloche(cx, cy, 1.9, 1.7, 30, 0, .11) * sm(32.0, 31.0, r) * mix(.12, .7, sm(8, 34, r))

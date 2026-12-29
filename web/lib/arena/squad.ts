@@ -1,5 +1,5 @@
 import { assign, FORMATIONS, LINE, NEAR, type Role } from "../xi";
-import type { Card } from "./types";
+import { pidOf, type Card } from "./types";
 
 /** 그 자리에 섰을 때의 OVR — 실제로 뛰어 본 자리는 사이트의 포지션별 OVR, 아니면 멀수록 깎는다(Best XI 빌더와 같은 기준). */
 export function slotOvr(c: Card, role: Role): number {
@@ -18,8 +18,11 @@ export function links(xi: (Card | null)[]): Links {
   const top = (m: Map<string, number>) => [...m].filter(([, n]) => n > 1).map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
   return { bonus: Math.min(LINK.max, Math.round(pairs.reduce((s, p) => s + LINK[p[2]], 0) * 10) / 10), club: top(club), nat: top(nat), pairs };
 }
+/** 한 선수에 한 장 — 여러 판을 가졌으면 가장 센 것(같으면 특별판). */
+export function solo(cards: Card[]): Card[] { const by = new Map<string, Card>(); for (const c of cards) { const p = pidOf(c.id), o = by.get(p); if (!o || c.ovr > o.ovr || (c.ovr === o.ovr && c.sp && !o.sp)) by.set(p, c); } return by.size === cards.length ? cards : [...by.values()]; }
 /** 가진 카드로 그 포메이션에서 합이 가장 큰 배치. */
-export function autoXI(cards: Card[], formation: string): (string | null)[] {
+export function autoXI(all: Card[], formation: string): (string | null)[] {
+  const cards = solo(all);
   const slots = FORMATIONS[formation]; if (!cards.length) return slots.map(() => null);
   const pool = cards.length >= slots.length ? cards : [...cards, ...Array(slots.length - cards.length).fill(null)];
   return assign(slots.map((s) => pool.map((c) => (c ? -slotOvr(c as Card, s.role) : 0)))).map((i) => (i >= 0 && pool[i] ? (pool[i] as Card).id : null));

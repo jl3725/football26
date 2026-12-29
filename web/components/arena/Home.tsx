@@ -13,6 +13,7 @@ import Info from "../Info";
 import { clubBg } from "../player/format";
 import { Face } from "../v2/kit";
 import { Foil, Odds } from "./Pack";
+import { FormBand } from "./Form";
 import { NightBand } from "./Tonight";
 import type { Night } from "@/lib/arena/tonight";
 import { Coin, Crest, Full, PCard } from "./ui";
@@ -33,7 +34,7 @@ export function Move({ save, put, onClose }: { save?: Save; put?: (s: Save) => v
       {msg && <p role="status">{msg}</p>}</div></Full>
   );
 }
-export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMove }: { onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
+export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMove }: { onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
   const ready = xi.every(Boolean), side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
   const order = FORMATIONS[save.form].map((s, i) => ({ s, i })).sort((p, q) => q.s.y - p.s.y || p.s.x - q.s.x).reverse();
   return (
@@ -58,6 +59,7 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMo
         <header><h2>MY XI <span>{save.form} · {STYLE[save.style].ko}{side ? ` · 전력 ${units(side).all.toFixed(1)}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
         <button type="button" className={a.strip} onClick={() => go("squad")} aria-label="스쿼드 편집">{order.map(({ s, i }) => <span key={i}>{xi[i] ? <PCard c={xi[i]!} v={slotOvr(xi[i]!, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</span>)}</button>
       </section>
+      <FormBand save={save} d={d} go={() => go("form")} />
       <section className={a.duo}>
         <div className={a.block}><header><h2>SEASON {save.month.replace("-", ".")} <span>한 달이 한 시즌</span></h2></header>
           <dl className={a.season}><div><dt>승점</dt><dd>{points(r)}</dd></div><div><dt>경기</dt><dd>{n}</dd></div><div><dt>승·무·패</dt><dd>{r.w}·{r.d}·{r.l}</dd></div><div><dt>득실</dt><dd>{r.gf - r.ga > 0 ? "+" : ""}{r.gf - r.ga}</dd></div></dl>

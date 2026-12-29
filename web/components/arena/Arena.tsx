@@ -14,23 +14,26 @@ import { PeekProvider } from "../PlayerPeek";
 import { CrestFilter } from "../v2/kit";
 import { AccountBox, TestBar } from "./Account";
 import Cards from "./Cards";
+import Form, { FormPack, Scouted } from "./Form";
+import History from "./History";
 import Home, { Move } from "./Home";
 import Match from "./Match";
 import { Foil, Odds, PackOpen } from "./Pack";
 import Squad from "./Squad";
 import { NightPlay, NightPractice, NightResult, NightTab, unseen } from "./Tonight";
-import { Coin, Crests, Full, Marks, PCard, type Mark } from "./ui";
+import { Coin, Crests, Full, Marks, PCard } from "./ui";
+import type { Got } from "./card";
 import a from "./arena.module.css";
 import ac from "./account.module.css";
 
 // ARENA — 분석 사이트와 떨어진 메뉴(주소 /arena). 카드는 사이트 OVR 그대로, 결과는 브라우저가 계산하고 이 기기에만 저장한다.
-type Tab = "home" | "tonight" | "squad" | "packs" | "cards";
-const TABS: [Tab, string, string, string][] = [["home", "ARENA", "홈", "trophy"], ["tonight", "TONIGHT", "오늘 밤", "zap"], ["squad", "SQUAD", "스쿼드", "users"], ["packs", "PACKS", "카드팩", "plus"], ["cards", "CARDS", "보유 카드", "inbox"]];
+type Tab = "home" | "tonight" | "form" | "squad" | "packs" | "cards";
+const TABS: [Tab, string, string, string][] = [["home", "ARENA", "홈", "trophy"], ["tonight", "TONIGHT", "오늘 밤", "zap"], ["form", "HOT FORM", "주간 베스트", "flame"], ["squad", "SQUAD", "스쿼드", "users"], ["packs", "PACKS", "카드팩", "plus"], ["cards", "CARDS", "보유 카드", "inbox"]];
 const read = (): Tab => { const h = window.location.hash.slice(1); return TABS.some((t) => t[0] === h) ? (h as Tab) : "home"; };
 
 export default function Arena({ login = null }: { login?: Config }) {
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Card[] | null>(null), [move, setMove] = useState(false);
-  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState("");
+  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState(false);
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]), tester = acct?.slot === "test";
   const { save, put, run, ok, err: serr } = useSave(d, night, acct);
   const load = useCallback(() => { setErr(false); fetch("/api/arena").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setD(parse(x))).catch(() => setErr(true)); }, []);
@@ -42,12 +45,13 @@ export default function Arena({ login = null }: { login?: Config }) {
   }, [d]);
   // 처음 로그인하면 닉네임·동의 창부터
   useEffect(() => { if (acc.state === "join") setWho(true); if (acc.state !== "in") setTest(false); }, [acc.state]);
-  const marks = useMemo(() => { const m = new Map<string, { g: Mark; r?: number }>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed" }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r }); return m; }, [save?.tn]);
+  const marks = useMemo(() => { const m = new Map<string, Got>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed", at: p.trio[p.me].ko }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r, at: b.at }); return m; }, [save?.tn]);
   const seen = useCallback(() => void run({ t: "seen" }), [run]);
   const nt = { n: night, err: nerr, onPlay: () => setTn("play"), onResult: () => setTn("result"), onPractice: () => setTn("practice") };
   const go = useCallback((t: Tab) => { if (t !== read()) window.location.hash = t === "home" ? "" : t; setTab(t); window.scrollTo({ top: 0 }); }, []);
   const xi = useMemo(() => (save && d ? save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)) : []), [save, d]);
   const open = async (premium: boolean) => { const o = await run({ t: "pack", premium }); if (!("err" in o) && o.drawn) setPack((p) => ({ xs: o.drawn!, premium, n: (p?.n ?? 0) + 1 })); };
+  const special = async (key: string) => { if (save?.offer?.issue !== key) { const o = await run({ t: "form", issue: key }); if ("err" in o) { setNote(o.err); return; } } setTrio(true); };
   const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards); };
   const full = xi.length === 11 && xi.every(Boolean);
   return (
@@ -68,8 +72,9 @@ export default function Arena({ login = null }: { login?: Config }) {
                   <div className={a.fan} aria-hidden="true">{["elite", "gold", "silver"].map((t, i) => { const c = d.cards.filter((x) => (i === 0 ? x.ovr >= 90 : i === 1 ? x.ovr >= 86 && x.ovr < 90 : x.ovr >= 82 && x.ovr < 86))[i * 3]; return c ? <span key={t}><PCard c={c} /></span> : null; })}</div>
                   <div><h1>ARENA</h1><p>실제 선수 카드로 짜는 열한 명</p><ul><li><b>18</b>처음 받는 선수</li><li><b>1</b>매일 무료 팩</li><li><b>3</b>하루 경기</li></ul><button type="button" className={a.cta} onClick={first}>STARTER PACK 받기</button><button type="button" className={a.link} onClick={() => setMove(true)}>기록 코드로 이어하기</button><small>{d.cards.length.toLocaleString()}명 · OVR은 SCOUT.AI 값 그대로 · 결제 없음</small></div></section>
               : tab === "tonight" ? <NightTab save={save} d={d} {...nt} />
+              : tab === "form" ? <Form save={save} d={d} run={run} onHistory={setHist} onPack={(k) => void special(k)} />
               : tab === "squad" ? <Squad save={save} run={run} d={d} />
-              : tab === "cards" ? <Cards save={save} d={d} />
+              : tab === "cards" ? <Cards save={save} d={d} onHistory={setHist} />
               : tab === "packs" ? <div className={a.packs}><header><h2>PACKS <span>코인은 경기로만 획득</span><Odds /></h2></header><ul>
                   <li><Foil kind="daily" /><div><b>DAILY PACK</b><p>매일 자정 하나 · 5장</p><button type="button" className={a.cta} disabled={save.free} onClick={() => open(false)}>{save.free ? "내일 다시 도착" : "무료 개봉"}</button></div></li>
                   <li><Foil kind="star" /><div><b>STAR PACK</b><p>82 이상 한 장 확정 · 5장</p><button type="button" className={a.cta} disabled={save.coins < PRICE} onClick={() => open(true)}><Coin n={PRICE} /> 개봉</button><small>86 이상 확정까지 {PITY - save.miss}팩</small></div></li></ul></div>
@@ -81,6 +86,9 @@ export default function Arena({ login = null }: { login?: Config }) {
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}
+          {trio && save && d && <FormPack save={save} d={d} run={run} onClose={() => setTrio(false)} />}
+          {!trio && !pack && !tn && play == null && save?.gift?.length && d ? <Scouted save={save} d={d} run={run} /> : null}
+          {hist && save && d && <History pid={hist} save={save} d={d} onClose={() => setHist("")} />}
           {move && d && <Move save={save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}
         </div>

@@ -6,7 +6,7 @@
 const PARTICLES = new Set([
   "van", "von", "der", "den", "de", "del", "della", "dello", "degli", "dei", "di", "da", "das", "do", "dos", "du",
   "le", "la", "les", "ter", "ten", "te", "op", "het", "'t", "mac", "mc", "st", "st.", "san", "santa", "bin", "ibn",
-  "ben", "al", "el", "ul", "abu", "y", "zu", "vom", "af", "av",
+  "ben", "kolo", "al", "el", "ul", "abu", "y", "zu", "vom", "af", "av",
 ]);
 const SUFFIX = new Set(["jr", "jr.", "junior", "júnior", "jnr", "ii", "iii", "iv"]);
 const KOREAN_ORDER = /^[A-Z][a-z]+-[a-z]+$/;   // 'Heung-min' · 'Min-jae' · 'Kang-in'

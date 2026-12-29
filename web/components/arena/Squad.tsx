@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { autoXI, better, LINK, links, mean, slotOvr } from "@/lib/arena/squad";
 import type { Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
-import { STYLE, type Card, type Data, type Style } from "@/lib/arena/types";
+import { pidOf, STYLE, type Card, type Data, type Style } from "@/lib/arena/types";
 import { surname } from "@/lib/names";
 import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
@@ -19,7 +19,7 @@ export default function Squad({ save, run, d }: { save: Save; run: Run; d: Data 
   const L = useMemo(() => links(xi), [save.xi, d]), avg = mean(xi, save.form), role = sel != null ? slots[sel].role : null;                     // eslint-disable-line react-hooks/exhaustive-deps
   const best = useMemo(() => better(own, xi, save.form), [own, save.xi, save.form]);                            // eslint-disable-line react-hooks/exhaustive-deps
   const list = useMemo(() => own.map((c) => ({ c, v: role ? slotOvr(c, role) : c.ovr })).sort((p, q) => q.v - p.v || q.c.ovr - p.c.ovr), [own, role]), at = (id: string) => save.xi.indexOf(id);
-  const place = (c: Card) => { if (sel == null) { const i = at(c.id); if (i >= 0) setSel(i); return; } const next = [...save.xi], was = at(c.id); if (was >= 0) next[was] = next[sel]; next[sel] = c.id; void run({ t: "xi", form: save.form, xi: next }); setSel(null); };
+  const place = (c: Card) => { if (sel == null) { const i = at(c.id); if (i >= 0) setSel(i); return; } const next = [...save.xi], was = save.xi.findIndex((x) => x != null && pidOf(x) === pidOf(c.id)); if (was >= 0) next[was] = next[sel]; next[sel] = c.id; void run({ t: "xi", form: save.form, xi: next }); setSel(null); };
   const shape = (f: string) => { setSel(null); void run({ t: "xi", form: f, xi: autoXI(own, f) }); }, spot = (s: { x: number; y: number }) => ({ left: `${s.x}%`, top: `${rise(s.y)}%` });
   return (
     <div className={a.squad}>

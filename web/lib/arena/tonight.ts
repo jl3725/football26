@@ -21,7 +21,7 @@ export function parseNight(x: Raw): Night {
 export const GRADES = [
   { key: "historic", en: "HISTORIC", ko: "해트트릭", rule: "한 경기 3골 이상", cut: "3골 이상", coin: 800, p: 0.3 },
   { key: "phenom", en: "PHENOMENAL", ko: "압도적 활약", rule: "평점 9.0 이상", cut: "9.0 이상", coin: 250, p: 3.7 },
-  { key: "hot", en: "HOT", ko: "뜨거운 활약", rule: "평점 8.0 이상", cut: "8.0 이상", coin: 80, p: 12.3 },
+  { key: "hot", en: "ON FIRE", ko: "뜨거운 활약", rule: "평점 8.0 이상", cut: "8.0 이상", coin: 80, p: 12.3 },
   { key: "prime", en: "PRIME", ko: "제 몫", rule: "평점 7.0 이상", cut: "7.0 이상", coin: 25, p: 37.3 },
   { key: "base", en: "BASE", ko: "기본", rule: "평점 7.0 미만", cut: "7.0 미만", coin: 10, p: 46.7 }] as const;
 export type Grade = (typeof GRADES)[number]["key"];
@@ -36,11 +36,11 @@ export const NIGHT_ODDS: Record<Tier, number> = { world: 1, elite: 7, star: 20, 
 export const WIN = 20, OPEN_H = 36;          // AI 를 이기면 받는 코인 · 이 시간 안에 시작하는 경기의 선수
 const DAY = 864e5, HOUR = 36e5, GIVE_UP = 10 * DAY, LATE = 40 * HOUR;
 
-export type Pick = { day: string; round: number; trio: Seal[]; me: number; ai: number; ovr: number; isNew: boolean; res?: (Res | null)[]; grade?: Grade; vs?: "w" | "d" | "l"; coin?: number; seen?: boolean; none?: boolean; guest?: boolean };
-export type Best = { g: Grade; r: number; at: string; n: number };
+export type Pick = { day: string; round: number; trio: Seal[]; me: number; ai: number; ovr: number; isNew: boolean; res?: (Res | null)[]; grade?: Grade; vs?: "w" | "d" | "l"; coin?: number; seen?: boolean; none?: boolean; guest?: boolean; /** 이 경기로 받은 HOT FORM 카드 */ sp?: string };
+export type Best = { g: Grade; r: number; at: string; n: number };      // at = 그 경기 날짜
 export type Eye = { n: number; me: number; ai: number };                          // 셋 중 최고를 맞힌 수 — 나와 AI
 export type TN = { day: string; offers: (Seal[] | null)[]; picks: Pick[]; vs: { w: number; d: number; l: number }; best: Record<string, Best>; count?: Partial<Record<Grade, number>>; eye?: Record<string, Eye> };      // count·eye = 처음부터의 합(picks 는 최근 것만 남긴다)
-export const emptyTN: TN = { day: "", offers: [], picks: [], vs: { w: 0, d: 0, l: 0 }, best: {} }, KEEP = 40;
+export const emptyTN: TN = { day: "", offers: [], picks: [], vs: { w: 0, d: 0, l: 0 }, best: {} }, KEEP = 60;
 /** 셋 중 실제 평점이 가장 높았던 카드 — 뛴 선수가 둘은 되어야 비교가 된다. */
 export function best3(p: Pick): number | null { const r = (p.res ?? []).map((x) => x?.r ?? 0); return r.filter(Boolean).length < 2 ? null : r.indexOf(Math.max(...r)); }
 /** 결과를 본 기록은 가볍게 — 저장본이 작아야 계정 저장이 빠르다. */

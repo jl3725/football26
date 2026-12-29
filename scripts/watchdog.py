@@ -534,13 +534,19 @@ def check_fair_price() -> list[str]:
     return out
 
 
+def check_arena_special() -> list[str]:
+    """ARENA 특별 카드(HOT FORM·MONTHLY) 발행이 멈췄는지(src/arena_special.py)."""
+    import arena_special
+    return arena_special.audit(NOW.date())
+
+
 def check_agents() -> list[str]:
     """에이전트 레지스트리 × 실행 원장 — 허용 지연을 넘긴 feed(DATA STATUS 화면과 같은 계산)."""
     import ops_status
     return ops_status.late_feeds(ops_status.build_status(now=NOW))
 
 
-CHECKS = {"ovr": check_ovr, "transfer_news": check_transfer_news, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
+CHECKS = {"ovr": check_ovr, "arena_special": check_arena_special, "transfer_news": check_transfer_news, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
           "workflows": check_workflows, "news": check_news, "tm_agent": check_tm_agent,
           "coverage": check_coverage, "rating_history": check_rating_history, "ratings": check_ratings,
           "names": check_names, "xg": check_xg, "agents": check_agents, "expectations": check_expectations, "screen": check_screen, "squads": check_squads,

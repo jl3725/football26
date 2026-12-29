@@ -6,7 +6,7 @@ import { slotOvr } from "@/lib/arena/squad";
 import type { Act } from "@/lib/arena/act";
 import { REWARD, type Live, type Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
-import { STYLE, type Card, type Data } from "@/lib/arena/types";
+import { pidOf, STYLE, type Card, type Data } from "@/lib/arena/types";
 import { surname } from "@/lib/names";
 import type { Move } from "@/lib/arena/play";
 import { FORMATIONS } from "@/lib/xi";
@@ -94,7 +94,7 @@ const Feed = ({ cs, foe, colors, full }: { cs: Chance[]; foe: Foe; colors: [stri
 /** 하프타임 — 지시 하나, 교체 세 명까지. 고르는 대로 후반 기대 득점이 바뀐다. */
 function Half({ me, foe, cs, poss, bench, d, onGo }: { me: Side; foe: Foe; cs: Chance[]; poss: number; bench: Card[]; d: Data; onGo: (p: Plan, subs: [number, string][]) => void }) {
   const [plan, setPlan] = useState<Plan>("keep"), [subs, setSubs] = useState<[number, string][]>([]), [out, setOut] = useState<number | null>(null), gs = [goals(cs, 0), goals(cs, 1)], ai = reply(gs[1], gs[0]), now = swap(me, subs, d), l = lambdas(now, foe.side, [plan, ai], true).map((v) => v * 0.54), role = out != null ? me.xi[out].role : null;
-  const cand = role ? bench.filter((c) => !subs.some((s) => s[1] === c.id && s[0] !== out)).map((c) => ({ c, v: slotOvr(c, role) })).sort((p, q) => q.v - p.v).slice(0, 6) : [];
+  const cand = role ? bench.filter((c) => !subs.some((s) => pidOf(s[1]) === pidOf(c.id) && s[0] !== out)).map((c) => ({ c, v: slotOvr(c, role) })).sort((p, q) => q.v - p.v).slice(0, 6) : [];
   return (
     <div className={a.ht}>
       <header><small>HALF TIME</small><h2><span>MY XI</span><b>{gs[0]}</b><i>–</i><b>{gs[1]}</b><span>{foe.name}</span></h2></header>
@@ -124,7 +124,7 @@ export default function Match({ save, run: act, d, i, xi, onClose, onSquad }: { 
   const second = (p: Plan, subs: [number, string][]) => void send({ t: "second", plan: p, subs }, (s) => { setRun(s.live); setPhase("h2"); });
   const gf = goals(cs, 0), ga = goals(cs, 1), mom = [...rated].sort((p, q) => q.rating - p.rating)[0];
   const full = () => { if (won.current == null) void send({ t: "full" }, (_, coin) => { won.current = coin; setPhase("ft"); }); else setPhase("ft"); };
-  const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => m.id === id) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
+  const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => pidOf(m.id ?? "") === pidOf(id)) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
   return (
     <Full label={`${foe.name} 경기`} onClose={phase === "pre" || phase === "ft" ? onClose : undefined} className={a.match} style={{ "--h": colors[0], "--ho": inkOn(colors[0]), "--a": colors[1] } as CSSProperties}>
       <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined}><Team s={me} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
