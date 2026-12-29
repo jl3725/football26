@@ -5773,7 +5773,8 @@ _ARENA_BODY: dict = {"key": None, "body": None}
 
 
 def _arena_clubs() -> list[dict]:
-    """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향."""
+    """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향.
+    dna = 전술 성향 축(리그 안 순위, 재료가 있는 축만 — src/arena_pool.dna). style 은 옛 화면이 읽는 이름표로 남긴다."""
     import arena_pool as ap  # noqa: PLC0415
     out = []
     for lg in ds.available_leagues():
@@ -5783,6 +5784,11 @@ def _arena_clubs() -> list[dict]:
             t = ms.assign(_p=pd.to_numeric(ms["poss"], errors="coerce"), _t=pd.to_numeric(ms["tackles"], errors="coerce"))
             avg = {str(c): (ap.num(g["_p"].mean()), ap.num(g["_t"].mean())) for c, g in t.groupby("squad")}
         base = [sum(xs) / len(xs) if (xs := [v[i] for v in avg.values() if v[i] is not None]) else 0.0 for i in (0, 1)]        # 리그마다 재는 법이 달라 그 리그 평균과의 차이로
+        try:
+            dna = ap.dna(ms, ds.read_table("fotmob_goals", league=lg), _pf(lg))
+        except Exception as e:  # noqa: BLE001 — 성향을 못 재면 화면이 선발 11명의 능력으로 정한다
+            print(f"[arena] {lg}: 성향 없음 {type(e).__name__}: {e}")
+            dna = {}
         for club, ab in _club_abs(lg).items():
             if ab < ap.MIN_CLUB:
                 continue
@@ -5795,7 +5801,8 @@ def _arena_clubs() -> list[dict]:
             if len(xi) != 11:
                 continue
             out.append({"team": club, "league": lg, "logo": tm.team_logo(club), "color": lu["color"], "formation": season["formation"] or "",
-                        "ovr": round(sum(x["ovr"] for x in xi) / 11, 1), "style": tuple(None if v is None else v - base[i] for i, v in enumerate(avg.get(club, (None, None)))), "xi": xi})
+                        "ovr": round(sum(x["ovr"] for x in xi) / 11, 1), "style": tuple(None if v is None else v - base[i] for i, v in enumerate(avg.get(club, (None, None)))),
+                        **({"dna": dna[club]} if dna.get(club) else {}), "xi": xi})
     for c, s in zip(out, ap.styles([c["style"] for c in out])):
         c["style"] = s
     out.sort(key=lambda c: -c["ovr"])
@@ -5841,9 +5848,15 @@ def arena():
                 if "left_for" in df.columns:
                     df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
                 past = _arena_past(lg, h0)
-                for _, r in df.iterrows():
+                try:
+                    import position_templates as ptpl  # noqa: PLC0415
+                    abil = ap.abilities(_stat_frame(lg), ptpl)
+                except Exception as e:  # noqa: BLE001 — 세부 기록을 못 읽으면 능력은 전부 OVR 그대로
+                    print(f"[arena] {lg}: 능력 없음 {type(e).__name__}: {e}")
+                    abil = {}
+                for i, r in df.iterrows():
                     ovr = _player_ovr(r)
-                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r))) if ovr >= ap.MIN_OVR else None
+                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r)), abil.get(i)) if ovr >= ap.MIN_OVR else None
                     if e and (e[0] not in rows or rows[e[0]][4] < e[4]):
                         rows[e[0]] = e
             if not rows:

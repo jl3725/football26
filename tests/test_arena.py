@@ -11,6 +11,8 @@ def test_entry_order_and_values():
     assert (e["id"], e["name"], e["club"], e["lg"], e["ovr"], e["pos"], e["at"]) == ("7", "A B", "X", "EPL", 81, "ST", {"ST": 81, "LW": 78})
     assert e["nat"] == "South Korea" and e["age"] == 24
     assert .42 < e["g"] < .5                                       # 900분 기록과 자리 평균 사이
+    assert e["ab"] == 0                                            # 능력을 못 잰 선수 = OVR 그대로
+    assert dict(zip(ap.FIELDS, ap.entry(row(), "EPL", 81, [{"role": "ST", "ovr": 81}], "", None, [1, 0, -2, 0, 3, -2])))["ab"] == [1, 0, -2, 0, 3, -2]
 
 
 def test_goalkeeper_without_position_table():
@@ -42,3 +44,59 @@ def test_lineup_fills_injured_from_same_line():
 
 def test_nation_names():
     assert [ap.nation(v) for v in ("Cote d'Ivoire", None, float("nan"), "Spain")] == ["Côte d'Ivoire", "", "", "Spain"]
+
+
+def _frame(n=14, **over):
+    import pandas as pd
+    import position_templates as ptpl
+    cols = {k: ptpl.M[k][1] for k in ("pass", "kp", "xa", "drib", "tkl", "int", "aer", "npxg", "shots")}
+    d = {"player": [f"p{i}" for i in range(n)], "_template": ["CM"] * n, "minutes": [1500.0] * n, "_eff_minutes": [1500.0] * n}
+    for k, c in cols.items():                                      # 선수 0 = 패스 최고·슛 최저, 나머지는 번호가 클수록 고르게 높다
+        d[c] = [float(i) for i in range(n)]
+    d[cols["pass"]][0], d[cols["npxg"]][0], d[cols["shots"]][0] = 99.0, -1.0, -1.0
+    f = pd.DataFrame(d)
+    for k, v in over.items():
+        f[k] = v
+    return f, ptpl
+
+
+def test_abilities_are_a_profile_not_a_level():
+    f, ptpl = _frame()
+    ab = ap.abilities(f, ptpl)
+    a0 = dict(zip(ap.ABIL, ab[0]))
+    assert a0["PAS"] > 0 > a0["FIN"] and all(abs(v) <= ap.AB_MAX for v in ab[0])
+    assert all(abs(v) <= 1 for v in ab.get(13, [0]))               # 모든 지표가 최고인 선수 = 치우침 없음(수준은 OVR 이 말한다)
+    assert all(abs(sum(v)) <= 3 for v in ab.values())              # 합은 0 근처 — 능력이 OVR 을 두 번 올리지 않는다
+
+
+def test_abilities_need_minutes_and_records():
+    f, ptpl = _frame()
+    f.loc[0, ["minutes", "_eff_minutes"]] = [60.0, 60.0]
+    f.loc[1, "_template"] = "GK"
+    ab = ap.abilities(f, ptpl)
+    assert 1 not in ab and (0 not in ab or max(abs(v) for v in ab[0]) <= 1)       # 골키퍼는 안 잰다 · 거의 안 뛴 선수는 0 쪽으로
+    assert ap.abilities(f[["player", "_template", "minutes"]], ptpl) == {}        # 세부 기록이 없는 표 = 전부 OVR 그대로
+    assert ap.abilities(None, ptpl) == {}
+
+
+def _matches(n=8, games=6):
+    import pandas as pd
+    rows = [{"squad": f"T{t}", "poss": 40 + t * 3 + g % 2, "pass_pct": 75 + t - (4 if t == 2 else 0), "tackles": 14 + (t % 3), "interceptions": 8, "fouls": 10 + (n - t) % 4,
+             "corners": 3 + t % 5, "opp_offsides": 1 + (t * 5 % n) / 2} for t in range(n) for g in range(games)]
+    return pd.DataFrame(rows)
+
+
+def test_dna_ranks_clubs_within_league_and_skips_missing_axes():
+    import pandas as pd
+    ms = _matches()
+    d = ap.dna(pd.concat([ms, ms[ms["squad"] == "T0"].head(2).assign(squad="NEW")]))
+    assert "NEW" not in d and len(d) == 8                          # 몇 경기 안 한 구단은 안 잰다
+    assert set(d["T0"]) == {"poss", "press", "line", "direct", "set"}            # 크로스 기록이 없으면 wide 축은 없다(짐작으로 안 채운다)
+    assert d["T7"]["poss"] == max(v["poss"] for v in d.values()) and all(1 <= x <= 99 for v in d.values() for x in v.values())
+    assert d["T2"]["direct"] == max(v["direct"] for v in d.values())             # 같은 점유율에서 패스 성공률이 낮은 팀 = 직접적
+    pl = pd.DataFrame([{"squad": f"T{t}", "minutes": 900, "crosses_per90": .2 * t} for t in range(8) for _ in range(11)])
+    w = ap.dna(ms, None, pl)
+    assert w["T7"]["wide"] > w["T0"]["wide"]
+    goals = pd.DataFrame([{"squad": "T1", "situation": "FromCorner"}] * 30 + [{"squad": f"T{t}", "situation": "RegularPlay"} for t in range(8) for _ in range(20)])
+    assert ap.dna(ms, goals)["T1"]["set"] > d["T1"]["set"]
+    assert ap.dna(ms[ms["squad"].isin(["T0", "T1", "T2"])]) == {} and ap.dna(None) == {}
