@@ -2,7 +2,7 @@
 // 진짜 선수표 대신 같은 분포의 가짜 카드 1,365장을 쓴다(API 없이 CI 에서 돈다). 난수는 씨앗 고정이라 결과가 늘 같다.
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "arena-")), web = path.join(__dirname, "..");
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "pack", "squad", "rivals", "play", "tonight", "act"].map((f) => path.join(web, "lib/arena", `${f}.ts`))], { stdio: "inherit" });
+execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "pack", "squad", "rivals", "play", "tonight", "act"].map((f) => path.join(web, "lib/arena", `${f}.ts`)), path.join(web, "lib/account/types.ts")], { stdio: "inherit" });
 const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), Y = at("play"), N = at("tonight"), G = at("act"), X = require(path.join(out, "xi"));
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
@@ -67,6 +67,10 @@ ok("등급 경계", [[6.99, 0], [7, 0], [7.99, 0], [8, 0], [8.99, 0], [9, 0], [9
   const te = { ...env, test: true }, t0 = go(null, { t: "begin" }, te).save, t1 = go(t0, { t: "pack", premium: true }, te).save, t2 = go(t1, { t: "adm", do: "day" }, te).save, t3 = go(go(t2, { t: "choose", round: 0, me: 0 }, te).save, { t: "adm", do: "grade", grade: "historic" }, te).save, lastp = t3.tn.picks[t3.tn.picks.length - 1];
   ok("시험용 기록 — 코인 무한·하루 넘기기·등급 확정", [t0, t1, t2, t3].every((x) => x.coins === G.RICH && !x.free) && t2.day > t1.day && lastp.grade === "historic" && t3.tn.count.historic === 1, `${t1.day} → ${t2.day} · ${lastp.grade}`); ok("일반 기록에서 관리자 도구 불가", ["day", "grade", "card", "reset"].every((k) => no(s, { t: "adm", do: k, id: other })) && no(s, { t: "nope" }), "거절 5");
   const light = go(t3, { t: "seen" }, te).save; ok("본 기록은 가볍게, 합은 그대로", JSON.stringify(light.tn.picks).length < JSON.stringify(t3.tn.picks).length && light.tn.count.historic === 1 && G.record(light.tn.picks[light.tn.picks.length - 1]).grade === "historic", `${JSON.stringify(light.tn.picks).length}자`); }
+
+// 2-5) 관리자 판정 — Google 이 확인해 준 주소만. 본인이 바꿀 수 있는 값으로는 안 된다
+{ const A = require(path.join(out, "account/types")), id = (provider, email, email_verified) => ({ provider, identity_data: { email, email_verified } }), boss = (ids) => A.listed(A.googleEmail(ids), " Boss@Example.com , two@example.com");
+  ok("관리자는 Google 확인 주소만", boss([id("google", "boss@example.com", true)]) && !boss([id("google", "boss@example.com", false)]) && !boss([id("email", "boss@example.com", true)]) && !boss([id("google", "me@example.com", true), id("email", "boss@example.com", true)]) && !boss([]) && !boss(null) && !A.listed("", "") && !A.listed("", ","), "거절 7"); }
 
 // 3) 30일 — 코인과 스쿼드가 자라는 속도
 { const U = 40, own30 = [], coins = [], first = [], night = []; const clubs = Array.from({ length: 84 }, (_, i) => ({ ovr: 70 + (i / 83) * 17 })), RW = [[60, 25, 15], [100, 40, 15], [180, 70, 20]];

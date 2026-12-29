@@ -55,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: { op: string 
   const t = /^Bearer (.+)$/.exec(req.headers.get("authorization") ?? "")?.[1], u = t ? await st.who(t).catch(() => null) : null; if (!u) return no("로그인 필요", 401);
   const text = await req.text(); if (text.length > MAX) return no("너무 큰 요청", 413); let b: Record<string, unknown>; try { b = JSON.parse(text || "{}"); } catch { return no("잘못된 요청"); } if (!b || typeof b !== "object") return no("잘못된 요청");
   try {
-    const p = await st.profile(u.id), me = (q: Profile) => NextResponse.json({ me: { id: q.id, nick: q.nick, admin: isAdmin(u, q) } }), nick = String(b.nick ?? "").trim(), badNick = () => (!NICK.test(nick) ? "닉네임은 한글·영문·숫자 2~12자" : RESERVED.test(nick) && !isAdmin(u, p) ? "쓸 수 없는 닉네임" : "");
+    const p = await st.profile(u.id), boss = await isAdmin(u, p), me = (q: Profile) => NextResponse.json({ me: { id: q.id, nick: q.nick, admin: boss } }), nick = String(b.nick ?? "").trim(), badNick = () => (!NICK.test(nick) ? "닉네임은 한글·영문·숫자 2~12자" : RESERVED.test(nick) && !boss ? "쓸 수 없는 닉네임" : "");
     if (params.op === "join") {
       if (p) return me(p); if (b.age14 !== true || b.agree !== true) return no("나이 확인과 처리방침 동의 필요"); const e = badNick(); if (e) return no(e);
       const save = b.save ? brought(b.save, (await data()).d) : null, q = await st.join(u.id, nick); if (q === "taken") return no("이미 있는 닉네임", 409);
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: { op: string 
     if (params.op === "me") return p ? me(p) : NextResponse.json({ me: null });
     if (!p) return no("가입 전", 404);
     if (params.op === "nick") { const e = badNick(); if (e) return no(e); const q = await st.rename(u.id, nick); return q === "taken" ? no("이미 있는 닉네임", 409) : me(q); }
-    if (params.op === "act") { const slot: Slot = b.slot === "test" ? "test" : "main", a = b.act as Act; if (!a || typeof a !== "object" || typeof a.t !== "string") return no("잘못된 요청"); if ((slot === "test" || a.t === "adm") && !isAdmin(u, p)) return no("관리자 전용", 403); return await play(u, p, slot, a); }
+    if (params.op === "act") { const slot: Slot = b.slot === "test" ? "test" : "main", a = b.act as Act; if (!a || typeof a !== "object" || typeof a.t !== "string") return no("잘못된 요청"); if ((slot === "test" || a.t === "adm") && !boss) return no("관리자 전용", 403); return await play(u, p, slot, a); }
     return no("없는 주소", 404);
   } catch (e) { console.error("account", params.op, e instanceof Error ? e.message : "error"); return no("서버 오류 · 잠시 뒤 다시", 500); }
 }

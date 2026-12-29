@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { record } from "@/lib/arena/act";
 import type { Save } from "@/lib/arena/store";
 import type { Card } from "@/lib/arena/types";
-import { config, nickKey, type Slot } from "./types";
+import { config, googleEmail, listed, nickKey, type Slot } from "./types";
 
 // 계정 저장소 — 서버(app/account)에서만 부른다. 비밀 열쇠(SUPABASE_SECRET_KEY)는 여기 밖으로 나가지 않는다.
 // 표는 화면에서 직접 못 읽는다(supabase/schema.sql: 줄 단위 보안 켜고 규칙 없음). 모든 길은 이 파일을 거친다.
@@ -13,6 +13,8 @@ export type Picked = ReturnType<typeof record>;
 export type Daily = { visits?: number; packs?: number; premium?: number; games?: number; wins?: number; earned?: number; coins?: number };
 export interface Store {
   who(token: string): Promise<User | null>;
+  /** Google 이 확인해 준 이메일(없으면 빈 글자). */
+  google(id: string): Promise<string>;
   profile(id: string): Promise<Profile | null>;
   join(id: string, nick: string): Promise<Profile | "taken">;
   rename(id: string, nick: string): Promise<Profile | "taken">;
@@ -24,11 +26,17 @@ export interface Store {
   cards(): Promise<Record<string, Card>>;
   keepCards(day: string, xs: Card[]): Promise<void>;
 }
-export const isAdmin = (u: User, p: Profile | null) => p?.role === "admin" || (u.provider === "google" && !!u.email && (process.env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).includes(u.email.toLowerCase()));
+/** 관리자 = 표에 직접 적힌 admin, 또는 ADMIN_EMAILS 에 있는 주소를 Google 이 확인해 준 계정. 토큰 이메일이 맞을 때만 계정 원본을 한 번 더 읽는다(10분 기억). */
+const known = new Map<string, { at: number; ok: boolean }>();
+export async function isAdmin(u: User, p: Profile | null): Promise<boolean> {
+  if (p?.role === "admin") return true; if (!listed(u.email, process.env.ADMIN_EMAILS)) return false;
+  const k = known.get(u.id); if (k && Date.now() - k.at < 6e5) return k.ok; const ok = listed(await store()!.google(u.id), process.env.ADMIN_EMAILS); known.set(u.id, { at: Date.now(), ok }); return ok;
+}
 
 class Supa implements Store {
   constructor(private db: SupabaseClient) {}
   async who(token: string) { const { data, error } = await this.db.auth.getClaims(token), c = data?.claims; if (error || !c?.sub || c.aud !== "authenticated") return null; return { id: c.sub, email: String(c.email ?? ""), provider: String((c.app_metadata as { provider?: string } | undefined)?.provider ?? "") }; }
+  async google(id: string) { const { data, error } = await this.db.auth.admin.getUserById(id); return error ? "" : googleEmail(data.user?.identities); }
   private one<T>(r: { data: T | null; error: { code?: string; message: string } | null }): T | null { if (r.error) throw new Error(`db ${r.error.code ?? ""}`); return r.data; }
   async profile(id: string) { return this.one(await this.db.from("profiles").select("id,nick,role").eq("id", id).maybeSingle<Profile>()); }
   async join(id: string, nick: string) { const r = await this.db.from("profiles").insert({ id, nick, nick_key: nickKey(nick), agreed_at: new Date().toISOString() }).select("id,nick,role").single<Profile>(); if (r.error?.code === "23505") return (await this.profile(id)) ?? "taken"; return this.one(r)!; }
@@ -47,6 +55,7 @@ class Dev implements Store {
   private async read(): Promise<File> { return fs.readFile(this.path, "utf-8").then((t) => JSON.parse(t) as File).catch(() => ({ profiles: {}, saves: {}, picks: {}, daily: {}, cards: {} })); }
   private edit<T>(f: (x: File) => T): Promise<T> { const p = this.lock.then(async () => { const x = await this.read(), r = f(x); await fs.writeFile(this.path, JSON.stringify(x)); return r; }); this.lock = p.catch(() => {}); return p; }
   async who(token: string) { const n = /^dev:(player|admin|guest\d*)$/.exec(token)?.[1]; return n ? { id: `dev-${n}`, email: n === "admin" ? "admin@dev.local" : "", provider: "google" } : null; }
+  async google(id: string) { return id === "dev-admin" ? "admin@dev.local" : ""; }
   async profile(id: string) { return (await this.read()).profiles[id] ?? null; }
   async join(id: string, nick: string) { return this.edit((x) => { if (x.profiles[id]) return x.profiles[id]; if (Object.values(x.profiles).some((p) => nickKey(p.nick) === nickKey(nick))) return "taken" as const; return (x.profiles[id] = { id, nick, role: id === "dev-admin" ? "admin" : "user" }); }); }
   async rename(id: string, nick: string) { return this.edit((x) => { if (Object.values(x.profiles).some((p) => p.id !== id && nickKey(p.nick) === nickKey(nick))) return "taken" as const; return (x.profiles[id] = { ...x.profiles[id], nick }); }); }

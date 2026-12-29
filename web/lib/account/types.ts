@@ -7,6 +7,9 @@ export const NICK = /^[0-9A-Za-z가-힣_.-]{2,12}$/;
 /** 관리자처럼 보이는 이름은 못 쓴다. */
 export const RESERVED = /admin|administrator|관리자|운영자|운영진|scout\.?ai|arena/i;
 export const nickKey = (s: string) => s.normalize("NFKC").toLowerCase();
+/** Google 이 직접 확인해 준 이메일만. 토큰의 email 은 로그인 뒤 본인이 바꿀 수 있어 관리자 판정에 쓰지 않는다. */
+export const googleEmail = (ids?: { provider: string; identity_data?: Record<string, unknown> }[] | null) => { const g = ids?.find((x) => x.provider === "google")?.identity_data; return g?.email_verified === true && typeof g.email === "string" ? g.email.toLowerCase() : ""; };
+export const listed = (email: string, list = "") => !!email && list.toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).includes(email.toLowerCase());
 export function config(): Config {
   if (process.env.ACCOUNTS_DEV_FILE && !process.env.VERCEL) return { kind: "dev" };
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_PUBLISHABLE_KEY;
