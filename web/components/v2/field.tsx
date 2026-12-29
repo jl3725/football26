@@ -25,6 +25,7 @@ function field(W: number, H: number, A: number, top: number, bot: number, near: 
 }
 export const TV = field(1000, 530, 0.42, 96, 22, 975, false), TALLTV = field(600, 1150, 0.13, 104, 24, 580, true),
   MIDTV = field(600, 820, 0.17, 84, 22, 580, true);                              // 460~620px 칸(경기 상세 옆 칸) — 세로 시점 그대로 한 화면에 들어오는 비율
+export const XITV = field(600, 880, 0.12, 74, 20, 584, true);                      // 한 팀만 세우는 자리(ARENA 스쿼드) — 카드 다섯 줄이 겹치지 않는 비율
 export const LONGTV = field(600, 1290, 0.13, 104, 24, 580, true);                // 폰에서 두 팀 22명 — 줄마다 얼굴·이름이 안 겹치는 길이
 export const TABTV = field(1000, 690, 0.36, 92, 24, 975, false);                  // 태블릿 폭 — 다섯 줄 수비도 이름이 안 가리는 높이
 export const SKYTV = field(1000, 612, 0.42, 178, 22, 975, false), SKYTAB = field(1000, 780, 0.36, 182, 24, 975, false);   // 위로 솟는 그림(보강 빛기둥)이 먼 쪽에서도 안 잘리는 하늘

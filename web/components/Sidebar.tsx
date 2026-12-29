@@ -94,6 +94,13 @@ export default function Sidebar({
         <span className="home-nav-dot" />
       </button>
 
+      {/* 게임 — 분석 화면과 떨어진 자기 주소(/arena) */}
+      <a className="home-nav arena-nav" href="/arena">
+        <span className="home-nav-mark" />
+        <span className="home-nav-txt"><span className="home-nav-t">ARENA</span><span className="home-nav-sub">선수 카드 게임</span></span>
+        <span className="side-go" aria-hidden="true">›</span>
+      </a>
+
       {/* 내 팀 — 팀 화면 ☆ 로 고정(이 브라우저에만 저장). 리그가 달라도 한 번에 이동 */}
       {pins.length > 0 && (
         <div className="side-pins">

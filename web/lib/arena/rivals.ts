@@ -1,0 +1,43 @@
+import { FORMATIONS } from "../xi";
+import type { Man, Side } from "./engine";
+import { hash, pick, rng } from "./rng";
+import { autoXI, bestShape, links, mean, slotOvr } from "./squad";
+import type { Card, Club, Data, Style } from "./types";
+
+/** 오늘의 상대 — club = 실제 구단의 이번 시즌 최다 선발, stars = 그 나라 최고 선수 11명(구단 전력을 넘어선 스쿼드의 HARD 상대). */
+export type Rival = { kind: "club" | "stars"; name: string; league: string };
+export type Foe = Rival & { crest: string; color: string; formation: string; ovr: number; style: Style; note: string; side: Side; xy: [number, number][] };
+const HUE = ["#c8102e", "#1f5fbf", "#0b7a4b", "#d98a1f", "#7a3fb0", "#0e7c86", "#b8336a", "#4a5a78"], NATS = 14, GAP = [-4, 0, 4], WORLD = "World XI";
+
+/** 나라별 올스타 — 자리가 채워지는 나라만. 4-3-3 고정(고르는 계산을 가볍게). */
+export function nations(cards: Card[]): { name: string; xi: Card[]; ovr: number }[] {
+  const by = new Map<string, Card[]>(); for (const c of cards) if (c.nat) { const g = by.get(c.nat); if (g) g.push(c); else by.set(c.nat, [c]); }
+  const all = [...by].filter(([, g]) => g.length >= 16 && g.some((c) => c.pos === "GK")).map(([name, g]) => {
+    const pool = [...g.filter((c) => c.pos === "GK").slice(0, 2), ...g.filter((c) => c.pos !== "GK").slice(0, 34)], id = new Map(pool.map((c) => [c.id, c])), xi = autoXI(pool, "4-3-3").map((x) => id.get(x ?? "")!).filter(Boolean);
+    return { name, xi, ovr: mean(xi, "4-3-3") }; }).filter((n) => n.xi.length === 11).sort((a, b) => b.ovr - a.ovr).slice(0, NATS);
+  const pool = [...cards.filter((c) => c.pos === "GK").slice(0, 2), ...cards.filter((c) => c.pos !== "GK").slice(0, 60)], id = new Map(pool.map((c) => [c.id, c])), xi = autoXI(pool, "4-3-3").map((x) => id.get(x ?? "")!).filter(Boolean);
+  return xi.length === 11 ? [{ name: WORLD, xi, ovr: mean(xi, "4-3-3") }, ...all] : all;                                      // 맨 위 = 전 세계 최고 11명
+}
+/** 그날의 세 상대 — 가진 카드로 짤 수 있는 최고 전력의 −4 · 0 · +4 근처에서, 날짜로 하나씩. */
+export function dayRivals(d: Data, mine: Card[], day: string): Rival[] {
+  const f = bestShape(mine), id = new Map(mine.map((c) => [c.id, c])), me = mean(autoXI(mine, f).map((x) => id.get(x ?? "") ?? null), f), top = d.clubs[0]?.ovr ?? 85, r = rng(hash(`${day}|rivals`)), out: (Rival & { ovr: number })[] = [];
+  GAP.forEach((g) => {
+    const t = me + g, stars = t > top + 1 ? nations(d.cards) : [];
+    const near: (Rival & { gap: number; ovr: number })[] = [...d.clubs.map((c) => ({ kind: "club" as const, name: c.team, league: c.league, ovr: c.ovr, gap: Math.abs(c.ovr - t) })), ...stars.map((n) => ({ kind: "stars" as const, name: n.name, league: "", ovr: n.ovr, gap: Math.abs(n.ovr - t) }))]
+      .filter((c) => !out.some((o) => o.name === c.name)).sort((a, b) => a.gap - b.gap), pool = near.filter((c) => c.gap <= near[0].gap + 3).slice(0, 6);
+    if (pool.length) { const { kind, name, league, ovr } = pick(pool, r); out.push({ kind, name, league, ovr }); }
+  });
+  return out.sort((a, b) => a.ovr - b.ovr).map(({ kind, name, league }) => ({ kind, name, league }));                      // EASY ≤ EVEN ≤ HARD
+}
+const man = (c: Card, role: Man["role"]): Man => ({ id: c.id, name: c.name, role, ovr: slotOvr(c, role), g: c.g, a: c.a, photo: c.photo, club: c.club, league: c.lg });
+/** 내 선발 → 경기에 나갈 팀. */
+export function mySide(xi: Card[], form: string, style: Style): Side { return { name: "MY XI", color: "#ff4d5e", style, bonus: links(xi).bonus, xi: xi.map((c, i) => man(c, FORMATIONS[form][i].role)) }; }
+export function foeOf(d: Data, v: Rival): Foe | null {
+  if (v.kind === "stars") {
+    const n = nations(d.cards).find((x) => x.name === v.name); if (!n) return null; const color = HUE[hash(v.name) % HUE.length], style: Style = (["possession", "press", "counter", "balanced"] as const)[hash(v.name) % 4];
+    return { ...v, crest: "", color, formation: "4-3-3", ovr: Math.round(n.ovr * 10) / 10, style, note: v.name === WORLD ? "전체 최고 11명" : "국가 최고 11명", xy: FORMATIONS["4-3-3"].map((s) => [s.x, s.y]), side: { name: v.name, color, style, bonus: 0, xi: n.xi.map((c, i) => man(c, FORMATIONS["4-3-3"][i].role)) } };
+  }
+  const c: Club | undefined = d.clubs.find((x) => x.team === v.name && x.league === v.league) ?? d.clubs.find((x) => x.team === v.name); if (!c) return null;
+  const by = d.byName, xi = c.xi.map((m): Man => { const k = by.get(`${m.name}|${c.team}`); return { id: k?.id, name: m.name, role: m.role, ovr: m.ovr, g: k?.g ?? 0.06, a: k?.a ?? 0.06, photo: m.photo, club: c.team, league: c.league }; });
+  return { ...v, league: c.league, crest: c.logo, color: c.color, formation: c.formation, ovr: c.ovr, style: c.style, note: "이번 시즌 가장 자주 쓴 선발", xy: c.xi.map((m) => [m.x, m.y]), side: { name: c.team, color: c.color, logo: c.logo, style: c.style, bonus: 0, xi } };
+}

@@ -81,7 +81,7 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
   .cmp-pick-list { position: static; margin-top: 4px; }           /* 떠 있으면 마지막 줄이 아래 메뉴에 가려 끌어올 수 없었다 */
   .peek-actions button { min-height: 44px; } .ll-crumb, .ll-current { min-height: 40px; }
   .ovrg-pop, .ft5-menu { scroll-margin-bottom: 76px; }
-  .mnav { position: fixed; inset: auto 0 0; z-index: 50; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / .1); background: rgb(9 12 18 / .94); backdrop-filter: blur(18px) saturate(140%); }
+  .mnav { position: fixed; inset: auto 0 0; z-index: 50; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / .1); background: rgb(9 12 18 / .94); backdrop-filter: blur(18px) saturate(140%); }
   .mnav button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 48px; padding: 0; border: 0; border-radius: var(--r0); background: none; color: var(--muted); cursor: pointer; } .mnav b { font: 700 var(--t1)/1 var(--font-num); letter-spacing: .05em; } .mnav img { width: 21px; height: 21px; object-fit: contain; }
   .mnav button[aria-current] { color: var(--txt); background: color-mix(in srgb, var(--accent) 17%, transparent); } .mnav button[aria-current] svg { color: var(--accent); }
   .workspace-shell { padding-bottom: 92px; } .nav-open .mnav { display: none; }
@@ -130,6 +130,8 @@ small { font-size: max(var(--t1), .8333em); }   /* 브라우저 기본(5/6)이 1
   .cal > li > div { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .cal button { min-height: 66px; padding: 7px 0 8px; } .cal button > img { width: 24px !important; height: 24px !important; }
   .stars-row { display: flex; flex-wrap: wrap; } .stars-row > * { flex: 1 1 30%; min-width: 0; }
 }
+/* 사이드바의 ARENA — 다른 주소로 가는 줄이라 점 대신 화살표 */
+a.home-nav { text-decoration: none; color: var(--txt); } a.home-nav .home-nav-sub { letter-spacing: 0; } .side-go { color: var(--ink2); font: 600 var(--t4)/1 var(--font-ui); }
 
 /* ── 휴대폰에서 잘려 보이던 것(2026-12-29) ──
    ① 옆으로 넘기는 줄은 화면 끝까지 — 옆 장이 30px 안팎 보여야 '더 있다'로 읽힌다. 8px 만 걸치면 고장 난 것처럼 보인다

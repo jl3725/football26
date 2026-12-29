@@ -5,7 +5,8 @@ export type XY = [number, number];
 export type XYZ = [number, number, number];
 export type GoalStart = "corner" | "setpiece" | "freekick" | "pen" | "break" | "own" | "rebound" | "open";
 export type GoalRec = { id: string; minute: string; side: "home" | "away"; scorer: string; assist: string; how: "header" | "right" | "left" | "";
-  start: GoalStart; via: "cross" | "through" | "headed" | ""; shot: XY; end: XY; place: string; from: XY | null };
+  start: GoalStart; via: "cross" | "through" | "headed" | ""; shot: XY; end: XY; place: string; from: XY | null;
+  /** ARENA 경기에서만 — 골이 아닌 슛(막힘·골대·빗나감). 실제 경기 기록에는 없다. */ miss?: "save" | "post" | "wide" };
 
 const T = 68, L = 105;
 const xy = (fx: number, fy: number): XY => [((50 - fy) / 100) * T, ((100 - fx) / 100) * L];
