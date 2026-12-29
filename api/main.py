@@ -293,7 +293,7 @@ def _with_roster(full_df, team: str, league: str):
     if not sq.empty:
         sq = sq[[not g for g in _is_gone(team, league, sq["player"])]]
     try:
-        ex = _roster_extras(team, league, full_df)
+        ex = _roster_extras(team, league, sq)             # 이 팀 줄만 — 리그 표의 옛 팀 줄 때문에 옮겨 온 0분 선수가 어느 팀에도 없었다(우아이사)
     except Exception:  # noqa: BLE001 — 계약 명단이 없는 리그
         ex = []
     if not ex:
@@ -4389,13 +4389,21 @@ def _gone_names(team: str, league: str) -> list[str]:
         out = [v["player"] for v in _departures(team, league, _league_window(league)).values()]
     except Exception:  # noqa: BLE001 — 이적 표가 없는 리그
         out = []
+    # 지금 구단 계약 명단(TM, 매일)에 이름이 있으면 남아 있는 선수다 — 팔고 다시 빌린 선수(브뤼흐만스 헹크 → 리버풀 → 헹크 임대), 다시 계약한
+    # 선수, 끝나는 날이 앞날인 임대, 이름만 같은 남, 자기 2군행을 '떠남'으로 지우고 있었다(2026-12-29 점검)
+    ct = ds.read_table("transfermarkt_contracts", league=league)
+    here = [] if ct is None or "squad" not in ct.columns else [str(p) for p in ct.loc[ct["squad"].astype(str) == team, "player"]]
+    out = [p for p in out if not any(_same_full(p, h) for h in here)]
     # 창이 열리기 전에 기록된 겨울 '이탈' — 다른 팀으로 가는 선수는 창이 열릴 때까지 이 팀 소속이지만, 계약 해지·은퇴는 이미 떠났다(고우벨레우)
     tr = ds.read_table("transfers", league=league)
     if tr is not None and {"season_id", "window", "club"} <= set(tr.columns):
         t = tr[(tr["squad"] == team) & (tr["direction"] == "out") & (tr["window"].astype(str) == "winter")
                & (pd.to_numeric(tr["season_id"], errors="coerce") == _league_window(league)["season_id"])
                & tr["club"].astype(str).str.lower().isin(("without club", "retired", "career break"))]
-        out += [str(p) for p in t["player"] if str(p) not in out]
+        # 계약 해지·은퇴는 계약 명단보다 이적 기록이 빠르다 — 같은 겨울에 다시 들어온 기록이 없을 때만
+        back = tr[(tr["squad"] == team) & (tr["direction"] == "in") & (tr["window"].astype(str) == "winter")
+                  & (pd.to_numeric(tr["season_id"], errors="coerce") == _league_window(league)["season_id"])]
+        out += [str(p) for p in t["player"] if str(p) not in out and not any(_same_full(p, b) for b in back["player"])]
     return out
 
 
@@ -4406,13 +4414,23 @@ def _is_gone(team: str, league: str, names) -> list[bool]:
     gone = _gone_names(team, league)
     if not gone:
         return [False] * len(names)
-    full, keys = [set(_mbio._plain(g).split()) for g in gone], {_person_key(g) for g in gone}
+    full = [set(_mbio._plain(g).split()) for g in gone]
+    firsts: dict[tuple, list[str]] = {}
+    for g in gone:
+        firsts.setdefault(_person_key(g), []).append((_mbio._plain(g).split() or [""])[0])
     mine = [_person_key(n) for n in names]
+    ct = ds.read_table("transfermarkt_contracts", league=league)
+    here = [] if ct is None or "squad" not in ct.columns else [str(p) for p in ct.loc[ct["squad"].astype(str) == team, "player"]]
+
+    def near(n: str, k) -> bool:                          # 성·이니셜만 같을 때 — 이름이 서로 다르면 형제(니겔·네빌), 계약 명단에 있으면 남은 사람
+        a = (_mbio._plain(n).split() or [""])[0]
+        return (k in firsts and mine.count(k) == 1 and any(a.startswith(b) or b.startswith(a) for b in firsts[k])
+                and not any(_same_full(n, h) for h in here))
 
     def same(n: str) -> bool:                             # 낱말이 모두 같거나(순서 무관) 한쪽이 둘 이상의 낱말로 다른 쪽에 다 들어감
         w = set(_mbio._plain(n).split())
         return any(w == g or (len(w & g) >= 2 and (w <= g or g <= w)) for g in full)
-    return [same(n) or (k in keys and mine.count(k) == 1) for n, k in zip(names, mine)]
+    return [same(n) or near(n, k) for n, k in zip(names, mine)]
 
 
 def _gone_keys(team: str, league: str) -> set[tuple[str, str]]:
@@ -5711,8 +5729,9 @@ def database(league: str = ACTIVE_LEAGUE):
         # 떠난 선수는 빼고, 출전이 없는 등록 선수(로드리구·부온조르노)는 넣는다 — 명단에는 있는데 검색·비교에서 못 찾았다(2026-12-29)
         keep, add = [], []
         for sq, g in df.groupby("squad", sort=False):
-            keep += [i for i, x in zip(g.index, _is_gone(str(sq), lg, g["player"])) if not x]
-            add += _roster_extras(str(sq), lg, df)
+            stay = [i for i, x in zip(g.index, _is_gone(str(sq), lg, g["player"])) if not x]
+            keep += stay
+            add += _roster_extras(str(sq), lg, g.loc[stay])
         df = df.loc[sorted(keep)]
         if add:
             df = pd.concat([df, pd.DataFrame(add).dropna(axis=1, how="all")], ignore_index=True)
@@ -5721,18 +5740,19 @@ def database(league: str = ACTIVE_LEAGUE):
         n0 = len(out)
         for _, r in df.iterrows():
             prof = _comp_profile(r, usage_idx)
-            nat = str(r.get("nationality") or "")
+            nat, pos = ("" if v is None or v != v or str(v) == "nan" else str(v) for v in (r.get("nationality"), r.get("fl_group") if r.get("fl_group") == r.get("fl_group") and r.get("fl_group") else r.get("pos")))
             if nat:
                 nats.add(nat)
             out.append({
                 "player": r["player"], "squad": str(r.get("squad") or ""), "league": lg,
                 "logo": tm.team_logo(str(r.get("squad") or "")),
-                "pos": str(r.get("fl_group") or r.get("pos") or ""),
+                "pos": pos,
                 "line": rv3.line_of_row(r),
                 "age": int(_num(r.get("age"))), "nationality": nat,
                 "value_eur": _num(r.get("market_value_eur")), "ovr": int(r["_ovr"]),
                 "photo": _photo(r),
                 "role": prof["role"], "big_match": prof["big_match"],
+                **({"idle": True} if r.get("_roster_only") is True else {}),      # 등록만 된 선수(이번 시즌 출전 없음)
             })
         if len(out) > n0:
             leagues.append(lg)
@@ -7102,9 +7122,9 @@ def home(league: str = ACTIVE_LEAGUE):
     lg_teams = sorted(set(_stn["squad"].astype(str))) if _stn is not None and "squad" in _stn.columns else []
     # 이 팀 선수가 제목·요약에 또렷이 나온 축구 기사만 — 최근 500건을 그냥 담아 농구 엘 클라시코·시 청소 일정·복권 기사가 올랐다(2026-12-29)
     na = ds.news_articles(
-        f"team IN ({','.join('?' * len(lg_teams))}) AND substr(published, 1, 10) <= ? AND link IN (SELECT link FROM news_meta WHERE kind IN "
+        f"team IN ({','.join('?' * len(lg_teams))}) AND substr(published, 1, 10) BETWEEN ? AND ? AND link IN (SELECT link FROM news_meta WHERE kind IN "
         "('transfer', 'injury', 'match', 'interview', 'official')) AND EXISTS (SELECT 1 FROM news_players p WHERE p.link = news_articles.link "
-        "AND p.how = 'full' AND p.squad = news_articles.team)", [*lg_teams, _today_kst().isoformat()], order="published DESC, rowid", limit=400,
+        "AND p.how = 'full' AND p.squad = news_articles.team)", [*lg_teams, (_today_kst() - datetime.timedelta(days=21)).isoformat(), _today_kst().isoformat()], order="published DESC, rowid", limit=400,
         cols="*, (SELECT p.player FROM news_players p WHERE p.link = news_articles.link AND p.how = 'full' AND p.squad = news_articles.team LIMIT 1) AS who") if lg_teams else None
     news_out, seen, per = [], set(), {}
     import news_archive  # noqa: PLC0415

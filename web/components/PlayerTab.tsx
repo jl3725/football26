@@ -4,7 +4,7 @@ import ScoutTake from "./ScoutTake";
 import JustPlayedStrip from "./JustPlayed";
 import FormPair, { RecentStrip } from "./FormPair";
 import { useContext, useEffect, useRef, useState } from "react";
-import { getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData } from "@/lib/api";
+import { getDatabase, getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData, type DbPlayer } from "@/lib/api";
 import { tier, hexA, roleClass, futTier } from "@/lib/ui";
 import { lgEn } from "@/lib/match";
 import { clubShort } from "@/lib/names";
@@ -446,6 +446,19 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   );
 }
 
+/** 등록 선수 · 이번 시즌 출전 없음 — 분석할 기록이 없으니 아는 것만. */
+function IdleCard({ p }: { p: DbPlayer }) {
+  const t = tier(p.ovr);
+  return (
+    <div className="card idle-card">
+      {p.photo ? <Photo src={p.photo} alt="" /> : null}
+      <div><h2>{p.player}</h2><p>{[p.pos, p.age > 0 ? `${p.age}세` : "", p.nationality, p.value_eur ? fmtEur(p.value_eur) : ""].filter(Boolean).join(" · ")}</p>
+        <p><b>NO APPEARANCES</b> 등록 선수 · 이번 시즌 출전 기록 없음</p></div>
+      <strong style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}<Info label="OVR 기준"><p>이번 시즌 출전이 없어 지난 시즌 기록과 시장가치로 계산한 값.</p></Info></strong>
+    </div>
+  );
+}
+
 export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
   team: string; accent: string; initialPlayer?: string; onPlayer?: (p: string, auto: boolean) => void;   // 고른 선수 → 주소(공유 링크). auto = 화면이 스스로 고른 첫 선수
 }) {
@@ -476,12 +489,18 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
     return () => { a = false; };
   }, [team]);
   // 주소의 선수를 따라간다(검색·공유 링크·뒤로 가기) — 스쿼드에 없으면 첫 선수. 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
-  const auto = useRef(false);
+  const auto = useRef(false), [idle, setIdle] = useState<DbPlayer | null>(null);      // 등록만 되고 출전이 없는 선수(로드리구) — 첫 선수로 바뀌지 않게 그 선수의 카드를 보인다
   useEffect(() => {
     if (!data) return;
-    const hit = initialPlayer && data.players.find((p) => foldName(p.player) === foldName(initialPlayer));
-    auto.current = !hit; setSel((hit ? hit.player : data.players[0]?.player) ?? null);
-  }, [data, initialPlayer]);
+    const same = (n: string) => foldName(n) === foldName(initialPlayer ?? ""), first = data.players[0]?.player ?? null;
+    const hit = initialPlayer && data.players.find((p) => same(p.player));
+    setIdle(null);
+    if (hit || !initialPlayer) { auto.current = !hit; setSel(hit ? hit.player : first); return; }
+    let a = true; setSel(null);
+    getDatabase().then((db) => db.players.find((p) => p.squad === team && same(p.player)) ?? null, () => null)
+      .then((p) => { if (!a) return; if (p) setIdle(p); else { auto.current = true; setSel(first); } });
+    return () => { a = false; };
+  }, [data, initialPlayer, team]);
   useEffect(() => { if (sel) onPlayer?.(sel, auto.current); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
   if (!data) return (
     <div className="player-layout skel-wrap">
@@ -544,7 +563,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
                       accent={accent} onClear={() => { setCmp(null); setCmpExt(null); }} />
                   : <div className="card"><div className="mgr-meta" style={{ padding: 20 }}><b>B 선수</b>를 카드에서 고르거나 <b>다른 클럽·리그</b>에서 검색 · A: {sel}</div></div>}
               </>)
-            : (sel && <Detail team={team} player={sel} accent={accent} heatmap={hm} />)}
+            : sel ? <Detail team={team} player={sel} accent={accent} heatmap={hm} /> : idle && <IdleCard p={idle} />}
         </div>
       </div>
       {report && sel && <ScoutReport team={team} player={sel} accent={accent} onClose={() => toggleReport(false)} />}

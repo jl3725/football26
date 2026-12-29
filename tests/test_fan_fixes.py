@@ -188,3 +188,39 @@ def test_same_full_name_only():
     assert not M._same_full("Abdulai Juma Bah", "Alexander Bah")                        # 아우크스부르크 주전이 '벤피카 임대'였다
     assert not M._same_full("Lucas Lund Pedersen", "Lasse Pedersen")
     assert M._same_full("Heung-min Son", "Son Heung-Min") and M._same_full("Abdulai Juma Bah", "Juma Bah")
+
+
+def test_player_on_contract_list_is_not_gone(monkeypatch):
+    """팔고 다시 빌린 선수·형제·다시 계약한 선수는 남는다, 겨울에 은퇴한 선수는 계약 명단이 늦어도 떠난 것(2026-12-29 점검)."""
+    import api.main as M
+    ct = pd.DataFrame({"squad": ["X"] * 5, "player": ["Lucca Brughmans", "Nigel Ogidi Nwankwo", "Old Captain", "Daley Sinkgraven", "Someone Else"]})
+    row = lambda p, d, w, c: {"squad": "X", "season_id": 2026, "window": w, "direction": d, "player": p, "club": c}  # noqa: E731
+    tr = pd.DataFrame([row("Old Captain", "out", "winter", "Retired"), row("Daley Sinkgraven", "out", "winter", "Without Club"),
+                       row("Daley Sinkgraven", "in", "winter", "Without Club")])
+    monkeypatch.setattr(M.ds, "read_table", lambda t, **k: ct if t == "transfermarkt_contracts" else tr if t == "transfers" else None)
+    monkeypatch.setattr(M, "_league_window", lambda lg: {"season_id": 2026, "window": "winter"})
+    monkeypatch.setattr(M, "_departures", lambda *a: {1: {"player": "Lucca Brughmans"}, 2: {"player": "Neville Ogidi Nwankwo"}, 3: {"player": "Jorgen Larsson"}})
+    monkeypatch.setattr(M, "_gone_names", M._gone_names.__wrapped__ if hasattr(M._gone_names, "__wrapped__") else M._gone_names)
+    names = ["Lucca Brughmans", "Nigel Ogidi Nwankwo", "Old Captain", "Daley Sinkgraven", "J. Larsson"]
+    got = dict(zip(names, M._is_gone("X", "EPL", names)))
+    assert got == {"Lucca Brughmans": False, "Nigel Ogidi Nwankwo": False, "Old Captain": True, "Daley Sinkgraven": False, "J. Larsson": True}
+
+
+def test_leaving_headline_is_not_wrong_way():
+    import rumor_map as rm
+    assert not rm.wrong_way("Kevin De Bruyne close to Napoli exit as PSV Eindhoven move nears completion", "Kevin De Bruyne", "Napoli")
+    assert not rm.wrong_way("Federico Chiesa Edges Closer to Liverpool Exit as Roma…", "Federico Chiesa", "Liverpool")
+    assert rm.wrong_way("FC Midtjylland's Dario Osorio sale to Crystal Palace now complete at £25m", "Darío Osorio", "Crystal Palace")
+
+
+def test_impossible_xg_is_blank():
+    f = pd.DataFrame({"xg_p90": [0.0, 0.0, 0.4], "xg_chain_p90": [0.3, 0.0, 0.5], "npxg_p90": [1.08, 0.0, 0.3], "npg_per90": [1.067, 0.0, 0.2]})
+    import season_totals as st
+    out = st.blank_missing_xg(f)
+    assert out["xg_p90"].isna().tolist() == [True, True, False]
+
+
+def test_scout_report_rumour_without_probability():
+    import scout_report as sr
+    src = Path(sr.__file__).read_text(encoding="utf-8")
+    assert 'r.get("probability") != r.get("probability")' in src                       # NaN → None(JSON 500)

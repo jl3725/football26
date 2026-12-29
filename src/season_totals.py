@@ -270,7 +270,8 @@ def blank_missing_xg(frame: pd.DataFrame) -> pd.DataFrame:
     if not {"xg_p90", "xg_chain_p90", "npxg_p90", "npg_per90"} <= set(frame.columns):
         return frame
     n = {c: pd.to_numeric(frame[c], errors="coerce") for c in ("xg_p90", "xg_chain_p90", "npxg_p90", "npg_per90")}
-    fake = (n["xg_p90"] == 0) & (n["xg_chain_p90"] == 0) & ((n["npxg_p90"] - n["npg_per90"]).abs() < 0.006)
+    # xG 0 인데 PK 뺀 xG 가 0 보다 크면 있을 수 없는 값 — 그대로 빈칸(알리송 빌라 8골·xG 0 이 남아 있었다)
+    fake = (n["xg_p90"] == 0) & ((n["npxg_p90"] > 0) | ((n["xg_chain_p90"] == 0) & ((n["npxg_p90"] - n["npg_per90"]).abs() < 0.006)))
     out = frame.copy()
     for c in ("xg_p90", "xg_chain_p90", "npxg_p90"):
         out[c] = n[c].mask(fake)

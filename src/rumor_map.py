@@ -152,7 +152,7 @@ def wrong_way(headline: str, player, origin) -> bool:
         return True
     o = [t for t in norm(origin).split() if t not in ("fc", "cf", "sc", "ac", "afc")]
     m = re.search(rf" {s} (?:[a-z]+ ){{0,2}}to (?:the )?([a-z]+) ([a-z]*)", h)
-    if not o or not m:
+    if not o or not m or re.search(r" (exit|exits|departure|goodbye|farewell|leave|leaves|leaving) ", h[m.start():] + " "):      # 'close to Napoli exit' 는 떠난다는 말
         return False
     same = lambda a, b: len(a) >= 3 and (a.startswith(b) or b.startswith(a))  # noqa: E731
     a, b = m.group(1), m.group(2)

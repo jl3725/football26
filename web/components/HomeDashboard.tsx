@@ -266,7 +266,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       {h.buzz && h.buzz.length > 0 && (
         <>
           <Sec id="lh-wire" en="TRANSFER WIRE" kr="이적 속보" accent={accent}
-            right={<><span className="wire-live"><span className="wc-dot" />LIVE</span><Info label="이적 속보 기준"><p>최근 2주 안에 서로 다른 매체 2곳 이상이 전했거나, 공식 이적 기록이 있는 소식만.</p><p className="muted">합의·완료는 기사 한 건의 표현이 아니라 여러 보도를 대조한 단계. 이미 그 팀 소속인 선수의 지난 이적 기사는 제외.</p></Info></>} />
+            right={<span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span className="wire-live"><span className="wc-dot" />LIVE</span><Info label="이적 속보 기준"><p>최근 2주 안에 서로 다른 매체 2곳 이상이 전했거나, 공식 이적 기록이 있는 소식만.</p><p className="muted">합의·완료는 기사 한 건의 표현이 아니라 여러 보도를 대조한 단계. 이미 그 팀 소속인 선수의 지난 이적 기사는 제외.</p></Info></span>} />
           <div className="card">
             <div className="wire" data-cut={wireMore ? undefined : ""}>
               {h.buzz.slice(0, 12).map((b, i) => (

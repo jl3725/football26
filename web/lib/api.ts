@@ -660,7 +660,7 @@ export type Needs = { team: string; color: string; mode: string; window: NeedsWi
 export const getNeeds = (t: string, l = _league) => j<Needs>(`/api/needs/${q(t, l)}`);
 export const getContext = () => j<Context>(`/api/context`);
 
-export type DbPlayer = { player: string; squad: string; league: string; logo: string; pos: string; line: string; age: number; nationality: string; value_eur: number; ovr: number; photo: string; role: string; big_match: boolean };
+export type DbPlayer = { player: string; squad: string; league: string; logo: string; pos: string; line: string; age: number; nationality: string; value_eur: number; ovr: number; photo: string; role: string; big_match: boolean; idle?: boolean };      // idle = 등록만 된 선수(이번 시즌 출전 없음)
 type DbResp = { league: string; players: DbPlayer[]; nationalities: string[]; leagues: string[] };
 // 세션 내 캐시 — DB 는 세션 중 불변. 탭 재방문 시 재요청 없이 즉시(대용량 전리그 목록).
 let _dbCache: Promise<DbResp> | null = null;
