@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28",
+ "checked": "2026-12-29",
  "club_ko": {
   "1. FC Köln": "1. FC 쾰른",
   "1. FC Union Berlin": "1. FC 우니온 베를린",
@@ -65,6 +65,7 @@
   "CF Montréal": "CF 몽레알",
   "CR Flamengo": "CR 플라멩구",
   "Cagliari Calcio": "칼리아리 칼초",
+  "Calcio Padova": "칼초 파도바",
   "Cardiff City F.C.": "카디프 시티 FC",
   "Casa Pia A.C.": "카사 피아 AC",
   "Casa Pia AC": "카사 피아 AC",
@@ -115,6 +116,7 @@
   "FC Emmen": "FC 에먼",
   "FC Famalicão": "FC 파말리캉",
   "FC Groningen": "FC 흐로닝언",
+  "FC Hansa Rostock": "FC 한자 로스토크",
   "FC Internazionale Milano": "FC 인테르나치오날레 밀라노",
   "FC Juárez": "FC 후아레스",
   "FC Lausanne-Sport": "FC 로잔 스포르",
@@ -181,6 +183,7 @@
   "KV Kortrijk": "KV 코르트레이크",
   "KV Mechelen": "KV 메헬렌",
   "KVC Westerlo": "KVC 베스테를로",
+  "Karlsruher SC": "카를스루어 SC",
   "Kasımpaşa S.K.": "카슴파샤 SK",
   "Kayserispor": "카이세리스포르",
   "Kocaelispor": "코자엘리스포르",
@@ -490,9 +493,8 @@
    "title": "Danny Röhl"
   },
   "AustrianBundesliga|Sturm Graz": {
-   "bio_ko": "파비오 잉골리츠(1992년 4월 10일 출생)는 오스트리아의 축구 감독이자 전 선수로, 현재 오스트리아 분데스리가 클럽 슈투름 그라츠의 감독을 맡고 있다.",
-   "bio_source": "en-wiki-translated",
    "club_ko": "슈투름 그라츠",
+   "departed": true,
    "name": "Fabio Ingolitsch",
    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Fabio_Ingolitsch_SK_Sturm_Graz_20260804_6_%28cropped%29.JPG/250px-Fabio_Ingolitsch_SK_Sturm_Graz_20260804_6_%28cropped%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
@@ -501,8 +503,7 @@
     "end": 2025,
     "start": 2024
    },
-   "src_hash": "8f6294a69787",
-   "state": "now",
+   "state": "left",
    "title": "Fabio Ingolitsch"
   },
   "AustrianBundesliga|WSG Tirol": {
@@ -686,20 +687,20 @@
    "title": "Lee Johnson (footballer)"
   },
   "BelgianProLeague|Mechelen": {
-   "bio_ko": "프레데릭 판데르비스트(1977년 10월 10일생)는 벨기에 축구 감독이자 전 선수로, 현재 KV 메헬렌의 감독을 맡고 있다.",
+   "bio_ko": "베른트 홀러바흐(1969년 12월 8일생)는 독일 출신의 프로 축구 감독이자 전 선수이다. 그는 현재 KV 메헬렌의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "메헬렌",
-   "name": "Frederik Vanderbiest",
-   "photo": "https://upload.wikimedia.org/wikipedia/commons/1/17/Frederik_Vanderbiest.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+   "name": "Bernd Hollerbach",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bernd_Hollerbach_%28cropped2%29.jpg/250px-Bernd_Hollerbach_%28cropped2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
-    "club": "RWDM47",
-    "club_ko": "",
-    "end": 2020,
-    "start": 2019
+    "club": "Hansa Rostock",
+    "club_ko": "한자 로스토크",
+    "end": 2024,
+    "start": 2024
    },
-   "src_hash": "86b5ec808660",
+   "src_hash": "f79c89566dab",
    "state": "now",
-   "title": "Frederik Vanderbiest"
+   "title": "Bernd Hollerbach"
   },
   "BelgianProLeague|OH Leuven": {
    "bio_ko": "디르크 카위트(1980년 7월 22일생)는 네덜란드 프로 축구 감독이자 전 선수로, 현재 벨기에 프로 리그 클럽 OH 뢰번의 감독을 맡고 있다. 선수 시절 초기에는 공격수로 시작했으나, 커리어 대부분을 오른쪽 윙어로 활약했다.",
@@ -1210,6 +1211,7 @@
    "bio_ko": "필리프 클레망(1974년 3월 22일생)은 벨기에 프로 축구 감독이자 전 선수로, 현재 EFL 챔피언십 클럽 노리치 시티의 감독을 맡고 있다. 2026년 12월부터 클레망은 병가 중이다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "노리치 시티",
+   "job_role": "interim",
    "name": "Philippe Clement",
    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Philippe_clement-1559152779.jpg/250px-Philippe_clement-1559152779.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
@@ -2158,7 +2160,7 @@
    "title": "Quique Sánchez Flores"
   },
   "LaLiga|Athletic Club": {
-   "bio_ko": "에딘 테르지치(1982년 10월 30일생)는 독일-크로아티아-보스니아계 프로 축구 감독이자 전 축구 선수로, 현재 라리가 아틀레틱 빌바오의 감독이다.",
+   "bio_ko": "에딘 테르지치(1982년 10월 30일생)는 프로 축구 감독이자 전 선수로, 현재 라리가 클럽 아틀레틱 빌바오의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "아틀레틱 빌바오",
    "name": "Edin Terzić",
@@ -2169,7 +2171,7 @@
     "end": 2024,
     "start": 2020
    },
-   "src_hash": "a4a3354d5ccf",
+   "src_hash": "a36feda75a75",
    "state": "now",
    "title": "Edin Terzić"
   },
@@ -3608,8 +3610,16 @@
   },
   "SerieA|Lecce": {
    "club_ko": "레체",
+   "departed": true,
    "name": "Antonio Calabro",
-   "state": "none"
+   "prev_job": {
+    "club": "Padova",
+    "club_ko": "칼초 파도바",
+    "end": 2026,
+    "start": 2026
+   },
+   "state": "left",
+   "title": "Antonio Calabro"
   },
   "SerieA|Milan": {
    "bio_ko": "후벵 필리페 마르퀘스 아모링(포르투갈어: Ruben Filipe Marques Amorim, 1985년 1월 27일 ~ ) 은 포르투갈의 전직 축구 선수이자 현 축구 지도자로 현역 시절 포지션은 미드필더였으며 현재 AC 밀란의 감독이다.",
@@ -4039,18 +4049,22 @@
    "title": "Burak Yılmaz"
   },
   "SwissSuperLeague|Basel": {
+   "bio_ko": "크리스티안 아이히너(1982년 11월 24일생)는 독일 출신의 프로 축구 감독이자 전 프로 축구 선수이다. 그는 현재 바젤의 감독을 맡고 있다.",
+   "bio_source": "en-wiki-translated",
+   "changed_at": "2026-12-29",
+   "changed_from": "Slaviša Jokanović",
    "club_ko": "바젤",
-   "departed": true,
-   "name": "Slaviša Jokanović",
-   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Slavi%C5%A1a_Jokanovi%C4%87_2022_%28cropped%29.jpg/250px-Slavi%C5%A1a_Jokanovi%C4%87_2022_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "name": "Christian Eichner",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Christian_Eichner_KSC_2020-21.jpg/250px-Christian_Eichner_KSC_2020-21.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
-    "club": "Al-Nasr",
-    "club_ko": "알나스르",
+    "club": "Karlsruher SC",
+    "club_ko": "카를스루어",
     "end": 2026,
-    "start": 2025
+    "start": 2017
    },
-   "state": "left",
-   "title": "Slaviša Jokanović"
+   "src_hash": "0148cb152f54",
+   "state": "now",
+   "title": "Christian Eichner"
   },
   "SwissSuperLeague|FC Vaduz": {
    "bio_ko": "마르크 슈나이더(1980년 7월 23일 출생)는 수비수로 활약했던 스위스의 프로 축구 감독이자 전 선수이다. 그는 현재 FC 파두츠의 감독이다.",
