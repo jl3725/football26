@@ -334,6 +334,8 @@ export type PlayerDetail = {
   ovr_parts?: OvrPart[]; ratings?: RatingSources; form?: number | null; recent?: RecentForm | null;
   categories: MetricCat[];
   radar: { axis: string; value: number; low?: boolean; full?: string }[];
+  // WORK RATE(src/work_rate.py) — 같은 포지션 안 활동량 백분위(볼 회수·태클·인터셉트·전방 볼 탈취 · OVR 미반영). 골키퍼·표본 부족·기록 없는 리그는 null
+  work_rate?: { index: number; n: number; parts: { key: string; label: string; pct: number; raw: number; w: number }[] } | null;
   // 포지션 템플릿(src/position_templates.py) — GK·CB·FB·DM·CM·AM·W·ST, 같은 템플릿 비교 대상 수·범위(리그 | 전체 리그)
   template?: { key: string; en: string; ko: string; n: number; scope: string;
     basis?: "blend" | "season"; cur_minutes?: number; prior_minutes?: number; prior_share?: number; possession?: number | null; padj?: number;

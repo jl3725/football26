@@ -3470,6 +3470,9 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
         tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "전체 리그"
     prof = ptpl.profile(trow, tpool, tpl_key)
     cur_m, pri_m = float(trow.get("_cur_minutes") or 0), float(trow.get("_prior_minutes") or 0)
+    # WORK RATE(src/work_rate.py) — 같은 포지션 안 활동량 백분위(공을 되찾는 행동 넷 · 보여 주기만, OVR 미반영). 레이더와 같은 비교 대상·같은 표본 기준
+    import work_rate as wr  # noqa: PLC0415
+    work = None if is_gk or cur_m + pri_m < 450 else wr.profile(trow, tpool)
     template = {"key": tpl_key, "en": ptpl.LABEL[tpl_key][0], "ko": ptpl.LABEL[tpl_key][1], "n": int(len(tpool)), "scope": t_scope,
                 "basis": basis, "cur_minutes": int(cur_m), "prior_minutes": int(pri_m),
                 "comps": comps, "league_minutes": int(_num(trow.get("_league_minutes"), 0)),
@@ -3558,7 +3561,7 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
         "assists": int(_num(row.get("assists"))),
         "contract_until": str(row.get("tm_contract_until") or ""),
         "joined": str(row.get("tm_joined_date") or "")[:10] or None,     # 입단일 — 헤더 '입단 2023-07 · 계약 ~2028-06'
-        "is_gk": is_gk, "categories": prof["categories"], "radar": prof["radar"], "template": template,
+        "is_gk": is_gk, "categories": prof["categories"], "radar": prof["radar"], "template": template, "work_rate": work,
         # 포지션별 OVR(src/position_ovr.py) — 대표 포지션과 다른 자리 OVR·익숙함(0~1)
         "main_pos": main_pos, "positions": positions,
         # 리그 간 비교(P2 ⑥) — 리그 수준, EPL 환산 평점(리그 보정), 다른 리그로 옮기면 예상 OVR(_project_ovr)
@@ -5770,7 +5773,8 @@ _ARENA_BODY: dict = {"key": None, "body": None}
 
 
 def _arena_clubs() -> list[dict]:
-    """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향."""
+    """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향.
+    dna = 전술 성향 축(리그 안 순위, 재료가 있는 축만 — src/arena_pool.dna). style 은 옛 화면이 읽는 이름표로 남긴다."""
     import arena_pool as ap  # noqa: PLC0415
     out = []
     for lg in ds.available_leagues():
@@ -5780,6 +5784,11 @@ def _arena_clubs() -> list[dict]:
             t = ms.assign(_p=pd.to_numeric(ms["poss"], errors="coerce"), _t=pd.to_numeric(ms["tackles"], errors="coerce"))
             avg = {str(c): (ap.num(g["_p"].mean()), ap.num(g["_t"].mean())) for c, g in t.groupby("squad")}
         base = [sum(xs) / len(xs) if (xs := [v[i] for v in avg.values() if v[i] is not None]) else 0.0 for i in (0, 1)]        # 리그마다 재는 법이 달라 그 리그 평균과의 차이로
+        try:
+            dna = ap.dna(ms, ds.read_table("fotmob_goals", league=lg), _pf(lg))
+        except Exception as e:  # noqa: BLE001 — 성향을 못 재면 화면이 선발 11명의 능력으로 정한다
+            print(f"[arena] {lg}: 성향 없음 {type(e).__name__}: {e}")
+            dna = {}
         for club, ab in _club_abs(lg).items():
             if ab < ap.MIN_CLUB:
                 continue
@@ -5792,7 +5801,8 @@ def _arena_clubs() -> list[dict]:
             if len(xi) != 11:
                 continue
             out.append({"team": club, "league": lg, "logo": tm.team_logo(club), "color": lu["color"], "formation": season["formation"] or "",
-                        "ovr": round(sum(x["ovr"] for x in xi) / 11, 1), "style": tuple(None if v is None else v - base[i] for i, v in enumerate(avg.get(club, (None, None)))), "xi": xi})
+                        "ovr": round(sum(x["ovr"] for x in xi) / 11, 1), "style": tuple(None if v is None else v - base[i] for i, v in enumerate(avg.get(club, (None, None)))),
+                        **({"dna": dna[club]} if dna.get(club) else {}), "xi": xi})
     for c, s in zip(out, ap.styles([c["style"] for c in out])):
         c["style"] = s
     out.sort(key=lambda c: -c["ovr"])
@@ -5838,9 +5848,15 @@ def arena():
                 if "left_for" in df.columns:
                     df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
                 past = _arena_past(lg, h0)
-                for _, r in df.iterrows():
+                try:
+                    import position_templates as ptpl  # noqa: PLC0415
+                    abil = ap.abilities(_stat_frame(lg), ptpl)
+                except Exception as e:  # noqa: BLE001 — 세부 기록을 못 읽으면 능력은 전부 OVR 그대로
+                    print(f"[arena] {lg}: 능력 없음 {type(e).__name__}: {e}")
+                    abil = {}
+                for i, r in df.iterrows():
                     ovr = _player_ovr(r)
-                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r))) if ovr >= ap.MIN_OVR else None
+                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r)), abil.get(i)) if ovr >= ap.MIN_OVR else None
                     if e and (e[0] not in rows or rows[e[0]][4] < e[4]):
                         rows[e[0]] = e
             if not rows:

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { act, dayOf, record, type Act } from "@/lib/arena/act";
+import { act, carried, dayOf, record, type Act } from "@/lib/arena/act";
 import { good, type Save } from "@/lib/arena/store";
 import { parseNight, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data } from "@/lib/arena/types";
@@ -9,7 +9,7 @@ import { NICK, RESERVED, type Slot } from "@/lib/account/types";
 // 계정 요청 — me(누구) · join(가입) · act(게임 행동) · nick · remove. 전부 POST + 로그인 열쇠(Authorization).
 // 게임 행동은 화면이 보낸 저장본을 믿지 않는다: 서버에 있는 저장본을 읽어 lib/arena/act.ts 로 계산하고 그 결과만 저장·응답한다.
 export const dynamic = "force-dynamic";
-const API = process.env.API_BASE || "http://127.0.0.1:8000", FRESH = 6e5, MAX = 400_000;
+const API = process.env.API_BASE!, FRESH = 6e5, MAX = 400_000;            // 백엔드 주소 — next.config.mjs 가 정해 빌드 때 박아 준다(/api 프록시와 같은 곳)
 let pool: { at: number; d: Data; n: Night | null } | null = null, busy: Promise<void> | null = null;
 const no = (err: string, status = 400) => NextResponse.json({ err }, { status });
 
@@ -47,8 +47,8 @@ async function play(u: User, p: Profile, slot: Slot, a: Act) {
   }
   return no("다른 기기와 겹친 요청 · 다시 시도", 409);
 }
-/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. */
-function brought(x: unknown, d: Data): Save | null { if (!good(x)) return null; const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000)), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
+/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. 구단 이름·문장·경험치는 act.ts 규칙으로 다시 본다. */
+function brought(x: unknown, d: Data): Save | null { if (!good(x)) return null; const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000)), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, ...carried(s), own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
 
 export async function POST(req: NextRequest, { params }: { params: { op: string } }) {
   const st = store(); if (!st) return no("로그인 준비 중", 503);
