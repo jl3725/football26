@@ -152,3 +152,14 @@ def test_past_return_date_still_counts_as_out() -> None:
     day = dt.date(2026, 12, 29)
     assert M._weeks_out("20/12/2026", day) == 1.0 and M._weeks_out("12월 초 복귀 예상", day) == 1.0      # 예정일이 지났는데 아직 명단에 있음
     assert 0 < M._weeks_out("02/01/2027", day) < 1
+
+
+def test_belgian_substitution_reads_both_players(monkeypatch) -> None:
+    """벨기에 중계 문장에는 들어온 선수만 — 나간 선수는 이름표(participants)에서. 문장이 온전한 리그는 그대로."""
+    import fetch_espn_subs as s
+    a = lambda n: {"athlete": {"displayName": n}}  # noqa: E731
+    body = {"keyEvents": [
+        {"type": {"type": "substitution"}, "text": "Dennis Praet (Royal Antwerp) Substitution at 75'", "participants": [a("Dennis Praet"), a("Cedric Jan Van Meirvenne")]},
+        {"type": {"type": "substitution"}, "text": "Substitution, Arsenal. Kai Havertz replaces Viktor Gyökeres.", "participants": [a("Kai Havertz"), a("Viktor Gyökeres")]}]}
+    monkeypatch.setattr(s.requests, "get", lambda *x, **k: type("R", (), {"status_code": 200, "json": lambda self: body})())
+    assert [(r["player_in"], r["player_out"]) for r in s.scrape_event("1")] == [("Dennis Praet", "Cedric Jan Van Meirvenne"), ("Kai Havertz", "Viktor Gyökeres")]
