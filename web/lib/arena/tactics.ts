@@ -20,8 +20,12 @@ export const PRESET: Record<Style, Tac> = { press: [2, 2, 2, 1], possession: [1,
 export const okTac = (t: unknown): t is Tac => Array.isArray(t) && t.length === 4 && t.every((v) => v === 0 || v === 1 || v === 2);
 export const tacOf = (s: { style: Style; tac?: Tac }): Tac => (okTac(s.tac) ? s.tac : PRESET[s.style] ?? PRESET.balanced);
 const far = (a: Tac, b: Tac) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0);
-/** 다이얼에 가장 가까운 기본 전술(이름표용). 똑같지 않으면 exact = false. */
-export function styleOf(t: Tac): { style: Style; exact: boolean } { const ks = ["balanced", "press", "possession", "counter"] as Style[], best = ks.reduce((p, k) => (far(PRESET[k], t) < far(PRESET[p], t) ? k : p)); return { style: best, exact: far(PRESET[best], t) === 0 }; }
+/** 다이얼의 이름표 — 그 전술을 그 전술답게 하는 다이얼로 가른다(거리만 재면 '내려서서 짧게 푸는 팀'이 역습이 된다):
+ *  압박 강하게 + 라인·템포가 낮지 않으면 전방 압박 · 템포 짧게 풀기면 점유 · 빠르게 직접(또는 낮은 압박에 내려서기)이면 역습 · 나머지 균형. 기본 전술과 똑같지 않으면 exact = false. */
+export function styleOf(t: Tac): { style: Style; exact: boolean } {
+  const [p, l, m] = t, style: Style = p === 2 && l >= 1 && m >= 1 ? "press" : m === 0 ? "possession" : (m === 2 && l <= 1 && p <= 1) || (l === 0 && p === 0) ? "counter" : "balanced";
+  return { style, exact: far(PRESET[style], t) === 0 };
+}
 
 export type Route = "central" | "wide" | "break" | "set";
 export const ROUTES: { k: Route; en: string; ko: string }[] = [{ k: "central", en: "CENTRAL", ko: "중앙 전개" }, { k: "wide", en: "WIDE", ko: "측면 공격" }, { k: "break", en: "TRANSITION", ko: "전환·뒷공간" }, { k: "set", en: "SET PIECE", ko: "세트피스" }];
