@@ -260,7 +260,21 @@ def apply_fotmob_xg(frame: pd.DataFrame, mr: pd.DataFrame | None, league: str) -
 def _xg_covered(frame: pd.DataFrame) -> pd.Series:
     """지금 xG 값이 덮은 출전 분 — `_xg_cov`(Understat·FotMob 이 적음), 모르면 주간 표 분."""
     fb = pd.to_numeric(frame["minutes"], errors="coerce").fillna(0)
-    return pd.to_numeric(frame["_xg_cov"], errors="coerce").fillna(fb) if "_xg_cov" in frame.columns else fb
+    cov = pd.to_numeric(frame["_xg_cov"], errors="coerce").fillna(fb) if "_xg_cov" in frame.columns else fb
+    return cov.where(pd.to_numeric(frame["xg_p90"], errors="coerce").notna(), 0.0) if "xg_p90" in frame.columns else cov      # 값이 없으면 덮은 분도 0
+
+
+def blank_missing_xg(frame: pd.DataFrame) -> pd.DataFrame:
+    """Understat 에서 못 찾은 선수의 빈 xG 는 주간 표가 0 으로, npxG 는 비PK골로 채워 둔다(src/fetch_understat.py) — 골 − xG 가 골 수 그대로라
+    음바페가 거짓 '결정력 #1' 이었다(17골·xG 0, 2026-12-29 · 8개 리그 득점자 502명). 채운 값은 비워 다음 원천(FotMob·Sofascore)이 채우게 한다."""
+    if not {"xg_p90", "xg_chain_p90", "npxg_p90", "npg_per90"} <= set(frame.columns):
+        return frame
+    n = {c: pd.to_numeric(frame[c], errors="coerce") for c in ("xg_p90", "xg_chain_p90", "npxg_p90", "npg_per90")}
+    fake = (n["xg_p90"] == 0) & (n["xg_chain_p90"] == 0) & ((n["npxg_p90"] - n["npg_per90"]).abs() < 0.006)
+    out = frame.copy()
+    for c in ("xg_p90", "xg_chain_p90", "npxg_p90"):
+        out[c] = n[c].mask(fake)
+    return out
 
 
 _SS_XG = {"xg_p90": "ss_xg_p90", "npxg_p90": "ss_npxg_p90", "xa_p90": "ss_xa_p90", "kp_p90": "key_passes_per90",

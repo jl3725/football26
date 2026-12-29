@@ -7,6 +7,7 @@ import SectionHead from "./SectionHead";
 import Info from "./Info";
 import { useOpenTeam, usePeek } from "./PlayerPeek";
 import { Skel } from "./Skeleton";
+import { untilText } from "@/lib/meaning";
 import { surname } from "@/lib/names";
 
 // THIS WEEK — 감독용 한 블록(Overview 맨 위). 7일 안 경기(전 대회) · 양 팀 결장 · 결장 반영 예상 XI · 로테이션 부담 · A매치 차출.
@@ -19,7 +20,7 @@ export function AbsList({ items, team, empty }: { items: WeekAbsence[]; team: st
       {items.slice(0, 6).map((a) => (
         <li key={a.player} className="peekable" onClick={(e) => peek(e, { name: a.player, club: team })}>
           <b>{a.player}</b>{a.starter && <em className="tw-start" title="최근 3경기 최빈 선발">선발</em>}
-          <span>{a.injury}{a.until ? ` · ${a.until.length === 10 ? a.until.slice(5).replace("-", "/") : a.until}` : ""}</span>
+          <span>{a.injury}{a.until ? ` · ${untilText(a.until)}` : ""}</span>
         </li>
       ))}
       {items.length > 6 && <li className="tw-more">외 {items.length - 6}명</li>}

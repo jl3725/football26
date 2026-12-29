@@ -7,7 +7,7 @@ import { liveLabel, useLive } from "@/lib/live";
 import { colorsClose, compLabel, compTone, ddayLabel, lgKo, liftHex, pct3, rankLabel, streak } from "@/lib/match";
 import { MatchPreviewCtx } from "@/lib/matchPreview";
 import { futTier, hexA } from "@/lib/ui";
-import { TONE, ovrMeaning, type Meaning } from "@/lib/meaning";
+import { TONE, ovrMeaning, untilText, type Meaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
 import { Crest, FormBoxes, PredictBar } from "./MatchCard";
 import { usePeek, useOpenTeam } from "./PlayerPeek";
@@ -274,7 +274,7 @@ function Drawer({ m: m0, onClose }: { m: Fixture; onClose: () => void }) {
                     {ov === undefined ? <Skel h={60} r={10} />
                       : !ov || ov.injuries.length === 0 ? <p className="pv-empty">{(s as FixtureSide).team} 결장 없음</p>
                       : ov.injuries.slice(0, 5).map((p) => (
-                        <div className="pv-inj" key={p.player}><b>{p.player}</b><span>{p.injury}{p.until ? ` · ~${p.until}` : ""}</span></div>
+                        <div className="pv-inj" key={p.player}><b>{p.player}</b><span>{p.injury}{p.until ? ` · ${untilText(p.until)}` : ""}</span></div>
                       ))}
                   </div>
                 );

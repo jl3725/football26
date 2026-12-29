@@ -83,7 +83,7 @@ export type Overview = {
   departed: { player: string; left_for: string; pos: string; photo: string }[];
   injuries: Injury[];
   injury_returns?: { player: string; date: string; since: string | null }[];   // TM 미갱신 · 부상 뒤 출전 → 복귀로 봄
-  transfers: { in: Transfer[]; out: Transfer[] };
+  transfers: { in: Transfer[]; out: Transfer[]; in_count?: number; out_count?: number; spend?: number; income?: number };   // 목록은 이적료 순 6건, 개수·금액은 전체
   window: Window;
   data_season: string;
 };

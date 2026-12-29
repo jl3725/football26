@@ -45,7 +45,7 @@ export default function Player2({ d, team, accent, parts }: { d: PlayerDetail; t
 function Cover({ d, team, role, chips }: { d: PlayerDetail; team: string; role: RoleName | null; chips: ReactNode }) {
   const fm = d.form != null ? formMeaning(d.form) : null, t = tier(d.ovr), cut = useCutouts(activeLeague())(team, d.player), [bad, setBad] = useState(""), want = cut?.full && cut.full !== bad ? cut.full : "", full = useReady(want) ? want : "";
   const log = d.season_log?.available ? d.season_log : null, all = log && log.by_comp.length > 1 ? log.total : null, vh = d.value_history ?? [], v0 = vh[0]?.value_eur, dv = v0 && d.value_eur ? Math.round(((d.value_eur - v0) / v0) * 100) : 0;
-  const played = log?.matches.filter((m) => m.minutes > 0).length, shut = d.is_gk ? log?.matches.filter((m) => m.minutes >= 60 && m.has_stats && m.conceded === 0).length : undefined;
+  const played = log?.matches.filter((m) => m.minutes > 0).length, shut = d.is_gk && log?.matches.some((m) => m.has_stats) ? log.matches.filter((m) => m.minutes >= 60 && m.has_stats && m.conceded === 0).length : undefined;
   const cells: { k: string; v: ReactNode; s: ReactNode }[] = [
     { k: "MINUTES", v: <>{(all?.minutes ?? d.minutes).toLocaleString()}<small>′</small></>, s: [all ? `리그 ${d.minutes.toLocaleString()}′` : "리그", played ? `${played}경기` : ""].filter(Boolean).join(" · ") },
     ...(d.is_gk && shut !== undefined ? [{ k: "CLEAN SHEETS", v: shut, s: "무실점 · 60′ 이상" }] : []),

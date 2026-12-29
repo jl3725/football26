@@ -44,7 +44,7 @@ const COMP_EN: Record<string, string> = {
   "bel.cup": "BELGIAN CUP", "uefa.champions_qual": "UCL Q", "uefa.europa_qual": "UEL Q", "uefa.europa.conf_qual": "UECL Q",
   "aut.cup": "ÖFB CUP", "den.cup": "DBU POKALEN", "sui.cup": "SWISS CUP", "tur.cup": "TÜRKİYE KUPASI",
 };
-export const compEn = (code?: string | null) => (code && COMP_EN[code]) || "";
+export const compEn = (code?: string | null) => (code && (COMP_EN[code] || (code.endsWith(".playoffs") ? "PLAYOFFS" : ""))) || "";
 // 리그 밖 출전 한 줄 — 'EFL CUP 90′ · A매치 4경기'. 리그 출전이 없는 선수를 '출전 없음'으로만 보이던 것
 // (2026-11-03 사용자: 메슬리에 EFL컵 출전인데 출전 없음). max = 보일 대회 수(나머지는 '외 N')
 export function otherAppsParts(o?: OtherApps | null, max = 2): string[] {

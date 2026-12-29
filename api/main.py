@@ -290,6 +290,8 @@ def _with_roster(full_df, team: str, league: str):
     lo = _loans_out(team, league)
     if lo and not sq.empty:
         sq = sq[~sq["player"].map(lambda n: _is_loaned(n, lo))]   # 임대 보낸 선수(Grealish)
+    if not sq.empty:
+        sq = sq[[not g for g in _is_gone(team, league, sq["player"])]]
     try:
         ex = _roster_extras(team, league, full_df)
     except Exception:  # noqa: BLE001 — 계약 명단이 없는 리그
@@ -498,12 +500,10 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
 
     # 이적 — 현재 활성 윈도우(26/27 등)만. 없으면 폴백. 임대복귀는 제외.
     win = _league_window(league)
-    tr = ds.read_table("transfers", league=league)
     tin, tout = [], []
-    if tr is not None and "squad" in tr.columns:
-        tt = tr[tr["squad"] == team].copy()
-        tt, _wf = _window_filter(tt, win, league)
-        tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
+    tt = _window_deals(team, league)
+    deal_n = _deal_counts(tt)
+    if tt is not None and len(tt):
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         for direction, bucket in (("in", tin), ("out", tout)):
             sub = tt[tt["direction"] == direction].sort_values("_fee", ascending=False).head(6)
@@ -541,7 +541,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
     # 데이터에 들어감)에 또 적용하면 영입 선수를 이중 계산한다.
     adjust = win.get("phase") != "in_season" or win.get("is_open")
     if base:
-        adj = (rv3.team_ratings(ta.build_adjusted_full(_with_roster(full_df, team, league), tr, win), team, perf=_team_perf(team, league)) or base) if adjust else base
+        adj = (rv3.team_ratings(ta.build_adjusted_full(_with_roster(full_df, team, league), ds.read_table("transfers", league=league), win), team, perf=_team_perf(team, league)) or base) if adjust else base
         for k in ("overall", "attack", "midfield", "defense"):
             ovr[k] = adj[k]
             ovr_delta[k] = adj[k] - base[k]
@@ -743,7 +743,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
         # TM 은 아직 '부상'이지만 부상 뒤에 실제로 뛰어 복귀로 본 선수(_injury_returns)
         "injury_returns": [{"player": k[1], "date": v["date"], "since": v.get("since")}
                            for k, v in _injury_returns(league).items() if k[0] == team],
-        "transfers": {"in": tin, "out": tout},
+        "transfers": {"in": tin, "out": tout, **deal_n},
         "window": win,
         "data_season": _data_season_label(),
     }
@@ -1711,7 +1711,7 @@ def _squad_df(team: str, league: str):
     lo = _loans_out(team, league)
     if lo and not df.empty:
         df = df[~df["player"].map(lambda n: _is_loaned(n, lo))]
-    return df
+    return df[[not g for g in _is_gone(team, league, df["player"])]] if not df.empty else df
 
 
 def _is_loaned(name, lo: dict) -> bool:
@@ -1973,6 +1973,7 @@ def _roster_extras(team: str, league: str, df) -> list[dict]:
     for r in (fidx.get(team) or {}).values():           # FotMob 명단에만 있는 선수(TM 계약 명단 갱신 전 새 등록·유스)
         if preg.norm(r.get("player")) not in known and not preg.best_match(str(r.get("player")), {c.get("player"): c.get("player") for c in cands})[0]:
             cands.append({"player": r.get("player"), "norm_key": None, "tm_id": None, "tm_photo": None})
+    cands = [c for c, g in zip(cands, _is_gone(team, league, [c.get("player") for c in cands])) if not g]      # 계약 명단이 갱신되기 전 떠난 선수
     out = []
     import live_roster as lrs  # noqa: PLC0415
     mine_l = list(mine)
@@ -3433,7 +3434,7 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
     tpool = tfull[(pd.to_numeric(tfull["minutes"], errors="coerce").fillna(0) >= min_min) & (tfull["_template"] == tpl_key)]
     t_scope = "리그"
     if len(tpool) < ptpl.MIN_PEERS or peers == "all":
-        tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "8개 리그"
+        tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "전체 리그"
     prof = ptpl.profile(trow, tpool, tpl_key)
     cur_m, pri_m = float(trow.get("_cur_minutes") or 0), float(trow.get("_prior_minutes") or 0)
     template = {"key": tpl_key, "en": ptpl.LABEL[tpl_key][0], "ko": ptpl.LABEL[tpl_key][1], "n": int(len(tpool)), "scope": t_scope,
@@ -3461,10 +3462,13 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
 
     def _gxg(df):
         m = pd.to_numeric(df["minutes"], errors="coerce").fillna(0)
-        return pd.to_numeric(df["goals"], errors="coerce").fillna(0) - pd.to_numeric(df["xg_p90"], errors="coerce") * m / 90
+        xg = pd.to_numeric(df["xg_p90"], errors="coerce")
+        return pd.to_numeric(df["goals"], errors="coerce").fillna(0) - xg.where(xg > 0) * m / 90       # xG 0 은 '모름' — 골 수가 그대로 결정력이 됐다
     for label, col in badge_cfg:
         total = col in ("goals", "assists")
         base = full if total else pool
+        if not total and _num(row.get("minutes")) < min_min:             # 25분 뛴 선수의 '태클 450′+ #1'(2026-12-29)
+            continue
         if col == "_g_minus_xg":
             if not {"goals", "xg_p90", "minutes"} <= set(pool.columns):
                 continue
@@ -3638,6 +3642,27 @@ def _own_reserve_mask(tt, team: str):
     import squads as sq  # noqa: PLC0415
     names = _club_names()
     return tt["club"].map(lambda c: sq.is_own_reserve(c, team, names)) if "club" in tt.columns else pd.Series(False, index=tt.index)
+
+
+def _window_deals(team: str, league: str):
+    """이번 창 이적 줄 — 임대·임대 복귀·자기 2군과 오간 행 제외. 개수·금액을 세는 곳은 모두 이 줄만(Overview 는 앞 6건만 세고 Analytics 는 임대 복귀까지 세어
+    같은 팀의 영입 수가 화면마다 6·9·19 였다, 2026-12-29)."""
+    tr = ds.read_table("transfers", league=league)
+    if tr is None or "squad" not in tr.columns:
+        return None
+    tt, _wf = _window_filter(tr[tr["squad"] == team].copy(), _league_window(league), league)
+    if tt.empty:
+        return tt
+    return tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False) & ~_own_reserve_mask(tt, team)].copy()
+
+
+def _deal_counts(tt) -> dict:
+    out = {"spend": 0.0, "income": 0.0, "in_count": 0, "out_count": 0}
+    for d_, n_, f_ in (("in", "in_count", "spend"), ("out", "out_count", "income")):
+        if tt is not None and len(tt):
+            s = tt[tt["direction"] == d_]
+            out[n_], out[f_] = int(len(s)), float(pd.to_numeric(s["fee_eur"], errors="coerce").fillna(0).sum())
+    return out
 
 
 def _tf_list(tt, direction, team: str | None = None):
@@ -4083,19 +4108,7 @@ def analytics(team: str, league: str = ACTIVE_LEAGUE):
     factors = _match_factors(team, league, full, um_df)
 
     # 이적 요약
-    tr = ds.read_table("transfers", league=league)
-    tf_summary = {"spend": 0.0, "income": 0.0, "in_count": 0, "out_count": 0}
-    if tr is not None:
-        tt = tr[tr["squad"] == team]
-        if len(tt):
-            tt = tt[~_own_reserve_mask(tt, team)]          # 2군 승격·강등은 이적이 아님
-        ins = tt[tt["direction"] == "in"]
-        outs = tt[tt["direction"] == "out"]
-        tf_summary = {
-            "spend": float(pd.to_numeric(ins["fee_eur"], errors="coerce").fillna(0).sum()),
-            "income": float(pd.to_numeric(outs["fee_eur"], errors="coerce").fillna(0).sum()),
-            "in_count": int(len(ins)), "out_count": int(len(outs)),
-        }
+    tf_summary = _deal_counts(_window_deals(team, league))
 
     return {
         "team": team, "color": tm.team_color(team),
@@ -4178,14 +4191,18 @@ def _signing_audit(team: str, league: str, full):
         """출처마다 이름 순서·악센트가 달라('Han-beom Lee' vs 'Lee Han-beom', 'Chérif' vs 'Cherif') 여러 키로 맞춘다."""
         t = ps.norm_name(n).split()
         return [" ".join(t), " ".join(sorted(t)), _person_key(n)]
+    import live_roster as lrs  # noqa: PLC0415
     fmap: dict = {}
-    for _, r in full[full["squad"] == team].iterrows():
+    by_name = {str(r["player"]): r for _, r in full[full["squad"] == team].iterrows()}
+    for r in by_name.values():
         for k in _keys(r["player"]):
             fmap.setdefault(k, r)
     out = []
     for _, r in ins.iterrows():
         name = str(r.get("player") or "")
         pf = next((fmap[k] for k in _keys(name) if k in fmap), None)
+        if pf is None:                                            # 등록 이름이 다른 선수('Mike' ↔ 'Mike Eerdhuijzen') — 스쿼드에서 하나뿐일 때만
+            pf = by_name.get(lrs.match_in_squad(name, list(by_name)) or "")
         mins = int(_num(pf.get("minutes"))) if pf is not None else 0
         goals = int(_num(pf.get("goals"))) if pf is not None else 0
         assists = int(_num(pf.get("assists"))) if pf is not None else 0
@@ -4319,6 +4336,38 @@ def _person_key(n) -> tuple[str, str]:
     return (t[-1], t[0][:1]) if t else ("", "")
 
 
+@_memo(ttl=21600)
+def _gone_names(team: str, league: str) -> list[str]:
+    try:
+        out = [v["player"] for v in _departures(team, league, _league_window(league)).values()]
+    except Exception:  # noqa: BLE001 — 이적 표가 없는 리그
+        out = []
+    # 창이 열리기 전에 기록된 겨울 '이탈' — 다른 팀으로 가는 선수는 창이 열릴 때까지 이 팀 소속이지만, 계약 해지·은퇴는 이미 떠났다(고우벨레우)
+    tr = ds.read_table("transfers", league=league)
+    if tr is not None and {"season_id", "window", "club"} <= set(tr.columns):
+        t = tr[(tr["squad"] == team) & (tr["direction"] == "out") & (tr["window"].astype(str) == "winter")
+               & (pd.to_numeric(tr["season_id"], errors="coerce") == _league_window(league)["season_id"])
+               & tr["club"].astype(str).str.lower().isin(("without club", "retired", "career break"))]
+        out += [str(p) for p in t["player"] if str(p) not in out]
+    return out
+
+
+def _is_gone(team: str, league: str, names) -> list[bool]:
+    """이번 시즌 완전히 떠난 선수인가 — 이름 전체가 맞거나, 성·이니셜이 이 명단에서 하나뿐일 때만(형제·동명이인 보호).
+    스쿼드·전력·선수 DB 는 left_for 만 봐서, 이적 63건 중 49건이 옛 팀 명단에 그대로 있었다(라르손·히샬리송, 2026-12-29)."""
+    names = [str(n) for n in names]
+    gone = _gone_names(team, league)
+    if not gone:
+        return [False] * len(names)
+    full, keys = [set(_mbio._plain(g).split()) for g in gone], {_person_key(g) for g in gone}
+    mine = [_person_key(n) for n in names]
+
+    def same(n: str) -> bool:                             # 낱말이 모두 같거나(순서 무관) 한쪽이 둘 이상의 낱말로 다른 쪽에 다 들어감
+        w = set(_mbio._plain(n).split())
+        return any(w == g or (len(w & g) >= 2 and (w <= g or g <= w)) for g in full)
+    return [same(n) or (k in keys and mine.count(k) == 1) for n, k in zip(names, mine)]
+
+
 def _gone_keys(team: str, league: str) -> set[tuple[str, str]]:
     """이번(최근) 이적창에 팀을 떠난 선수 — 시즌 초 몇 경기 뛰고 이적한 선수(Everton Ndiaye 등)를
     현재 베스트 XI·벤치에서 뺄 때 쓴다(2026-10 전 팀 점검: scripts/audit_team_pages.py)."""
@@ -4351,7 +4400,7 @@ def _team_lineups(team: str, league: str, comp: str = "league"):
             name = {str(c): str(n) for c, n in zip(sch["comp_code"], sch.get("comp", sch["comp_code"]))}
             eid = cl["event_id"].astype(str).str.replace(r"\.0$", "", regex=True)
             cl = cl.assign(_code=eid.map(code).fillna("cup"))
-            cl = cl.assign(_kind=cl["_code"].map(_comp_kind), _comp=cl["_code"].map(name).fillna(""))
+            cl = cl.assign(_kind=cl["_code"].map(_comp_kind), _comp=cl["_code"].map(name).fillna("").replace("", "컵"))      # 일정에 없는 경기 — 이름 빈 칩이 나왔다
             cl = cl[cl["_kind"] != "league"]
             if comp in ("euro", "cup"):
                 cl = cl[cl["_kind"] == comp]
@@ -5248,12 +5297,14 @@ def _weeks_out(until, today=None) -> float:
         return 4.0
     g = re.match(r"(\d{2})/(\d{2})/(\d{4})$", t)
     if g:
-        return max(0.0, (datetime.date(int(g.group(3)), int(g.group(2)), int(g.group(1))) - today).days / 7)
+        n = (datetime.date(int(g.group(3)), int(g.group(2)), int(g.group(1))) - today).days / 7
+        return n if n >= 0 else 1.0                    # 예정일이 지났는데 아직 명단에 있음 = 시점 미정(예전엔 0주라 '돌아온 선수'로 셌다)
     g = re.match(r"(\d{1,2})월 (초|중순|말)", t)
     if g:
         mo = int(g.group(1))
         y = today.year + (1 if mo < today.month - 1 else 0)
-        return max(0.0, (datetime.date(y, mo, _MK_DAY[g.group(2)]) - today).days / 7)
+        n = (datetime.date(y, mo, _MK_DAY[g.group(2)]) - today).days / 7
+        return n if n >= 0 else 1.0
     g = re.match(r"약 (\d+)(?:~(\d+))?(일|주|개월)", t)
     if g:
         a = (int(g.group(1)) + int(g.group(2) or g.group(1))) / 2
@@ -5295,6 +5346,9 @@ def _position_needs(team: str, league: str) -> dict:
         df = pd.concat([df, pd.DataFrame(ex).dropna(axis=1, how="all")], ignore_index=True)
     tr_ = rv3.team_ratings(_with_roster(full, team, league), team, perf=_team_perf(team, league)) or {}
     team_ovr = float(tr_.get("overall", 78))
+    # '쓸 만한 선수'의 기준은 선수들만의 전력(폼·성적 보정 제외) — 성적 보정으로 올린 팀 OVR 로 재서, 83 두 명이 있는 마드리드 왼쪽 풀백이
+    # '0/2 · 시급'이었고 잘하는 팀일수록 구멍이 많아 보였다(2026-12-29)
+    base_ovr = float((rv3.team_ratings(_with_roster(full, team, league), team, perf=None, form_w=0.0) or {}).get("overall") or team_ovr)
     inj = _active_injuries(team, league)
     today = _today_kst()
     cards = []
@@ -5323,6 +5377,7 @@ def _position_needs(team: str, league: str) -> dict:
     if trt is not None and "squad" in trt.columns:
         tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), win_, league, season=True)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
+        tt = tt[~_own_reserve_mask(tt, team)] if not tt.empty else tt              # 자기 2군에서 올린 선수가 '들어옴'과 '나감'에 함께 있었다(팔라시오스)
         for _, r in tt.iterrows():
             b = _pos_bucket({"tm_position": r.get("pos")})
             name, d_ = str(r.get("player") or ""), str(r.get("direction"))
@@ -5338,7 +5393,7 @@ def _position_needs(team: str, league: str) -> dict:
             moves.setdefault(b, {"in": [], "out": []}).setdefault(d_, []).append(
                 {"player": name, "ovr": ovr, "fee": str(r.get("fee_text") or ""), "age": int(_num(r.get("age"))) or None,
                  "photo": ph if ph.startswith("http") and "default" not in ph else "", "_now": str(r.get("window")) == win_["window"]})
-    lvl_opt = team_ovr - 7
+    lvl_opt = min(team_ovr, base_ovr) - 7
     roles = []
     for b in ps.ROLES:
         d = int(demand.get(b, 0))
@@ -5377,8 +5432,8 @@ def _position_needs(team: str, league: str) -> dict:
         mv = moves.get(b, {"in": [], "out": []})
         mv.setdefault("in", [])
         mv.setdefault("out", [])
-        q_out = [x for x in mv["out"] if (x["ovr"] or 0) >= team_ovr - 9]
-        q_in = [x for x in mv["in"] if (x["ovr"] or 0) >= team_ovr - 9]
+        q_out = [x for x in mv["out"] if (x["ovr"] or 0) >= lvl_opt - 2]
+        q_in = [x for x in mv["in"] if (x["ovr"] or 0) >= lvl_opt - 2]
         unrep = len(q_out) - len(q_in)
         if unrep > 0:
             sig["unreplaced"] = unrep
@@ -5595,6 +5650,14 @@ def database(league: str = ACTIVE_LEAGUE):
         df = full.copy()
         if "left_for" in df.columns:
             df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
+        # 떠난 선수는 빼고, 출전이 없는 등록 선수(로드리구·부온조르노)는 넣는다 — 명단에는 있는데 검색·비교에서 못 찾았다(2026-12-29)
+        keep, add = [], []
+        for sq, g in df.groupby("squad", sort=False):
+            keep += [i for i, x in zip(g.index, _is_gone(str(sq), lg, g["player"])) if not x]
+            add += _roster_extras(str(sq), lg, df)
+        df = df.loc[sorted(keep)]
+        if add:
+            df = pd.concat([df, pd.DataFrame(add).dropna(axis=1, how="all")], ignore_index=True)
         df["_ovr"] = df.apply(_player_ovr, axis=1)
         usage_idx = _comp_usage(lg)
         n0 = len(out)
@@ -6310,6 +6373,7 @@ def _signals_league(league: str) -> list[dict]:
         for _sq, g in _m.groupby("squad"):
             key11 |= {(str(_sq), _nk(n)) for n in g.sort_values("_mn", ascending=False)["player"].head(11)}
     ct = ds.read_table("transfermarkt_contracts", league=league)
+    on_loan = _loaned_in(league)
     if ct is not None:
         today = _today_kst()
         for _, r in ct.iterrows():
@@ -6324,7 +6388,10 @@ def _signals_league(league: str) -> list[dict]:
             days = (du - today).days
             _cph = str(r.get("tm_photo") or "")   # 계약 레코드 본인 사진(가장 정확)
             # 날짜 칸은 비운다 — 만료일이 '사건 날짜'처럼 보였다. 만료일은 설명에 '만료 2028-06-30'으로
-            if 0 <= days <= 365:
+            if (sq, _mbio._plain(str(r.get("player") or ""))) in on_loan:      # 임대 온 선수의 날짜는 임대 종료일
+                if 0 <= days <= 190:
+                    add("", sq, "contract", "info", "📄", str(r.get("player") or ""), "임대 종료 예정", f"{cu[:10]} · {_fmt_remaining(days)}", photo=_cph)
+            elif 0 <= days <= 365:
                 add("", sq, "contract", "bad", "📄", str(r.get("player") or ""),
                     "계약 만료 임박", f"만료 {cu[:10]} · {_fmt_remaining(days)}", photo=_cph)
             elif 365 < days <= 730 and (sq, _nk(r.get("player"))) in key11:
@@ -6379,7 +6446,7 @@ def _signals_league(league: str) -> list[dict]:
                 add("", sq, "youth", "good", "💎", name, "고평가 유망주", f"{age}세 · {mvs} · {mn}′")
             elif mn >= 900 and rt >= 6.9:
                 add("", sq, "youth", "info", "⭐", name, "유망주 주목", f"{age}세 · {mn}′ · 평점 {round(rt, 2)}")
-            elif mn < 600:
+            elif mn < 600 and (sq, _mbio._plain(name)) not in on_loan:
                 add("", sq, "youth", "warn", "🔁", name, "임대·기회 검토", f"{age}세 · 출전 {mn}′ (부족) · {mvs}")
 
         # 노장 핵심 — 승계 계획 필요 (32세+)
@@ -6759,7 +6826,7 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
                 load = _recent_load(team, league, today, 14)
                 if load:
                     detail += " — 부담 큰 선수(14일): " + " · ".join(f"{_sn(n)} {m}′" for n, m in load[:3])
-                add("match", "congestion", "warn", "🗓️", f"{span + 1}일 동안 3경기 — 로테이션 필요", detail, 62, trio[0]["date"])
+                add("match", "congestion", "warn", "🗓️", f"{trio[0]['date'][5:].lstrip('0').replace('-', '/')}~{trio[-1]['date'][5:].lstrip('0').replace('-', '/')} 3경기 — 로테이션 필요", detail, 62, trio[0]["date"])
                 break
     try:
         ts = team_season(team, league)
@@ -7539,7 +7606,7 @@ def _compute_hub_body() -> bytes:
             cut = (datetime.date.fromisoformat(newest) - datetime.timedelta(days=RISE_WINDOW_D)).isoformat()
             rows = [r for r in rows if r["date"] >= cut]
         rows.sort(key=lambda x: -x["pct"])
-        rows = [r for r, ok in zip(rows, _one_spelling([r["player"] for r in rows], [(r["club"], r["prev_eur"], r["value_eur"], r["date"]) for r in rows])) if ok]
+        rows = [r for r, ok in zip(rows, _one_spelling([r["player"] for r in rows], [(r["club"], r["prev_eur"], r["value_eur"]) for r in rows])) if ok]
         risers = sorted(_interleave(rows, 12), key=lambda x: -x["pct"])       # 고를 때만 리그를 섞고, 순위 번호는 오른 폭 순
     except Exception:  # noqa: BLE001
         pass
@@ -8297,6 +8364,7 @@ def _review_ctx(event_id: str, date: str | None, home: str, away: str, lg_h: str
         if not rt.empty:
             b = rt.sort_values("r", ascending=False).iloc[0]
             ctx["top"] = {"player": str(b["player"]), "team": str(b["squad"]), "rating": round(float(b["r"]), 1)}
+            ctx["ratings"] = [(side, str(p), float(x)) for side, t in (("home", home), ("away", away)) for p, x in zip(rt.loc[rt["squad"] == t, "player"], rt.loc[rt["squad"] == t, "r"])]
     src = _fx_sources()
     form = {}
     for side, team, lg in (("home", home, lg_h), ("away", away, lg_a)):
@@ -8856,7 +8924,6 @@ def prediction_league():
                "outside": not (str(r.get("home_league") or "").strip() and str(r.get("away_league") or "").strip()
                                and str(r.get("home_league")) != "nan" and str(r.get("away_league")) != "nan"),
                **{k: pick(r, k) for k, *_ in keys}} for r in sorted(done, key=lambda r: (r["date"], str(r.get("kickoff"))), reverse=True)[:12]]
-    today = _today_kst().isoformat()
     detail = None
     if common_rows:
         try:

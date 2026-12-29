@@ -102,6 +102,7 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
 
   const ssTag = (v: number) => (v ? <MeaningTag sm m={ssMeaning(v)} /> : null);
 
+  const oneGk = da.is_gk !== db.is_gk, gks = da.is_gk && db.is_gk;       // 골키퍼와 필드 선수는 겹치는 축이 없어 한 명 그림만 나왔다
   const sameTpl = !!da?.template && !!db?.template && da.template.key === db.template.key;
   return (
     <div className="card pd-card">
@@ -118,7 +119,7 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
         <span style={{ color: accent }}>■ {surname(da.player)}</span>
         <span style={{ color: CB }}>■ {surname(db.player)}</span>
       </div>
-      <div style={{ display: "flex", justifyContent: "center" }}>
+      {oneGk ? <p className="muted" style={{ textAlign: "center", margin: "14px 0" }}>골키퍼 · 필드 선수 — 공통 항목 없음</p> : <><div style={{ display: "flex", justifyContent: "center" }}>
         <CompareRadar a={sameTpl ? da.radar : (da.radar_line ?? da.radar)} b={sameTpl ? db.radar : (db.radar_line ?? db.radar)} ca={accent} />
       </div>
       <div style={{ textAlign: "center", fontSize: "var(--t1)", opacity: 0.6, marginTop: -2 }}>
@@ -129,7 +130,7 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
           <p>점선 = 50(중간) · 바깥일수록 상위 · 초록 = 더 나은 쪽(나이는 표시만).</p>
           {cross && <p>OVR 은 리그 수준이 들어간 절대 척도라 바로 비교 가능. &lsquo;○○ 기준 OVR&rsquo; = 그 리그로 옮기면 예상(더 센 리그로 갈 때만 레벨 차 × 0.1 적응 할인, 30세 이상 −1).</p>}
         </Info>
-      </div>
+      </div></>}
 
       <div style={{ maxWidth: 420, margin: "10px auto 0" }}>
         <StatRow label="OVR" a={da.ovr} b={db.ovr} />
@@ -149,8 +150,8 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
         <StatRow label="나이" a={da.age} b={db.age} fmt={(v) => `${v}세`} better="none" />
         <StatRow label="시장가치" a={da.value_eur} b={db.value_eur} fmt={fmtEur} />
         <StatRow label="출전(분)" a={da.minutes} b={db.minutes} fmt={(v) => v.toLocaleString()} />
-        <StatRow label="득점" a={da.goals} b={db.goals} />
-        <StatRow label="도움" a={da.assists} b={db.assists} />
+        {!gks && !oneGk && <><StatRow label="득점" a={da.goals} b={db.goals} />
+        <StatRow label="도움" a={da.assists} b={db.assists} /></>}
       </div>
     </div>
   );

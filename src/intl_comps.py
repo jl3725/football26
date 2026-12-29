@@ -23,7 +23,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from espn_common import scoreboard_events  # noqa: E402
+from espn_common import event_state, scoreboard_events  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "data" / "intl_registry.json"
@@ -150,7 +150,7 @@ def editions(code: str, today: dt.date, kind: str = "") -> list[dict]:
     for season, es in sorted(by.items()):
         es.sort(key=lambda e: e.get("date") or "")
         first, last = (es[0].get("date") or "")[:10], (es[-1].get("date") or "")[:10]
-        done = sum(1 for e in es if ((e.get("status") or {}).get("type") or {}).get("state") == "post" and (e.get("date") or "9")[:10] <= today.isoformat())
+        done = sum(1 for e in es if event_state(e) == "post")
         status = ("upcoming" if today.isoformat() < first else
                   "live" if today.isoformat() <= (dt.date.fromisoformat(last) + dt.timedelta(days=1)).isoformat() and done < len(es)
                   else "finished")

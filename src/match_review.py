@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from manager_bio import _plain
 from match_center import pct3
 
 STATS = [  # (ESPN 이름, 화면 라벨, 표시 형식)
@@ -165,7 +166,7 @@ def _context_lines(lines: list[str], ctx: dict, name: dict, win: str | None, los
     for side in ("home", "away"):
         f = (ctx.get("form") or {}).get(side) or {}
         if f.get("streak"):
-            out.append(f"{name[side]} {f['streak']}" + (f" · 리그 {f['rank']}위" if f.get("rank") else ""))
+            out.append(f"{name[side]} 공식전 {f['streak']}" + (f" · 리그 {f['rank']}위" if f.get("rank") else ""))      # 전 대회 기준 — '리그 4연승'으로 읽혔다
     for side in ("home", "away"):
         miss = (ctx.get("absent") or {}).get(side) or []
         if miss:
@@ -304,11 +305,18 @@ def build(p: dict, home: str, away: str, fans: dict | None = None, elo: dict | N
             pts[(g["side"], g["assist"])] = pts.get((g["side"], g["assist"]), 0) + 1
     star = None
     if pts:
-        (s, n), v = max(pts.items(), key=lambda kv: (kv[1] + (1 if kv[0][0] == win else 0), kv[0][0] == win))
+        def grade(side: str, who: str) -> float:              # 같은 점수면 평점 높은 쪽(1골씩 넣은 둘 중 6.9 가 뽑혔다)
+            fam = lambda x: _plain(x).split()[-1:]            # noqa: E731
+            return max((r for s_, p_, r in ctx.get("ratings") or [] if s_ == side and fam(p_) == fam(who)), default=0.0)
+        (s, n), v = max(pts.items(), key=lambda kv: (kv[1] + (1 if kv[0][0] == win else 0), kv[0][0] == win, grade(*kv[0])))
         gl = sum(1 for g in p["goals"] if g["scorer"] == n and g["side"] == s and g["kind"] != "og")
         asn = sum(1 for g in p["goals"] if g["assist"] == n and g["side"] == s)
         star = {"player": n, "side": s, "goals": gl, "assists": asn}
 
+    # ESPN 패스 성공률은 소수 한 자리(0.9)라 90%·80% 만 나왔다 — 성공/시도로 다시
+    acc, tot = st.get("accuratePasses") or {}, st.get("totalPasses") or {}
+    if all(_num(tot.get(k)) > 0 and acc.get(k) is not None for k in ("home", "away")):
+        st = {**st, "passPct": {k: _num(acc[k]) / _num(tot[k]) for k in ("home", "away")}}
     stats = []
     for key, label, fmt in STATS:
         v = st.get(key)

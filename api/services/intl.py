@@ -43,7 +43,10 @@ def windows() -> list[dict]:
 
 def callups() -> pd.DataFrame:
     c = _load("intl_callups.csv")
-    return c if c is not None else pd.DataFrame(columns=["our_squad", "our_league", "our_player", "squad_for"])
+    if c is None:
+        return pd.DataFrame(columns=["our_squad", "our_league", "our_player", "squad_for"])
+    # 명단 날짜를 못 읽은 줄(세르비아·레바논)의 NaN 이 글자 'nan' 으로 '2027' 보다 뒤에 서고 응답에 실려 10개 구단이 500 이었다(2026-12-29)
+    return c.assign(squad_for=c["squad_for"].fillna("").astype(str)) if "squad_for" in c.columns else c
 
 
 def matches() -> pd.DataFrame:

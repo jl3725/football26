@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import math
 import datetime as dt
 import re
 
@@ -353,7 +354,7 @@ SHOCK_P = 0.25   # 이긴 쪽의 경기 전 이길 확률이 이보다 낮으면
 def pct3(p: dict | None) -> dict:
     """승·무·패 확률 → 합이 늘 100 인 정수 — 화면(web/lib/match.ts pct3)과 같은 셈. 칸마다 따로 반올림하면 넷 중 하나가 99·101 이었고
     (44·28·29), 파이썬과 화면의 반올림이 달라 같은 경기가 46%·47% 로 갈렸다(2026-12-29). 모자란 만큼은 나머지가 큰 칸부터(같으면 큰 확률)."""
-    v = {k: round(float((p or {}).get(k) or 0) * 1000) for k in ("h", "d", "a")}
+    v = {k: math.floor(float((p or {}).get(k) or 0) * 1000 + 0.5) for k in ("h", "d", "a")}      # Math.round 와 같게(파이썬 round 는 .5 를 짝수로)
     out = {k: x // 10 for k, x in v.items()}
     for k in sorted(v, key=lambda k: (-(v[k] % 10), -v[k]))[:max(0, 100 - sum(out.values()))] if sum(v.values()) else ():
         out[k] += 1

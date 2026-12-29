@@ -7,3 +7,8 @@ export const daysBetween = (from: string, to: string) => Math.round((Date.parse(
 export const daysUntil = (iso: string) => daysBetween(kstDate(), iso);
 /** 한국 날짜의 월·일·요일 — 서버가 준 'YYYY-MM-DD' 나 지금 시각을 화면 글자로. */
 export const kstParts = (t: number | Date = Date.now()) => { const d = new Date(Number(t) + H9); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: "일월화수목금토"[d.getUTCDay()], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][d.getUTCDay()], hm: d.toISOString().slice(11, 16) }; };
+/** 다음 경기 번호 — 끝나지 않았고 날짜가 오늘(한국)부터인 첫 경기. 결과를 못 받은 옛 경기(11월 컵·연기)가 'NEXT'였다(29개 구단, 2026-12-29).
+ *  현지 날짜라 하루는 봐준다(미국 밤 경기는 한국 날짜로 어제). */
+export const nextIndex = (xs: { status?: string; date: string }[]) => xs.findIndex((m) => m.status !== "completed" && !noResult(m));
+/** 날짜가 지났는데 점수가 없는 경기. */
+export const noResult = (m: { status?: string; date: string }) => m.status !== "completed" && m.date.slice(0, 10) < kstDate(Date.now() - DAY);

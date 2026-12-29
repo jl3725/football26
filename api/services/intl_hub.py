@@ -15,6 +15,7 @@ import pandas as pd
 
 import api.bootstrap  # noqa: F401
 import fetch_intl as fi
+from espn_common import event_state
 import kst
 import player_registry as preg
 from api.services import intl
@@ -265,7 +266,7 @@ def comp_detail(code: str, season: str = "") -> dict:
             cc = (ev.get("competitions") or [{}])[0]
             side = {x.get("homeAway"): x for x in cc.get("competitors", [])}
             h, a = side.get("home", {}), side.get("away", {})
-            st = ((ev.get("status") or {}).get("type") or {}).get("state", "pre")
+            st = event_state(ev)
             stage = " · ".join(n.get("headline", "") for n in cc.get("notes", []) if isinstance(n, dict) and n.get("headline"))
             rows.append({"event_id": str(ev.get("id")), "date": (ev.get("date") or "")[:10], "kickoff": ev.get("date") or "",
                          "stage": stage, "state": st, "round": str((ev.get("season") or {}).get("slug") or ""),
@@ -320,7 +321,7 @@ def comp_detail(code: str, season: str = "") -> dict:
             "kind": c["kind"], "kind_ko": KIND_LABEL.get(c["kind"], c["kind"]), "edition": e,
             "editions": [{"season": x["season"], "status": x["status"], "champion": x.get("champion")} for x in eds],
             "matches": rows, "groups": groups, "rounds": rounds,
-            "players": by_nation, "club_impact": club_impact[:16]}
+            "players": by_nation, "club_impact": club_impact}
 
 
 def nations() -> list[dict]:

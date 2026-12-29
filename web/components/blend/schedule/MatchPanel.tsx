@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { activeLeague, getMatch, getTeamFixtures, type Fixture, type Match, type MatchDetail, type Overview } from "@/lib/api";
 import { useGoTab } from "@/lib/goTab";
+import { noResult } from "@/lib/kst";
 import { compEnKo, liftHex, pct3 } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
 import { surname } from "@/lib/names";
@@ -23,11 +24,11 @@ function Upcoming({ ov, m, next, met }: { ov: Overview; m: Match; next: boolean;
     <div className="sx-u">
       <section><h3>WIN PROBABILITY <span>승부 예측</span></h3>
         {fx === undefined ? <Skel h={120} r={12} /> : rows.length ? <><p className="sx-k"><span>승</span><span>무</span><span>패</span></p><ul>{rows.map(([en, ko, p]) => { const q = pct3(p!), w = home ? p!.h : p!.a, l = home ? p!.a : p!.h; return <li key={en}><b>{en}<small>{ko}</small></b><span>{([[w, c, "#0b1018", home ? q.h : q.a], [p!.d, "#3a4351", "#fff", q.d], [l, "#8a94a8", "#0b1018", home ? q.a : q.h]] as const).map(([v, bg, ink, n], i) => <i key={i} style={{ width: `${v * 100}%`, background: bg, color: ink }}>{v >= 0.1 && `${n}%`}</i>)}</span></li>; })}</ul>{fx?.model?.score && <p className="sx-s">유력 스코어 {fx.home.team} <b>{fx.model.score.replace("-", "–")}</b> {fx.away.team}</p>}</>
-          : <p className="pv-empty">예측은 경기 1~2주 전 공개</p>}
+          : <p className="pv-empty">{noResult(m) ? "결과 미수집 경기" : "예측은 경기 1~2주 전 공개"}</p>}
         {(fx && preview) || (next && go) ? <p className="sx-a">{fx && preview && <button type="button" onClick={() => preview(fx)}>MATCH PREVIEW<small>프리뷰 열기</small></button>}{next && go && <button type="button" onClick={() => go("overview", "ov-next")}>MATCHDAY<small>예상 선발 · 줄별 비교</small></button>}</p> : null}
       </section>
       <section><h3>THIS SEASON <span>이번 시즌 맞대결</span></h3>
-        {met.length ? <ul className="sx-met">{met.map((x) => <li key={x.event_id ?? x.date}><Badge src={x.opp_logo} size={30} /><span><b>{x.home_away === "H" ? "홈" : "원정"}</b><small>{x.kst ?? x.date}</small></span><strong data-r={x.result}>{x.status === "completed" ? x.score : "예정"}</strong></li>)}</ul> : <p className="pv-empty">첫 맞대결</p>}</section>
+        {met.length ? <ul className="sx-met">{met.map((x) => <li key={x.event_id ?? x.date}><Badge src={x.opp_logo} size={30} /><span><b>{x.home_away === "H" ? "홈" : "원정"}</b><small>{x.kst ?? x.date}</small></span><strong data-r={x.result}>{x.status === "completed" ? x.score : noResult(x) ? "결과 미수집" : "예정"}</strong></li>)}</ul> : <p className="pv-empty">첫 맞대결</p>}</section>
     </div>
   );
 }

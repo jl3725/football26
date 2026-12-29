@@ -1,6 +1,7 @@
 "use client";
 import type { Overview, TeamRecordRow, TeamSeason } from "@/lib/api";
 import { feeLabel, fmtEur } from "@/lib/api";
+import { leagueSeasonLabel } from "@/lib/leagues";
 import { ovrMeaning, rankMeaning, absenceWord, untilText, type Absence } from "@/lib/meaning";
 import { surname, titleCase } from "@/lib/names";
 import { tier, hexA, roleClass, futTier } from "@/lib/ui";
@@ -108,7 +109,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
   const info = ov.info || {}, snap = ov.snapshot;
   const ticker = ov.window?.is_open
         ? <WindowCard team={ov.team} league={ov.league} w={ov.window} tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} />
-        : <TransferTicker tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} label={`${ov.data_season} 이적`} />;
+        : <TransferTicker tin={ov.transfers.in} tout={ov.transfers.out} accent={accent} label={`${leagueSeasonLabel(ov.league, ov.data_season)} 이적`} />;
   const strength = (
         <div className="card">
           <SectionHead title="SQUAD STRENGTH" kr="선수 평점 기반 전력"
@@ -231,7 +232,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
                   <div className="star-name"><span className="nm-f">{st.player}</span><span className="nm-s">{surname(st.player)}</span></div>
                   <div className="star-meta">{st.pos}</div>
                   <FormPair season={st.form} recent={st.form_recent} n={st.recent_n} sm />
-                  <div className="star-ga">{st.goals}G {st.assists}A</div>
+                  <div className="star-ga">{st.pos === "GK" && !st.goals && !st.assists ? "골키퍼" : `${st.goals}G ${st.assists}A`}</div>
                   {st.role && <span className={"role-tag sm " + roleClass(st.role)}>{st.role}</span>}
                   <i className="hl" aria-hidden />
                 </div>
@@ -274,7 +275,7 @@ export function overviewParts({ ov, accent, season, peek }: { ov: Overview; acce
                   <div className="tf2-meta">{x.pos ? `${x.pos} · ` : ""}{x.injury || "부상"}
                     {x.source === "fotmob" && <span className="inj-src" title="FotMob 다음 경기 결장 명단·경기 중 부상 교체 — Transfermarkt 보다 빨리 반영">FotMob</span>}</div>
                 </div>
-                <span className="inj-until">{/^\d{2}\/\d{2}\/\d{4}$/.test(x.until || "") ? `~${x.until.slice(0, 5)}` : (x.until || "?")}</span>
+                <span className="inj-until">{untilText(x.until) || "복귀 시점 미정"}</span>
               </div>
             ))}
             {ov.injuries.length === 0 && <div className="mgr-meta">부상자 없음 ✓</div>}
