@@ -100,7 +100,7 @@ def test_unplayed_match_is_not_finished() -> None:
 
 def test_next_season_matches_are_not_playoffs() -> None:
     src = (ROOT / "src" / "lite_league.py").read_text(encoding="utf-8")
-    assert "calendar_until}-12-31" in src
+    assert "{cal}-12-31" in src
 
 
 # ── 기록 ────────────────────────────────────────────────────────────────

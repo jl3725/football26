@@ -451,7 +451,8 @@ def build_espn(league: str, collect=None) -> dict | None:
     if cfg.games_per_team:
         lg = new[new["comp_code"] == cfg.espn].sort_values(["squad", "date", "event_id"])
         # 달력 연도 리그는 그해 안의 경기만 — 다음 시즌(2027 봄) 리그 경기 420줄이 '플레이오프'로 실렸다(2026-12-29)
-        year = lg["date"].astype(str) <= f"{cfg.calendar_until}-12-31" if cfg.calendar_until else True
+        cal = getattr(cfg, "calendar_until", 0)
+        year = lg["date"].astype(str) <= f"{cal}-12-31" if cal else True
         extra = lg.index[((lg.groupby("squad").cumcount() >= cfg.games_per_team) & year).to_numpy()]
         new.loc[extra, "comp_code"], new.loc[extra, "comp"] = f"{cfg.espn}.playoffs", "플레이오프"
     covered = got | {f"{cfg.espn}.playoffs"}
