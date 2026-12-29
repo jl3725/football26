@@ -27,7 +27,8 @@ import { SS_NOTE, ovrMeaning, ssMeaning } from "@/lib/meaning";
 import { ageText } from "@/lib/ui";
 import Photo, { Blend, V2 } from "./v2/Photo";
 import Home2 from "./blend/Home2";
-import { retryOnce } from "@/lib/retry";
+import { keepTrying, retryOnce } from "@/lib/retry";
+import { dLabel, windowInfo } from "@/lib/window";
 import MatchCover from "./blend/MatchCover";
 import Poster from "./team/Poster";
 
@@ -154,7 +155,8 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const { pins } = usePins(), v2 = useContext(V2), blend = useContext(Blend);
   const [opener, setOpener] = useState(false);
   const t0 = useRef(Date.now());
-  useEffect(() => { let a = true; retryOnce(getHomeAll).then((x) => a && setD(x)).catch(() => {}); return () => { a = false; }; }, []);
+  const [slow, setSlow] = useState(false), [again, setAgain] = useState(0);
+  useEffect(() => { let a = true; keepTrying(getHomeAll, () => a, () => a && setSlow(true)).then((x) => a && setD(x)).catch(() => {}); return () => { a = false; }; }, [again]);
   // 시즌 오프닝 — 브라우저 세션당 한 번. 데이터가 2.5초 넘게 늦으면(콜드스타트) 이미 기다린 사람에게 또 보여 주지 않는다.
   useEffect(() => {
     if (!d) return;
@@ -170,7 +172,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   useEffect(() => {
     if (!focusLg) return;
     let a = true; setLab(null);
-    retryOnce(() => getLeagueLab(focusLg)).then((x) => a && setLab(x)).catch(() => {});
+    keepTrying(() => getLeagueLab(focusLg), () => a).then((x) => a && setLab(x)).catch(() => {});
     return () => { a = false; };
   }, [focusLg]);
   // 빅매치 — 실패를 '빅매치 없음'으로 보이지 않게 따로 표시(서버가 깨어나는 중이면 시간 초과가 난다)
@@ -183,12 +185,14 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       .catch(() => { if (a) { setFx([]); setFxErr(true); } });
     return () => { a = false; };
   }, [fxTry]);
-  useEffect(() => { let a = true; retryOnce(getHubPulse).then((x) => a && setPulse(x)).catch(() => {}); return () => { a = false; }; }, []);
+  useEffect(() => { let a = true; keepTrying(getHubPulse, () => a).then((x) => a && setPulse(x)).catch(() => {}); return () => { a = false; }; }, []);
 
   const pinned = useMemo(() => new Set(pins.map((p) => p.team)), [pins]);
 
   if (!d) return (
     <div className="h5 skel-wrap">
+      {slow && <div className="nodata-card"><h3>GLOBAL DASHBOARD</h3><p>서버 응답 없음 — 무료 서버가 깨어나는 데 1~2분 · 자동으로 다시 시도 중</p>
+        <button className="loan-more" onClick={() => setAgain((n) => n + 1)}>다시 시도</button></div>}
       <Skel h={60} w={320} r={12} style={{ marginBottom: 20 }} />
       <Skel h={300} r={18} style={{ marginBottom: 24 }} />
       <SkelCards n={6} cols="repeat(auto-fill, minmax(320px, 1fr))" />
@@ -296,7 +300,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
             <h1 className="h5-title">GLOBAL DASHBOARD</h1>
             <button className="h5-replay" onClick={() => setOpener(true)} title="시즌 오프닝 다시 보기">▶ SEASON OPENER</button>
           </div>
-          <p className="h5-sub">{TODAY_EN()} · {seasonStatusText(d.window, d.window?.label ?? "", d.window?.label ?? "")}{!d.window?.is_open ? " · 이적시장 마감" : ""}</p>
+          <p className="h5-sub">{TODAY_EN()} · {seasonStatusText(d.window, d.window?.label ?? "", d.window?.label ?? "")}{d.window?.is_open ? "" : (() => { const w = windowInfo(d.window); return w?.phase === "soon" ? ` · ${w.kr} 이적시장 ${dLabel(w.days)}` : " · 이적시장 마감"; })()}</p>
         </div>
         {switcher}
       </header>

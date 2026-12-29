@@ -2370,6 +2370,13 @@ _WIRE_TIER = {"done": "done", "agreed": "agreed", "talks": "talks", "interest": 
 _WIRE_RANK = {"done": 4, "agreed": 3, "talks": 2, "interest": 1}
 
 
+@_memo(ttl=21600)
+def _joined() -> dict[str, dict]:
+    """선수 → {club, joined} — 지난 입단 기사가 새 날짜로 들어왔는지 보는 표(src/news_verify.py)."""
+    import news_verify  # noqa: PLC0415
+    return news_verify.facts(lambda lg: ds.read_table("transfermarkt_contracts", league=lg))
+
+
 def _wire_proof() -> dict[str, dict]:
     """기사 주소 → 그 기사가 말한 연결(선수 → 행선지) 중 증거가 가장 센 것(src/rumor_map · src/news_verify)."""
     try:
@@ -3756,6 +3763,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     import news_relevance as nr  # noqa: PLC0415
     import news_sources  # noqa: PLC0415
     import news_stories  # noqa: PLC0415
+    import news_verify  # noqa: PLC0415
     terms = nr.team_terms(team, (tm.team_fullname(team), *news_sources.cached_local_names(team)))   # 'Standard Luik' 같은 현지 표기
     # 이 팀 기사에서 소문자로 자주 쓰인 이름 낱말(정식 이름의 'futbol'·'clube' 등)은 팀을 가리키지 못한다 — 뺀다
     weak = nr.common_words((f"{h} {d}" for h, d in zip(ta["headline"].fillna(""), ta["descr"].fillna(""))), terms)
@@ -3766,7 +3774,10 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
         day = str(r.get("published") or r.get("first_seen") or "")[:10]
         if len(rows) >= NEWS_MAX and end and day < end:
             break
-        if nr.relevant(r.to_dict(), terms, bool(tagmap.get(str(r.get("link") or "")))):
+        who = tagmap.get(str(r.get("link") or ""))
+        if nr.relevant(r.to_dict(), terms, bool(who)):
+            if who and news_verify.old_arrival(str(r.get("headline") or ""), who, team, terms, day, _joined()):
+                continue                                  # 이미 이 팀 선수의 지난 입단 기사
             rows.append(r)
             if not end:
                 end = _days_before(min(day, today), NEWS_FACE_DAYS + 7)
@@ -6208,7 +6219,7 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
     links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official, sellers=rm.past_sellers(tables, canon))
     news_verify.apply(links, news_verify.load(), _today_kst())       # AI 검증 — 내리거나 빼기만
-    news_verify.settle_old(links, news_verify.facts(lambda lg: ds.read_table("transfermarkt_contracts", league=lg)))
+    news_verify.settle_old(links, _joined())
     track = {k: [v["hits"], v["n"]] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")}
     for lk in links.values():                             # 매체의 지난 이적시장 적중 — 판정된 보도가 적으면 없음(화면 '기록 없음')
         for n in lk["news"]:
@@ -7021,7 +7032,12 @@ def home(league: str = ACTIVE_LEAGUE):
     top_deals, net = [], []
     spend_total, deals_in = 0.0, 0
     if tr is not None and "squad" in tr.columns:
-        tt, _wf = _window_filter(tr.copy(), win, league, season=True)
+        import window_map as wm  # noqa: PLC0415 — 지도와 같은 줄(이번 시즌 두 창, 지금 이 리그 구단만). 강등팀이 섞여 €4.15B·€4.11B 로 달랐다
+        tt = wm.season_rows(tr, win, league)
+        tt = tr.iloc[0:0] if tt.empty else tt
+        now_in = ds.read_table("standings", league=league)
+        if now_in is not None and not now_in.empty:
+            tt = tt[tt["squad"].astype(str).isin(set(now_in["squad"].astype(str)))]
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
         tt = tt[pd.Series([not own_reserve(c, str(q)) for c, q in zip(tt["club"], tt["squad"])], index=tt.index, dtype=bool)].copy()
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
@@ -7091,7 +7107,9 @@ def home(league: str = ACTIVE_LEAGUE):
         "AND p.how = 'full' AND p.squad = news_articles.team)", [*lg_teams, _today_kst().isoformat()], order="published DESC, rowid", limit=400,
         cols="*, (SELECT p.player FROM news_players p WHERE p.link = news_articles.link AND p.how = 'full' AND p.squad = news_articles.team LIMIT 1) AS who") if lg_teams else None
     news_out, seen, per = [], set(), {}
+    import news_archive  # noqa: PLC0415
     import news_relevance as nr  # noqa: PLC0415
+    import news_verify  # noqa: PLC0415
     if na is not None:
         pic = na["image"].astype(str).str.startswith("http")
         nn = na.assign(_d=na["published"].astype(str).str[:10], _p=pic).sort_values(["_d", "_p", "published"], ascending=False, kind="stable")
@@ -7099,6 +7117,9 @@ def home(league: str = ACTIVE_LEAGUE):
             h, en, t = str(r.get("headline_ko") or r.get("headline") or ""), str(r.get("headline") or ""), str(r.get("team") or "")
             if not h or h in seen or str(r["who"]) in seen or per.get(t, 0) >= 2 or nr.promo(en, str(r.get("source") or "")) or nr.other_squad(en, link=str(r.get("link") or "")):
                 continue
+            if news_archive.hit(en, str(r.get("source") or "")) or news_verify.old_arrival(
+                    en, [r["who"]], t, nr.team_terms(t, (tm.team_fullname(t),)), str(r.get("published") or ""), _joined()):
+                continue                                  # 지난 입단·지난 이적 기록 쪽
             seen |= {h, str(r["who"])}                    # 한 선수 한 건, 한 팀 두 건 — 큰 구단 기사로만 채워지지 않게
             per[t] = per.get(t, 0) + 1
             news_out.append({
@@ -7744,7 +7765,8 @@ def league_window_map(league: str):
     lk = wm.links(all_links, names)
     for x in lk:
         c = where.get(rm.norm(x["player"])) or []
-        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 else None) or {}
+        # 이름만 같은 남의 얼굴·OVR 을 붙이지 않게 — 우리 리그 밖 구단 선수면 소속까지 맞아야
+        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 and (not x["from"] or x["from"] in club_league) else None) or {}
         x.update(photo=hit.get("photo", ""), ovr=hit.get("ovr"))
     clubs = {c for x in moves + lk for c in (x["from"], x["to"]) if c in club_league} - set(names)
     return {"league": league, "season": _data_season_label(), "window": win,

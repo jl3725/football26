@@ -34,6 +34,7 @@ RECENT = 14                  # 매체 수를 세는 기간
 SETTLED = 45                 # 입단하고 이만큼 지난 선수의 '그 팀 영입 완료'는 지난 이적 얘기
 DAILY, PER_RUN, BATCH = 40, 5, 12      # Gemini 호출 — 하루 상한, 한 번에, 한 묶음 선수 수
 STAY = re.compile(r"\b(permanent\w*|option|obligation|riscatto|rachat|kauf\w*|extend\w*|extension|renew\w*|new (deal|contract)|contract)\b", re.I)
+ARRIVE = re.compile(r"\b(signs?( for| with)?|joins?|joined|completes? (a )?(move|transfer) to|moves? to|unveiled (by|as|at))\b", re.I)
 
 SYSTEM = ("You check football transfer news before it is published. Use only the headlines and facts given. "
           "Be strict: when headlines do not clearly support a claim, choose the lower stage.")
@@ -109,6 +110,15 @@ def outlets(link: dict, today: dt.date) -> int:
     """최근 RECENT 일에 이 이야기를 쓴 서로 다른 매체 수 — 몇 달 전 보도는 세지 않는다."""
     since = (today - dt.timedelta(days=RECENT)).isoformat()
     return len({n["outlet"] for n in link.get("news") or [] if n.get("outlet") and str(n.get("date") or "") >= since})
+
+
+def old_arrival(headline: str, players, team: str, terms, date: str, fact: dict[str, dict]) -> bool:
+    """'X signs for 이 팀' 인데 X 가 그 팀에 온 지 SETTLED 일이 넘은 지난 입단 기사인가(뮐러 밴쿠버 입단이 1년 반 뒤 헤드라인에)."""
+    from news_relevance import mentions  # noqa: PLC0415
+    m = ARRIVE.search(headline or "")
+    if not m or not mentions(headline[m.end():], terms):
+        return False
+    return any(contradicts(p, team, "done", date, fact, headline) for p in players or [])
 
 
 def verified(link: dict, today: dt.date) -> bool:

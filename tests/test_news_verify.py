@@ -38,6 +38,14 @@ def test_already_there_is_not_a_signing():
     assert nv.settle_old(links, FACT) == 1 and links[1]["settled"] and "settled" not in links[2]
 
 
+def test_old_arrival_headline():
+    terms = ("inter", "internazionale")
+    assert nv.old_arrival("OFFICIAL: Piotr Zielinski signs for Inter", ["Piotr Zieliński"], "Inter", terms, "2026-12-27", FACT)
+    assert not nv.old_arrival("Inter: Piotr Zielinski joins the injured list", ["Piotr Zieliński"], "Inter", terms, "2026-12-27", FACT)
+    assert not nv.old_arrival("Piotr Zielinski signs new contract at Inter", ["Piotr Zieliński"], "Inter", terms, "2026-12-27", FACT)
+    assert not nv.old_arrival("New Man signs for Inter", ["New Man"], "Inter", terms, "2026-12-27", FACT)
+
+
 def test_needs_two_recent_outlets_or_official():
     assert nv.verified(link(), TODAY)
     assert not nv.verified(link(outlets=("X",)), TODAY) and not nv.verified(link(outlets=("X", "X")), TODAY)

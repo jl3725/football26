@@ -3,3 +3,13 @@
 export function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
   return f().catch(() => new Promise<T>((res, rej) => setTimeout(() => f().then(res, rej), waitMs)));
 }
+/** 될 때까지 다시(최대 9번, 약 4분) — 쉬던 서버가 깨는 동안 회색 칸이 영영 남지 않게. alive = 화면이 아직 있나, slow = 첫 실패 뒤 알림. */
+export async function keepTrying<T>(f: () => Promise<T>, alive: () => boolean, slow?: () => void, waitMs = 10000): Promise<T> {
+  for (let n = 0; ; n++) {
+    try { return await f(); } catch (e) {
+      if (n >= 8 || !alive()) throw e;
+      slow?.(); await new Promise((r) => setTimeout(r, n ? waitMs * 3 : waitMs));
+      if (!alive()) throw e;
+    }
+  }
+}

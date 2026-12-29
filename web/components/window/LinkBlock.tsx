@@ -1,6 +1,6 @@
 "use client";
 import type { WinLink } from "@/lib/api";
-import { clubShort } from "@/lib/names";
+import { clubShort, outletName } from "@/lib/names";
 import Info from "../Info";
 import s from "./linkBlock.module.css";
 
@@ -30,11 +30,11 @@ export default function LinkBlock({ x, logo }: { x: WinLink; logo?: string }) {
       <p className={s.to}>→ {logo && <img src={logo} alt="" />}<b>{clubShort(x.to)}</b>{x.blocked && <em>현 구단 이적 반대 보도</em>}</p>
       {by.length > 0 && <><div className={s.bar} aria-hidden="true">{by.map(([k, n]) => <i key={k} style={{ flexGrow: n, background: STAGE[k].c }} />)}</div>
         <p className={s.by}>{by.map(([k, n]) => <span key={k} style={{ ["--k" as string]: STAGE[k].c }}>{STAGE[k].ko} <b>{n}</b></span>)}</p></>}
-      <p className={s.sum}>{[x.first && `첫 보도 ${md(x.first)}`, x.last && `최근 ${md(x.last)}`, x.n ? `매체 ${x.outlets}곳 · 기사 ${x.n}건` : "", x.tm?.prob != null ? `TM 성사 확률 ${Math.round(x.tm.prob)}%` : ""].filter(Boolean).map((t) => <span key={t as string}>{t}</span>)}</p>
+      <p className={s.sum}>{[x.first && `첫 보도 ${md(x.first)}`, x.last && `최근 ${md(x.last)}`, x.n ? `매체 ${x.outlets}곳 · 기사 ${x.n}건` : "", x.tm?.prob != null ? `TM 성사 확률 ${Math.round(x.tm.prob)}%` : !x.n ? "Transfermarkt 이적설 목록 · 기사 없음" : ""].filter(Boolean).map((t) => <span key={t as string}>{t}</span>)}</p>
       {(x.src ?? []).length > 0 && <ul>{x.src!.map((n) => (
         <li key={n.date + n.outlet}><i style={{ color: STAGE[n.stage]?.c }}>{STAGE[n.stage]?.ko}</i><div>
           {n.link ? <a href={n.link} target="_blank" rel="noreferrer">{n.headline || n.outlet}</a> : <span>{n.headline || n.outlet}</span>}
-          <small>{[n.outlet, md(n.date), n.rate ? `적중 ${n.rate[0]}/${n.rate[1]}` : "적중 기록 없음"].join(" · ")}</small></div></li>
+          <small>{[outletName(n.outlet), md(n.date), n.rate ? `적중 ${n.rate[0]}/${n.rate[1]}` : "적중 기록 없음"].join(" · ")}</small></div></li>
       ))}</ul>}
     </section>
   );

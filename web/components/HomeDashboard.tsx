@@ -19,7 +19,7 @@ import { LEAGUES_ACTIVE, leagueSeasonLabel } from "@/lib/leagues";
 import { liftHex } from "@/lib/match";
 import { TONE } from "@/lib/meaning";
 import { mgrName, outletName } from "@/lib/names";
-import { retryOnce } from "@/lib/retry";
+import { keepTrying, retryOnce } from "@/lib/retry";
 import { zoneNote, zoneOf } from "@/lib/zones";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
@@ -94,7 +94,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   useEffect(() => {
     if (comp !== "league") return;
     let a = true; setLab(null);
-    retryOnce(() => getLeagueLab(league), 8000).then((d) => a && setLab(d)).catch(() => {});
+    keepTrying(() => getLeagueLab(league), () => a).then((d) => a && setLab(d)).catch(() => {});
     return () => { a = false; };
   }, [league, comp, again]);
 
