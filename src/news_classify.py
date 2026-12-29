@@ -215,7 +215,7 @@ SOON = re.compile(r"\b(?:set|about|due|poised)\s+to\b|\bon\s+the\s+(?:verge|brin
 # 옮겼다·데려왔다는 낱말 — 확정·합의는 이런 말이 제목에 있을 때만(2026-12-29). AI 분류가 낱말 없는 제목을 확정·합의로 읽었다:
 # "Juventus, vendere Yildiz non basta"(합의) · "Renato Marin alcança marca importante"(확정) · "El Alavés le cierra la puerta al Betis"(합의)
 MOVED = _rx(r"signs?\b", "signed", "signing", "acquir", "loan", "lands", r"to join\b", "leaves", "leaving", "swap", "fee ", "bolster", "waive", "drafted", "superdraft", "homegrown",
-            "transfer is done", "transfer done", "completed", r"trad(?:es?|ed|ing)\b", r"in trade\b", "transfers ", r"exit\b", "parting ways", "part ways", "extends", "says yes",
+            "transfer is done", "transfer done", r"completed?\b(?! (?:guide|list|overview|round))", "completing", r"trad(?:es?|ed|ing)\b", r"in trade\b", "transfers ", r"exit\b", "parting ways", "part ways", "extends", "says yes",
             "returns to", "departs", "departure", r"adds?\b.{0,30}\b(?:defender|midfielder|forward|striker|goalkeeper|winger)", "has been struck", "move to", "moves to", "poised for",
             "verpflichte", "holt", "wechselt", "wechsel zu", "prasentiert", "leiht", "ausgeliehen", "bindet", "legt sich", "neuzugang", "verlasst",
             "verhuist", "principeakkoord", "contractakkoord", "jawoord", "ontbind", "keert terug", "zet loopbaan voort", "ziehen", "haalt", "presenteert", "huurt", "verhuur", "overstap", "vertrek", "verlaat", "legt vast", "aanwinst", "komst",

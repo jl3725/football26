@@ -16,7 +16,7 @@ import rumor_map as rm  # noqa: E402
 TODAY = dt.date(2027, 1, 10)
 
 
-def _claim(player, dest, stage, source, headline="Arsenal close in", origin="Real Madrid"):
+def _claim(player, dest, stage, source, headline="Arsenal sign new striker", origin="Real Madrid"):
     return {"player": player, "origin": origin, "dest": dest, "stage": stage, "source": source, "journalists": "",
             "date": "2027-01-08", "link": f"https://x/{source}/{player}/{dest}", "headline": headline}
 
@@ -25,14 +25,15 @@ def _links(claims, official=None, rel=lambda s: 1.0):
     return rm.collect([], claims, lambda n, hint=None: n, rel, TODAY, official=official)
 
 
-def test_one_outlet_done_is_agreed_two_outlets_done() -> None:
+def test_one_outlet_is_talks_two_outlets_done() -> None:
+    """확정·합의는 서로 다른 매체 둘부터 — 한 매체의 '확정'만으로 초록 '합의'가 붙던 것을 협상으로(2026-12-29, settle)."""
     one = _links([_claim("A Player", "Arsenal", "done", "Outlet1")])
-    assert one[("a player", "Arsenal")]["stage"] == "agreed"
+    assert one[("a player", "Arsenal")]["stage"] == "talks"
     two = _links([_claim("A Player", "Arsenal", "done", "Outlet1"), _claim("A Player", "Arsenal", "done", "Outlet2")])
     lk = two[("a player", "Arsenal")]
     assert lk["stage"] == "done" and lk["evidence"] == {"official": False, "outlets": 2, "sources": 2, "support": 2.0}
     same = _links([_claim("A Player", "Arsenal", "done", "Outlet1"), _claim("A Player", "Arsenal", "done", "Outlet1")])
-    assert same[("a player", "Arsenal")]["stage"] == "agreed"          # 같은 매체 기사 여러 건은 한 표
+    assert same[("a player", "Arsenal")]["stage"] == "talks"           # 같은 매체 기사 여러 건은 한 표
 
 
 def test_weak_outlet_and_denials() -> None:
@@ -128,7 +129,7 @@ def test_personal_terms_and_block() -> None:
           _claim("N", "Arsenal", "agreed", "Mirror", headline="Arsenal and Antonio Nusa 'reach agreement' as RB Leipzig chief speaks out")]
     lk = _links(cl)[("n", "Arsenal")]
     assert lk["stage"] == "agreed" and lk["agree"] == "personal" and lk["blocked"] is True
-    club = _links([_claim("M", "Chelsea", "agreed", "BBC", headline="Chelsea and Brighton agree fee for winger")])[("m", "Chelsea")]
+    club = _links([_claim("M", "Chelsea", "agreed", o, headline="Chelsea and Brighton agree fee for winger") for o in ("BBC", "Sky Sports")])[("m", "Chelsea")]
     assert club["agree"] == "club" and club["blocked"] is False
     assert nc.agree_kind("Arsenal agree personal terms with striker") == "personal"
 
