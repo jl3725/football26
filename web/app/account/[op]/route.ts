@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { act, dayOf, record, type Act } from "@/lib/arena/act";
+import { act, carried, dayOf, record, type Act } from "@/lib/arena/act";
 import { good, type Save } from "@/lib/arena/store";
 import { parseNight, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data } from "@/lib/arena/types";
@@ -47,8 +47,8 @@ async function play(u: User, p: Profile, slot: Slot, a: Act) {
   }
   return no("다른 기기와 겹친 요청 · 다시 시도", 409);
 }
-/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. */
-function brought(x: unknown, d: Data): Save | null { if (!good(x)) return null; const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000)), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
+/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. 구단 이름·문장·경험치는 act.ts 규칙으로 다시 본다. */
+function brought(x: unknown, d: Data): Save | null { if (!good(x)) return null; const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000)), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, ...carried(s), own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
 
 export async function POST(req: NextRequest, { params }: { params: { op: string } }) {
   const st = store(); if (!st) return no("로그인 준비 중", 503);

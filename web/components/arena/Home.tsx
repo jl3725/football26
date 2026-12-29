@@ -1,22 +1,20 @@
 "use client";
 import { useMemo, useState, type CSSProperties } from "react";
-import { units } from "@/lib/arena/engine";
 import { PITY, PRICE } from "@/lib/arena/pack";
-import { foeOf, mySide } from "@/lib/arena/rivals";
-import { better, slotOvr } from "@/lib/arena/squad";
+import { foeOf } from "@/lib/arena/rivals";
 import { fromCode, points, REWARD, toCode, type Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { STYLE, type Card, type Data } from "@/lib/arena/types";
 import { leagueName } from "@/lib/leagues";
-import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
 import { clubBg } from "../player/format";
 import { Face } from "../v2/kit";
 import { Foil, Odds } from "./Pack";
 import { FormBand } from "./Form";
+import Lobby from "./Lobby";
 import { NightBand } from "./Tonight";
 import type { Night } from "@/lib/arena/tonight";
-import { Coin, Crest, Full, PCard } from "./ui";
+import { Coin, Crest, Full } from "./ui";
 import a from "./arena.module.css";
 
 /** 기록 옮기기 — 이 브라우저에만 저장되므로, 글자 코드로 내보내고 다른 기기에서 불러온다. */
@@ -35,15 +33,15 @@ export function Move({ save, put, onClose }: { save?: Save; put?: (s: Save) => v
   );
 }
 export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMove }: { onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
-  const ready = xi.every(Boolean), side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
-  const order = FORMATIONS[save.form].map((s, i) => ({ s, i })).sort((p, q) => q.s.y - p.s.y || p.s.x - q.s.x).reverse();
+  const ready = xi.every(Boolean), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
+  // 맨 위는 로비(구단·지금 할 일·MY XI·오늘 할 일로 가는 길), 그 아래로 오늘의 경기와 팩 · TONIGHT · HOT FORM · 시즌 순서
   return (
     <>
-      <NightBand save={save} d={d} go={() => go("tonight")} {...night} />
+      <Lobby save={save} run={run} d={d} xi={xi} go={go} onPack={onPack} onPlay={onPlay} night={night} />
       <section className={a.top}>
         <button type="button" className={a.free} onClick={() => (save.free ? go("packs") : onPack(false))} data-done={save.free ? "1" : undefined}>
           <Foil kind="daily" /><span><small>DAILY PACK</small><b>{save.free ? "내일 다시 도착" : "오늘의 무료 팩"}</b><i>{save.free ? "매일 자정에 하나" : "선수 카드 5장"}</i>{!save.free && <em>개봉</em>}</span></button>
-        <div className={a.day}>
+        <div className={a.day} id="arena-fixtures">
           <header><h2>TODAY'S FIXTURES <span>{left ? `남은 경기 ${left}` : "오늘 경기 완료"}</span></h2></header>
           <ul>{foes.map((f, i) => { const g = save.games[i], live = save.live?.i === i; if (!f) return null; const win = g ? (g.gf > g.ga ? "w" : g.gf === g.ga ? "d" : "l") : ""; return (
             <li key={i}><button type="button" onClick={() => onPlay(i)} disabled={!!g || (!ready && !live) || (!!save.live && !live)} data-r={win} style={{ "--c": clubBg(f.color) } as CSSProperties}>
@@ -55,10 +53,7 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMo
             </button></li>); })}</ul>
         </div>
       </section>
-      <section className={a.block}>
-        <header><h2>MY XI <span>{save.form} · {STYLE[save.style].ko}{side ? ` · 전력 ${units(side).all.toFixed(1)}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
-        <button type="button" className={a.strip} onClick={() => go("squad")} aria-label="스쿼드 편집">{order.map(({ s, i }) => <span key={i}>{xi[i] ? <PCard c={xi[i]!} v={slotOvr(xi[i]!, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</span>)}</button>
-      </section>
+      <div className={a.mid}><NightBand save={save} d={d} go={() => go("tonight")} {...night} /></div>
       <FormBand save={save} d={d} go={() => go("form")} />
       <section className={a.duo}>
         <div className={a.block}><header><h2>SEASON {save.month.replace("-", ".")} <span>한 달이 한 시즌</span></h2></header>
