@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { activeLeague, getSchedule, type Overview, type Schedule } from "@/lib/api";
+import { nextIndex } from "@/lib/kst";
 import { compEnKo } from "@/lib/match";
 import { ppgMeaning } from "@/lib/meaning";
 import Info from "../Info";
@@ -20,7 +21,7 @@ export default function Schedule2({ ov, accent }: { ov: Overview; accent: string
     return () => { a = false; }; }, [ov.team, season]);
   if (fail) return <p className="pv-empty">일정을 불러오지 못함</p>;
   if (!d) return <SkelTab />;
-  const comps = Array.from(new Set(d.matches.map((m) => m.comp))), xs = d.matches.map((m, i) => ({ m, i })).filter((x) => comp === "전체" || x.m.comp === comp), next = d.matches.findIndex((m) => m.status !== "completed");
+  const comps = Array.from(new Set(d.matches.map((m) => m.comp))), xs = d.matches.map((m, i) => ({ m, i })).filter((x) => comp === "전체" || x.m.comp === comp), next = nextIndex(d.matches);
   const done = xs.filter((x) => x.m.status === "completed").map((x) => x.m), n = (r: string) => done.filter((m) => m.result === r).length, w = n("W"), dr = n("D"), l = n("L"), ppg = done.length ? (w * 3 + dr) / done.length : null, gf = done.reduce((a, m) => a + (m.gf ?? 0), 0), ga = done.reduce((a, m) => a + (m.ga ?? 0), 0), lg = comp === "리그";
   const pick = (i: number) => { setSel(i); requestAnimationFrame(() => { const r = at.current?.getBoundingClientRect(); if (r && r.top > innerHeight * 0.75) at.current!.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); };
   return (

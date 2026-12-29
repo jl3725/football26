@@ -37,6 +37,7 @@ MOVED_HEAT = 0.25
 # 같은 원 보도를 퍼 나른 것으로 보고, 한 연결에서 그런 기사는 모두 합쳐 한 표(2026-12-21 누사: 6개 매체 '합의'가 사실상 한 보도)
 QUOTED = re.compile(r"[‘'\"“«]\s*[^‘’'\"“”«»]{3,40}[’'\"”»]")
 CITES = re.compile(r"(?<![a-z])(per report|reports?|reportedly|according to|sources?|insider|journalist|claims?|per [a-z]+ [a-z]+|via)(?![a-z])")
+STAGE_DAYS = 30                     # 합의·협상으로 부를 수 있는 보도의 나이(settle)
 BLOCK_DAYS = 10                     # 막힘 표현은 최근 이만큼의 기사만 본다
 
 
@@ -134,6 +135,49 @@ def stays(headline: str, origin) -> bool:
     """지금 소속팀과 계약했다는 제목인가 — 'Jacob Murphy signs Newcastle deal after Liverpool enquiry'."""
     o = norm(origin).split()
     return bool(o and re.search(rf"\bsign(?:s|ed)?\s+(?:a\s+|new\s+)*(?:{re.escape(o[0])})\b", norm(headline)))
+
+
+_CLUB_TAIL = {"united", "utd", "city", "town", "rovers", "athletic", "hotspur", "albion", "wanderers", "real", "forest"}
+
+
+def wrong_way(headline: str, player, origin) -> bool:
+    """이적설이 아니거나 방향이 거꾸로인 제목인가(2026-12-29 점검 — 지도에 '크리스탈 팰리스 → 미트윌란 합의'로 나왔다).
+      지금 소속팀으로 '왔다'는 얘기 — "Midtjylland's Osorio sale to Crystal Palace complete"(지금 팰리스)
+      다른 선수를 빗댄 이름 — 'race to sign the next Erling Haaland'"""
+    h, name = f" {norm(headline)} ", norm(player).split()
+    if not name:
+        return False
+    s = re.escape(name[-1])
+    if re.search(rf" (?:next|(?:the|a) new) (?:[a-z]+ )?{s} (?!deal|contract|offer|bid|twist|update)", h):
+        return True
+    o = [t for t in norm(origin).split() if t not in ("fc", "cf", "sc", "ac", "afc")]
+    m = re.search(rf" {s} (?:[a-z]+ ){{0,2}}to (?:the )?([a-z]+) ([a-z]*)", h)
+    if not o or not m or re.search(r" (exit|exits|departure|goodbye|farewell|leave|leaves|leaving) ", h[m.start():] + " "):      # 'close to Napoli exit' 는 떠난다는 말
+        return False
+    same = lambda a, b: len(a) >= 3 and (a.startswith(b) or b.startswith(a))  # noqa: E731
+    a, b = m.group(1), m.group(2)
+    return same(a, o[0]) and (len(o) == 1 or same(b, o[1]) or b not in _CLUB_TAIL)
+
+
+def settle(stage: str, news: list[dict], today: dt.date) -> str:
+    """합의·협상은 '지금도 그런가'까지 본다 — 표(stage_from_votes)는 120일 동안의 가장 높은 단계라, 한 매체가 몇 주 전에 쓴 '합의' 한 건이
+    그 뒤로 부인이 이어져도 초록 '합의'로 남았다(홀란 → 바르셀로나, EPL 합의 25건 중 15건이 매체 하나 이하, 2026-12-29).
+      확정·합의 = 최근 STAGE_DAYS 일에 서로 다른 매체 둘 이상 · 협상 = 하나 이상
+      마지막으로 그렇게 말한 날 뒤에 서로 다른 매체 둘 이상이 부인했으면 한 단계 아래로"""
+    if stage not in ("done", "agreed", "talks"):
+        return stage
+    since = (today - dt.timedelta(days=STAGE_DAYS)).isoformat()
+    fresh = [n for n in news if n["date"] >= since]
+    for st, need in (("done", 2), ("agreed", 2), ("talks", 1)):
+        if STAGE_ORDER.index(st) > STAGE_ORDER.index(stage):
+            continue
+        up = [n for n in fresh if n["stage"] != "denied" and STAGE_ORDER.index(n["stage"]) >= STAGE_ORDER.index(st)]
+        if len({n["outlet"] for n in up}) < need:
+            continue
+        last = max(n["date"] for n in up)
+        if len({n["outlet"] for n in fresh if n["stage"] == "denied" and n["date"] > last}) < 2:
+            return st
+    return "interest"
 
 
 def past_sellers(tables, canon) -> dict[str, set[str]]:
@@ -353,6 +397,8 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
         if d is None or st not in STAGE_W or (today - d).days > MAX_AGE:
             continue
         head = _s(c.get("headline"))
+        if wrong_way(head, c.get("player"), c.get("origin")):
+            continue
         if st in ("agreed", "done") and (stays(head, c.get("origin")) or (
                 club(c.get("dest")) in (sellers or {}).get(norm(c.get("player")), ()) and not RETURN.search(norm(head)))):
             st = "interest"
@@ -382,6 +428,7 @@ def collect(tm_rows: list[dict], claims: list[dict], canon, rel, today: dt.date,
     for lk in out.values():
         votes = lk.pop("_votes", {})
         st, sup = stage_from_votes(votes)
+        st = settle(st, lk["news"], today)
         if st == "denied" and lk["tm"]:
             st = "rumour"                                   # TM 이 아직 엮어 두면 부인 기사만으로 끝내지 않는다(예전과 같음)
         moves = {c: m for c, m in (official.get(lk["key"]) or {}).items()

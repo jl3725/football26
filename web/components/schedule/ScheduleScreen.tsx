@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { getMatch, getSchedule, getTeamFixtures, type Fixture, type Match, type MatchDetail, type Schedule } from "@/lib/api";
 import { CutLeague } from "@/lib/cutouts";
+import { nextIndex, noResult } from "@/lib/kst";
 import { compEnKo, ddayLabel } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
 import { ppgMeaning } from "@/lib/meaning";
@@ -29,7 +30,7 @@ type Row = { m: Match; i: number };
 
 /** 시즌 한 줄 — 위 = 이긴 골 차, 아래 = 진 골 차. 아래 문장이 상대. */
 function Run({ xs, sel, onSel }: { xs: Row[]; sel: number; onSel: (i: number) => void }) {
-  const box = useRef<HTMLDivElement>(null), next = xs.findIndex(({ m }) => !done(m));
+  const box = useRef<HTMLDivElement>(null), next = nextIndex(xs.map((x) => x.m));
   useEffect(() => {
     const b = box.current, el = b?.querySelector<HTMLElement>("[aria-pressed=true]"); if (!b || !el) return;
     const l = el.offsetLeft, r = l + el.offsetWidth;
@@ -159,7 +160,7 @@ export default function ScheduleScreen({ team, logo, accent, league }: { team: s
       </section>
       <div ref={top} className={s.anchor}>{m && <Game key={`${d.season}|${sel}`} team={team} logo={logo} color={d.color || accent} m={m} league={league} fx={fx.find((f) => f.event_id && f.event_id === m.event_id)} />}</div>
       <div className={s.lists}>
-        <List id="sc-next" title="FIXTURES" ko="남은 경기" xs={xs.filter((x) => !done(x.m))} league={league} sel={sel} onSel={go} />
+        <List id="sc-next" title="FIXTURES" ko="남은 경기" xs={xs.filter((x) => !done(x.m) && !noResult(x.m))} league={league} sel={sel} onSel={go} />
         <List id="sc-past" title="RESULTS" ko="끝난 경기" xs={[...past].reverse()} league={league} sel={sel} onSel={go} />
       </div>
       {(!d.seasons.length || d.season === d.seasons[0]) && <div className={s.intl}><IntlBreak team={team} /></div>}

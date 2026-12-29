@@ -6,6 +6,8 @@ import { showNextSeason, type Phase } from "@/lib/season";
 import { usePins } from "@/lib/pins";
 import { TIER_LABEL, leagueInfo, leagueLabel, leagueName } from "@/lib/leagues";
 import { useLeagueGroups } from "@/lib/leagueMap";
+import { zoneList, zoneNote, zoneOf } from "@/lib/zones";
+import Info from "./Info";
 
 // 다음 시즌 라벨 (현재 "YY/YY" → 한 해 뒤). 시즌 문구는 박아 두지 않는다 — scripts/check_season_literals.py
 function nextSeasonLabel(cur: string): string {
@@ -14,17 +16,6 @@ function nextSeasonLabel(cur: string): string {
   const a = (parseInt(m[1], 10) + 1) % 100;
   const b = (parseInt(m[2], 10) + 1) % 100;
   return `${String(a).padStart(2, "0")}/${String(b).padStart(2, "0")}`;
-}
-
-// 리그 순위 → 진출권/강등 존. EPL 기준(잉글랜드 5 UCL 보유 시즌). UEFA 밖(MLS)은 강등·유럽대항전이 없어 1위(서포터즈 실드)만.
-function zoneOf(rank: number, total: number, euro = true): { cls: string; tag: string } {
-  if (!euro) return rank === 1 ? { cls: "z-title", tag: "실드" } : { cls: "", tag: "" };
-  if (total >= 6 && rank >= total - 2) return { cls: "z-rel", tag: "강등" };
-  if (rank === 1) return { cls: "z-title", tag: "우승" };
-  if (rank <= 5) return { cls: "z-ucl", tag: "UCL" };
-  if (rank === 6) return { cls: "z-uel", tag: "UEL" };
-  if (rank === 7) return { cls: "z-ecl", tag: "ECL" };
-  return { cls: "", tag: "" };
 }
 
 export default function Sidebar({
@@ -132,10 +123,11 @@ export default function Sidebar({
       <div className="team-scroll">
         {seasonTab === "cur"
           ? curShown.map((t) => {
-              const z = zoneOf(t.rank, total, euro);
+              const z = zoneOf(league, t.rank, total), cls = `${t.rank === 1 ? "z-title" : z?.cls ?? ""}`;
               return (
                 <button key={t.name}
-                  className={`team-btn ${z.cls}${t.name === sel ? " active" : ""}`}
+                  title={z ? `${t.rank}위 · ${z.ko}` : undefined}
+                  className={`team-btn ${cls}${t.name === sel ? " active" : ""}`}
                   onClick={() => onSelect(t.name)}
                   aria-current={t.name === sel ? "page" : undefined}
                   style={t.name === sel ? { ["--tc" as any]: t.color } : undefined}>
@@ -163,16 +155,12 @@ export default function Sidebar({
         {(seasonTab === "cur" ? curShown : nextShown).length === 0 && <div className="empty">검색 결과 없음</div>}
       </div>
 
-      {seasonTab === "cur" && !euro && (
-        <div className="zone-legend"><span><i className="z-dot z-title" />서포터즈 실드(정규 시즌 1위) · 우승은 플레이오프</span></div>
-      )}
-      {seasonTab === "cur" && euro && (
+      {seasonTab === "cur" && total > 0 && (
         <div className="zone-legend">
-          <span><i className="z-dot z-title" />우승</span>
-          <span><i className="z-dot z-ucl" />UCL</span>
-          <span><i className="z-dot z-uel" />UEL</span>
-          <span><i className="z-dot z-ecl" />ECL</span>
-          <span><i className="z-dot z-rel" />강등</span>
+          <span><i className="z-dot z-title" />{euro ? "1위" : "서포터즈 실드"}</span>
+          {zoneList(league, total).map(({ z, at }) => <span key={z.kind} title={at}><i className={`z-dot ${z.cls}`} />{z.ko}</span>)}
+          <Info label="순위 구간"><p>{zoneList(league, total).map(({ z, at }) => `${z.ko} ${at}`).join(" · ") || zoneNote(league)}</p>
+            {zoneList(league, total).length > 0 && <p className="muted">{zoneNote(league) || (league === "Championship" ? "승격 PO 는 3~8위 여섯 팀" : "컵 우승팀이 상위권에 든 기본 배정. UEFA 추가 출전권은 시즌 뒤 확정")}</p>}</Info>
         </div>
       )}
       {seasonTab === "next" && (

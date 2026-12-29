@@ -64,7 +64,7 @@ export default function NetLinks({ d, accent }: { d: NetworkData; accent: string
         <div className="net-link-sel">
           <div className="net-nat-head">
             {cur.logo && <img src={cur.logo} alt="" />}
-            <b>{cur.club}</b><em title={WEIGHT_NOTE}>{cur.league ?? "8개 리그 밖"} · 연결 점수 {cur.weight}</em>
+            <b>{cur.club}</b><em title={WEIGHT_NOTE}>{cur.league ?? "수록 리그 밖"} · 연결 점수 {cur.weight}</em>
           </div>
           <div className="net-link-cols">
             {KINDS.filter((k) => cur[k.k].length > 0).map((k) => (

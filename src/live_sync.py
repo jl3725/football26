@@ -32,7 +32,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-SMALL = ["data/ai/news_digest.json", "data/news_claims.csv", "data/news_reliability.csv", "data/ops/watchdog.json"]
+SMALL = ["data/ai/news_digest.json", "data/ai/news_verify.json", "data/news_claims.csv", "data/news_reliability.csv", "data/ops/watchdog.json"]
 # 작은 파일(실행 원장 등)은 10분마다 — 30분이면 DATA STATUS 가 그만큼 늦었고, 서버가 깨어난 직후엔 배포 시점(하루 전) 원장으로
 # 계산해 '지연 19건'으로 보였다(2026-11-05 사용자). 화면이 열릴 때도 5분 넘게 묵었으면 바로 받는다(refresh_small)
 SMALL_EVERY, NEWS_EVERY, DATA_EVERY, FIRST_WAIT = 10 * 60, 2 * 3600, 3 * 60, 90

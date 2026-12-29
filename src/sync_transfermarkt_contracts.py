@@ -132,6 +132,8 @@ def scrape_team_contracts(team: str) -> list[dict]:
         photo = (img.get("data-src") or img.get("src") or "") if img else ""
         contract = _parse_contract_from_row(tr)
         joined = _parse_joined_from_row(tr)
+        if joined and (joined == contract or joined > datetime.now().date().isoformat()):           # 입단 칸이 없는 표에서 계약 만료일을 집던 것
+            joined = ""
         rows.append(
             {
                 "detected_at": checked_at,

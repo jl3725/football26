@@ -1,13 +1,16 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { getDatabase, getNamesKo, foldName, fmtEur, type DbPlayer } from "@/lib/api";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
+import { fmtEur, type DbPlayer } from "@/lib/api";
+import { composing, findClubs, findPlayers, queryOf, useNames, type ClubHit } from "@/lib/search";
 import { hexA, tier } from "@/lib/ui";
 import Icon from "./Icon";
 import { LEAGUE_LIST } from "@/lib/leagues";
 import Photo from "./v2/Photo";
 
-type Club = { club: string; league: string; logo: string };
-type Item = { kind: "club"; c: Club } | { kind: "player"; p: DbPlayer };
+/** 휴대폰 아래 메뉴의 SEARCH — 검색창을 바로 연다(예전엔 흐린 막대만 떠서 한 번 더 눌러야 했다). */
+export const FIND_EVENT = "scout:find";
+type Item = { kind: "club"; c: ClubHit } | { kind: "player"; p: DbPlayer };
 
 const LEAGUE_ABBR: Record<string, string> = Object.fromEntries(LEAGUE_LIST.map((l) => [l.key, l.abbr]));
 const kbd: React.CSSProperties = {
@@ -21,23 +24,17 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
   onPickPlayer: (club: string, league: string, player: string) => void;
   onPickTeam: (club: string, league: string) => void;
 }) {
-  const [players, setPlayers] = useState<DbPlayer[]>([]);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);   // 등장 애니메이션
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(0), held = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [ko, setKo] = useState<{ players: Record<string, string>; clubs: Record<string, string> }>({ players: {}, clubs: {} });
   // 전 리그 선수 DB(원본 1.3MB)는 검색하려 할 때만 — 예전엔 모든 화면이 열릴 때마다 받았다(2026-10-22 성능 점검).
   // 트리거에 마우스를 올리거나 포커스·터치하면 미리 받기 시작해 팔레트가 열릴 땐 대개 이미 와 있다.
   const [want, setWant] = useState(false);
-  const loading = (open || want) && players.length === 0;
-  useEffect(() => { if (open || want) getDatabase().then((d) => setPlayers(d.players)).catch(() => {}); }, [open, want]);
-  useEffect(() => { if (open) getNamesKo().then(setKo).catch(() => {}); }, [open]);
-  // 검색 키 = 영문 이름(악센트 무시) + 한글 이름 — 'mbappe'·'odegaard'·'라이스' 모두 찾음
-  const keys = useMemo(() => players.map((p) => `${foldName(p.player)} ${ko.players[`${p.player}|${p.squad}`] ?? ""}`), [players, ko]);
+  const { ix, fail } = useNames(open || want), loading = !ix && !fail;      // 이름 견주는 규칙은 lib/search 한 곳
 
   useEffect(() => {
     if (open) {
@@ -53,30 +50,18 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       if (e.key === "/" && (e.metaKey || e.ctrlKey || !typing)) { e.preventDefault(); setOpen(true); }
       if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
+    // 누른 그 순간에 글자 칸까지 초점 — 아이폰은 손가락이 닿은 동안의 focus() 에만 자판을 띄운다
+    const find = () => { flushSync(() => setOpen(true)); inputRef.current?.focus(); };
+    window.addEventListener("keydown", h); window.addEventListener(FIND_EVENT, find);
+    return () => { window.removeEventListener("keydown", h); window.removeEventListener(FIND_EVENT, find); };
   }, []);
 
   const close = () => { setOpen(false); setQ(""); };
 
-  const s = foldName(q.trim());
-  const short = s.length < 2;
-
-  const suggestions = useMemo(() => [...players].sort((a, b) => b.ovr - a.ovr).slice(0, 7), [players]);
-
-  const { pRes, cRes } = useMemo(() => {
-    if (short) return { pRes: [] as DbPlayer[], cRes: [] as Club[] };
-    const pRes = players.filter((_, i) => keys[i].includes(s)).sort((a, b) => b.ovr - a.ovr).slice(0, 8);
-    const seen = new Set<string>();
-    const cRes: Club[] = [];
-    for (const p of players) {
-      if (p.squad && `${foldName(p.squad)} ${ko.clubs[p.squad] ?? ""}`.includes(s) && !seen.has(p.squad)) {
-        seen.add(p.squad); cRes.push({ club: p.squad, league: p.league, logo: p.logo });
-        if (cRes.length >= 5) break;
-      }
-    }
-    return { pRes, cRes };
-  }, [s, short, players, keys, ko]);
+  const s = useDeferredValue(q.trim()), short = !queryOf(s).ok;
+  const suggestions = useMemo(() => (ix ? ix.players.map((x) => x.p).sort((a, b) => b.ovr - a.ovr).slice(0, 7) : []), [ix]);
+  const best = (t: string): Item | undefined => { if (!ix || !queryOf(t).ok) return undefined; const c = findClubs(ix, t)[0], p = c ? undefined : findPlayers(ix, t)[0]; return c ? { kind: "club", c } : p && { kind: "player", p }; };
+  const { pRes, cRes } = useMemo(() => (ix && !short ? { pRes: findPlayers(ix, s), cRes: findClubs(ix, s) } : { pRes: [] as DbPlayer[], cRes: [] as ClubHit[] }), [s, short, ix]);
 
   const items: Item[] = useMemo(() => (
     short
@@ -84,7 +69,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       : [...cRes.map((c) => ({ kind: "club" as const, c })), ...pRes.map((p) => ({ kind: "player" as const, p }))]
   ), [short, suggestions, cRes, pRes]);
 
-  useEffect(() => { setActive(0); }, [q]);
+  useEffect(() => { setActive(0); held.current = false; }, [q]);
+  useEffect(() => { if (!ix || !held.current) return; held.current = false; const it = best(q.trim()); if (open && it) pick(it); }, [ix]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { rowRefs.current[active]?.scrollIntoView({ block: "nearest" }); }, [active]);
 
   const pick = (it: Item) => {
@@ -93,9 +79,14 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
     close();
   };
   const onKey = (e: React.KeyboardEvent) => {
+    if (composing(e)) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(i + 1, items.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
-    else if (e.key === "Enter" && items[active]) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === "Enter") {                       // 치자마자 누르면 목록이 아직 앞 글자의 것 — 지금 글자로 다시 찾는다(추천 첫 줄 홀란이 열렸다)
+      e.preventDefault(); const now = (e.target as HTMLInputElement).value.trim();
+      if (!ix) { held.current = true; return; }        // 이름표가 아직 — 도착하면 그때 연다
+      const it = now === s ? items[active] : best(now); if (it) pick(it);
+    }
   };
 
   let idx = -1;
@@ -127,7 +118,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       </button>
     );
   };
-  const ClubRow = (c: Club, i: number) => {
+  const ClubRow = (c: ClubHit, i: number) => {
     const on = i === active;
     return (
       <button className={on ? "gs-row on" : "gs-row"} key={`c-${c.club}`} ref={(el) => { rowRefs.current[i] = el; }}
@@ -162,7 +153,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       </button>
 
       {/* 커맨드 팔레트 오버레이 */}
-      {open && (
+      {open && createPortal(
         <div className="command-overlay" onMouseDown={close}
           style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", justifyContent: "center", alignItems: "flex-start",
             paddingTop: "11vh", background: hexA("#05060a", shown ? 0.62 : 0),
@@ -193,10 +184,11 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
               {loading && (
                 <div style={{ padding: "26px 12px", fontSize: "var(--t2)", opacity: 0.5, textAlign: "center" }}>전 리그 선수 불러오는 중…</div>
               )}
-              {!loading && !short && items.length === 0 && (
+              {fail && !ix && <div style={{ padding: "26px 12px", fontSize: "var(--t2)", opacity: 0.6, textAlign: "center" }}>선수 목록 응답 없음</div>}
+              {ix && !short && items.length === 0 && (
                 <div style={{ padding: "34px 12px", fontSize: "var(--t2)", opacity: 0.5, textAlign: "center" }}>
                   <div style={{ fontSize: "var(--t6)", opacity: 0.35, marginBottom: 8 }}>⌕</div>
-                  "{q}" 검색 결과가 없습니다
+                  ‘{q}’ 일치 선수·구단 없음 · 수록 {LEAGUE_LIST.length}개 리그
                 </div>
               )}
               {short && (
@@ -220,8 +212,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
               <span style={{ opacity: 0.7 }}>{short ? "전 리그" : `${cRes.length + pRes.length} 결과`}</span>
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   );
 }

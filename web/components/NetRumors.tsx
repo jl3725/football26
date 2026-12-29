@@ -9,7 +9,7 @@ import Info from "./Info";
 import Photo, { Blend } from "./v2/Photo";
 
 // RUMOURS — 이적설 지도. 경쟁 구단 → 표적 → 우리 클럽 ← 우리 선수 → 관심 구단 흐름으로, 선 굵기 = 열기(0~100), 색 = 단계.
-// 원천: Transfermarkt 루머(8개 리그) + 열린 이적시장 뉴스 루머(매체 적중률 가중) — /api/rumor-map, src/rumor_map.py.
+// 원천: Transfermarkt 루머(전체 리그) + 열린 이적시장 뉴스 루머(매체 적중률 가중) — /api/rumor-map, src/rumor_map.py.
 // 2026-10-21 사용자: "KG 에 뉴스·가십 루머를 넣어 관계도를 넓히자" → "이적설 지도 넣고".
 export const STAGE: Record<RumorStage, { en: string; ko: string; c: string; dash?: string }> = {
   rumour: { en: "RUMOUR", ko: "루머(TM)", c: "#8d9ab0", dash: "5 4" },
@@ -51,7 +51,7 @@ function Sources({ l, stages }: { l: RumorLink; stages: RumorMap["stages"] }) {
           <span className="rm-chip" style={{ ["--c" as string]: STAGE[n.stage].c }}>{STAGE[n.stage].ko}</span>
           <span>
             <span className="rm-src-who"><b>{n.outlet}</b>{n.journalists ? ` · ${n.journalists}` : ""}
-              <i title="지난 닫힌 이적시장 적중률 — 평균 매체 대비 배수">적중 ×{n.trust}</i></span>
+              <i title="지난 닫힌 이적시장에서 이 매체의 이적 보도가 실제로 이뤄진 수">{n.rate ? `적중 ${n.rate[0]}/${n.rate[1]}` : "적중 기록 없음"}</i></span>
             {n.headline && (n.link ? <a href={n.link} target="_blank" rel="noreferrer">{n.headline}</a> : <span>{n.headline}</span>)}
           </span>
           <em>{n.date}</em>
@@ -192,7 +192,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
             <button className="rm-who hoverable" onClick={(e) => peek(e, { name: sel.x.where?.name ?? sel.x.player, club: sel.x.where?.club ?? sel.x.from, hint: { photo: sel.x.where?.photo || undefined } })}>
               {sel.x.where?.photo ? <Photo src={sel.x.where.photo} alt="" /> : <span className="net-cap-ph sm" />}
               <span><b>{sel.x.player}</b>
-                <em>{sel.x.from}{sel.x.where ? ` · ${sel.x.where.league} · OVR ${sel.x.where.ovr}` : " · 8개 리그 밖"}
+                <em>{sel.x.from}{sel.x.where ? ` · ${sel.x.where.league} · OVR ${sel.x.where.ovr}` : " · 수록 리그 밖"}
                   {sel.x.info.age ? ` · ${sel.x.info.age}세` : ""}{sel.x.info.pos ? ` · ${sel.x.info.pos}` : ""}{eur(sel.x.info.value) ? ` · ${eur(sel.x.info.value)}` : ""}</em></span>
             </button>
             <span className="rm-chip lg" style={{ ["--c" as string]: STAGE[sel.x.stage].c }}>{STAGE[sel.x.stage].en} <small>{STAGE[sel.x.stage].ko}</small></span>
@@ -208,7 +208,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
               {sel.x.rivals.length ? sel.x.rivals.map((r) => (
                 <div key={r.club} className="rm-club">
                   {r.logo ? <img src={r.logo} alt="" /> : <span className="rm-dot" />}
-                  <span><b>{r.club}</b><em>{r.league ?? "8개 리그 밖"} · {STAGE[r.stage].ko}</em></span>
+                  <span><b>{r.club}</b><em>{r.league ?? "수록 리그 밖"} · {STAGE[r.stage].ko}</em></span>
                   <Heat v={r.heat} stage={r.stage} />
                 </div>
               )) : <p className="net-note">경쟁 구단 없음</p>}
@@ -228,7 +228,7 @@ export default function NetRumors({ team, accent, logo }: { team: string; accent
             <div key={s.to} className="rm-suitor">
               <div className="rm-club">
                 {s.to_meta.logo ? <img src={s.to_meta.logo} alt="" /> : <span className="rm-dot" />}
-                <span><b>{s.to}</b><em>{s.to_meta.league ?? "8개 리그 밖"} · {STAGE[s.stage].ko}</em></span>
+                <span><b>{s.to}</b><em>{s.to_meta.league ?? "수록 리그 밖"} · {STAGE[s.stage].ko}</em></span>
                 <Heat v={s.heat} stage={s.stage} />
               </div>
               <Sources l={s} stages={d.stages} />

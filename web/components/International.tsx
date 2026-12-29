@@ -1,4 +1,6 @@
 "use client";
+import { ddayLabel } from "@/lib/match";
+import { daysUntil, kstDate } from "@/lib/kst";
 import { useEffect, useMemo, useState } from "react";
 import {
   getIntlComp, getIntlHub, getIntlMatches, getIntlNation, getIntlNations,
@@ -26,7 +28,6 @@ const NATION_KEY = "intl-nation";            // 고른 나라(소집 명단 표�
 const NATION_LABEL = "intl-nation-label";    // 탭 이름용 영어 표기(ESPN, 예: 'South Korea')
 const DEFAULT_NATION = "Korea, South";
 const md = (d: string) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : "");
-const dday = (d: string, today: string) => Math.round((new Date(d).getTime() - new Date(today).getTime()) / 864e5);
 const kst = (iso: string) => {
   if (!iso) return "";
   const t = new Date(iso);
@@ -50,11 +51,11 @@ function CompCard({ c, today, onOpen }: { c: IntlCompCard; today: string; onOpen
       <div className="it-comp-top">
         <span className="it-kind">{c.kind_ko}</span>
         <span className="it-st" style={{ color: st.c, borderColor: st.c }}>
-          {e.status === "upcoming" ? `D-${dday(e.start, today)}` : st.en}
+          {e.status === "upcoming" ? ddayLabel(daysUntil(e.start)) : st.en}
         </span>
       </div>
       <b className="it-comp-name">{c.name_ko}</b>
-      <span className="it-comp-sub">{e.season} · {md(e.start)}~{md(e.end)} · {e.played}/{e.matches}경기</span>
+      <span className="it-comp-sub">{e.season} · {md(e.start)}~{md(e.end)} · {e.status === "upcoming" ? e.matches : `${e.played}/${e.matches}`}경기</span>
       {e.champion && <span className="it-champ">🏆 {e.champion}{e.runner_up ? <em> · 준우승 {e.runner_up}</em> : null}</span>}
     </button>
   );
@@ -175,9 +176,10 @@ function NationPlayers({ ps, onPickTeam }: { ps: IntlNationPlayers[]; onPickTeam
 }
 
 function ClubImpact({ items, onPickTeam }: { items: IntlClubImpact[]; onPickTeam: (t: string, league?: string) => void }) {
+  const [all, setAll] = useState(false);
   return (
     <div className="it-ci">
-      {items.map((c) => (
+      {(all ? items : items.slice(0, 16)).map((c) => (
         <button className="it-ci-r" key={`${c.league}-${c.club}`} onClick={() => onPickTeam(c.club, c.league)}>
           {c.logo ? <img src={c.logo} alt="" /> : <span className="it-ci-noimg" />}
           <b>{c.club}</b>
@@ -186,6 +188,7 @@ function ClubImpact({ items, onPickTeam }: { items: IntlClubImpact[]; onPickTeam
           {c.club_matches != null && <span className="it-ci-m" title="대회 기간 이 클럽 경기 수(전 대회) — 소집 선수는 이 경기들을 빠진다">대회 중 클럽 {c.club_matches}경기</span>}
         </button>
       ))}
+      {items.length > 16 && <button type="button" className="it-ci-all" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "접기" : `전체 ${items.length}개 클럽 보기`}</button>}
     </div>
   );
 }
@@ -210,8 +213,8 @@ function CompDetail({ code, season, accent, me, onBack, onPickTeam }: {
     <div className="card it-hero">
       <span className="it-kind">{d.kind_ko}</span>
       <h2>{d.name_ko} {d.edition.season}</h2>
-      <p>{d.edition.start} ~ {d.edition.end} · {d.edition.played}/{d.edition.matches}경기 · {STATUS[d.edition.status].en}
-        {d.edition.status === "upcoming" ? ` · D-${dday(d.edition.start, new Date().toISOString().slice(0, 10))}` : ""}</p>
+      <p>{d.edition.start} ~ {d.edition.end} · {d.edition.status === "upcoming" ? d.edition.matches : `${d.edition.played}/${d.edition.matches}`}경기 · {STATUS[d.edition.status].en}
+        {d.edition.status === "upcoming" ? ` · ${ddayLabel(daysUntil(d.edition.start))}` : ""}</p>
       {rounds.length > 1 && <p className="it-rounds">{rounds.map((r) => `${r.ko || r.en} ${r.n}`).join(" → ")}</p>}
       {d.edition.champion && <p className="it-champ big">🏆 우승 {d.edition.champion}{d.edition.runner_up ? ` · 준우승 ${d.edition.runner_up}` : ""}</p>}
       {d.editions.length > 1 && (
@@ -340,7 +343,7 @@ function NationView({ nation, onNation, onOpen, onPickTeam }: {
                     <div className="it-comp-top">
                       <span className="it-kind">{t.kind_ko}</span>
                       {t.edition && <span className="it-st" style={{ color: STATUS[t.edition.status].c, borderColor: STATUS[t.edition.status].c }}>
-                        {t.edition.status === "upcoming" ? `D-${dday(t.edition.start, new Date().toISOString().slice(0, 10))}` : STATUS[t.edition.status].en}</span>}
+                        {t.edition.status === "upcoming" ? ddayLabel(daysUntil(t.edition.start)) : STATUS[t.edition.status].en}</span>}
                     </div>
                     <b className="it-comp-name">{t.name_ko} {t.edition?.season}</b>
                     <span className="it-comp-sub">{t.edition ? `${md(t.edition.start)}~${md(t.edition.end)} · ` : ""}이 나라 {t.matches}경기 예정</span>
@@ -415,7 +418,7 @@ export default function International({ accent, onPickTeam, initialComp }: {
     getIntlMatches({ scope, when, conf, kind, limit: tab === "now" ? 12 : 120 }).then((x) => a && setMs(x.matches)).catch(() => a && setMs([]));
     return () => { a = false; };
   }, [tab, scope, when, conf, kind]);
-  const today = hub?.today ?? new Date().toISOString().slice(0, 10);
+  const today = hub?.today ?? kstDate();
   const confs = useMemo(() => (hub?.by_conf ?? []).map((c) => ({ k: c.conf, en: c.en, ko: c.ko })), [hub]);
   const pickNation = (n: string, label: string) => {
     setNation(n); lsSet(NATION_KEY, n);
@@ -443,13 +446,13 @@ export default function International({ accent, onPickTeam, initialComp }: {
             {hub.live.map((c) => (
               <div className="card it-now-c live" key={c.code} onClick={() => setOpen({ code: c.code, season: c.edition.season })}>
                 <span className="it-st" style={{ color: STATUS.live.c, borderColor: STATUS.live.c }}>LIVE</span>
-                <b>{c.name_ko}</b><span>{md(c.edition.start)}~{md(c.edition.end)} · {c.edition.played}/{c.edition.matches}경기</span>
+                <b>{c.name_ko}</b><span>{md(c.edition.start)}~{md(c.edition.end)} · {c.edition.status === "upcoming" ? c.edition.matches : `${c.edition.played}/${c.edition.matches}`}경기</span>
               </div>
             ))}
             {w && (
               <div className="card it-now-c">
                 <span className="it-st" style={{ color: hub.window_state === "now" ? STATUS.live.c : STATUS.upcoming.c, borderColor: hub.window_state === "now" ? STATUS.live.c : STATUS.upcoming.c }}>
-                  {hub.window_state === "now" ? "NOW" : `D-${dday(w.start, today)}`}
+                  {hub.window_state === "now" ? "NOW" : ddayLabel(daysUntil(w.start))}
                 </span>
                 <b>{w.label}</b>
                 <span>{md(w.start)}~{md(w.end)} · {w.matches}경기 · 수록 리그 {hub.callups}명
@@ -459,7 +462,7 @@ export default function International({ accent, onPickTeam, initialComp }: {
             )}
             {hub.next_tournament && (
               <div className="card it-now-c" onClick={() => setOpen({ code: hub.next_tournament!.code, season: hub.next_tournament!.edition.season })}>
-                <span className="it-st" style={{ color: STATUS.upcoming.c, borderColor: STATUS.upcoming.c }}>D-{dday(hub.next_tournament.edition.start, today)}</span>
+                <span className="it-st" style={{ color: STATUS.upcoming.c, borderColor: STATUS.upcoming.c }}>{ddayLabel(daysUntil(hub.next_tournament.edition.start))}</span>
                 <b>{hub.next_tournament.name_ko} {hub.next_tournament.edition.season}</b>
                 <span>{md(hub.next_tournament.edition.start)}~{md(hub.next_tournament.edition.end)} · {hub.next_tournament.edition.matches}경기 · 조 편성 보기 →
                   <Info label="대회 중 클럽 경기"><p>대회 중에도 리그가 계속돼, 소집 선수는 클럽 경기를 빠집니다.</p><p className="muted">카드를 누르면 조 편성·차출 클럽을 봅니다.</p></Info>

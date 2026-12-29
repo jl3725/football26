@@ -67,6 +67,20 @@ def deals(rows: pd.DataFrame, teams: list[str], canon) -> tuple[list[dict], dict
     return [seen[k] for k in order if k in pick], totals
 
 
+def proof(news: list[dict]) -> dict:
+    """이적설 하나의 근거 — 단계별 기사 수와 기사 두 건(가장 나아간 단계의 최신 · 전체 최신). 선수 창의 TRANSFER LINK 가 그대로 보인다."""
+    name = {"done": "agreed", "rumour": "interest"}
+    news = [{**n, "stage": name.get(str(n.get("stage") or ""), str(n.get("stage") or "interest"))} for n in sorted(news, key=lambda n: n["date"], reverse=True)]
+    by: dict[str, int] = {}
+    for n in news:
+        by[n["stage"]] = by.get(n["stage"], 0) + 1
+    top = max(news, key=lambda n: (STAGES.get(n["stage"], 0), n["date"]), default=None)
+    rest = next((n for n in news if top and n.get("link") != top.get("link") and n["outlet"] != top["outlet"]), None)
+    src = sorted((n for n in (top, rest) if n), key=lambda n: n["date"], reverse=True)
+    return {"n": len(news), "by": by, "src": [{**{k: n.get(k) for k in ("outlet", "stage", "date", "link", "rate")},
+                                               "headline": str(n.get("headline") or "")[:180]} for n in src]}
+
+
 def links(all_links: dict, teams: list[str]) -> list[dict]:
     """이 리그 구단이 낀, 아직 안 끝난 이적설 — 열기 순. 구단마다 들어오는·나가는 쪽 몇 건씩."""
     mine = set(teams)
@@ -86,5 +100,6 @@ def links(all_links: dict, teams: list[str]) -> list[dict]:
         out.append({"player": x["player"], "from": x.get("from") or "", "to": x["to"], "stage": x["stage"],
                     "heat": int(round(x.get("heat") or 0)), "outlets": len({n["outlet"] for n in news}),
                     "last": max([n["date"] for n in news] + [str((x.get("tm") or {}).get("date") or "")]),
-                    "pos": str(info.get("pos") or ""), "blocked": bool(x.get("blocked"))})
+                    "pos": str(info.get("pos") or ""), "blocked": bool(x.get("blocked")), "agree": x.get("agree") or "", "tm": x.get("tm"),
+                    "first": min([n["date"] for n in news] + [str((x.get("tm") or {}).get("date") or "9999")]), **proof(news)})
     return out

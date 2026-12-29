@@ -136,7 +136,7 @@ export function Playmakers({ rows, onPick, league }: { rows: LabPlaymaker[]; onP
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league })} aria-label={`${r.player} 미리보기`}>
             {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
-          <button className="gb5-who" onClick={() => onPick(r.club, league)}>
+          <button className="gb5-who" onClick={(e) => peek(e, { name: r.player, club: r.club, league })} title={`${r.player} 미리보기`}>
             <b>{r.player}</b>
             <span className="gb5-bar pm"><i style={{ width: `${(r.assists / lead) * 100}%` }} /></span>
             <em>{r.club_logo && <img src={r.club_logo} alt="" />}xA {r.xa.toFixed(2)} · 빅찬스 {r.bcc} · 키패스 {r.kp}</em>

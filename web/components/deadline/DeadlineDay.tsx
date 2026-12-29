@@ -14,7 +14,7 @@ import s from "./deadline.module.css";
 // 방금 누가 왔나 → 무엇이 막판까지 가나. league 를 주면 그 리그만(리그 홈), 없으면 전체 홈.
 const ORDER = new Map(LEAGUE_LIST.map((l, i) => [l.key, i]));
 const SPOT: Record<string, [number, number]> = { GK: [0.05, 0.5], LB: [0.27, 0.1], CB: [0.2, 0.5], RB: [0.27, 0.9], DM: [0.38, 0.5], CM: [0.52, 0.24], AM: [0.63, 0.62], LW: [0.77, 0.12], RW: [0.77, 0.88], ST: [0.9, 0.5] };
-const left = (x: DeadlineLeague) => (x.is_open && x.closes ? daysTo(x.closes, x.tz) : 999);
+const left = (x: DeadlineLeague) => (x.is_open && x.closes ? daysTo(x.closes, x.tz, true) : 999);
 const hot = (x: DeadlineLeague) => x.is_open && x.closing;
 
 export default function DeadlineDay({ league, onPick }: { league?: string; onPick: (team: string, league?: string) => void }) {

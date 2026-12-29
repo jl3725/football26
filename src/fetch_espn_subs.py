@@ -73,6 +73,9 @@ def scrape_event(event_id) -> list[dict]:
         if not (p_in or p_out):
             m_in = _RE_IN_ONLY.search(ev.get("text", "") or "")
             p_in = m_in.group(1).strip() if m_in else ""
+        if p_in and not p_out:                       # 벨기에는 문장에 들어온 선수만 있다(교체 1,302건 모두 나간 선수 빈칸) — 이름표(participants)에서
+            who = [str(((x or {}).get("athlete") or {}).get("displayName") or "").strip() for x in ev.get("participants") or []]
+            p_out = next((w for w in who if w and w != p_in), "") if p_in in who else ""
         if not (p_in or p_out):
             continue
         out.append({"event_id": event_id, "home_away": ha.get(tid, ""),
@@ -97,6 +100,15 @@ def main(argv=None) -> int:
         prev["event_id"] = prev["event_id"].astype(str)
         all_rows = prev.to_dict("records")
         done = set(prev["event_id"].unique())
+        # 나간 선수가 통째로 빈 경기(벨기에 144경기)는 하루 40경기씩 다시 받아 메운다 — 받은 경기만 옛 줄과 바꾼다
+        blank = [e for e, n in prev.groupby("event_id")["player_out"].count().items() if n == 0][-40:]
+        for e in blank:
+            rows = scrape_event(e)
+            if any(r["player_out"] for r in rows):
+                all_rows = [r for r in all_rows if r["event_id"] != e] + rows
+            time.sleep(SLEEP)
+        if blank:
+            print(f"나간 선수 빈 경기 {len(blank)}개 다시 받음")
 
     todo = [e for e in events if e not in done]
     print(f"이벤트 {len(events)}개 · 신규 {len(todo)}개 수집")

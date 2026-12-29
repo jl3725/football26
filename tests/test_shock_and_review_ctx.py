@@ -48,6 +48,6 @@ def test_summary_has_match_factors_not_prediction_scoreboard() -> None:
     assert lines[0] == "이변 — 경기 전 이길 확률 18%(모델) · Brest 승"
     assert "xG 0.7–1.9 · 내용은 Lyon 우세" in lines
     assert "평점 1위 Romain Del Castillo(Brest) 8.6 · FotMob" in lines
-    assert "Brest 3연승 · 리그 6위" in lines and "Lyon 결장 — Corentin Tolisso, Malick Fofana" in lines
+    assert "Brest 공식전 3연승 · 리그 6위" in lines and "Lyon 결장 — Corentin Tolisso, Malick Fofana" in lines
     assert not any("적중" in x or "빗나감" in x for x in lines)               # 예측 성적은 요약에서 빼고
     assert rv["predictions"]                                                  # predictions 칸엔 남는다

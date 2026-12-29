@@ -13,13 +13,13 @@ export function Chevron() {
 }
 
 // info = 공식·기준·출처 같은 부가 설명(ⓘ 호버·탭) — 화면에 늘어놓지 않는다
-export default function SectionHead({ title, kr, meta, info, action, onAction, right }: {
-  title: string; kr?: string; meta?: ReactNode; info?: ReactNode; action?: string; onAction?: () => void; right?: ReactNode;
+export default function SectionHead({ title, kr, meta, info, action, onAction, right, id }: {
+  id?: string; title: string; kr?: string; meta?: ReactNode; info?: ReactNode; action?: string; onAction?: () => void; right?: ReactNode;
 }) {
   // ⓘ 는 늘 마지막 글자에 붙는다 — 따로 두면 좁은 화면에서 ⓘ 만 다음 줄로 떨어진다
   const tip = info ? <Info label={`${title} 설명`}>{info}</Info> : null;
   return (
-    <div className="sh">
+    <div className="sh" id={id}>
       <div className="sh-l">
         <h2 className="sh-t">{title}</h2>
         {kr ? <span className="sh-kr">{kr}{meta ? null : tip}</span> : null}

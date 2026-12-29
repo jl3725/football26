@@ -203,6 +203,8 @@ AGENTS: tuple[Agent, ...] = (
                    ("ai/match_reports.json",)),
               Feed("ai_news", "AI 팀 뉴스 요약", ("news_digest",), ("daily_news",), "2시간마다", 8,
                    ("ai/news_digest.json",)),
+              Feed("news_verify", "이적 소식 검증(매체 2곳·AI 대조)", ("news_verify",), ("daily_news",), "2시간마다", 8,
+                   ("ai/news_verify.json",), added="2026-12-29"),
               Feed("ai_digest", "AI 주간 서술", ("digest_text",), ("daily_data",), "매일 13:30 KST", 36,
                    ("ai/digest_text.json",)),
               Feed("scout_take", "선수 한줄평(SCOUT TAKE)", ("scout_take",), ("daily_data",), "매일 13:30 KST", 36,

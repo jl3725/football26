@@ -3,7 +3,7 @@ import { fmtEur, fmtEurRange, type FairPrice } from "@/lib/api";
 import Info from "./Info";
 
 // FAIR PRICE — 스카우트 리포트의 적정 이적료(src/fee_comps.py).
-// 가운데 = 이적 직전 시장가치 × 사는 리그·나이 배수(13개 리그 이적 기록에서 매일 다시 배움). 진한 막대 = 실제 이적료의 가운데 50%,
+// 가운데 = 이적 직전 시장가치 × 사는 리그·나이 배수(수록 리그 이적 기록에서 매일 다시 배움). 진한 막대 = 실제 이적료의 가운데 50%,
 // 옅은 막대 = 80%. 비슷한 이적 5건은 값을 내는 데 쓰지 않고 근거로 보여 준다 — 사례 이적료로 값을 내면 시장가치 하나보다
 // 덜 맞았다(오차 중앙값 46% ↔ 33%, 2026-10-23 측정). 계약 잔여는 과거 이적에 기록이 없어 계산에 넣지 않는다.
 
@@ -68,7 +68,7 @@ export default function FairPriceSection({ f, monthsLeft }: { f: FairPrice; mont
         <Info label="적정 이적료 설명" wide>
           {f.basis === "mv" ? (
             <p>가운데 {fmtEur(f.mid)} = 시장가치 {fmtEur(f.mv_eur || 0)}{f.factors.map((x) => ` × ${x.label} ${x.x}`).join("")}.
-              배수는 13개 리그 이적 기록(이적 직전 시장가치가 있는 이적)에서 매일 다시 배웁니다.</p>
+              배수는 수록 리그 이적 기록(이적 직전 시장가치가 있는 이적)에서 매일 다시 배웁니다.</p>
           ) : (
             <p>시장가치가 없어 OVR·나이·포지션·리그 수준으로 추정했습니다. 오차가 커서 범위가 넓습니다.</p>
           )}

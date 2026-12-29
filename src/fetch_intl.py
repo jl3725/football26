@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_wiki_squads as wiki  # noqa: E402
 import player_registry as preg  # noqa: E402
 import team_names  # noqa: E402
-from espn_common import scoreboard_events  # noqa: E402
+from espn_common import event_state, scoreboard_events  # noqa: E402
 from leagues import LEAGUES, data_path  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -107,12 +107,7 @@ def fetch_matches(today: dt.date) -> pd.DataFrame:
             c = (e.get("competitions") or [{}])[0]
             side = {t.get("homeAway"): t for t in c.get("competitors", [])}
             h, a = side.get("home", {}), side.get("away", {})
-            st = (e.get("status") or {}).get("type") or {}
-            # ESPN 은 연기·취소·미정(STATUS_POSTPONED)도 state='post'·0점 — 끝난 경기만 post 로(2026-11-16: 아시안컵 2027 36경기가
-            # '0-0 종료'로 저장돼 지난 경기 목록을 덮고 한국–사우디 결과가 안 보였다)
-            state = st.get("state", "pre")
-            if state == "post" and not st.get("completed"):
-                state = "pre"
+            state = event_state(e)
             notes = " · ".join(n.get("headline", "") for n in c.get("notes", []) if isinstance(n, dict) and n.get("headline"))
             rows.append({"event_id": str(e.get("id")), "kickoff": e.get("date"), "date": (e.get("date") or "")[:10],
                          "comp_code": code, "season": (e.get("season") or {}).get("year"), "stage": notes,

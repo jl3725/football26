@@ -4,6 +4,8 @@ import { getCalendar, getOpsStatus, type CalEvent, type Context, type OpsState }
 import { seasonChip } from "@/lib/season";
 import { leagueSeasonLabel } from "@/lib/leagues";
 import { TONE } from "@/lib/meaning";
+import { daysUntil, kstParts } from "@/lib/kst";
+import { ddayLabel } from "@/lib/match";
 import { dLabel, windowInfo } from "@/lib/window";
 
 // DATA 칩 — 수집 에이전트 상태 한 줄 요약(지연 > 일부 실패 > 정상), 누르면 /status
@@ -13,10 +15,6 @@ const DATA_CHIP: Record<OpsState, { c: string; t: string }> = {
   down: { c: TONE.avg.c, t: "외부 원천 중단 있음" },
   fallback: { c: TONE.good.c, t: "대체 원천으로 수집 중" },   // 원천은 막혔지만 FotMob 등이 채우는 중(2026-11-05)
 };
-
-function daysBetween(a: Date, b: Date) {
-  return Math.round((b.getTime() - a.getTime()) / 86400000);
-}
 
 export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: string; ctx: Context | null; league?: string }) {
   const [now, setNow] = useState<Date | null>(null);
@@ -36,29 +34,21 @@ export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: str
     }).catch(() => {});
   }, []);
 
-  const today = now ?? new Date();
   const win = ctx?.windows?.[league] ?? ctx?.window;      // 이 리그의 이적시장
-  const chips = events.map((e) => {
-    // 날짜는 KST 하루로 — 'YYYY-MM-DD' 를 UTC 자정으로 읽어 오늘 밤 챔스 매치데이가 오전 9시에 사라졌다(2026-10-20 점검).
-    // 유럽 저녁 경기는 한국 다음 날 아침에 끝나므로 끝 날짜 + 8시간까지 '진행 중'으로 둔다
-    const s = new Date(`${e.start.slice(0, 10)}T00:00:00+09:00`);
-    const en = new Date(new Date(`${e.end.slice(0, 10)}T23:59:59+09:00`).getTime() + 8 * 3600e3);
-    const total = Math.max(1, daysBetween(s, en));
-    if (today >= s && today <= en) {
-      const pct = Math.round((daysBetween(s, today) / total) * 100);
-      return { ...e, state: "live" as const, pct };
-    }
-    if (today < s) return { ...e, state: "soon" as const, dday: daysBetween(today, s) };
-    return { ...e, state: "past" as const };
-  }).filter((c) => c.state !== "past").slice(0, 1);   // 가장 가까운 일정 하나만(2026-10-23 글 줄이기)
+  // 날짜는 서버가 준 한국 날짜 그대로(경기는 킥오프의 한국 날짜) — 라운드 첫날은 LIVE 가 아니라 TODAY 다. 새벽 경기 전날부터
+  // 온종일 LIVE 로 떠 있었다(2026-12-29). 열린 이적시장은 왼쪽 알약이 이미 말하므로 여기선 뺀다
+  const chips = events.filter((e) => !(e.kind === "window" && win?.is_open)).map((e) => {
+    const start = daysUntil(e.start), left = daysUntil(e.end), total = Math.max(1, left - start);
+    return { ...e, live: start < 0 && left >= 0, past: left < 0, pct: Math.round((-start / total) * 100), label: e.kind === "window" ? dLabel(start) : ddayLabel(start) };
+  }).filter((c) => !c.past).slice(0, 1);   // 가장 가까운 일정 하나만(2026-10-23 글 줄이기)
 
   // 시:분 · '10/23 금' — 예전엔 초 단위 시계·'2026년 10월 23일 금'까지 모든 화면 맨 위에 99자가 깔렸다
-  const timeStr = now ? now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "--:--";
-  const dateStr = now ? `${now.getMonth() + 1}/${now.getDate()} ${now.toLocaleDateString("ko-KR", { weekday: "short" })}` : "";
+  // 시계도 한국 시각 — 경기 시각·D-day 가 모두 한국 기준이라 외국에서 열면 날짜가 어긋나 보였다
+  const at = now && kstParts(now), timeStr = at ? at.hm : "--:--", dateStr = at ? `${at.m}/${at.d} ${at.wd}` : "";
 
   return (
     <div className="statusbar">
-      <div className="sb-clock">
+      <div className="sb-clock" title="한국 시각">
         <span className="livedot" />
         <span className="teko sb-time">{timeStr}</span>
         <span className="sb-date">{dateStr}</span>
@@ -77,17 +67,17 @@ export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: str
       )}
       <div className="sb-events">
         {chips.map((c, i) => (
-          <div className="sb-chip" key={i} style={c.state === "live" ? { borderColor: accent } : undefined}>
+          <div className="sb-chip" key={i} style={c.live ? { borderColor: accent } : undefined}>
             <span className="sb-ico">{c.icon || "📅"}</span>
             <div className="sb-chip-body">
               <div className="sb-chip-name">{c.name}</div>
-              {c.state === "live" ? (
+              {c.live ? (
                 <div className="sb-prog"><span style={{ width: `${c.pct}%`, background: accent }} /></div>
               ) : (
-                <div className="sb-dday">D-{c.dday}</div>
+                <div className="sb-dday">{c.label}</div>
               )}
             </div>
-            {c.state === "live" && <span className="sb-livetag" style={{ color: accent }}>LIVE</span>}
+            {c.live && <span className="sb-livetag" style={{ color: accent }}>LIVE</span>}
           </div>
         ))}
       </div>

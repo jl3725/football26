@@ -1,6 +1,6 @@
 "use client";
 import type { Fixture, FixtureSide } from "@/lib/api";
-import { BIG, colorsClose, compLabel, compTone, ddayLabel, liftHex, powerShare, rankLabel, splitKst, whyBig } from "@/lib/match";
+import { BIG, colorsClose, compLabel, compTone, ddayLabel, liftHex, pct3, powerShare, rankLabel, splitKst, whyBig } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
 import { hexA } from "@/lib/ui";
 import { TONE } from "@/lib/meaning";
@@ -93,7 +93,6 @@ const favOf = (v: Probs) => (v.h >= v.d && v.h >= v.a ? "h" : v.a >= v.d ? "a" :
 export function PredictBar({ m, detail = false, slim = false, only }: { m: Fixture; detail?: boolean; slim?: boolean; only?: "fans" | "model" | "elo" }) {
   const hc = liftHex(m.home.color), ac0 = liftHex(m.away.color);
   const ac = colorsClose(hc, ac0) ? "#8a94a8" : ac0;
-  const pc = (x: number) => `${Math.round(x * 100)}%`;
   type Row = { key: "fans" | "model" | "elo"; label: string; v: Probs; tip: string };
   const all: (Row | null)[] = [
     m.fans ? { key: "fans", label: "FANS", v: m.fans, tip: `팬 투표 — Sofascore 사용자 ${m.fans.n.toLocaleString()}표` } : null,
@@ -108,18 +107,18 @@ export function PredictBar({ m, detail = false, slim = false, only }: { m: Fixtu
   return (
     <div className={`pb5 duo${slim ? " slim" : ""}`}>
       {rows.map((r) => {
-        const fav = favOf(r.v);
+        const fav = favOf(r.v), q = pct3(r.v);
         return (
           <div className={`pb5-row ${r.key}`} key={r.key}
-            title={`${r.tip} — ${m.home.team} ${pc(r.v.h)} · 무 ${pc(r.v.d)} · ${m.away.team} ${pc(r.v.a)}`}>
+            title={`${r.tip} — ${m.home.team} ${q.h}% · 무 ${q.d}% · ${m.away.team} ${q.a}%`}>
             <span className="pb5-who">{r.label}</span>
-            <b className={fav === "h" ? "fav" : ""}>{pc(r.v.h)}</b>
+            <b className={fav === "h" ? "fav" : ""}>{q.h}%</b>
             <div className="pb5-bar">
               <span style={{ flexBasis: `${r.v.h * 100}%`, background: hc }} />
               <span className={`draw${fav === "d" ? " fav" : ""}`} style={{ flexBasis: `${r.v.d * 100}%` }} />
               <span style={{ flexBasis: `${r.v.a * 100}%`, background: ac }} />
             </div>
-            <b className={fav === "a" ? "fav" : ""}>{pc(r.v.a)}</b>
+            <b className={fav === "a" ? "fav" : ""}>{q.a}%</b>
           </div>
         );
       })}
@@ -127,11 +126,11 @@ export function PredictBar({ m, detail = false, slim = false, only }: { m: Fixtu
         // 아래 줄은 숫자만(무승부 % · 예상 스코어) — 출처·표 수·두 줄 비교 뜻은 ⓘ 로(2026-10-21 '글이 너무 많다')
         <div className="pb5-foot">
           {split && <span className="pb5-split">의견 갈림</span>}
-          <span>무 {rows.map((r) => `${who(r)} ${Math.round(r.v.d * 100)}`).join(" · ")}%
-            {score && <> · 예상 <b>{score}</b></>}
+          <span>무 {rows.map((r) => `${who(r)} ${pct3(r.v).d}`).join(" · ")}%
+            {score && <> · 유력 스코어 <b>{score}</b></>}
             <Info label="승부 예측 설명" wide={detail}>
-              <p>무승부 확률 — {rows.map((r) => `${who(r)} ${pc(r.v.d)}`).join(" · ")}</p>
-              {score && <p>모델 예상 스코어 <b>{score}</b></p>}
+              <p>무승부 확률 — {rows.map((r) => `${who(r)} ${pct3(r.v).d}%`).join(" · ")}</p>
+              {score && <p>유력 스코어 <b>{score}</b> — 가장 자주 나오는 점수 하나. 승·무·패는 모든 점수의 합이라 이기는 쪽과 다를 수 있음.</p>}
               <ul>{rows.map((r) => <li key={r.key}><b>{r.label}</b> — {r.tip}</li>)}</ul>
               {split && <p className="muted">의견 갈림 = 팬과 모델이 가장 높게 본 결과가 다른 경기.</p>}
             </Info>

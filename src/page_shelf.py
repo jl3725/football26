@@ -43,7 +43,7 @@ SCOPE = {"overview": "own", "captains": "own", "squad": "own", "lineup": "own", 
 # 오늘 날짜·이적창 상태를 그대로 싣는 context·intl/hub·home/all 과 뉴스를 싣는 home 은 넣지 않는다(home/all 은 이미 만들어 둔 파일)
 HOME_LEAGUE = {"league-lab": "league", "calendar": "", "standings-live": "", "teams": "", "teams/next": ""}
 HOME_ONE = (("/api/hub/pulse", {}, True), ("/api/fixtures", {"days": 7, "limit": 6}, True),      # True = 나오는 팀의 부상 보도를 쓴다
-            ("/api/league-map", {}, False), ("/api/prediction-league", {}, False))
+            ("/api/league-map", {}, False), ("/api/prediction-league", {}, True))
 RECAPS = 6                      # 홈 경기 리뷰 카드(3장)가 고를 만한 경기 수
 BUDGET = 150.0                  # 만드는 시간 상한(초, 하루치마다) — 넘으면 만든 데까지만 싣는다(나머지는 서버가 계산)
 NEXT_FROM = 15                  # 한국 시각 이 시부터 만드는 배포본은 내일 화면도 — 자정 전 마지막 배포본(22시쯤)이 새벽을 맡는다

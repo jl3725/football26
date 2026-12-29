@@ -122,7 +122,7 @@ export default function NetManager({ d, accent }: { d: NetworkData; accent: stri
         <>
           <h4 className="net-h">COACHING NETWORK <span>현직 감독 {m.n_network}명</span>
             <Info wide label="코칭 네트워크 보는 법">
-              <p>같은 클럽을 감독·선수로 거친 현직 감독(8개 리그) {m.n_network}명 중 연결 많은 {net.length}명.</p>
+              <p>같은 클럽을 감독·선수로 거친 현직 감독(전체 리그) {m.n_network}명 중 연결 많은 {net.length}명.</p>
               <ul>
                 <li>가운데 = {m.name} · 둘레 원 = 함께 거친 클럽</li>
                 <li>감독을 누르면 공유 클럽 상세</li>

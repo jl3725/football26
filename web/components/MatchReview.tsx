@@ -1,4 +1,5 @@
 "use client";
+import { kstParts } from "@/lib/kst";
 import { useContext, useEffect, useMemo, useState } from "react";
 import ReviewReplay from "./blend/ReviewReplay";
 import { Blend } from "./v2/Photo";
@@ -13,6 +14,8 @@ import { Skel } from "./Skeleton";
 
 // 경기 리뷰(Match Review) — /api/review/{event_id}: ESPN 경기 상세(득점·카드·팀 기록)로 만든 규칙 기반 리포트.
 // 매치 서랍(종료·진행 중 경기)과 홈·리그 탭의 MATCH RECAP 카드가 함께 쓴다. 유료 AI 없음.
+
+const stamp = (iso: string) => { const k = kstParts(new Date(iso)); return `${k.m}/${k.d} ${k.hm}`; };
 
 // 리뷰 불러오기 — 진행 중이면 1분마다 다시(서버 캐시도 1분)
 export function useReview(eventId: string | null | undefined, comp: string, inPlay: boolean) {
@@ -113,6 +116,7 @@ export function ReviewSections({ m, inPlay, hc, ac }: { m: Fixture; inPlay: bool
           <Info label="리포트 출처">
             <p>ESPN 경기 기록(득점·카드·팀 기록)으로 자동으로 만든 리포트입니다.</p>
             {rv.state === "in" && <p className="muted">진행 중에는 1분마다 갱신합니다.</p>}
+            {rv.state === "post" && rv.predictions.length > 0 && <p>FAN VOTE · MODEL · ELO = {rv.pred_at ? <>경기 전에 남긴 마지막 기록({stamp(rv.pred_at)})</> : "경기 전 데이터만으로 다시 계산한 값(남긴 기록 없음)"}</p>}
           </Info>
         </h3>
         <p className="rv5-head">{rv.headline}</p>

@@ -13,6 +13,15 @@ const LG_EN: Record<string, string> = {
 };
 export const lgEn = (lg?: string | null) => (lg && LG_EN[lg]) || "";
 
+// 승·무·패 확률 → 합이 늘 100 인 정수(src/match_center.py pct3 과 같은 셈) — 칸마다 Math.round 하면 44·28·29 처럼 101 이 된다.
+// 화면에 찍는 예측 %는 모두 이걸로. 막대 너비는 원래 값 그대로.
+export const pct3 = (p: { h: number; d: number; a: number }) => {
+  const v = (["h", "d", "a"] as const).map((k) => ({ k, x: Math.round((p[k] || 0) * 1000) })), out = { h: 0, d: 0, a: 0 };
+  for (const { k, x } of v) out[k] = Math.floor(x / 10);
+  if (v.some((c) => c.x)) for (const { k } of [...v].sort((a, b) => (b.x % 10) - (a.x % 10) || b.x - a.x).slice(0, Math.max(0, 100 - out.h - out.d - out.a))) out[k] += 1;
+  return out;
+};
+
 export const ddayLabel = (d: number) => (d <= 0 ? "TODAY" : `D-${d}`);
 
 // '10/15(목) 04:00' → 날짜·시각
@@ -35,7 +44,7 @@ const COMP_EN: Record<string, string> = {
   "bel.cup": "BELGIAN CUP", "uefa.champions_qual": "UCL Q", "uefa.europa_qual": "UEL Q", "uefa.europa.conf_qual": "UECL Q",
   "aut.cup": "ÖFB CUP", "den.cup": "DBU POKALEN", "sui.cup": "SWISS CUP", "tur.cup": "TÜRKİYE KUPASI",
 };
-export const compEn = (code?: string | null) => (code && COMP_EN[code]) || "";
+export const compEn = (code?: string | null) => (code && (COMP_EN[code] || (code.endsWith(".playoffs") ? "PLAYOFFS" : ""))) || "";
 // 리그 밖 출전 한 줄 — 'EFL CUP 90′ · A매치 4경기'. 리그 출전이 없는 선수를 '출전 없음'으로만 보이던 것
 // (2026-11-03 사용자: 메슬리에 EFL컵 출전인데 출전 없음). max = 보일 대회 수(나머지는 '외 N')
 export function otherAppsParts(o?: OtherApps | null, max = 2): string[] {

@@ -38,8 +38,12 @@ def test_v3_inputs_move_probabilities() -> None:
     assert hurt["inputs"]["miss_h"] == 3.0
 
 
-def test_fotmob_return_labels() -> None:
+def test_fotmob_return_labels(monkeypatch) -> None:
+    import datetime
+
+    import api.main as M
     from api.main import _fm_return_kr
+    monkeypatch.setattr(M, "_today_kst", lambda: datetime.date(2026, 10, 20))     # 지난 예상은 '복귀 시점 미정'(tests/test_fan_fixes.py)
     assert _fm_return_kr("Early December 2026") == "12월 초 복귀 예상"
     assert _fm_return_kr("Late October 2026") == "10월 말 복귀 예상"
     assert _fm_return_kr("Doubtful") == "출전 불투명"

@@ -1,6 +1,7 @@
 "use client";
 import type { Match } from "@/lib/api";
 import { activeLeague } from "@/lib/api";
+import { noResult } from "@/lib/kst";
 import { compEnKo } from "@/lib/match";
 import { compColor } from "../../ScheduleTab";
 import { Badge } from "../../v2/kit";
@@ -17,7 +18,7 @@ export default function Calendar({ xs, sel, next, onPick }: { xs: Cell[]; sel: n
   return (
     <ol className="cal" data-many={months.length > 11 ? "1" : undefined}>{months.map((g, k) => { const c = (r: string) => g.xs.filter((x) => x.m.result === r).length, w = c("W"), d = c("D"), l = c("L"); return (
       <li key={k}><h4>{g.n}월{w + d + l > 0 && <span>{w}승 {d}무 {l}패</span>}</h4><div>{g.xs.map(({ m, i }) => { const done = m.status === "completed", lg = m.comp === main; return (
-        <button key={i} type="button" aria-pressed={sel === i} data-r={done && "WDL".includes(m.result || "-") ? m.result : undefined} data-next={i === next ? "1" : undefined} onClick={() => onPick(i)} aria-label={`${m.kst ?? m.date} ${m.home_away === "H" ? "홈" : "원정"} ${m.opponent} ${done ? m.score : "예정"} ${m.comp}`} title={`${m.kst ?? m.date} ${m.home_away === "H" ? "vs" : "@"} ${m.opponent} · ${compEnKo(m.comp, activeLeague())}`}>
+        <button key={i} type="button" aria-pressed={sel === i} data-r={done && "WDL".includes(m.result || "-") ? m.result : undefined} data-next={i === next ? "1" : undefined} onClick={() => onPick(i)} aria-label={`${m.kst ?? m.date} ${m.home_away === "H" ? "홈" : "원정"} ${m.opponent} ${done ? m.score : noResult(m) ? "결과 미수집" : "예정"} ${m.comp}`} title={`${noResult(m) ? "결과 미수집 · " : ""}${m.kst ?? m.date} ${m.home_away === "H" ? "vs" : "@"} ${m.opponent} · ${compEnKo(m.comp, activeLeague())}`}>
           {m.opp_logo ? <Badge src={m.opp_logo} size={28} /> : <b className="cal-x">{m.opponent.slice(0, 3).toUpperCase()}</b>}
           <span><b>{done ? m.score || "—" : i === next ? "NEXT" : `${day(m)[1]}일`}</b><small>{done || i === next ? `${day(m)[1]}일 ` : ""}{m.home_away}</small></span>
           {!lg && <i style={{ background: compColor(m.comp) }} />}</button>); })}</div></li>); })}</ol>

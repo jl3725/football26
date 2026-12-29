@@ -290,8 +290,10 @@ def _with_roster(full_df, team: str, league: str):
     lo = _loans_out(team, league)
     if lo and not sq.empty:
         sq = sq[~sq["player"].map(lambda n: _is_loaned(n, lo))]   # 임대 보낸 선수(Grealish)
+    if not sq.empty:
+        sq = sq[[not g for g in _is_gone(team, league, sq["player"])]]
     try:
-        ex = _roster_extras(team, league, full_df)
+        ex = _roster_extras(team, league, sq)             # 이 팀 줄만 — 리그 표의 옛 팀 줄 때문에 옮겨 온 0분 선수가 어느 팀에도 없었다(우아이사)
     except Exception:  # noqa: BLE001 — 계약 명단이 없는 리그
         ex = []
     if not ex:
@@ -498,12 +500,10 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
 
     # 이적 — 현재 활성 윈도우(26/27 등)만. 없으면 폴백. 임대복귀는 제외.
     win = _league_window(league)
-    tr = ds.read_table("transfers", league=league)
     tin, tout = [], []
-    if tr is not None and "squad" in tr.columns:
-        tt = tr[tr["squad"] == team].copy()
-        tt, _wf = _window_filter(tt, win, league)
-        tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
+    tt = _window_deals(team, league)
+    deal_n = _deal_counts(tt)
+    if tt is not None and len(tt):
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         for direction, bucket in (("in", tin), ("out", tout)):
             sub = tt[tt["direction"] == direction].sort_values("_fee", ascending=False).head(6)
@@ -541,7 +541,7 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
     # 데이터에 들어감)에 또 적용하면 영입 선수를 이중 계산한다.
     adjust = win.get("phase") != "in_season" or win.get("is_open")
     if base:
-        adj = (rv3.team_ratings(ta.build_adjusted_full(_with_roster(full_df, team, league), tr, win), team, perf=_team_perf(team, league)) or base) if adjust else base
+        adj = (rv3.team_ratings(ta.build_adjusted_full(_with_roster(full_df, team, league), ds.read_table("transfers", league=league), win), team, perf=_team_perf(team, league)) or base) if adjust else base
         for k in ("overall", "attack", "midfield", "defense"):
             ovr[k] = adj[k]
             ovr_delta[k] = adj[k] - base[k]
@@ -737,13 +737,13 @@ def overview(team: str, league: str = ACTIVE_LEAGUE):
         "squad_ratings": squad_ratings, "age_summary": age_summary,
         "leaders": leaders,
         # 골·도움·출전이 언제 경기까지 반영됐나 — FotMob 리그 경기 합(경기 20분 뒤) 기준일, 없으면 None(FBref 주간)
-        "leaders_asof": _stats_asof(full_df, team),
+        "leaders_asof": _ko_days(league).get((team, _stats_asof(full_df, team)), _stats_asof(full_df, team)),
         "departed": departed,
         "injuries": injuries,
         # TM 은 아직 '부상'이지만 부상 뒤에 실제로 뛰어 복귀로 본 선수(_injury_returns)
         "injury_returns": [{"player": k[1], "date": v["date"], "since": v.get("since")}
                            for k, v in _injury_returns(league).items() if k[0] == team],
-        "transfers": {"in": tin, "out": tout},
+        "transfers": {"in": tin, "out": tout, **deal_n},
         "window": win,
         "data_season": _data_season_label(),
     }
@@ -1361,7 +1361,12 @@ def calendar(league: str = ACTIVE_LEAGUE):
         lname = league
     sf = ds.read_table("schedule_full", league=league)
     if sf is not None and "date" in sf.columns:
-        sf = sf[sf["date"].astype(str) >= iso]
+        # 날짜는 킥오프의 한국 날짜 — 표의 date 는 UTC 라 '내일 새벽 4:30 첫 경기'인 라운드가 전날부터 오늘로 잡혔고,
+        # 자정이 지나면 그날 새벽 경기가 빠졌다(2026-12-29)
+        from match_center import kst_of  # noqa: PLC0415
+        ko = sf["kickoff"].fillna("") if "kickoff" in sf.columns else pd.Series("", index=sf.index)
+        sf = sf.assign(date=[t.date().isoformat() if (t := kst_of(k, d)) else str(d) for k, d in zip(ko, sf["date"])])
+        sf = sf[(sf["date"] >= iso) & (sf["status"].astype(str) != "completed" if "status" in sf.columns else True)]
         code = sf["comp_code"].astype(str)
         nxt_league = sf[code.isin(_LEAGUE_CODES)]["date"].min()
         if isinstance(nxt_league, str):
@@ -1706,7 +1711,7 @@ def _squad_df(team: str, league: str):
     lo = _loans_out(team, league)
     if lo and not df.empty:
         df = df[~df["player"].map(lambda n: _is_loaned(n, lo))]
-    return df
+    return df[[not g for g in _is_gone(team, league, df["player"])]] if not df.empty else df
 
 
 def _is_loaned(name, lo: dict) -> bool:
@@ -1786,6 +1791,7 @@ def _loans_out(team: str, league: str) -> dict:
             if k in out or _dup(r.get("player")):
                 continue
             c = ca.get(k)
+            c = c if c is not None and _same_full(r.get("player"), c.get("player")) else None
             if c is not None and str(c.get("squad")) == team:
                 continue          # TM 은 우리 팀 소속 — 복귀했거나 위키가 늦음
             ph = str((c or {}).get("tm_photo") or "")
@@ -1803,7 +1809,10 @@ def _loans_out(team: str, league: str) -> dict:
             continue
         k = _person_key(r.get("player"))
         c = ca.get(k)
-        if k in out or c is None or str(c.get("squad")) == team or _dep_of(r.get("player"), deps)                 or _dup(r.get("player")):
+        if k in out or c is None or str(c.get("squad")) == team or _dep_of(r.get("player"), deps) or _dup(r.get("player")):
+            continue
+        # 추정이라 이름 전체가 맞을 때만 — 아우크스부르크 주전 주마 바가 벤피카의 알렉산더 바와 섞여 '임대 중'이었다(2026-12-29)
+        if len(str(r.get("player") or "").split()) < 2 or not _same_full(r.get("player"), c.get("player")):
             continue
         ph = str(c.get("tm_photo") or "")
         out[k] = {"player": str(r.get("player") or ""), "club": str(c.get("squad") or ""),
@@ -1968,6 +1977,7 @@ def _roster_extras(team: str, league: str, df) -> list[dict]:
     for r in (fidx.get(team) or {}).values():           # FotMob 명단에만 있는 선수(TM 계약 명단 갱신 전 새 등록·유스)
         if preg.norm(r.get("player")) not in known and not preg.best_match(str(r.get("player")), {c.get("player"): c.get("player") for c in cands})[0]:
             cands.append({"player": r.get("player"), "norm_key": None, "tm_id": None, "tm_photo": None})
+    cands = [c for c, g in zip(cands, _is_gone(team, league, [c.get("player") for c in cands])) if not g]      # 계약 명단이 갱신되기 전 떠난 선수
     out = []
     import live_roster as lrs  # noqa: PLC0415
     mine_l = list(mine)
@@ -2360,28 +2370,44 @@ _WIRE_TIER = {"done": "done", "agreed": "agreed", "talks": "talks", "interest": 
 _WIRE_RANK = {"done": 4, "agreed": 3, "talks": 2, "interest": 1}
 
 
-def _wire_stage_by_url() -> dict[str, str]:
-    """기사 주소 → 그 기사가 말한 연결(선수→행선지)의 증거 단계(src/rumor_map — 공식 이적 기록·서로 다른 매체 수). 이적 속보 배지가
-    기사 하나의 단계 분류를 그대로 믿지 않게 — '1월 이적 앞두고' 기사가 DONE 으로 홈 맨 위에 떴다(2026-12-21)."""
+@_memo(ttl=21600)
+def _joined() -> dict[str, dict]:
+    """선수 → {club, joined} — 지난 입단 기사가 새 날짜로 들어왔는지 보는 표(src/news_verify.py)."""
+    import news_verify  # noqa: PLC0415
+    return news_verify.facts(lambda lg: ds.read_table("transfermarkt_contracts", league=lg))
+
+
+def _wire_proof() -> dict[str, dict]:
+    """기사 주소 → 그 기사가 말한 연결(선수 → 행선지) 중 증거가 가장 센 것(src/rumor_map · src/news_verify)."""
     try:
         links = _rumor_links()[0]
-    except Exception:  # noqa: BLE001 — 이적설 계산 실패가 속보를 막지 않게
+    except Exception:  # noqa: BLE001 — 이적설 계산 실패가 홈을 막지 않게
         return {}
-    out: dict[str, str] = {}
+    out: dict[str, dict] = {}
     for lk in links.values():
-        st = lk["stage"] if lk["stage"] in _WIRE_RANK else "interest"     # 루머·부인 → 가장 낮은 칸
+        rank = (bool(lk.get("official")), _WIRE_RANK.get(lk["stage"], 0), lk["evidence"]["outlets"])
         for n in lk["news"]:
             u = n.get("link")
-            if u and _WIRE_RANK[st] > _WIRE_RANK.get(out.get(u, ""), 0):
-                out[u] = st
+            if u and (u not in out or rank > out[u]["rank"]):
+                out[u] = {"rank": rank, "lk": lk}
     return out
 
 
+def _proven_stage(link: str, stage: str, proof: dict | None = None) -> str:
+    """기사 하나에 붙이는 단계 — '합의·완료'는 증거(공식 기록·매체 둘 이상)가 받칠 때만. 못 받치면 연결의 단계, 연결도 없으면 빈칸."""
+    if stage not in ("agreed", "done"):
+        return stage
+    p = (_wire_proof() if proof is None else proof).get(link)
+    if not p or p["lk"].get("settled"):
+        return ""
+    st = p["lk"]["stage"]
+    return stage if _WIRE_RANK.get(st, 0) >= _WIRE_RANK[stage] else st if st in _WIRE_RANK else ""
+
+
 def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
-    """이적 속보 — 뉴스 수집(Google News 팀별·매체 RSS·블루스카이 기자, 매일 2시간마다)에서 '이적'으로 분류되고 단계가 있는
-    기사(관심·협상·합의·완료). 같은 선수 이야기는 한 줄(가장 앞선 단계·최신, 매체 수). 예전엔 리그마다 RSS 1~2개만 읽어
-    EPL 은 이적시장이 닫히면 BBC 가십만 남았다(2026-10-23 사용자: 'BBC 만 나오는데 원천이 더 없나')."""
-    import re as _re  # noqa: PLC0415
+    """이적 속보 — 검증된 소식만(2026-12-29 사용자: '2024년 기사가 AGREED 로 … 검증된 것만'). 뉴스 수집(Google News 팀별·매체 RSS·
+    FotMob·블루스카이 기자, 2시간마다)에서 이적으로 분류된 기사를 선수별 한 줄로 묶고, 공식 이적 기록이 있거나 서로 다른 매체 둘
+    이상이 같은 행선지를 말한 이야기만 싣는다. 단계는 기사 하나의 말이 아니라 연결의 증거 단계(src/rumor_map · src/news_verify)."""
     import sqlite3  # noqa: PLC0415
     st = ds.read_table("standings", league=league)
     teams = [] if st is None or st.empty else sorted(set(st["squad"].astype(str)))
@@ -2393,51 +2419,60 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
         try:
             rows = c.execute(
                 f"""SELECT a.link, a.team, a.source, coalesce(nullif(a.headline_ko, ''), a.headline), a.headline,
-                           coalesce(nullif(substr(a.published, 1, 16), ''), a.first_seen), m.stage,
-                           (SELECT group_concat(p.player, '|') FROM news_players p WHERE p.link = a.link AND p.how = 'full')
+                           coalesce(nullif(substr(a.published, 1, 16), ''), a.first_seen)
                     FROM news_articles a JOIN news_meta m ON m.link = a.link
                     WHERE m.kind = 'transfer' AND m.stage IN ('interest', 'talks', 'agreed', 'done') AND a.first_seen >= ?
-                      AND a.team IN ({','.join('?' * len(teams))})
-                      AND EXISTS (SELECT 1 FROM news_players p WHERE p.link = a.link AND p.how = 'full')""", (since, *teams)).fetchall()
+                      AND a.team IN ({','.join('?' * len(teams))})""", (since, *teams)).fetchall()
         finally:
             c.close()
     except sqlite3.Error:
         return []
-    groups: dict = {}
-    proof = _wire_stage_by_url()
-    from news_classify import agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
+    from news_classify import NOT_A_MOVE, _fold as _nfold, agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
     import news_archive  # noqa: PLC0415
-    for link, team, src, title, title_en, pub, stage, players in rows:
-        if news_archive.hit(title_en or title, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에 떴다(2026-12-28)
+    import news_verify  # noqa: PLC0415
+    proof, groups, today = _wire_proof(), {}, _today_kst()
+    for link, team, src, title, title_en, pub in rows:
+        p = proof.get(link)
+        lk = p and p["lk"]
+        if not lk or lk.get("unverified") or lk.get("settled") or lk.get("moved_to") or not news_verify.verified(lk, today) or lk["stage"] not in _WIRE_RANK:
             continue
-        stage = stage_cap(str(title_en or title or ""), stage)
-        cap = proof.get(link)
-        if cap and _WIRE_RANK[cap] < _WIRE_RANK[stage]:   # 증거가 못 받치는 단계는 내린다(공식 기록·여러 매체면 그대로)
-            stage = cap
-        key = (str(players).split("|")[0] if players else "") or _re.sub(r"\W+", "", str(title).lower())[:40]
-        g = groups.get(key)
-        if g is None:
-            groups[key] = {"link": link, "team": team, "src": src, "title": title, "title_en": title_en, "pub": str(pub or ""),
-                           "stage": stage, "sources": {src}}
+        en = str(title_en or title or "")
+        if NOT_A_MOVE.search(_nfold(en)) or news_archive.hit(en, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에
             continue
-        g["sources"].add(src)
-        if (_WIRE_RANK[stage], str(pub or "")) > (_WIRE_RANK[g["stage"]], g["pub"]):
-            g.update({"link": link, "team": team, "src": src, "title": title, "title_en": title_en, "pub": str(pub or ""),
-                      "stage": stage})
+        # 대표 기사 — 연결의 단계를 가장 잘 말하는 제목, 그 선수가 앞쪽에 나오는 제목, 같으면 최신
+        f_en = _nfold(en)
+        lead = 0 <= f_en.find(_nfold(lk["player"]).split()[-1]) <= max(30, len(f_en) // 2)
+        said = stage_cap(en, next((n["stage"] for n in lk["news"] if n.get("link") == link), "interest"))
+        rank = (p["rank"], -abs(_WIRE_RANK.get(said, 0) - _WIRE_RANK[lk["stage"]]), lead, str(pub or ""))
+        g = groups.get(lk["key"])
+        if g is None or rank > g["rank"]:
+            groups[lk["key"]] = {"rank": rank, "lk": lk, "link": link, "team": team, "src": src, "title": title, "title_en": en,
+                                 "pub": str(pub or "")}
     out = []
-    for g in sorted(groups.values(), key=lambda g: (g["pub"][:10], _WIRE_RANK[g["stage"]], len(g["sources"])), reverse=True)[:limit]:
-        n = len(g["sources"])
-        tier = _WIRE_TIER[g["stage"]]
-        if g["stage"] == "agreed" and agree_kind(str(g["title_en"] or g["title"] or "")) == "personal":
+    for g in sorted(groups.values(), key=lambda g: (g["pub"][:10], g["rank"][0]), reverse=True)[:limit]:
+        lk, tier = g["lk"], _WIRE_TIER[g["lk"]["stage"]]
+        n = news_verify.outlets(lk, today)
+        if lk["stage"] == "agreed" and (lk.get("agree") or agree_kind(g["title_en"])) == "personal":
             tier = "terms"                                  # 선수 개인 조건 합의 — 구단 간 합의(이적료)와 다르다
         out.append({"title": _clean_title(g["title"]), "title_en": _clean_title(g["title_en"]),
                     "source": g["src"] + (f" 외 {n - 1}곳" if n > 1 else ""), "tier": tier,
-                    "link": g["link"], "published": g["pub"].replace("T", " "), "team": g["team"]})
+                    "link": g["link"], "published": g["pub"].replace("T", " "), "team": g["team"],
+                    "outlets": n, "official": bool(lk.get("official")), "player": lk["player"]})
     return out
 
 
 def _merge_wire(news: list[dict], rss: list[dict], limit: int) -> list[dict]:
-    """뉴스 이적 속보 + 리그 RSS(BBC 가십 등) — 최신순, 같은 제목 한 번."""
+    """검증된 이적 속보 + 리그 RSS(BBC·Guardian) — RSS 는 검증된 이야기의 선수를 다룬 것만, 단계는 그 이야기의 것으로. 최신순."""
+    from news_classify import _fold as _nfold  # noqa: PLC0415
+    who = {_nfold(b["player"]): b for b in news if b.get("player")}
+    have = {(b["player"], str(b.get("published") or "")[:10]) for b in news if b.get("player")}
+    kept = []
+    for b in rss:
+        t = f" {_nfold(b.get('title_en') or '')} "
+        v = next((x for k, x in who.items() if f" {k} " in t), None)
+        if v and (v["player"], str(b.get("published") or "")[:10]) not in have:
+            kept.append({**b, "tier": v["tier"], "outlets": v["outlets"], "official": v["official"], "player": v["player"]})
+    rss = kept
     seen, out = set(), []
     for b in sorted(news + rss, key=lambda b: str(b.get("published") or "")[:10], reverse=True):
         k = str(b.get("title") or "")[:40]
@@ -2451,7 +2486,7 @@ def _one_story(buzz: list[dict]) -> list[dict]:
     """두 리그에 걸친 같은 이적 기사(사는 팀·파는 팀 리그)는 한 줄 — 매체가 많은 쪽. 홈에 '리버풀, 바르셀로나 스타'가 두 번 나왔다(2026-12-28)."""
     best: dict[str, dict] = {}
     for b in buzz:
-        k = re.sub(r"\W+", "", str(b.get("title") or "")).lower()[:40]
+        k = str(b.get("player") or "").lower() or re.sub(r"\W+", "", str(b.get("title") or "")).lower()[:40]      # 검증된 소식은 선수로(제목이 달라도 한 이야기)
         n = int(m.group(1)) if (m := re.search(r"외 (\d+)곳$", str(b.get("source") or ""))) else 0
         if k and (k not in best or n > best[k]["n"]):
             best[k] = {"n": n, "b": b}
@@ -2465,6 +2500,8 @@ def _tm_until_kr(s) -> str:
     if not m:
         return str(s or "")
     d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if (y, mo, d) < (_today_kst().year, _today_kst().month, _today_kst().day):
+        return "복귀 시점 미정"                         # 예상일이 지났는데 아직 명단에 — '12/21 복귀 예상'이 12/29 소식함에 있었다
     return f"{'' if y == _today_kst().year else f'{y}/'}{mo}/{d} 복귀 예상"
 
 
@@ -2497,6 +2534,8 @@ def _fm_return_kr(s: str) -> str:
     w = low.split()
     if len(w) == 3 and w[1] in _MONTH:
         part = {"early": "초", "mid": "중순", "late": "말"}.get(w[0], "")
+        if w[2].isdigit() and (int(w[2]), _MONTH[w[1]], {"초": 10, "중순": 20}.get(part, 31)) < (_today_kst().year, _today_kst().month, _today_kst().day):
+            return "복귀 시점 미정"
         return f"{_MONTH[w[1]]}월 {part} 복귀 예상".replace("  ", " ")
     return t
 
@@ -3248,6 +3287,23 @@ class _FmGame(tuple):
         return tuple.__getitem__(self, self._K[k] if isinstance(k, str) else k)
 
 
+@_memo(ttl=21600)
+def _ko_days(league: str) -> dict:
+    """{경기 id | (팀, 표의 날짜): 한국 날짜} — 표의 date 는 UTC 라 유럽 저녁 경기가 한국 다음 날이다. 같은 경기가 화면에 따라
+    12/20 과 12/21 로 나란히 적혔다(FORMATION·SEASON LOG·LAST 5·경기 흐름, 2026-12-29). 화면에 내보내는 날짜는 여기서 바꾼다."""
+    from match_center import kst_of  # noqa: PLC0415
+    sf = ds.read_table("schedule_full", league=league)
+    if sf is None or sf.empty or "kickoff" not in sf.columns:
+        return {}
+    out: dict = {}
+    for eid, sq, d, k in zip(sf["event_id"].astype(str).str.replace(r"\.0$", "", regex=True), sf["squad"].astype(str),
+                             sf["date"].astype(str).str[:10], sf["kickoff"].fillna("").astype(str)):
+        t = kst_of(k, d) if k else None
+        if t is not None:
+            out[eid] = out[(sq, d)] = t.date().isoformat()
+    return out
+
+
 def _season_log(team: str, player: str, league: str, is_gk: bool = False, fm_id=None) -> dict:
     """선수 시즌 기록 — 경기별(대회·상대·결과·출전 분·선발·골·도움·카드) + 대회별 합계 + 전체 합산.
     리그·국내컵·유럽대항전 라인업/교체(ESPN) + 선수 이벤트(data/match_events, src/fetch_match_stats.py).
@@ -3295,7 +3351,7 @@ def _season_log(team: str, player: str, league: str, is_gk: bool = False, fm_id=
     except (TypeError, ValueError):
         rt = None
     rt = rt or fmd.get(("nm", f"{team}|{player}")) or {}
-    rows = []
+    rows, ko = [], _ko_days(league)
     ev_ids = set(ev["event_id"].astype(str).str.replace(r"\.0$", "", regex=True)) if ev is not None else set()
     for r in sch.sort_values("date").itertuples():
         e = r.eid
@@ -3311,7 +3367,7 @@ def _season_log(team: str, player: str, league: str, is_gk: bool = False, fm_id=
             assists = fm["a"] if fm.get("a") is not None else assists
             if status in ("bench", "out"):              # ESPN 라인업에서 이름을 못 찾은 경기
                 status = "start" if mins >= 60 else "sub"
-        rows.append({"date": str(r.date)[:10], "comp": str(r.comp), "comp_code": str(getattr(r, "comp_code", "") or ""),
+        rows.append({"date": ko.get(e, str(r.date)[:10]), "comp": str(r.comp), "comp_code": str(getattr(r, "comp_code", "") or ""),
                      "opponent": str(r.opponent), "home_away": r.home_away, "score": str(r.score or ""), "result": str(r.result or ""),
                      "status": status, "minutes": mins, "goals": goals, "pens": t.count("pen"),
                      "assists": assists, "yellow": t.count("yellow"), "red": t.count("red"),
@@ -3411,7 +3467,7 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
     tpool = tfull[(pd.to_numeric(tfull["minutes"], errors="coerce").fillna(0) >= min_min) & (tfull["_template"] == tpl_key)]
     t_scope = "리그"
     if len(tpool) < ptpl.MIN_PEERS or peers == "all":
-        tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "8개 리그"
+        tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "전체 리그"
     prof = ptpl.profile(trow, tpool, tpl_key)
     cur_m, pri_m = float(trow.get("_cur_minutes") or 0), float(trow.get("_prior_minutes") or 0)
     template = {"key": tpl_key, "en": ptpl.LABEL[tpl_key][0], "ko": ptpl.LABEL[tpl_key][1], "n": int(len(tpool)), "scope": t_scope,
@@ -3439,10 +3495,13 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
 
     def _gxg(df):
         m = pd.to_numeric(df["minutes"], errors="coerce").fillna(0)
-        return pd.to_numeric(df["goals"], errors="coerce").fillna(0) - pd.to_numeric(df["xg_p90"], errors="coerce") * m / 90
+        xg = pd.to_numeric(df["xg_p90"], errors="coerce")
+        return pd.to_numeric(df["goals"], errors="coerce").fillna(0) - xg.where(xg > 0) * m / 90       # xG 0 은 '모름' — 골 수가 그대로 결정력이 됐다
     for label, col in badge_cfg:
         total = col in ("goals", "assists")
         base = full if total else pool
+        if not total and _num(row.get("minutes")) < min_min:             # 25분 뛴 선수의 '태클 450′+ #1'(2026-12-29)
+            continue
         if col == "_g_minus_xg":
             if not {"goals", "xg_p90", "minutes"} <= set(pool.columns):
                 continue
@@ -3568,7 +3627,8 @@ def _recent_of(row, league: str) -> dict | None:
     import recent_form as rf  # noqa: PLC0415
     try:
         g = rf.lookup(_recent_index(league), row.get("fm_id"), row.get("squad"), row.get("player"))
-        s, ms = rf.summary(g), rf.match_list(g)
+        ko, sq = _ko_days(league), str(row.get("squad") or "")
+        s, ms = rf.summary(g), [{**m, "date": ko.get((sq, m["date"]), m["date"])} for m in rf.match_list(g)]
     except Exception:  # noqa: BLE001
         return None
     if not ms or not s:
@@ -3615,6 +3675,27 @@ def _own_reserve_mask(tt, team: str):
     import squads as sq  # noqa: PLC0415
     names = _club_names()
     return tt["club"].map(lambda c: sq.is_own_reserve(c, team, names)) if "club" in tt.columns else pd.Series(False, index=tt.index)
+
+
+def _window_deals(team: str, league: str):
+    """이번 창 이적 줄 — 임대·임대 복귀·자기 2군과 오간 행 제외. 개수·금액을 세는 곳은 모두 이 줄만(Overview 는 앞 6건만 세고 Analytics 는 임대 복귀까지 세어
+    같은 팀의 영입 수가 화면마다 6·9·19 였다, 2026-12-29)."""
+    tr = ds.read_table("transfers", league=league)
+    if tr is None or "squad" not in tr.columns:
+        return None
+    tt, _wf = _window_filter(tr[tr["squad"] == team].copy(), _league_window(league), league)
+    if tt.empty:
+        return tt
+    return tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False) & ~_own_reserve_mask(tt, team)].copy()
+
+
+def _deal_counts(tt) -> dict:
+    out = {"spend": 0.0, "income": 0.0, "in_count": 0, "out_count": 0}
+    for d_, n_, f_ in (("in", "in_count", "spend"), ("out", "out_count", "income")):
+        if tt is not None and len(tt):
+            s = tt[tt["direction"] == d_]
+            out[n_], out[f_] = int(len(s)), float(pd.to_numeric(s["fee_eur"], errors="coerce").fillna(0).sum())
+    return out
 
 
 def _tf_list(tt, direction, team: str | None = None):
@@ -3671,7 +3752,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
         return {"team": team, "color": tm.team_color(team), "articles": []}
     if "published" in ta.columns:
         ta = ta.sort_values("published", ascending=False)
-    today = str(datetime.date.today())
+    today = str(_today_kst())
     # 기사에 나온 이 팀 선수(src/news_tags.py — 이름 전체 · 성+클럽)
     tags = ds.read_table("news_players", league=league)
     tagmap: dict = {}
@@ -3682,6 +3763,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     import news_relevance as nr  # noqa: PLC0415
     import news_sources  # noqa: PLC0415
     import news_stories  # noqa: PLC0415
+    import news_verify  # noqa: PLC0415
     terms = nr.team_terms(team, (tm.team_fullname(team), *news_sources.cached_local_names(team)))   # 'Standard Luik' 같은 현지 표기
     # 이 팀 기사에서 소문자로 자주 쓰인 이름 낱말(정식 이름의 'futbol'·'clube' 등)은 팀을 가리키지 못한다 — 뺀다
     weak = nr.common_words((f"{h} {d}" for h, d in zip(ta["headline"].fillna(""), ta["descr"].fillna(""))), terms)
@@ -3692,7 +3774,10 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
         day = str(r.get("published") or r.get("first_seen") or "")[:10]
         if len(rows) >= NEWS_MAX and end and day < end:
             break
-        if nr.relevant(r.to_dict(), terms, bool(tagmap.get(str(r.get("link") or "")))):
+        who = tagmap.get(str(r.get("link") or ""))
+        if nr.relevant(r.to_dict(), terms, bool(who)):
+            if who and news_verify.old_arrival(str(r.get("headline") or ""), who, team, terms, day, _joined()):
+                continue                                  # 이미 이 팀 선수의 지난 입단 기사
             rows.append(r)
             if not end:
                 end = _days_before(min(day, today), NEWS_FACE_DAYS + 7)
@@ -3700,6 +3785,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     rows = rows[:NEWS_MAX]
     links = [str(r.get("link") or "") for r in rows]
     meta = _news_meta(links)               # 종류·이적 단계·기자(src/news_classify.py)
+    proof = _wire_proof()                  # 합의·완료 배지는 증거가 받칠 때만
     every = _news_tags_any_league(links)   # STORY 묶음용 — 다른 리그 선수 태그까지(이적설 대상은 남의 리그 선수가 많다)
     out = []
     for r in rows:
@@ -3718,10 +3804,10 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
             "image": str(r.get("image") or "") if str(r.get("image") or "").startswith("http") else "",
             "link": ln,
             "is_new": bool(fs and fs >= today),
-            "kind": m.get("kind") or "other", "stage": m.get("stage") or "",
+            "kind": m.get("kind") or "other", "stage": _proven_stage(ln, m.get("stage") or "", proof),
             "journalists": [j for j in str(m.get("journalists") or "").split("|") if j],
         })
-    recent = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
+    recent = (_today_kst() - datetime.timedelta(days=14)).isoformat()
     stories = news_stories.cluster(
         [{**a, "all_players": every.get(a["link"], a["players"])} for a in out
          if (a["published"] or a["first_seen"])[:10] >= recent],
@@ -3755,6 +3841,9 @@ def _news_faces(rows: list, tagmap: dict) -> list[dict]:
     since = (end - datetime.timedelta(days=news_faces.DAYS)).isoformat()
     xs = [x for x in xs if x[1] >= since]
     meta = _news_meta([str(r.get("link") or "") for r, _, _ in xs])
+    proof = _wire_proof()
+    for ln, m in meta.items():
+        m["stage"] = _proven_stage(ln, m["stage"] or "", proof)
     return news_faces.faces([{"players": p, "day": d, "kind": (m := meta.get(str(r.get("link") or ""), {})).get("kind") or "other", "stage": m.get("stage") or "",
                               "headline": str(r.get("headline_ko") or r.get("headline") or ""), "headline_en": str(r.get("headline") or ""),
                               "source": str(r.get("source") or ""), "link": str(r.get("link") or "")} for r, d, p in xs], end)
@@ -3939,7 +4028,7 @@ def scout_report(team: str, player: str, league: str = ACTIVE_LEAGUE, buyer: str
     cp = DATA_DIR / "news_claims.csv"
     if cp.exists():
         cl = pd.read_csv(cp)
-        since = (datetime.date.today() - datetime.timedelta(days=120)).isoformat()
+        since = (_today_kst() - datetime.timedelta(days=120)).isoformat()
         cl = cl[(cl["player"].astype(str).map(ps.norm_name) == me) & (cl["date"].astype(str) >= since)]
         news_rows = [{"to_club": r["dest"], "date": r["date"], "source": r["source"], "stage": r["stage"] if r["stage"] == r["stage"] else "",
                       "headline": r["headline"]} for r in cl.sort_values("date").to_dict("records")]
@@ -3960,7 +4049,7 @@ def scout_report(team: str, player: str, league: str = ACTIVE_LEAGUE, buyer: str
             "contract": con, "market": mk, "talk": talk, "similar": sim, "news": news, "fair": fair,
             "stage_rates": (track or {}).get("stages") or {},
             "verdict": sr.verdict(d, strong, weak, avail, con, mk, talk),
-            "generated": datetime.date.today().isoformat()}
+            "generated": _today_kst().isoformat()}
 
 
 @_memo(ttl=21600)
@@ -4060,19 +4149,7 @@ def analytics(team: str, league: str = ACTIVE_LEAGUE):
     factors = _match_factors(team, league, full, um_df)
 
     # 이적 요약
-    tr = ds.read_table("transfers", league=league)
-    tf_summary = {"spend": 0.0, "income": 0.0, "in_count": 0, "out_count": 0}
-    if tr is not None:
-        tt = tr[tr["squad"] == team]
-        if len(tt):
-            tt = tt[~_own_reserve_mask(tt, team)]          # 2군 승격·강등은 이적이 아님
-        ins = tt[tt["direction"] == "in"]
-        outs = tt[tt["direction"] == "out"]
-        tf_summary = {
-            "spend": float(pd.to_numeric(ins["fee_eur"], errors="coerce").fillna(0).sum()),
-            "income": float(pd.to_numeric(outs["fee_eur"], errors="coerce").fillna(0).sum()),
-            "in_count": int(len(ins)), "out_count": int(len(outs)),
-        }
+    tf_summary = _deal_counts(_window_deals(team, league))
 
     return {
         "team": team, "color": tm.team_color(team),
@@ -4155,14 +4232,18 @@ def _signing_audit(team: str, league: str, full):
         """출처마다 이름 순서·악센트가 달라('Han-beom Lee' vs 'Lee Han-beom', 'Chérif' vs 'Cherif') 여러 키로 맞춘다."""
         t = ps.norm_name(n).split()
         return [" ".join(t), " ".join(sorted(t)), _person_key(n)]
+    import live_roster as lrs  # noqa: PLC0415
     fmap: dict = {}
-    for _, r in full[full["squad"] == team].iterrows():
+    by_name = {str(r["player"]): r for _, r in full[full["squad"] == team].iterrows()}
+    for r in by_name.values():
         for k in _keys(r["player"]):
             fmap.setdefault(k, r)
     out = []
     for _, r in ins.iterrows():
         name = str(r.get("player") or "")
         pf = next((fmap[k] for k in _keys(name) if k in fmap), None)
+        if pf is None:                                            # 등록 이름이 다른 선수('Mike' ↔ 'Mike Eerdhuijzen') — 스쿼드에서 하나뿐일 때만
+            pf = by_name.get(lrs.match_in_squad(name, list(by_name)) or "")
         mins = int(_num(pf.get("minutes"))) if pf is not None else 0
         goals = int(_num(pf.get("goals"))) if pf is not None else 0
         assists = int(_num(pf.get("assists"))) if pf is not None else 0
@@ -4296,6 +4377,62 @@ def _person_key(n) -> tuple[str, str]:
     return (t[-1], t[0][:1]) if t else ("", "")
 
 
+def _same_full(a, b) -> bool:
+    """이름 전체가 같은 사람인가 — 낱말이 모두 같거나(순서 무관), 겹치는 낱말이 둘 이상이면서 한쪽이 다른 쪽에 다 들어감."""
+    x, y = set(_mbio._plain(str(a or "")).split()), set(_mbio._plain(str(b or "")).split())
+    return bool(x) and (x == y or (len(x & y) >= 2 and (x <= y or y <= x)))
+
+
+@_memo(ttl=21600)
+def _gone_names(team: str, league: str) -> list[str]:
+    try:
+        out = [v["player"] for v in _departures(team, league, _league_window(league)).values()]
+    except Exception:  # noqa: BLE001 — 이적 표가 없는 리그
+        out = []
+    # 지금 구단 계약 명단(TM, 매일)에 이름이 있으면 남아 있는 선수다 — 팔고 다시 빌린 선수(브뤼흐만스 헹크 → 리버풀 → 헹크 임대), 다시 계약한
+    # 선수, 끝나는 날이 앞날인 임대, 이름만 같은 남, 자기 2군행을 '떠남'으로 지우고 있었다(2026-12-29 점검)
+    ct = ds.read_table("transfermarkt_contracts", league=league)
+    here = [] if ct is None or "squad" not in ct.columns else [str(p) for p in ct.loc[ct["squad"].astype(str) == team, "player"]]
+    out = [p for p in out if not any(_same_full(p, h) for h in here)]
+    # 창이 열리기 전에 기록된 겨울 '이탈' — 다른 팀으로 가는 선수는 창이 열릴 때까지 이 팀 소속이지만, 계약 해지·은퇴는 이미 떠났다(고우벨레우)
+    tr = ds.read_table("transfers", league=league)
+    if tr is not None and {"season_id", "window", "club"} <= set(tr.columns):
+        t = tr[(tr["squad"] == team) & (tr["direction"] == "out") & (tr["window"].astype(str) == "winter")
+               & (pd.to_numeric(tr["season_id"], errors="coerce") == _league_window(league)["season_id"])
+               & tr["club"].astype(str).str.lower().isin(("without club", "retired", "career break"))]
+        # 계약 해지·은퇴는 계약 명단보다 이적 기록이 빠르다 — 같은 겨울에 다시 들어온 기록이 없을 때만
+        back = tr[(tr["squad"] == team) & (tr["direction"] == "in") & (tr["window"].astype(str) == "winter")
+                  & (pd.to_numeric(tr["season_id"], errors="coerce") == _league_window(league)["season_id"])]
+        out += [str(p) for p in t["player"] if str(p) not in out and not any(_same_full(p, b) for b in back["player"])]
+    return out
+
+
+def _is_gone(team: str, league: str, names) -> list[bool]:
+    """이번 시즌 완전히 떠난 선수인가 — 이름 전체가 맞거나, 성·이니셜이 이 명단에서 하나뿐일 때만(형제·동명이인 보호).
+    스쿼드·전력·선수 DB 는 left_for 만 봐서, 이적 63건 중 49건이 옛 팀 명단에 그대로 있었다(라르손·히샬리송, 2026-12-29)."""
+    names = [str(n) for n in names]
+    gone = _gone_names(team, league)
+    if not gone:
+        return [False] * len(names)
+    full = [set(_mbio._plain(g).split()) for g in gone]
+    firsts: dict[tuple, list[str]] = {}
+    for g in gone:
+        firsts.setdefault(_person_key(g), []).append((_mbio._plain(g).split() or [""])[0])
+    mine = [_person_key(n) for n in names]
+    ct = ds.read_table("transfermarkt_contracts", league=league)
+    here = [] if ct is None or "squad" not in ct.columns else [str(p) for p in ct.loc[ct["squad"].astype(str) == team, "player"]]
+
+    def near(n: str, k) -> bool:                          # 성·이니셜만 같을 때 — 이름이 서로 다르면 형제(니겔·네빌), 계약 명단에 있으면 남은 사람
+        a = (_mbio._plain(n).split() or [""])[0]
+        return (k in firsts and mine.count(k) == 1 and any(a.startswith(b) or b.startswith(a) for b in firsts[k])
+                and not any(_same_full(n, h) for h in here))
+
+    def same(n: str) -> bool:                             # 낱말이 모두 같거나(순서 무관) 한쪽이 둘 이상의 낱말로 다른 쪽에 다 들어감
+        w = set(_mbio._plain(n).split())
+        return any(w == g or (len(w & g) >= 2 and (w <= g or g <= w)) for g in full)
+    return [same(n) or near(n, k) for n, k in zip(names, mine)]
+
+
 def _gone_keys(team: str, league: str) -> set[tuple[str, str]]:
     """이번(최근) 이적창에 팀을 떠난 선수 — 시즌 초 몇 경기 뛰고 이적한 선수(Everton Ndiaye 등)를
     현재 베스트 XI·벤치에서 뺄 때 쓴다(2026-10 전 팀 점검: scripts/audit_team_pages.py)."""
@@ -4328,7 +4465,7 @@ def _team_lineups(team: str, league: str, comp: str = "league"):
             name = {str(c): str(n) for c, n in zip(sch["comp_code"], sch.get("comp", sch["comp_code"]))}
             eid = cl["event_id"].astype(str).str.replace(r"\.0$", "", regex=True)
             cl = cl.assign(_code=eid.map(code).fillna("cup"))
-            cl = cl.assign(_kind=cl["_code"].map(_comp_kind), _comp=cl["_code"].map(name).fillna(""))
+            cl = cl.assign(_kind=cl["_code"].map(_comp_kind), _comp=cl["_code"].map(name).fillna("").replace("", "컵"))      # 일정에 없는 경기 — 이름 빈 칩이 나왔다
             cl = cl[cl["_kind"] != "league"]
             if comp in ("euro", "cup"):
                 cl = cl[cl["_kind"] == comp]
@@ -4536,7 +4673,7 @@ def lineup(team: str, league: str = ACTIVE_LEAGUE, comp: str = "league"):
             row = mine.assign(_d=mine["date"].astype(str)).sort_values("_d").iloc[-1]
             eid = str(row["event_id"]).replace(".0", "")
             opp = full_el[(full_el["event_id"].astype(str).str.replace(".0", "", regex=False) == eid) & (full_el["squad"] != team)]
-            last = {"date": str(row["date"])[:10],
+            last = {"date": _ko_days(league).get(eid, str(row["date"])[:10]),
                     "opponent": str(opp["squad"].iloc[0]) if not opp.empty else str(row.get("opponent") or ""),
                     "home_away": str(row.get("home_away") or ""), "kind": str(row.get("_kind") or "league"),
                     "code": str(row.get("_code") or "league"), "comp": str(row.get("_comp") or "")}
@@ -4843,15 +4980,19 @@ def _formation_bucket_needs(team: str, league: str) -> dict:
         return {}
     resolve = _players_lookup(league)
     cnt: dict[str, int] = {}
+    seats: dict[str, int] = {}
     for p in pl["placements"]:
         r = resolve(p.get("player"))
-        bk = _pos_bucket(r) if r is not None else _fine_bucket(p.get("slot"))
-        if bk == "W":                       # _fine_bucket 은 윙어를 W로 → 슬롯 좌우로 분리
-            s = str(p.get("slot") or "").upper()
-            bk = "RW" if s.startswith("R") else "LW"
+        s = str(p.get("slot") or "").upper()
+        seat = _fine_bucket(p.get("slot"))
+        seat = ("RW" if s.startswith("R") else "LW") if seat == "W" else seat      # _fine_bucket 은 윙어를 W로 → 슬롯 좌우로 분리
+        bk = _pos_bucket(r) if r is not None else seat
+        bk = ("RW" if s.startswith("R") else "LW") if bk == "W" else bk
+        seats[seat] = seats.get(seat, 0) + 1
         if bk in _LINE_OF_BUCKET:
             cnt[bk] = cnt.get(bk, 0) + 1
-    return cnt
+    # 다른 자리에서 뛰는 선수까지 그 포지션 자리로 세지 않게 — 풀백 자리의 센터백 때문에 구에이·디아스의 맨시티 CB 가 '3자리, 시급'(2026-12-29)
+    return {b: min(n, max(1, seats.get(b, 0))) for b, n in cnt.items()}
 
 
 @_memo(ttl=21600)
@@ -5216,6 +5357,13 @@ _ROLE_TM = {"GK": "Goalkeeper", "LB": "Left-Back", "CB": "Centre-Back", "RB": "R
 _MK_DAY = {"초": 5, "중순": 15, "말": 25}
 
 
+def _month_year(mo: int, today: datetime.date) -> int:
+    """연도 없는 '12월 초'의 연도 — 석 달 안에 지난 달이면 지난 것, 아니면 앞으로 올 달(web/lib/kst.ts monthYear 와 같은 규칙).
+    1월 1일이 되면 '12월 초 복귀 예상'이 올해 12월로 읽혀 부상자 114명이 1년 결장으로 바뀔 참이었다(2026-12-29)."""
+    k = (mo - today.month) % 12
+    return today.year + (today.month - 1 + (k - 12 if k >= 9 else k)) // 12
+
+
 def _weeks_out(until, today=None) -> float:
     """부상 복귀까지 남은 주 — TM 'dd/mm/yyyy' · FotMob 한국어('12월 초 복귀 예상'·'약 1~2주'·'출전 불투명'). 모르면 4주."""
     import re  # noqa: PLC0415
@@ -5225,12 +5373,14 @@ def _weeks_out(until, today=None) -> float:
         return 4.0
     g = re.match(r"(\d{2})/(\d{2})/(\d{4})$", t)
     if g:
-        return max(0.0, (datetime.date(int(g.group(3)), int(g.group(2)), int(g.group(1))) - today).days / 7)
+        n = (datetime.date(int(g.group(3)), int(g.group(2)), int(g.group(1))) - today).days / 7
+        return n if n >= 0 else 1.0                    # 예정일이 지났는데 아직 명단에 있음 = 시점 미정(예전엔 0주라 '돌아온 선수'로 셌다)
     g = re.match(r"(\d{1,2})월 (초|중순|말)", t)
     if g:
         mo = int(g.group(1))
-        y = today.year + (1 if mo < today.month - 1 else 0)
-        return max(0.0, (datetime.date(y, mo, _MK_DAY[g.group(2)]) - today).days / 7)
+        y = _month_year(mo, today)
+        n = (datetime.date(y, mo, _MK_DAY[g.group(2)]) - today).days / 7
+        return n if n >= 0 else 1.0
     g = re.match(r"약 (\d+)(?:~(\d+))?(일|주|개월)", t)
     if g:
         a = (int(g.group(1)) + int(g.group(2) or g.group(1))) / 2
@@ -5272,6 +5422,9 @@ def _position_needs(team: str, league: str) -> dict:
         df = pd.concat([df, pd.DataFrame(ex).dropna(axis=1, how="all")], ignore_index=True)
     tr_ = rv3.team_ratings(_with_roster(full, team, league), team, perf=_team_perf(team, league)) or {}
     team_ovr = float(tr_.get("overall", 78))
+    # '쓸 만한 선수'의 기준은 선수들만의 전력(폼·성적 보정 제외) — 성적 보정으로 올린 팀 OVR 로 재서, 83 두 명이 있는 마드리드 왼쪽 풀백이
+    # '0/2 · 시급'이었고 잘하는 팀일수록 구멍이 많아 보였다(2026-12-29)
+    base_ovr = float((rv3.team_ratings(_with_roster(full, team, league), team, perf=None, form_w=0.0) or {}).get("overall") or team_ovr)
     inj = _active_injuries(team, league)
     today = _today_kst()
     cards = []
@@ -5300,6 +5453,7 @@ def _position_needs(team: str, league: str) -> dict:
     if trt is not None and "squad" in trt.columns:
         tt, _wf = _window_filter(trt[trt["squad"] == team].copy(), win_, league, season=True)
         tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
+        tt = tt[~_own_reserve_mask(tt, team)] if not tt.empty else tt              # 자기 2군에서 올린 선수가 '들어옴'과 '나감'에 함께 있었다(팔라시오스)
         for _, r in tt.iterrows():
             b = _pos_bucket({"tm_position": r.get("pos")})
             name, d_ = str(r.get("player") or ""), str(r.get("direction"))
@@ -5315,7 +5469,7 @@ def _position_needs(team: str, league: str) -> dict:
             moves.setdefault(b, {"in": [], "out": []}).setdefault(d_, []).append(
                 {"player": name, "ovr": ovr, "fee": str(r.get("fee_text") or ""), "age": int(_num(r.get("age"))) or None,
                  "photo": ph if ph.startswith("http") and "default" not in ph else "", "_now": str(r.get("window")) == win_["window"]})
-    lvl_opt = team_ovr - 7
+    lvl_opt = min(team_ovr, base_ovr) - 7
     roles = []
     for b in ps.ROLES:
         d = int(demand.get(b, 0))
@@ -5354,8 +5508,8 @@ def _position_needs(team: str, league: str) -> dict:
         mv = moves.get(b, {"in": [], "out": []})
         mv.setdefault("in", [])
         mv.setdefault("out", [])
-        q_out = [x for x in mv["out"] if (x["ovr"] or 0) >= team_ovr - 9]
-        q_in = [x for x in mv["in"] if (x["ovr"] or 0) >= team_ovr - 9]
+        q_out = [x for x in mv["out"] if (x["ovr"] or 0) >= lvl_opt - 2]
+        q_in = [x for x in mv["in"] if (x["ovr"] or 0) >= lvl_opt - 2]
         unrep = len(q_out) - len(q_in)
         if unrep > 0:
             sig["unreplaced"] = unrep
@@ -5517,16 +5671,37 @@ def _db_mtime() -> float:
 @_memo(ttl=21600)
 def names_ko():
     """한글 이름 사전(data/names_ko.csv — 위키 언어 링크, src/names_ko.py 주간 갱신) → 전역 검색의 한글 검색.
-    {'players': {'Declan Rice|Arsenal': '데클런 라이스'}, 'clubs': {'Arsenal': '아스널 FC'}}. 같은 한글 제목이 여러 선수면 뺀다."""
-    p = ds.DB_PATH.parent / "names_ko.csv"
-    if not p.exists():
-        return {"players": {}, "clubs": {}}
-    kd = pd.read_csv(p, dtype=str).fillna("")
-    pl = kd[kd["kind"] == "player"]
-    dup = pl.groupby("ko")["name"].transform("nunique") > 1          # Mo Salah 두 명 → '모하메드 살라' 같은 잘못된 링크
-    players = {f"{r.name}|{r.squad}": r.ko for r in pl[~dup].itertuples()}
-    clubs = {r.name: r.ko for r in kd[kd["kind"] == "club"].itertuples()}
-    return {"players": players, "clubs": clubs}
+    {'players': {'Declan Rice|Arsenal': '데클런 라이스'}, 'clubs': {'Arsenal': '아스널 FC'}, 'club_alias': {'Manchester Utd': ['맨유', …]},
+    'player_alias': {…}, 'managers': [[이름, 구단, 리그], …]}. 같은 한글 제목이 여러 선수에게 붙어도 그대로 보낸다 — 화면이 OVR 순으로
+    세우므로 '살라'의 첫 줄은 Mohamed Salah 다(예전엔 셋 다 빼서 '살라'로 아무도 안 나왔다, 2026-12-29)."""
+    root = ds.DB_PATH.parent
+    out: dict = {"players": {}, "clubs": {}, "club_alias": {}, "player_alias": {}, "managers": []}
+    boss: dict[str, str] = {}
+    if (root / "names_ko.csv").exists():
+        kd = pd.read_csv(root / "names_ko.csv", dtype=str).fillna("")
+        for r in kd.itertuples():
+            if r.kind == "player":
+                out["players"][f"{r.name}|{r.squad}"] = r.ko
+            elif r.kind == "club":
+                out["clubs"][r.name] = r.ko
+            elif r.kind in ("club_alias", "club_nick"):
+                out["club_alias"].setdefault(r.name, []).append(r.ko)
+            elif r.kind == "manager":
+                boss[r.name] = r.ko
+            elif r.kind == "player_alias":
+                out["player_alias"].setdefault(f"{r.name}|{r.squad}", []).append(r.ko)
+    for lg in _LEAGUES_CFG:                             # 영문 정식 이름(위키 문서 제목 — Manchester United F.C.) · 지금 감독
+        w = data_path("wiki_squads", lg)
+        if w.exists():
+            t = pd.read_csv(w, usecols=["squad", "wiki_title"], dtype=str).dropna().drop_duplicates("squad")
+            for sq, title in zip(t["squad"], t["wiki_title"]):
+                out["club_alias"].setdefault(sq, []).append(title)
+        try:
+            prof = json.loads(data_path("manager_profiles", lg, ext="json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        out["managers"] += [[p["name"], club, lg, boss.get(p["name"], "")] for club, p in prof.items() if isinstance(p, dict) and p.get("name")]
+    return out
 
 
 @app.get("/api/database")
@@ -5551,23 +5726,33 @@ def database(league: str = ACTIVE_LEAGUE):
         df = full.copy()
         if "left_for" in df.columns:
             df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
+        # 떠난 선수는 빼고, 출전이 없는 등록 선수(로드리구·부온조르노)는 넣는다 — 명단에는 있는데 검색·비교에서 못 찾았다(2026-12-29)
+        keep, add = [], []
+        for sq, g in df.groupby("squad", sort=False):
+            stay = [i for i, x in zip(g.index, _is_gone(str(sq), lg, g["player"])) if not x]
+            keep += stay
+            add += _roster_extras(str(sq), lg, g.loc[stay])
+        df = df.loc[sorted(keep)]
+        if add:
+            df = pd.concat([df, pd.DataFrame(add).dropna(axis=1, how="all")], ignore_index=True)
         df["_ovr"] = df.apply(_player_ovr, axis=1)
         usage_idx = _comp_usage(lg)
         n0 = len(out)
         for _, r in df.iterrows():
             prof = _comp_profile(r, usage_idx)
-            nat = str(r.get("nationality") or "")
+            nat, pos = ("" if v is None or v != v or str(v) == "nan" else str(v) for v in (r.get("nationality"), r.get("fl_group") if r.get("fl_group") == r.get("fl_group") and r.get("fl_group") else r.get("pos")))
             if nat:
                 nats.add(nat)
             out.append({
                 "player": r["player"], "squad": str(r.get("squad") or ""), "league": lg,
                 "logo": tm.team_logo(str(r.get("squad") or "")),
-                "pos": str(r.get("fl_group") or r.get("pos") or ""),
+                "pos": pos,
                 "line": rv3.line_of_row(r),
                 "age": int(_num(r.get("age"))), "nationality": nat,
                 "value_eur": _num(r.get("market_value_eur")), "ovr": int(r["_ovr"]),
                 "photo": _photo(r),
                 "role": prof["role"], "big_match": prof["big_match"],
+                **({"idle": True} if r.get("_roster_only") is True else {}),      # 등록만 된 선수(이번 시즌 출전 없음)
             })
         if len(out) > n0:
             leagues.append(lg)
@@ -6012,7 +6197,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     import rumor_map as rm  # noqa: PLC0415
     from leagues import DATA_DIR, LEAGUES  # noqa: PLC0415
     cp = DATA_DIR / "news_claims.csv"
-    key = (ds._db_mtime(), cp.stat().st_mtime if cp.exists() else 0)
+    import news_verify  # noqa: PLC0415
+    vp = news_verify.OUT
+    key = (ds._db_mtime(), cp.stat().st_mtime if cp.exists() else 0, vp.stat().st_mtime if vp.exists() else 0)
     hit = _RUMOR_LINKS.get("v")
     if hit and hit[0] == key and hit[1] > _t.time():
         return hit[2]
@@ -6051,6 +6238,12 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
     links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official, sellers=rm.past_sellers(tables, canon))
+    news_verify.apply(links, news_verify.load(), _today_kst())       # AI 검증 — 내리거나 빼기만
+    news_verify.settle_old(links, _joined())
+    track = {k: [v["hits"], v["n"]] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")}
+    for lk in links.values():                             # 매체의 지난 이적시장 적중 — 판정된 보도가 적으면 없음(화면 '기록 없음')
+        for n in lk["news"]:
+            n["rate"] = track.get(n["outlet"])
     val = (links, where, club_league)
     _RUMOR_LINKS["v"], _RUMOR_LINKS["canon"] = (key, _t.time() + 3600, val), canon
     return val
@@ -6122,6 +6315,8 @@ def captains(team: str, league: str = ACTIVE_LEAGUE):
 
     resolve = _players_lookup(league)
     wiki = sorted([w for w in _wiki_squad(team, league) if w["rank"]], key=lambda w: w["rank"])
+    if wiki:
+        wiki = [w for w, g in zip(wiki, _is_gone(team, league, [w["player"] for w in wiki])) if not g]      # 떠난 주장(하우엘레이우)
     if wiki:
         inj = _active_injuries(team, league)
         out = []
@@ -6242,7 +6437,7 @@ def _signals_league(league: str) -> list[dict]:
             at = r["day"] or (f"{ym[0]}-{int(ym[1]):02d}-01" if len(ym) >= 2 else
                               "" if str(r.get("change_type") or "") == "season" else str(r.get("detected_at") or "")[:10])
             add(at, sq, "manager", "info", "🎓", "",
-                "감독 변화", f"{r.get('previous_manager')} → {r.get('detected_manager')}")
+                "감독 변화", f"{r.get('previous_manager')} → {r.get('detected_manager')}".replace("Vacant", "공석"))
 
     # (이적은 Transfer 탭 / Overview 티커 / 예상 XI 진단에서 다룸 — 중복 방지 위해 Signals 제외)
 
@@ -6262,8 +6457,9 @@ def _signals_league(league: str) -> list[dict]:
         for _sq, g in _m.groupby("squad"):
             key11 |= {(str(_sq), _nk(n)) for n in g.sort_values("_mn", ascending=False)["player"].head(11)}
     ct = ds.read_table("transfermarkt_contracts", league=league)
+    on_loan = _loaned_in(league)
     if ct is not None:
-        today = datetime.date.today()
+        today = _today_kst()
         for _, r in ct.iterrows():
             sq = str(r.get("squad") or "")
             if not tfilter(sq):
@@ -6274,9 +6470,14 @@ def _signals_league(league: str) -> list[dict]:
             except ValueError:
                 continue
             days = (du - today).days
+            if days <= 730 and _is_gone(sq, league, [r.get("player")])[0]:
+                continue                                  # 이미 떠난 선수의 계약
             _cph = str(r.get("tm_photo") or "")   # 계약 레코드 본인 사진(가장 정확)
             # 날짜 칸은 비운다 — 만료일이 '사건 날짜'처럼 보였다. 만료일은 설명에 '만료 2028-06-30'으로
-            if 0 <= days <= 365:
+            if (sq, _mbio._plain(str(r.get("player") or ""))) in on_loan:      # 임대 온 선수의 날짜는 임대 종료일
+                if 0 <= days <= 190:
+                    add("", sq, "contract", "info", "📄", str(r.get("player") or ""), "임대 종료 예정", f"{cu[:10]} · {_fmt_remaining(days)}", photo=_cph)
+            elif 0 <= days <= 365:
                 add("", sq, "contract", "bad", "📄", str(r.get("player") or ""),
                     "계약 만료 임박", f"만료 {cu[:10]} · {_fmt_remaining(days)}", photo=_cph)
             elif 365 < days <= 730 and (sq, _nk(r.get("player"))) in key11:
@@ -6289,6 +6490,7 @@ def _signals_league(league: str) -> list[dict]:
         # 같은 날 같은 팀 갱신이 3명 이상이면 한 장으로 묶는다(TM 정기 갱신 하루에 10건이 목록을 덮었다)
         mvt = mv[mv["squad"].astype(str).map(tfilter)].copy()
         mvt["_d"] = pd.to_numeric(mvt["delta"], errors="coerce").fillna(0)
+        mvt = mvt[_one_spelling(mvt["player"], zip(mvt["squad"].astype(str), mvt["run_date"].astype(str), mvt["_d"]))]
         for (sq, rd), g in mvt.groupby([mvt["squad"].astype(str), mvt["run_date"].astype(str)]):
             if len(g) >= 3:
                 ups, downs = int((g["_d"] >= 0).sum()), int((g["_d"] < 0).sum())
@@ -6330,7 +6532,7 @@ def _signals_league(league: str) -> list[dict]:
                 add("", sq, "youth", "good", "💎", name, "고평가 유망주", f"{age}세 · {mvs} · {mn}′")
             elif mn >= 900 and rt >= 6.9:
                 add("", sq, "youth", "info", "⭐", name, "유망주 주목", f"{age}세 · {mn}′ · 평점 {round(rt, 2)}")
-            elif mn < 600:
+            elif mn < 600 and (sq, _mbio._plain(name)) not in on_loan:
                 add("", sq, "youth", "warn", "🔁", name, "임대·기회 검토", f"{age}세 · 출전 {mn}′ (부족) · {mvs}")
 
         # 노장 핵심 — 승계 계획 필요 (32세+)
@@ -6684,14 +6886,15 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
     except Exception:  # noqa: BLE001
         nxt = []
     if nxt:
+        import match_center as mc  # noqa: PLC0415
         m = nxt[0]
         me, op = (m["home"], m["away"]) if m["home"]["team"] == team else (m["away"], m["home"])
         side = "h" if m["home"]["team"] == team else "a"
         bits = []
         if m.get("model"):
-            bits.append(f"모델 승 {round(m['model'][side] * 100)}%")
+            bits.append(f"모델 승 {mc.pct3(m['model'])[side]}%")
         if m.get("fans"):
-            bits.append(f"팬 승 {round(m['fans'][side] * 100)}%")
+            bits.append(f"팬 승 {mc.pct3(m['fans'])[side]}%")
         if inj:
             names = sorted(inj, key=lambda k: -(ovr_of.get(k) or 0))[:3]
             bits.append(f"결장 {len(inj)}명({', '.join(_sn(n.title()) for n in names)})")
@@ -6709,7 +6912,7 @@ def inbox(team: str, league: str = ACTIVE_LEAGUE):
                 load = _recent_load(team, league, today, 14)
                 if load:
                     detail += " — 부담 큰 선수(14일): " + " · ".join(f"{_sn(n)} {m}′" for n, m in load[:3])
-                add("match", "congestion", "warn", "🗓️", f"{span + 1}일 동안 3경기 — 로테이션 필요", detail, 62, trio[0]["date"])
+                add("match", "congestion", "warn", "🗓️", f"{trio[0]['date'][5:].lstrip('0').replace('-', '/')}~{trio[-1]['date'][5:].lstrip('0').replace('-', '/')} 3경기 — 로테이션 필요", detail, 62, trio[0]["date"])
                 break
     try:
         ts = team_season(team, league)
@@ -6842,13 +7045,21 @@ def home(league: str = ACTIVE_LEAGUE):
     """리그 홈 대시보드 집계 — 이적 펄스·시그널·감독교체·순위·뉴스 한 번에."""
     win = _league_window(league)
 
-    # 1) 이적 펄스 (이번 창 · 영구이적만)
+    # 1) 이적 펄스 (이번 시즌 · 영구이적만 · 자기 2군에서 올린 선수 제외) — 아래 이적 지도와 같은 기간. 겨울 창이 열린 날
+    #    '총지출 €0 · 영입 1건' 바로 아래 지도가 €1.08B 였다(세리에 A, 2026-12-29)
+    from rumor_map import own_reserve  # noqa: PLC0415
     tr = ds.read_table("transfers", league=league)
     top_deals, net = [], []
     spend_total, deals_in = 0.0, 0
     if tr is not None and "squad" in tr.columns:
-        tt, _wf = _window_filter(tr.copy(), win, league)
-        tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)].copy()
+        import window_map as wm  # noqa: PLC0415 — 지도와 같은 줄(이번 시즌 두 창, 지금 이 리그 구단만). 강등팀이 섞여 €4.15B·€4.11B 로 달랐다
+        tt = wm.season_rows(tr, win, league)
+        tt = tr.iloc[0:0] if tt.empty else tt
+        now_in = ds.read_table("standings", league=league)
+        if now_in is not None and not now_in.empty:
+            tt = tt[tt["squad"].astype(str).isin(set(now_in["squad"].astype(str)))]
+        tt = tt[~tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)]
+        tt = tt[pd.Series([not own_reserve(c, str(q)) for c, q in zip(tt["club"], tt["squad"])], index=tt.index, dtype=bool)].copy()
         tt["_fee"] = tt["fee_eur"].map(lambda v: _num(v, 0.0))
         _in = tt[tt["direction"] == "in"]
         deals_in = int(len(_in))
@@ -6869,7 +7080,7 @@ def home(league: str = ACTIVE_LEAGUE):
                 continue
             net.append({"team": str(sq), "logo": tm.team_logo(str(sq)),
                         "spend": spend, "income": income, "net": spend - income})
-        net.sort(key=lambda x: -x["spend"])
+        net.sort(key=lambda x: -x["net"])
 
     # 2) 시그널 (리그 전체) · 3) 감독 교체 · 4) 뉴스 헤드라인
     sig = signals(team="", league=league, limit=24)
@@ -6877,7 +7088,9 @@ def home(league: str = ACTIVE_LEAGUE):
     mgrs = _managers(league)
     changes = []
     for t, p in mgrs.items():
-        if str(p.get("previous_name") or "").strip().lower() not in _mbio.VACANT:      # 공석을 거친 교체는 아래 교체 표가 전임까지 잇는다
+        was = str(p.get("previous_name") or "").strip()
+        # 공석을 거친 교체는 아래 교체 표가 전임까지 잇는다 · 'Belözoğlu ← Belözoglu' 는 표기만 다른 같은 사람(2026-12-29)
+        if was.lower() not in _mbio.VACANT and not _mbio.same_words(_mbio._plain(was), _mbio._plain(str(p.get("name") or ""))):
             changes.append({
                 "team": t, "logo": tm.team_logo(t),
                 "previous": p.get("previous_name", ""), "current": p.get("name", ""),
@@ -6907,20 +7120,32 @@ def home(league: str = ACTIVE_LEAGUE):
     # news_articles 는 전 리그 통합 테이블 → 이 리그 소속 팀 기사만 (EPL/LaLiga 혼입 방지) — 최근 것부터 SQL 로 몇백 건만
     _stn = ds.read_table("standings", league=league)
     lg_teams = sorted(set(_stn["squad"].astype(str))) if _stn is not None and "squad" in _stn.columns else []
-    na = ds.news_articles(f"team IN ({','.join('?' * len(lg_teams))})" if lg_teams else "", lg_teams,
-                          order="published DESC, rowid", limit=500)
-    news_out, seen = [], set()
+    # 이 팀 선수가 제목·요약에 또렷이 나온 축구 기사만 — 최근 500건을 그냥 담아 농구 엘 클라시코·시 청소 일정·복권 기사가 올랐다(2026-12-29)
+    na = ds.news_articles(
+        f"team IN ({','.join('?' * len(lg_teams))}) AND substr(published, 1, 10) BETWEEN ? AND ? AND link IN (SELECT link FROM news_meta WHERE kind IN "
+        "('transfer', 'injury', 'match', 'interview', 'official')) AND EXISTS (SELECT 1 FROM news_players p WHERE p.link = news_articles.link "
+        "AND p.how = 'full' AND p.squad = news_articles.team)", [*lg_teams, (_today_kst() - datetime.timedelta(days=21)).isoformat(), _today_kst().isoformat()], order="published DESC, rowid", limit=400,
+        cols="*, (SELECT p.player FROM news_players p WHERE p.link = news_articles.link AND p.how = 'full' AND p.squad = news_articles.team LIMIT 1) AS who") if lg_teams else None
+    news_out, seen, per = [], set(), {}
+    import news_archive  # noqa: PLC0415
+    import news_relevance as nr  # noqa: PLC0415
+    import news_verify  # noqa: PLC0415
     if na is not None:
-        nn = na.sort_values("published", ascending=False, kind="stable") if "published" in na.columns else na
+        pic = na["image"].astype(str).str.startswith("http")
+        nn = na.assign(_d=na["published"].astype(str).str[:10], _p=pic).sort_values(["_d", "_p", "published"], ascending=False, kind="stable")
         for _, r in nn.iterrows():
-            h = str(r.get("headline_ko") or r.get("headline") or "")
-            if not h or h in seen:
+            h, en, t = str(r.get("headline_ko") or r.get("headline") or ""), str(r.get("headline") or ""), str(r.get("team") or "")
+            if not h or h in seen or str(r["who"]) in seen or per.get(t, 0) >= 2 or nr.promo(en, str(r.get("source") or "")) or nr.other_squad(en, link=str(r.get("link") or "")):
                 continue
-            seen.add(h)
+            if news_archive.hit(en, str(r.get("source") or "")) or news_verify.old_arrival(
+                    en, [r["who"]], t, nr.team_terms(t, (tm.team_fullname(t),)), str(r.get("published") or ""), _joined()):
+                continue                                  # 지난 입단·지난 이적 기록 쪽
+            seen |= {h, str(r["who"])}                    # 한 선수 한 건, 한 팀 두 건 — 큰 구단 기사로만 채워지지 않게
+            per[t] = per.get(t, 0) + 1
             news_out.append({
                 "headline": h, "team": str(r.get("team") or ""),
                 "source": str(r.get("source") or ""),
-                "image": str(r.get("image") or "") if str(r.get("image") or "").startswith("http") else "",
+                "image": str(r.get("image") or "") if str(r.get("image") or "").startswith("http") else "", "logo": tm.team_logo(t),
                 "link": str(r.get("link") or ""),
             })
             if len(news_out) >= 10:
@@ -6953,6 +7178,19 @@ def home(league: str = ACTIVE_LEAGUE):
         "manager_changes": changes, "news": news_out,
         "standings": teams(league=league), "roster_next": teams_next(league=league),
     }
+
+
+def _one_spelling(names, keys) -> list[bool]:
+    """같은 선수가 두 표기로 실린 줄 가리기 — 나머지 값(구단·날짜·금액)이 같고 이름 낱말이 한쪽에 다 들어가면 먼저 온 줄만 True.
+    'Luca Williams Barnett' · 'Luca Williams-Barnett' 이 시장가치 상승 1·2위에 나란히 섰다(2026-12-29)."""
+    seen: dict = {}
+    out = []
+    for n, k in zip(names, keys):
+        p = _mbio._plain(str(n))
+        dup = any(_mbio.same_words(p, q) for q in seen.get(k, []))
+        seen.setdefault(k, []).append(p)
+        out.append(not dup)
+    return out
 
 
 def _hub_rank(lg: str) -> int:
@@ -7263,7 +7501,7 @@ def _compute_hub_body() -> bytes:
     data/home_all.json 에 생성해 두고, 런타임엔 그 파일을 서빙한다(_hub_body)."""
     from unidecode import unidecode
     win = _current_window()
-    today = datetime.date.today()
+    today = _today_kst()
     leagues = _hub_leagues()
 
     def _lname(lg):
@@ -7332,8 +7570,13 @@ def _compute_hub_body() -> bytes:
             p["_g"] = pd.to_numeric(p.get("goals"), errors="coerce").fillna(0)
             # 리그를 넘나드는 평점 비교는 리그 수준만큼 뺀 값으로(스위스 7.91 이 홀란 7.82 위에 오지 않게)
             p["_adj"] = p["_ss"] - _ll.rating_offset(_ll.level(lg))
-            for _, r in p[p["_mn"] >= _mm(900, lg)].sort_values("_ss", ascending=False).head(6).iterrows():
-                form_c.append((r, lg))
+            # HOT FORM = 최근 5경기 — 시즌 평점 순이라 8주째 안 뛴 선수가 '폼'에 있었다(오시멘, 2026-12-29). 3주 안에 뛴 선수만
+            if "_recent" in p.columns:
+                off, late = _ll.rating_offset(_ll.level(lg)), (today - datetime.timedelta(days=21)).isoformat()
+                for _, r in p[(p["_mn"] >= _mm(450, lg)) & p["_recent"].notna()].sort_values(["_recent", "_ss"], ascending=False).head(12).iterrows():
+                    rc = _recent_of(r, lg)
+                    if rc and rc["avg5"] and rc["n"] >= 4 and max(m["date"] for m in rc["matches"]) >= late:
+                        form_c.append((r, lg, float(rc["avg5"]), float(rc["avg5"]) - off))
             for _, r in p.sort_values("_g", ascending=False).head(6).iterrows():
                 goal_c.append((r, lg))
             p["_age"] = pd.to_numeric(p.get("age"), errors="coerce").fillna(0)
@@ -7347,7 +7590,8 @@ def _compute_hub_body() -> bytes:
             if "tm_contract_until" in p.columns:
                 cu = pd.to_datetime(p["tm_contract_until"], errors="coerce")
                 dd = (cu - pd.Timestamp(today)).dt.days
-                exp = p[(dd >= 0) & (dd <= 400)].copy()
+                lent = _loaned_in(lg)                    # 임대로 온 선수의 만료일은 임대가 끝나는 날(마르무시·누와네리, 2026-12-29)
+                exp = p[(dd >= 0) & (dd <= 400) & ~pd.Series([(str(q), _mbio._plain(str(n))) in lent for q, n in zip(p["squad"], p["player"])], index=p.index, dtype=bool)].copy()
                 exp["_mv"] = pd.to_numeric(exp.get("market_value_eur"), errors="coerce").fillna(0)
                 for _, r in exp.sort_values("_mv", ascending=False).head(6).iterrows():
                     contract_c.append((r, lg))
@@ -7402,7 +7646,7 @@ def _compute_hub_body() -> bytes:
     def _rcard(r, lg):
         return _pcard(r, lg, rating=round(_num(r.get("ss_rating")), 2), rating_adj=round(float(r["_adj"]), 2))
     by_adj = lambda c: (-c["rating_adj"], -c["ovr"])   # noqa: E731
-    hot_form = _merit([_rcard(r, lg) for r, lg in form_c], by_adj)
+    hot_form = _merit([_pcard(r, lg, rating=round(a5, 2), rating_adj=round(adj, 2)) for r, lg, a5, adj in form_c], by_adj)
     goal_leaders = _merit([_pcard(r, lg, goals=int(_num(r.get("goals"))), assists=int(_num(r.get("assists")))) for r, lg in goal_c],
                           lambda c: (-c["goals"], -c["assists"]))
     prospects = _merit([_rcard(r, lg) for r, lg in prospect_c], by_adj)
@@ -7458,14 +7702,16 @@ def _compute_hub_body() -> bytes:
             cut = (datetime.date.fromisoformat(newest) - datetime.timedelta(days=RISE_WINDOW_D)).isoformat()
             rows = [r for r in rows if r["date"] >= cut]
         rows.sort(key=lambda x: -x["pct"])
-        risers = _interleave(rows, 12)
+        rows = [r for r, ok in zip(rows, _one_spelling([r["player"] for r in rows], [(r["club"], r["prev_eur"], r["value_eur"]) for r in rows])) if ok]
+        risers = sorted(_interleave(rows, 12), key=lambda x: -x["pct"])       # 고를 때만 리그를 섞고, 순위 번호는 오른 폭 순
     except Exception:  # noqa: BLE001
         pass
 
+    _chg = lambda c: (0 if c.get("in_season") else 1, -int((c.get("changed_at") or "0").replace("-", "") or 0))   # noqa: E731
     result = {"window": win, "leagues": [{"key": lg, "name": _lname(lg)} for lg in leagues],
               "top_deals": deals[:12], "buzz": _interleave(_one_story(buzz), 18),
-              "manager_changes": _interleave(sorted(changes, key=lambda c: (0 if c.get("in_season") else 1,           # 시즌 중 교체 먼저, 최근 순
-                                                            -int((c.get("changed_at") or "0").replace("-", "") or 0))), 12),
+              # 시즌 중 교체 먼저, 최근 순 — 리그를 섞어 고른 뒤 다시 날짜 순('최근 순'인데 11.18 · 11.16 · 10.28 · 11.30 이었다)
+              "manager_changes": sorted(_interleave(sorted(changes, key=_chg), 12), key=_chg),
               "snapshots": snaps,
               "injuries": _interleave(injuries, 12), "hot_form": hot_form,
               "goal_leaders": goal_leaders, "prospects": prospects, "veterans": veterans,
@@ -7476,6 +7722,18 @@ def _compute_hub_body() -> bytes:
               # 스냅샷 생성 시각 — scripts/watchdog.py 가 운영 홈이 멈췄는지 본다
               "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     return json.dumps(result, ensure_ascii=False).encode("utf-8")
+
+
+@_memo(ttl=21600)
+def _loaned_in(league: str) -> set[tuple[str, str]]:
+    """이번 시즌 임대로 온 선수 {(구단, 접은 이름)} — TM 계약일이 원소속과의 계약이 아니라 임대 종료일이라 '계약 만료' 목록에서 뺀다."""
+    tr = ds.read_table("transfers", league=league)
+    if tr is None or not {"squad", "player", "direction", "fee_text"} <= set(tr.columns):
+        return set()
+    tt, _wf = _window_filter(tr, _league_window(league), league, season=True)
+    tt = tt[(tt["direction"] == "in") & tt["fee_text"].astype(str).str.lower().str.contains("loan", na=False)
+            & ~tt["fee_text"].astype(str).str.lower().str.contains("end of loan", na=False)]
+    return {(str(q), _mbio._plain(str(n))) for q, n in zip(tt["squad"], tt["player"])}
 
 
 def _hub_deals(leagues: list[str], win: dict, lname=None) -> tuple[list[dict], float, int]:
@@ -7527,7 +7785,8 @@ def league_window_map(league: str):
     lk = wm.links(all_links, names)
     for x in lk:
         c = where.get(rm.norm(x["player"])) or []
-        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 else None) or {}
+        # 이름만 같은 남의 얼굴·OVR 을 붙이지 않게 — 우리 리그 밖 구단 선수면 소속까지 맞아야
+        hit = next((y for y in c if y["club"] == x["from"]), c[0] if len(c) == 1 and (not x["from"] or x["from"] in club_league) else None) or {}
         x.update(photo=hit.get("photo", ""), ovr=hit.get("ovr"))
     clubs = {c for x in moves + lk for c in (x["from"], x["to"]) if c in club_league} - set(names)
     return {"league": league, "season": _data_season_label(), "window": win,
@@ -7712,7 +7971,7 @@ def _model_state(league: str, before: str | None = None):
     before(YYYY-MM-DD)가 있으면 그 날짜 전 경기만 — 끝난 경기 리뷰에서 '경기 전 예측'을 정직하게 다시 계산할 때."""
     import time as _t
     import predict_model as pm  # noqa: PLC0415
-    key = (league, before)
+    key = (league, before, _db_stamp())
     hit = _MODEL_CACHE.get(key)
     if hit and _t.time() < hit[0]:
         return hit[1]
@@ -7770,7 +8029,7 @@ def _elo_pred(home: str, away: str, date: str) -> dict | None:
     return {"h": round(ph, 3), "d": round(pd_, 3), "a": round(pa, 3)}
 
 
-@_memo(ttl=1800)
+@_memo(ttl=1800, news=True)
 def _absence_loss(league: str, on: str | None = None) -> dict:
     """{팀: 결장 전력 손실} — 베스트 11 평균 OVR − 결장자(부상·출장정지, _injuries_table) 뺀 베스트 11 평균.
     예측 모델 v3 입력(src/predict_model.py b_av). 백테스트와 같은 '전 포지션 상위 11명' 기준.
@@ -7859,14 +8118,20 @@ def _today_kst() -> datetime.date:
 BIG_MIN = 35   # 빅매치 기준 — 챔스 가산(30)만으로는 넘지 못하게(LASK 대 리버풀 같은 경기 제외)
 
 
+@_memo(ttl=1800, news=True)
+def _upcoming(days: int = 7) -> list[dict]:
+    """다가오는 경기 + 지금 예측 — 홈 표지·이번 주·MATCHES TO WATCH·SPLIT PICKS 가 모두 이 한 벌을 읽는다(같은 경기는 같은 숫자)."""
+    import match_center as mc  # noqa: PLC0415
+    src = _fx_sources()
+    return [_fx_enrich(m, src) for m in mc.matches_from(src["rows"], _today_kst(), days)]
+
+
 @app.get("/api/fixtures")
-@_memo(ttl=1800)
+@_memo(ttl=1800, news=True)
 def fixtures(days: int = 7, limit: int = 6, league: str = ""):
     """다가오는 경기 — 빅매치(점수 30+ 상위)·오늘 경기·(리그 지정 시) 그 리그 팀이 뛰는 전 경기(유럽대회 포함).
     일정은 daily_data 가 매일 갱신하고, 순위·폼·D-day 는 요청 시 계산(30분 캐시)이라 따로 돌릴 배치가 없다."""
-    import match_center as mc  # noqa: PLC0415
-    src = _fx_sources()
-    ms = [_fx_enrich(m, src) for m in mc.matches_from(src["rows"], _today_kst(), days)]
+    ms = _upcoming(days)
     if league:
         ms = [m for m in ms if league in (m["home"].get("league"), m["away"].get("league"))]
     big = sorted([m for m in ms if m["big"] >= BIG_MIN], key=lambda m: (-m["big"], m["date"]))[:limit]
@@ -7970,9 +8235,27 @@ def league_map():
     return {"leagues": leagues, "soon": soon, "cuts": list(_lv.TIER_CUTS)}
 
 
+@_memo(ttl=1800, news=True)
+def _league_watch(league: str) -> list[dict]:
+    """리그 홈 MATCHES TO WATCH — 예측이 실려 있어 무거운 랩(6시간)과 따로, 다른 경기 카드와 같은 한 벌(_upcoming)에서 고른다."""
+    import match_center as mc  # noqa: PLC0415
+    st = ds.read_table("standings", league=league)
+    out = []
+    for m in _upcoming(7):
+        if str(m["comp_code"]) in _LEAGUE_CODES and m["home"].get("league") == league:
+            sc, why = mc.watch_score(m, 0 if st is None else len(st))
+            if sc >= 15:
+                out.append({**m, "watch": round(sc), "why": why, "league": league})
+    return sorted(out, key=lambda m: -m["watch"])[:3]
+
+
 @app.get("/api/league-lab/{league}")
-@_memo(ttl=21600)
 def league_lab(league: str):
+    return {**_league_lab(league), "watch": _league_watch(league)}
+
+
+@_memo(ttl=21600)
+def _league_lab(league: str):
     """리그 분석 랩(홈 LEAGUE FOCUS) — Sofascore 시즌 기록 기반, 분석가가 보는 지표:
     playmakers(도움·xA·빅찬스·키패스) · finishing(골 vs xG) · creating(도움 vs xA) ·
     ball_winners(태클·인터셉트·볼 회수 /90) · team_style(경기당 xG vs 경기당 실점)."""
@@ -7997,10 +8280,14 @@ def league_lab(league: str):
         ["assists", "expectedAssists", "bigChancesCreated"], ascending=False).head(6)
     playmakers = [card(r, assists=int(r["assists"]), xa=round(r["expectedAssists"], 2), bcc=int(r["bigChancesCreated"]),
                        kp=int(r["keyPasses"])) for _, r in pm.iterrows()]
-    fin = t[t["expectedGoals"] >= 0.6].sort_values("expectedGoals", ascending=False).head(28)
+    def most_and_edges(d, x, y):                         # 기대값 큰 28명 + 차이가 가장 큰 5명씩 — 기대값 순으로만 잘라 '가장 효율적'이 틀렸다(xG 2.6 에 8골, 2026-12-29)
+        d = d.sort_values(x, ascending=False)
+        gap = (d[y] - d[x]).sort_values()
+        return d.loc[d.index.isin([*d.index[:28], *gap.index[:5], *gap.index[-5:]])]
+    fin = most_and_edges(t[t["expectedGoals"] >= 0.6], "expectedGoals", "goals")
     finishing = [{"player": str(r["player"]), "club": str(r["squad"]), "goals": int(r["goals"]),
                   "xg": round(r["expectedGoals"], 2), "shots": int(r["totalShots"])} for _, r in fin.iterrows()]
-    cre = t[t["expectedAssists"] >= 0.4].sort_values("expectedAssists", ascending=False).head(28)
+    cre = most_and_edges(t[t["expectedAssists"] >= 0.4], "expectedAssists", "assists")
     creating = [{"player": str(r["player"]), "club": str(r["squad"]), "assists": int(r["assists"]),
                  "xa": round(r["expectedAssists"], 2), "kp": int(r["keyPasses"])} for _, r in cre.iterrows()]
     mn_min = max(270.0, _mm(600, league))
@@ -8071,21 +8358,11 @@ def league_lab(league: str):
         m = _fx_enrich(m, src)
         m["upset"] = mc.upset_note(m, _pre_probs().get(str(m.get("event_id"))))
         results.append(m)
-    watch = []
-    n_teams = 0 if st is None else len(st)
-    for m in mc.matches_from({league: rows}, today, 7):
-        if str(m["comp_code"]) not in _LEAGUE_CODES:
-            continue
-        m = _fx_enrich(m, src)
-        sc, why = mc.watch_score(m, n_teams)
-        if sc >= 15:
-            watch.append({**m, "watch": round(sc), "why": why, "league": league})
-    watch.sort(key=lambda m: -m["watch"])
     pending = _league_pending(rows, today)
     cur_inj = _injuries_table(league)
     return {"league": league, "pending": pending, "playmakers": playmakers, "finishing": finishing, "creating": creating,
             "ball_winners": ball_winners, "team_style": team_style,
-            "table": table, "race": race, "over": over, "under": under, "results": results[:20], "watch": watch[:3],
+            "table": table, "race": race, "over": over, "under": under, "results": results[:20],
             **(lambda t: {"tots": t["xi"], "tots_formation": t["formation"], "tots_subs": t["subs"]})(
                 _team_of_season(pp, league) if pp is not None else {"formation": None, "xi": [], "subs": []}),
             "golden_boot": _golden_boot(pp, league) if pp is not None else [],
@@ -8097,8 +8374,9 @@ _REVIEW_CACHE: dict = {}
 
 @_memo(ttl=1800)
 def _pre_probs() -> dict:
-    """{event_id: {model|elo|fans: {h, d, a}}} — 경기 전에 기록한 예측(data/predictions_log.csv, scripts/log_predictions.py).
-    이변(SHOCK) 판정·리뷰 이변 줄이 쓴다(결과를 본 뒤 다시 계산한 값이 아니라 그때 남긴 값)."""
+    """{event_id | (날짜, 홈, 원정): {model|elo|fans: {h, d, a}, at: 기록 시각}} — 경기 전에 기록한 예측(data/predictions_log.csv,
+    scripts/log_predictions.py). 이변(SHOCK)·경기 리뷰의 예측 칩이 쓴다(결과를 본 뒤 다시 계산한 값이 아니라 그때 남긴 값).
+    팀 이름 열쇠 = 라이트 리그 일정의 경기 번호가 바뀐 경우(FotMob → ESPN)."""
     p = ds.DB_PATH.parent / "predictions_log.csv"
     if not p.exists():
         return {}
@@ -8111,8 +8389,20 @@ def _pre_probs() -> dict:
             if all(x is not None and x == x for x in v.values()):
                 e[k] = {s: float(x) for s, x in v.items()}
         if e:
-            out[str(r["event_id"])] = e
+            at = r.get("logged_at")
+            e["at"] = at if isinstance(at, str) else None
+            out[str(r["event_id"])] = out[(str(r["date"])[:10], str(r["home"]), str(r["away"]))] = e
     return out
+
+
+def _pre_of(event_id, date: str, home: str, away: str) -> dict:
+    """그 경기의 경기 전 기록 — 번호로, 없으면 같은 두 팀의 앞뒤 하루 안 경기로."""
+    pre = _pre_probs()
+    hit = pre.get(str(event_id))
+    if hit or not date:
+        return hit or {}
+    d0 = datetime.date.fromisoformat(str(date)[:10])
+    return next((v for k in (0, -1, 1) if (v := pre.get(((d0 + datetime.timedelta(days=k)).isoformat(), home, away)))), {})
 
 
 def _streak(results: list[str]) -> str:
@@ -8171,6 +8461,7 @@ def _review_ctx(event_id: str, date: str | None, home: str, away: str, lg_h: str
         if not rt.empty:
             b = rt.sort_values("r", ascending=False).iloc[0]
             ctx["top"] = {"player": str(b["player"]), "team": str(b["squad"]), "rating": round(float(b["r"]), 1)}
+            ctx["ratings"] = [(side, str(p), float(x)) for side, t in (("home", home), ("away", away)) for p, x in zip(rt.loc[rt["squad"] == t, "player"], rt.loc[rt["squad"] == t, "r"])]
     src = _fx_sources()
     form = {}
     for side, team, lg in (("home", home, lg_h), ("away", away, lg_a)):
@@ -8287,6 +8578,10 @@ def match_review_api(event_id: str, comp: str = ""):
         _attach_model(m, before=m["date"])   # 그 경기 전 데이터만으로 다시 계산한 모델 예측(결과 누설 없음)
     except Exception:  # noqa: BLE001
         pass
+    # 경기 전에 남긴 기록이 있으면 그 값 — 다시 계산하면 지금 OVR·지금 보정값이 섞여 최근 2주 114경기 중 110경기의 숫자가
+    # 경기 전 화면과 달랐고, 4경기는 적중·빗나감이 PREDICTION LEAGUE 와 뒤집혔다(2026-12-29)
+    pre = _pre_of(event_id, m["date"], home, away)
+    m.update({k: {**(m.get(k) or {}), **pre[k]} for k in ("fans", "model", "elo") if pre.get(k)})
     try:
         ctx = _review_ctx(event_id, date, home, away, lg_h, lg_a, p.get("score") or {}, p.get("state"))
     except Exception as e:  # noqa: BLE001 — 맥락이 없어도 리뷰는
@@ -8294,7 +8589,7 @@ def match_review_api(event_id: str, comp: str = ""):
         ctx = {}
     rv = mrv.build(p, home, away, m.get("fans"), m.get("elo"), m.get("model"), ctx)
     logo = lambda t, side: tm.team_logo(t) or ((cps.get(side) or {}).get("team", {}).get("logo") or "")  # noqa: E731
-    rv.update({"event_id": event_id, "comp": comp, "date": date,
+    rv.update({"event_id": event_id, "comp": comp, "date": date, "pred_at": pre.get("at"),
                "home": {"team": home, "league": lg_h, "logo": logo(home, "home"), "color": tm.team_color(home)},
                "away": {"team": away, "league": lg_a, "logo": logo(away, "away"), "color": tm.team_color(away)}})
     # 끝난 지 하루 안인데 xG(FotMob 경기별, 경기 20분 뒤)가 아직 없으면 1시간만 — 다음 요청에서 채워지게
@@ -8310,9 +8605,23 @@ def _with_ai_report(rv: dict) -> dict:
     return {**rv, "ai": {"text": rep["text"], "at": rep.get("at")} if rep else None}
 
 
+DIGEST_CARDS = ("since", "until", "form_since", "risers", "fallers", "injuries")       # AI 문단이 말하는 숫자 — 문단과 함께 저장한다(src/ai_notes.py)
+
+
 @app.get("/api/digest")
 @_memo(ttl=1800, news=True)
 def digest(league: str = ACTIVE_LEAGUE, days: int = 7):
+    """WEEKLY DIGEST + AI 한 문단. 문단은 하루 한 번 쓰므로 그때의 카드(폼·부상)를 함께 낸다 — 문단은 '소리아 폼 +22', 옆 카드는
+    '큰 변화 없음'이던 것(2026-12-29). 카드가 없거나 하루 넘게 지난 문단은 내리고 지금 숫자만."""
+    import ai_notes  # noqa: PLC0415
+    out, s, today = digest_now(league, days), ai_notes.load("digest").get(league) or {}, _today_kst()
+    cards, until = s.get("cards") or {}, str(s.get("until") or "")
+    ok = until == today.isoformat() or (bool(cards) and until >= (today - datetime.timedelta(days=1)).isoformat())
+    return {**out, **(cards if ok and days == 7 else {}), "summary": {"text": s["text"], "at": s["at"], "until": until} if ok and s.get("text") else None}
+
+
+@_memo(ttl=1800, news=True)
+def digest_now(league: str = ACTIVE_LEAGUE, days: int = 7):
     """WEEKLY DIGEST — 지난 days 일 리그 변화 요약(설계도 3단계 '주간 스카우팅 다이제스트'). 규칙 기반·무료, 숫자는 데이터 값만.
     리그 홈의 결과·일정·리뷰·이적 속보와 겹치지 않게 '이번 주에 바뀐 것'만: OVR ▲▼ · 부상 변동 · 뉴스 언급 · 루머 · A매치 기간."""
     import positions as ps  # noqa: PLC0415
@@ -8354,7 +8663,7 @@ def digest(league: str = ACTIVE_LEAGUE, days: int = 7):
     ic = ds.read_table("transfermarkt_injury_changes", league=league)
     new_inj, back = [], []
     if ic is not None and not ic.empty:
-        w = ic[ic["run_date"].astype(str) >= since]
+        w = ic[ic["run_date"].astype(str) >= since].sort_values("run_date", kind="stable").drop_duplicates(["squad", "player"], keep="last")   # 선수마다 마지막 소식 — 같은 선수가 부상·복귀에 다 있었다
         for r in w.itertuples():
             item = {"player": r.player, "squad": r.squad, "date": str(r.run_date),
                     "ovr": ovr.get((str(r.squad), ps.norm_name(r.player))),
@@ -8401,12 +8710,6 @@ def digest(league: str = ACTIVE_LEAGUE, days: int = 7):
             out["intl"] = {**nxt, "days_to": (datetime.date.fromisoformat(nxt["start"]) - today).days}
     except Exception:  # noqa: BLE001
         pass
-
-    # 6) 서술 한 문단(AI) — 위 데이터로 daily_data 가 만든 것(src/ai_notes.py digest, 검증 통과분). 이틀 넘은 건 내림
-    import ai_notes  # noqa: PLC0415
-    s = ai_notes.load("digest").get(league)
-    out["summary"] = ({"text": s["text"], "at": s["at"], "until": s["until"]}
-                      if s and s.get("until", "") >= (today - datetime.timedelta(days=2)).isoformat() else None)
     return out
 
 
@@ -8432,7 +8735,7 @@ def hub_pulse(days_back: int = 3, days: int = 7):
     # 주목할 매치 — TIER 1 은 리그당 2경기, 그 아래는 1경기 후보, 점수 × 리그 등급 가중(league_level.HUB_WEIGHT) → 상위 8.
     # 사용자 2026-10-23: '2티어 팀부터는 우선순위가 낮아지거나 거의 안 나와도 된다'(큰 더비는 빅매치 쪽 더비 가점으로)
     watch = []
-    upcoming = [_fx_enrich(m, src) for m in mc.matches_from(src["rows"], today, days)]
+    upcoming = _upcoming(days)
     for lg in leagues:
         st = ds.read_table("standings", league=lg)
         n_teams = 0 if st is None else int(len(st))
@@ -8670,6 +8973,7 @@ def prediction_league():
     sources: 출처별 적중률·브라이어(낮을수록 좋음)·로그손실, h2h: 팬·모델이 둘 다 있던 경기만 맞대결,
     detail: 같은 경기 기준 리그별·확률 구간별 실제 적중·최근 30/90일·모델 버전·치우침(src/predict_score.py),
     recent: 최근 끝난 경기 12개(각 출처의 픽·결과), split: 다가오는 경기 중 팬과 모델의 픽이 갈린 경기."""
+    import match_center as mc  # noqa: PLC0415
     import predict_score as pscore  # noqa: PLC0415
     p = data_path("predictions_log", season="x").parent / "predictions_log.csv"
     if not p.exists():
@@ -8710,14 +9014,13 @@ def prediction_league():
 
     def pick(r, k):
         pr = probs(r, k)
-        return None if not pr else {"pick": max(pr, key=pr.get), "p": round(max(pr.values()), 3)}
+        return None if not pr else {"pick": (k_ := max(pr, key=pr.get)), "p": mc.pct3({s.lower(): v for s, v in pr.items()})[k_.lower()] / 100}
     recent = [{"event_id": r["event_id"], "date": r["date"], "home": r["home"], "away": r["away"],
                "home_logo": _logo_of(r, "home"), "away_logo": _logo_of(r, "away"),
                "hg": int(r["hg"]), "ag": int(r["ag"]), "result": r["result"],
                "outside": not (str(r.get("home_league") or "").strip() and str(r.get("away_league") or "").strip()
                                and str(r.get("home_league")) != "nan" and str(r.get("away_league")) != "nan"),
                **{k: pick(r, k) for k, *_ in keys}} for r in sorted(done, key=lambda r: (r["date"], str(r.get("kickoff"))), reverse=True)[:12]]
-    today = _today_kst().isoformat()
     detail = None
     if common_rows:
         try:
@@ -8728,20 +9031,23 @@ def prediction_league():
                   "windows": pscore.windows(common_rows, _today_kst()), "versions": pscore.versions(common_rows),
                   "bias": pscore.bias(common_rows), "calibration": cal}
     split = []
+    # 숫자는 기록(csv)이 아니라 지금 예측 — 기록은 하루 몇 번만 갱신돼 같은 경기가 카드 38%·여기 40% 로 갈렸고,
+    # 팬 표가 뒤집혀 의견이 같아진 경기도 '갈린 경기'로 남았다(2026-12-29).
     # 승자 예상이 다른 경기 + 같더라도 팬이 고른 결과의 확률이 20%p 이상 다른 경기(Betis–Feyenoord 팬 81% vs 모델 41%).
     # 예전엔 픽이 다를 때만 담아 이번 주 칸이 비었다(2026-10-20 점검)
-    for r in df[(df["result"].isna()) & (df["date"].astype(str) >= today)].to_dict("records"):
-        f, mo = probs(r, "fans"), probs(r, "model")
-        if not (f and mo):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for m in _upcoming(7):
+        ko = pd.to_datetime(m.get("kickoff") or None, utc=True, errors="coerce")
+        if m["d_day"] > 3 or not (m.get("fans") and m.get("model")) or (ko == ko and ko is not None and ko <= now):
             continue
-        fk = max(f, key=f.get)
-        differ = fk != max(mo, key=mo.get)
+        f, mo = mc.pct3(m["fans"]), mc.pct3(m["model"])
+        fk, mk = max(("h", "a", "d"), key=lambda k: m["fans"][k]), max(("h", "a", "d"), key=lambda k: m["model"][k])
         gap = abs(f[fk] - mo[fk])
-        if differ or gap >= 0.20:
-            split.append({"event_id": r["event_id"], "date": r["date"], "home": r["home"], "away": r["away"],
-                          "home_logo": _logo_of(r, "home"), "away_logo": _logo_of(r, "away"),
-                          "fans": pick(r, "fans"), "model": pick(r, "model"), "gap": round(gap, 3),
-                          "kind": "pick" if differ else "confidence", "model_on_fan_pick": round(mo[fk], 3)})
+        if fk != mk or gap >= 20:
+            split.append({"event_id": m["event_id"], "date": m["date"], "home": m["home"]["team"], "away": m["away"]["team"],
+                          "home_logo": m["home"]["logo"], "away_logo": m["away"]["logo"],
+                          "fans": {"pick": fk.upper(), "p": f[fk] / 100}, "model": {"pick": mk.upper(), "p": mo[mk] / 100}, "gap": gap / 100,
+                          "kind": "pick" if fk != mk else "confidence", "model_on_fan_pick": mo[fk] / 100})
     split.sort(key=lambda x: (x["kind"] != "pick", -x["gap"]))
     # 예전 ClubElo(10/15~10/24, 사이트 차단으로 중단) — 섞지 않고 따로(ⓘ 참고)
     legacy = score(done, "clubelo") if "clubelo_h" in df.columns else None
@@ -8789,9 +9095,9 @@ def team_trends(team: str, league: str = ACTIVE_LEAGUE):
     def _f(v):
         x = _num(v, None)
         return None if x is None or x != x else round(float(x), 3)
-    matches = []
+    matches, ko = [], _ko_days(league)
     for r in mine.itertuples(index=False):
-        matches.append({"event_id": r.event_id, "date": str(r.date)[:10], "comp_code": r.comp_code,
+        matches.append({"event_id": r.event_id, "date": ko.get(r.event_id, str(r.date)[:10]), "comp_code": r.comp_code,
                         "opponent": r.opponent, "opp_logo": tm.team_logo(r.opponent) or "", "home_away": r.home_away,
                         "gf": int(_num(r.gf)), "ga": int(_num(r.ga)), "result": r.result,
                         "xg": _f(getattr(r, "xg", None)), "xga": _f(getattr(r, "xga", None)),

@@ -31,7 +31,7 @@ export default function Glance({ d, hm, player, color, onTpl }: { d: PlayerDetai
   return (
     <section className={s.sec} aria-labelledby="ps-profile">
       <div className={s.head}>
-        <h3 id="ps-profile">PROFILE <span>{t ? `${t.scope === "리그" ? "리그" : "8개 리그"} ${t.ko} ${t.n}명 안 위치` : "같은 포지션 안 위치"}</span></h3>
+        <h3 id="ps-profile">PROFILE <span>{t ? `${t.scope === "리그" ? "리그" : "전체 리그"} ${t.ko} ${t.n}명 안 위치` : "같은 포지션 안 위치"}</span></h3>
         <Info wide label="레이더·활동 구역 기준"><p><b>레이더</b> — 같은 포지션 대비 백분위. 안쪽 점선 고리 = 중간(50), 바깥 = 최고</p>
           {player && <p><b>활동 구역</b> — 이번 시즌 머문 위치, 밝을수록 자주. 표본 {player.n_points.toLocaleString()}개 · 출처 Sofascore</p>}</Info>
         {tabs.length > 1 && <div className={s.tabs} role="group" aria-label="비교 포지션">{tabs.map((x) => (

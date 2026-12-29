@@ -43,14 +43,16 @@ def leagues():
 
 
 @router.head("/health")
-def health_head():
+async def health_head():
     """UptimeRobot 같은 감시는 HEAD 로 살핀다 — FastAPI 는 GET 경로에 HEAD 를 자동으로 안 붙여 405 를 돌려줬고, 감시가 10/14 부터
     '다운'으로 보였다(2026-11-05 사용자). 몸체 없이 200 만."""
     return Response(status_code=200)
 
 
 @router.get("/health")
-def health():
+async def health():
+    # async = 일꾼 스레드 40개를 거치지 않는다. 무거운 첫 계산을 기다리는 요청이 40개 쌓이면 상태 확인도 함께 막혀, 살아 있는 서버를
+    # Render 가 죽은 것으로 볼 수 있었다(2026-12-29 테스트 서버에서 3분). 잠금·네트워크를 기다리는 일은 넣지 않는다
     return {
         "ok": True,
         "active_league": ACTIVE_LEAGUE,

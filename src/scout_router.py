@@ -19,6 +19,8 @@ from pathlib import Path
 import pandas as pd
 from unidecode import unidecode
 
+from match_center import pct3
+
 ROOT = Path(__file__).resolve().parent.parent
 
 POS = {"6번": "Defensive Midfield", "수미": "Defensive Midfield", "수비형": "Defensive Midfield", "8번": "Central Midfield",
@@ -156,23 +158,26 @@ def _index() -> dict:
         players.append((n, p, sq, lg, o))
         if n and len(n.split()[-1]) >= 4:
             last.setdefault(n.split()[-1], []).append((p, sq, lg, o))
+        if n and len(n.split()) > 1:                       # 성을 앞에 쓴 이름 — 'Son Heung-min'
+            w = n.split()
+            players.append((" ".join([w[-1], *w[:-1]]), p, sq, lg, o))
     for alias, (p, sq, lg, o) in _dominant(last).items():
         players.append((alias, p, sq, lg, o))
     ovr = {(p, sq): o for p, sq, _, o in rows}
-    # 한국어 — 위키 언어 링크가 동명이인 문서로 이어진 경우(Mo Salah 두 명 → '모하메드 살라')는 전체 이름도 주지 않는다
-    kp = kd[kd["kind"] == "player"]
-    who = kp.groupby("ko")[["name", "squad"]].apply(lambda g: len(set(zip(g["name"], g["squad"]))))
+    # 한국어 — 같은 제목이 여러 명에게 붙으면(Mo Salah 두 명 · Mohamed Salah) 성과 같은 규칙으로 뚜렷이 앞선 한 명에게만.
+    # 예전엔 아무에게도 주지 않아 '살라 폼 어때'가 말없이 지금 팀 이야기로 흘렀다(2026-12-29)
+    kp = kd[kd["kind"].isin(["player", "player_alias"])]
+    ko_full: dict[str, list[tuple]] = {}
     ko_last: dict[str, list[tuple]] = {}
     for r in kp.itertuples():
-        if who.get(r.ko, 0) > 1:
-            continue
-        o = ovr.get((r.name, r.squad), 0.0)
-        players.append((str(r.ko).lower(), r.name, r.squad, r.league, o))
+        row = (r.name, r.squad, r.league, ovr.get((r.name, r.squad), 0.0))
+        ko_full.setdefault(str(r.ko).lower(), []).append(row)
         t = str(r.ko).split()[-1]
         if len(t) >= 2:
-            ko_last.setdefault(t.lower(), []).append((r.name, r.squad, r.league, o))
-    for alias, (p, sq, lg, o) in _dominant(ko_last).items():
-        players.append((alias, p, sq, lg, o))
+            ko_last.setdefault(t.lower(), []).append(row)
+    for cands in (ko_full, ko_last):
+        for alias, (p, sq, lg, o) in _dominant(cands).items():
+            players.append((alias, p, sq, lg, o))
     clubs.sort(key=lambda x: -len(x[0]))
     players.sort(key=lambda x: (-len(x[0]), -x[4]))
     return {"clubs": clubs, "players": players}
@@ -224,10 +229,6 @@ def parse(q: str, team: str | None, league: str) -> dict:
             "players": [{"name": p[1], "squad": p[2], "league": p[3]} for p in uniq[:2]]}
 
 
-def _pc(v) -> str:
-    return "—" if v is None else f"{round(v * 100)}%"
-
-
 def _say_team_now(r: dict) -> str:
     t = r.get("team")
     lines = []
@@ -239,7 +240,8 @@ def _say_team_now(r: dict) -> str:
         for k, lab in (("model", "MODEL"), ("fans", "팬 투표"), ("elo", "Elo 기준")):
             p = m.get(k)
             if p and p.get("h") is not None:
-                preds.append(f"{lab} 홈승 {_pc(p['h'])}·무 {_pc(p['d'])}·원정승 {_pc(p['a'])}")
+                q = pct3(p)
+                preds.append(f"{lab} 홈승 {q['h']}%·무 {q['d']}%·원정승 {q['a']}%")
         if preds:
             s += " 예측 — " + " / ".join(preds) + "."
         lines.append(s)

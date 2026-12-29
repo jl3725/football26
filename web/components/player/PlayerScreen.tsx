@@ -115,7 +115,7 @@ export default function PlayerScreen({ team, league, accent, player, onPlayer }:
       <div className={s.body} key={cmp ? "cmp" : `b-${name}`}>
         {cmp ? (
           <>
-            <ComparePicker exclude={name} onPick={setB} />
+            <ComparePicker exclude={name} club={team} onPick={setB} />
             {b && bName ? <Compare team={team} a={name} b={bName} bTeam={typeof b === "string" ? undefined : b.team} bLeague={typeof b === "string" ? undefined : b.league} onPair={setPair} />
               : <p className={s.note}>{name}과(와) 비교할 선수 — 명단에서 고르거나 다른 클럽 선수 검색</p>}
           </>

@@ -9,6 +9,7 @@ from unidecode import unidecode
 
 import api.bootstrap  # noqa: F401
 import datastore as ds
+import kst
 from leagues import SEASON_START, data_path
 
 _EXTRA_PHOTO_CACHE: dict[str, dict[str, str]] = {}
@@ -421,11 +422,16 @@ def _build_frame(league: str, season: str | None = None):
     # 골·도움·출전 분을 경기 직후 값으로 — 경기별 합본의 리그 경기 합이 FBref(주간)보다 최신일 때(src/season_totals.py).
     # 2026-10-20 사용자: 홀란 리그 8골인데 6골. OVR·리더·득점왕이 모두 이 표를 읽으므로 여기 한 곳에서.
     if season is None:
+        # 입단일 = 계약 만료일이거나 미래면 TM 표를 잘못 읽은 값(39명) — '입단 2028' 로 보였다(2026-12-29)
+        if {"tm_joined_date", "tm_contract_until"} <= set(frame.columns):
+            j = frame["tm_joined_date"].astype(str).str[:10]
+            bad = (j == frame["tm_contract_until"].astype(str).str[:10]) | ((j > kst.clock().isoformat()) & j.str.match(r"\d{4}-"))
+            frame = frame.assign(tm_joined_date=frame["tm_joined_date"].mask(bad))
         try:
             import season_totals as st  # noqa: PLC0415
             # xG 계열 먼저(FBref 분과 비교해야 하므로 FotMob 이 분을 바꾸기 전에) — Understat 매일, 5대 리그
             frame["_fb_minutes"] = pd.to_numeric(frame.get("minutes"), errors="coerce")   # 주간 표(FBref)가 반영한 분 — 세부 지표 채우기용
-            frame = st.apply_understat_live(frame, ds.read_table("understat_players", league=league))
+            frame = st.apply_understat_live(st.blank_missing_xg(frame), ds.read_table("understat_players", league=league))
             # Understat 가 없거나(빅5 밖·접속 불가) 낡은 선수는 FotMob(Opta) 리그 경기 합으로 — 2026-11-03 사용자 '대체 사이트'
             frame = st.apply_fotmob_xg(frame, ds.read_table("fotmob_match_ratings", league=league), league)
             frame = st.apply_sofa_xg(frame)                  # 둘 다 멈춘 동안 Sofascore 시즌 합(2026-12-23)

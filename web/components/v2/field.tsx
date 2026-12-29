@@ -38,7 +38,7 @@ export function spread<T extends { x: number; y: number }>(xs: T[], gap = 22): T
 /** 포메이션 자리(x 0~100 좌우, y 87 골키퍼 → 17 최전방) → 두 팀이 함께 선 경기장의 자리. */
 export function seat(f: Field, home: boolean, x: number, y: number) {
   const own = 0.035 + (Math.max(0, 87 - y) / 70) * 0.425, across = 0.5 + (x / 100 - 0.5) * 0.98;
-  return { l: home ? own : 1 - own, t: f.tall === home ? across : f.tall ? 1 - across : home ? across : 1 - across };
+  return { l: home ? own : 1 - own, t: home ? across : 1 - across };
 }
 
 export function FieldGround({ f }: { f: Field }) {

@@ -18,7 +18,7 @@ export default function Take({ t }: { t?: ScoutTake | null }) {
       {(good.length > 0 || weak.length > 0) && <div className="tk-gs">{side("STRENGTHS", "강점", good, "good")}{side("WEAKNESSES", "약점", weak, "weak")}</div>}
       {t.thin && <p className="tk-note">출전이 적어 강점·약점은 아직</p>}
       <div className="tk-l"><h4>SCOUT TAKE<span>AI 한줄평</span><Info wide label="한줄평 기준">
-        <p><b>강점·약점</b> — 같은 포지션 안 백분위 상·하위 30%. 막대 = 백분위(오른쪽 끝 = 1위). 출전이 적으면 비움.</p>
+        <p><b>강점·약점</b> — 같은 라인(공격·중원·수비) 안, 이번 시즌 기록의 백분위 상·하위 30%. 막대 = 백분위(오른쪽 끝 = 1위). 출전이 적으면 비움.</p>
         <p><b>한줄평</b> — 이 화면의 숫자만 보고 AI 가 쓴 문장. 숫자·이름이 화면 값과 맞는 것만 싣고, 매일 바뀐 선수만 다시 씀{t.at ? ` (쓴 날 ${t.at.slice(0, 10)})` : ""}.</p>
       </Info></h4>{t.l1 && <p>{t.l1}{t.l2 && <span>{t.l2}</span>}</p>}</div>
     </section>

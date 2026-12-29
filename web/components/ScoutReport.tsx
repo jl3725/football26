@@ -4,7 +4,7 @@ import { Fragment, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { fmtEur, getScoutReport, type ScoutMetric, type ScoutReport as Report } from "@/lib/api";
 import { tier } from "@/lib/ui";
-import { pctMeaning } from "@/lib/meaning";
+import { pctMeaning, untilText } from "@/lib/meaning";
 import { CutLeague } from "@/lib/cutouts";
 import Masthead from "./player/Masthead";
 import Shape from "./player/Shape";
@@ -124,7 +124,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
 
           <div className="sr-cols three">
             {!v2 && r.enough && d.radar?.length > 0 && (
-              <section className="sr-sec sr-radar"><h2>PROFILE <em>{d.template ? `${d.template.ko} 템플릿 · ${d.template.scope === "리그" ? "같은 리그" : "8개 리그"} ${d.template.n}명` : "능력 모양"}</em></h2><Radar data={d.radar} color={accent} scale="pct" /></section>
+              <section className="sr-sec sr-radar"><h2>PROFILE <em>{d.template ? `${d.template.ko} 템플릿 · ${d.template.scope === "리그" ? "같은 리그" : "전체 리그"} ${d.template.n}명` : "능력 모양"}</em></h2><Radar data={d.radar} color={accent} scale="pct" /></section>
             )}
             <section className="sr-sec">
               <h2>SEASON <em>이번 시즌</em></h2>
@@ -152,7 +152,7 @@ export default function ScoutReport({ team, player, accent, onClose, league, buy
             <section className="sr-sec">
               <h2>AVAILABILITY <em>가용성</em> <span className="sr-pill" style={{ color: risk[2], borderColor: risk[2] }}>{risk[0]} {risk[1]}</span></h2>
               {r.availability.current && (
-                <p className="sr-alert">지금 결장 — {r.availability.current.injury}{r.availability.current.until ? ` · 복귀 예상 ${r.availability.current.until}` : ""}</p>
+                <p className="sr-alert">지금 결장 — {r.availability.current.injury}{r.availability.current.until ? ` · ${untilText(r.availability.current.until)}` : ""}</p>
               )}
               {r.availability.seasons.length ? (
                 <table className="sr-table">
