@@ -12,6 +12,8 @@ import Info from "../Info";
 import { clubBg } from "../player/format";
 import { Face } from "../v2/kit";
 import { Foil, Odds } from "./Pack";
+import { NightBand } from "./Tonight";
+import type { Night } from "@/lib/arena/tonight";
 import { Coin, Crest, Full, PCard } from "./ui";
 import a from "./arena.module.css";
 
@@ -30,11 +32,12 @@ export function Move({ save, put, onClose }: { save?: Save; put: (s: Save) => vo
       {msg && <p role="status">{msg}</p>}</div></Full>
   );
 }
-export default function Home({ save, put, d, xi, go, onPack, onPlay }: { save: Save; put: (s: Save) => void; d: Data; xi: (Card | null)[]; go: (t: "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
+export default function Home({ save, put, d, xi, go, onPack, onPlay, night }: { night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; put: (s: Save) => void; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
   const [move, setMove] = useState(false), ready = xi.every(Boolean), side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
   const order = FORMATIONS[save.form].map((s, i) => ({ s, i })).sort((p, q) => q.s.y - p.s.y || p.s.x - q.s.x).reverse();
   return (
     <>
+      <NightBand save={save} d={d} go={() => go("tonight")} {...night} />
       <section className={a.top}>
         <button type="button" className={a.free} onClick={() => (save.free ? go("packs") : onPack(false))} data-done={save.free ? "1" : undefined}>
           <Foil kind="daily" /><span><small>DAILY PACK</small><b>{save.free ? "내일 다시 도착" : "오늘의 무료 팩"}</b><i>{save.free ? "매일 자정에 하나" : "선수 카드 5장"}</i>{!save.free && <em>개봉</em>}</span></button>

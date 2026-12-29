@@ -47,6 +47,7 @@ def main() -> int:
     P.disk_put(M._DATABASE_CACHE, M.database().body)
     try:
         P.disk_put(M._ARENA_CACHE, M.arena().body)                   # ARENA(게임) 카드·상대 구단 — 구단별 선발까지라 서버에서 만들면 느리다
+        P.disk_put(M._TONIGHT_CACHE, M.tonight().body)               # TONIGHT PACK — 앞으로 사흘 경기와 끝난 경기 결과
     except Exception as e:  # noqa: BLE001 — 게임 재료 때문에 데이터 배포가 멈추면 안 된다
         print(f"::warning title=ARENA 재료 없음::{type(e).__name__}: {str(e)[:120]}")
     P.disk_put(M._PREV_PAIRS_CACHE, M._prev_lineup_pairs())          # NETWORK 전 소속 동료(지난 시즌 라인업 전부)

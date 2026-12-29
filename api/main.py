@@ -5830,6 +5830,36 @@ def arena():
     return Response(content=_ARENA_BODY["body"], media_type="application/json")
 
 
+_TONIGHT_CACHE = "tonight_body.pkl"
+_TONIGHT_BODY: dict = {"key": None, "body": None}
+
+
+@app.get("/api/tonight")
+def tonight():
+    """TONIGHT PACK(ARENA) — 곧 경기하는 카드 선수와 끝난 경기의 결과(src/tonight.py). 앞으로 사흘치를 담아 두고 화면이 킥오프 시각으로 거른다 —
+    시각에 따라 답이 달라지지 않아 배포본에 미리 만들어 둘 수 있다."""
+    import tonight as tn  # noqa: PLC0415
+    from api.services.player_data import _disk_get as disk_get  # noqa: PLC0415
+    key = _db_mtime()
+    if _TONIGHT_BODY["body"] is None or _TONIGHT_BODY["key"] != key:
+        body = disk_get(_TONIGHT_CACHE)
+        if body is None:
+            x = json.loads(arena().body)
+            pool = [dict(zip(x["fields"], r)) for r in x["players"]]
+            lgs = sorted({p["lg"] for p in pool})
+            rt = [t[["squad", "player", "date", "minutes", "rating", "goals", "assists"]] for lg in lgs if (t := _match_rows(lg)) is not None and not t.empty]
+            sc = [t for lg in lgs if (t := ds.read_table("schedule_full", league=lg)) is not None and "kickoff" in t.columns]
+            if not rt or not sc:
+                raise HTTPException(404, "no matches")
+            import positions as ps  # noqa: PLC0415
+            gone = {(str(s), ps.norm_name(p)) for lg in lgs if (t := _injuries_table(lg)) is not None and "squad" in t.columns for s, p in zip(t["squad"], t["player"])}
+            power = {c: v for lg in lgs for c, v in _club_abs(lg).items()}
+            body = json.dumps(tn.build(pool, pd.concat(rt, ignore_index=True), pd.concat(sc, ignore_index=True), gone, power,
+                                       datetime.datetime.now(datetime.timezone.utc), ps.norm_name), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        _TONIGHT_BODY.update(key=key, body=body)
+    return Response(content=_TONIGHT_BODY["body"], media_type="application/json")
+
+
 _FM_LEAGUE_CODE = {"EPL": "eng.1", "LaLiga": "esp.1", "SerieA": "ita.1", "Bundesliga": "ger.1", "Ligue1": "fra.1",
                    "LigaPortugal": "por.1", "Eredivisie": "ned.1", "BelgianProLeague": "bel.1"}
 _FM_LEAGUE_CODE.update({k: c.espn for k, c in _LEAGUES_CFG.items() if c.espn and k not in _FM_LEAGUE_CODE})   # 라이트 리그

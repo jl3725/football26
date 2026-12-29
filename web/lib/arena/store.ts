@@ -6,6 +6,7 @@ import { fresh, hash, today } from "./rng";
 import { dayRivals, type Rival } from "./rivals";
 import { autoXI, bestShape } from "./squad";
 import { FORMATIONS } from "../xi";
+import type { TN } from "./tonight";
 import { STYLE, tierOf, type Card, type Data, type Style } from "./types";
 
 // 저장 — 로그인 없이 이 브라우저에만(localStorage 'arena:v1'). 아이폰 사파리는 7일 동안 안 들어오면 지울 수 있어 '기록 옮기기' 코드(코드로 내보내기·불러오기)를 같이 둔다.
@@ -14,7 +15,7 @@ export type Game = { opp: string; crest: string; gf: number; ga: number; coin: n
 export type Live = { i: number; seed: number; form: string; me: Side; opp: Side; plan?: Plan; subs?: [number, string][] };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
 export type Rec = { w: number; d: number; l: number; gf: number; ga: number };
 export type Save = { v: 1; key: string; coins: number; own: Record<string, Own>; fresh: string[]; form: string; xi: (string | null)[]; style: Style; miss: number; packs: number;
-  day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[] };
+  day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[]; tn?: TN };      // tn = TONIGHT PACK(고른 카드·등급·AI 전적)
 export type Drawn = { card: Card; isNew: boolean; coin: number };
 
 export const REWARD = [{ key: "EASY", w: 60, d: 25, l: 15 }, { key: "EVEN", w: 100, d: 40, l: 15 }, { key: "HARD", w: 180, d: 70, l: 20 }] as const;
@@ -47,7 +48,7 @@ export function finish(s: Save, i: number, g: Omit<Game, "coin">): { save: Save;
 }
 
 const num = (x: unknown) => typeof x === "number" && Number.isFinite(x), obj = (x: unknown) => !!x && typeof x === "object" && !Array.isArray(x);
-const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr)) && s.form in FORMATIONS && s.style in STYLE && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
+const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && (s.tn === undefined || (obj(s.tn) && obj(s.tn.vs) && obj(s.tn.best) && Array.isArray(s.tn.offers) && Array.isArray(s.tn.picks) && s.tn.picks.every((p) => Array.isArray(p?.trio) && p.trio.length === 3))) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr)) && s.form in FORMATIONS && s.style in STYLE && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
 /** 가진 카드의 마지막 모습 — 카드로 나오는 기준(OVR 72) 아래로 내려가거나 명단에서 빠진 선수도 카드는 남긴다(새로 뽑히지는 않는다). */
 const SNAP = "arena:cards";
 function keep(d: Data, s: Save | null): void {
