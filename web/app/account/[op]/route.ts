@@ -55,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: { op: string 
   const t = /^Bearer (.+)$/.exec(req.headers.get("authorization") ?? "")?.[1], u = t ? await st.who(t).catch(() => null) : null; if (!u) return no("로그인 필요", 401);
   const text = await req.text(); if (text.length > MAX) return no("너무 큰 요청", 413); let b: Record<string, unknown>; try { b = JSON.parse(text || "{}"); } catch { return no("잘못된 요청"); } if (!b || typeof b !== "object") return no("잘못된 요청");
   try {
-    const p = await st.profile(u.id), boss = await isAdmin(u, p), me = (q: Profile) => NextResponse.json({ me: { id: q.id, nick: q.nick, admin: boss } }), nick = String(b.nick ?? "").trim(), badNick = () => (!NICK.test(nick) ? "닉네임은 한글·영문·숫자 2~12자" : RESERVED.test(nick) && !boss ? "쓸 수 없는 닉네임" : "");
+    const p = await st.profile(u.id), boss = await isAdmin(u, p), me = async (q: Profile) => NextResponse.json({ me: { id: q.id, nick: q.nick, admin: await isAdmin(u, q) } }), nick = String(b.nick ?? "").trim(), badNick = () => (!NICK.test(nick) ? "닉네임은 한글·영문·숫자 2~12자" : RESERVED.test(nick) && !boss ? "쓸 수 없는 닉네임" : "");
     if (params.op === "join") {
       if (p) return me(p); if (b.age14 !== true || b.agree !== true) return no("나이 확인과 처리방침 동의 필요"); const e = badNick(); if (e) return no(e);
       const save = b.save ? brought(b.save, (await data()).d) : null, q = await st.join(u.id, nick); if (q === "taken") return no("이미 있는 닉네임", 409);
