@@ -7,6 +7,11 @@ const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at(
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
 { const dir = path.join(web, "lib/arena"), hit = fs.readdirSync(dir).filter((f) => f !== "useSave.ts" && /^\s*["']use client["']/.test(fs.readFileSync(path.join(dir, f), "utf-8"))); ok("규칙 파일은 서버에서도 돈다(use client 없음)", !hit.length, hit.join(" ") || "없음"); }
+// 스타일 — 같은 이름을 두 곳에서 다른 뜻으로 쓰면 뒤엣것이 앞 화면을 망가뜨린다(12/29 MY XI 카드가 화면 폭으로 커진 일)
+{ const dir = path.join(web, "components/arena"), hit = []; for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".module.css"))) { const css = fs.readFileSync(path.join(dir, f), "utf-8").replace(/\/\*[\s\S]*?\*\//g, ""), seen = {}; let deep = 0, at = 0;
+    for (const m of css.matchAll(/[{}]/g)) { const sel = css.slice(at, m.index).trim(); at = m.index + 1; if (m[0] === "}") { deep--; continue; } deep++; if (deep > 1 || sel.startsWith("@")) continue; const props = css.slice(at, css.indexOf("}", at)).split(";").map((x) => x.split(":")[0].trim()).filter(Boolean);      // @media 안(깊이 2)은 일부러 다시 쓰는 곳이라 뺀다
+      for (const q of sel.split(",").map((x) => x.trim()).filter((x) => /^\.[\w-]+$/.test(x))) { if (seen[q] && props.some((x) => seen[q].has(x))) hit.push(`${f} ${q}`); seen[q] = new Set([...(seen[q] ?? []), ...props]); } } }
+  ok("스타일 이름 겹침 없음", !hit.length, hit.join(" · ") || "없음"); }
 const r0 = R.rng(7), SHARE = [["world", 12, 90, 93], ["elite", 69, 86, 89], ["star", 153, 82, 85], ["regular", 412, 77, 81], ["squad", 719, 72, 76]], POS = [["GK", 105], ["CB", 276], ["LB", 106], ["RB", 109], ["DM", 130], ["CM", 134], ["AM", 121], ["LW", 115], ["RW", 105], ["ST", 164]];
 const cards = SHARE.flatMap(([k, n, lo, hi]) => Array.from({ length: n }, (_, i) => { const ovr = lo + Math.floor(r0() * (hi - lo + 1)), pos = R.weighted(POS, (p) => p[1], r0)[0], f = pos === "ST" ? 0.45 : pos === "LW" || pos === "RW" ? 0.28 : pos === "GK" ? 0 : 0.07; return { id: `${k}${i}`, name: `P ${k}${i}`, club: `C${Math.floor(r0() * 166)}`, lg: "EPL", ovr, pos, at: { [pos]: ovr }, age: 25, nat: `N${Math.floor(r0() * 12)}`, photo: "", g: f, a: f / 2 + 0.03 }; }));
 const id = new Map(cards.map((c) => [c.id, c]));
