@@ -460,6 +460,12 @@ def check_xg() -> list[str]:
     return out
 
 
+def check_transfer_news() -> list[str]:
+    """이적 소식 검증이 돌고 있는지, 지난 이적 기사가 새 소식으로 섞였는지(src/news_verify.py, 2026-12-29 지엘린스키)."""
+    import news_verify
+    return news_verify.audit(NOW.date())
+
+
 def check_managers() -> list[str]:
     """감독 소개·교체(src/manager_bio.py) — 소개가 다른 팀 얘기거나(포체티노 '미국 대표팀 감독', 2026-12-23), 떠난 감독이 남아 있으면."""
     import manager_bio
@@ -534,7 +540,7 @@ def check_agents() -> list[str]:
     return ops_status.late_feeds(ops_status.build_status(now=NOW))
 
 
-CHECKS = {"ovr": check_ovr, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
+CHECKS = {"ovr": check_ovr, "transfer_news": check_transfer_news, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
           "workflows": check_workflows, "news": check_news, "tm_agent": check_tm_agent,
           "coverage": check_coverage, "rating_history": check_rating_history, "ratings": check_ratings,
           "names": check_names, "xg": check_xg, "agents": check_agents, "expectations": check_expectations, "screen": check_screen, "squads": check_squads,

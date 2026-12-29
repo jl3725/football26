@@ -60,6 +60,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
 
   const s = useDeferredValue(q.trim()), short = !queryOf(s).ok;
   const suggestions = useMemo(() => (ix ? ix.players.map((x) => x.p).sort((a, b) => b.ovr - a.ovr).slice(0, 7) : []), [ix]);
+  const best = (t: string): Item | undefined => { if (!ix || !queryOf(t).ok) return undefined; const c = findClubs(ix, t)[0], p = c ? undefined : findPlayers(ix, t)[0]; return c ? { kind: "club", c } : p && { kind: "player", p }; };
   const { pRes, cRes } = useMemo(() => (ix && !short ? { pRes: findPlayers(ix, s), cRes: findClubs(ix, s) } : { pRes: [] as DbPlayer[], cRes: [] as ClubHit[] }), [s, short, ix]);
 
   const items: Item[] = useMemo(() => (
@@ -80,7 +81,10 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
     if (composing(e)) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(i + 1, items.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
-    else if (e.key === "Enter" && items[active]) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === "Enter") {                       // 치자마자 누르면 목록이 아직 앞 글자의 것 — 지금 글자로 다시 찾는다(추천 첫 줄 홀란이 열렸다)
+      e.preventDefault(); const now = (e.target as HTMLInputElement).value.trim();
+      const it = now === s ? items[active] : best(now); if (it) pick(it);
+    }
   };
 
   let idx = -1;

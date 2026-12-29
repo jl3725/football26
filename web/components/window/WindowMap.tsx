@@ -127,7 +127,7 @@ export default function WindowMap({ league, accent, onPick, children }: { league
   if (!d || !b) return <>{head}<Skel h={narrow ? 700 : 710} r={12} style={{ marginBottom: 12 }} /></>;
 
   const club = sel ? b.clubs.find((c) => c.team === sel)! : null, pc = (p: P): CSSProperties => ({ left: `${(p.x / b.W) * 100}%`, top: `${(p.y / b.H) * 100}%` });
-  const open = (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string; link?: WinLink }) => peek(e, { link: x.link, linkLogo: x.link && (d.teams.find((t) => t.team === x.to)?.logo ?? d.others[x.to]?.logo), name: x.player, club: b.clubs.some((c) => c.team === x.to) ? x.to : x.from, league, hint: { photo: x.photo } });
+  const open = (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string; link?: WinLink }) => peek(e, { link: x.link, linkLogo: x.link && (d.teams.find((t) => t.team === x.to)?.logo ?? d.others[x.to]?.logo), name: x.player, from: x.from || "", club: x.link ? x.from : b.clubs.some((c) => c.team === x.to) ? x.to : x.from, league, hint: { photo: x.photo } });
   const face = (x: Placed, kind: "in" | "sp") => (
     <button type="button" key={x.id} className={s.face} data-k={kind} style={{ ...pc(x.at), ["--c" as string]: x.tone || b.clubs.find((c) => c.team === x.to)?.c }} onClick={(e) => open(e, x)}
       title={`${x.player} · ${x.from || "무소속"} → ${x.to || "무소속"} · ${x.tag}`}>

@@ -470,7 +470,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
       </div>
 
       <section className="card h5-card">
-        <SectionHead title="TRANSFER WIRE" kr="이적 소식" meta="최신순" />
+        <SectionHead title="TRANSFER WIRE" kr="이적 소식" meta="최신순" info={<><p>최근 2주 안에 서로 다른 매체 2곳 이상이 전했거나, 공식 이적 기록이 있는 소식만.</p><p className="muted">AGREED·DONE 은 기사 한 건의 표현이 아니라 여러 보도를 대조한 단계. 이미 그 팀 소속인 선수의 지난 이적 기사는 제외.</p></>} />
         <div className="bz5-list" data-cut={wireMore ? undefined : ""}>
           {d.buzz.slice(0, 10).map((b, i) => (
             <a className="bz5" key={i} href={b.link || undefined} target="_blank" rel="noopener noreferrer">

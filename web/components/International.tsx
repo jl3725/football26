@@ -188,7 +188,7 @@ function ClubImpact({ items, onPickTeam }: { items: IntlClubImpact[]; onPickTeam
           {c.club_matches != null && <span className="it-ci-m" title="대회 기간 이 클럽 경기 수(전 대회) — 소집 선수는 이 경기들을 빠진다">대회 중 클럽 {c.club_matches}경기</span>}
         </button>
       ))}
-      {items.length > 16 && <button type="button" className="it-ci-r it-ci-all" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "접기" : `전체 ${items.length}개 클럽 보기`}</button>}
+      {items.length > 16 && <button type="button" className="it-ci-all" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "접기" : `전체 ${items.length}개 클럽 보기`}</button>}
     </div>
   );
 }

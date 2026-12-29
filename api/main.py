@@ -1791,6 +1791,7 @@ def _loans_out(team: str, league: str) -> dict:
             if k in out or _dup(r.get("player")):
                 continue
             c = ca.get(k)
+            c = c if c is not None and _same_full(r.get("player"), c.get("player")) else None
             if c is not None and str(c.get("squad")) == team:
                 continue          # TM 은 우리 팀 소속 — 복귀했거나 위키가 늦음
             ph = str((c or {}).get("tm_photo") or "")
@@ -1808,7 +1809,10 @@ def _loans_out(team: str, league: str) -> dict:
             continue
         k = _person_key(r.get("player"))
         c = ca.get(k)
-        if k in out or c is None or str(c.get("squad")) == team or _dep_of(r.get("player"), deps)                 or _dup(r.get("player")):
+        if k in out or c is None or str(c.get("squad")) == team or _dep_of(r.get("player"), deps) or _dup(r.get("player")):
+            continue
+        # 추정이라 이름 전체가 맞을 때만 — 아우크스부르크 주전 주마 바가 벤피카의 알렉산더 바와 섞여 '임대 중'이었다(2026-12-29)
+        if len(str(r.get("player") or "").split()) < 2 or not _same_full(r.get("player"), c.get("player")):
             continue
         ph = str(c.get("tm_photo") or "")
         out[k] = {"player": str(r.get("player") or ""), "club": str(c.get("squad") or ""),
@@ -2366,28 +2370,37 @@ _WIRE_TIER = {"done": "done", "agreed": "agreed", "talks": "talks", "interest": 
 _WIRE_RANK = {"done": 4, "agreed": 3, "talks": 2, "interest": 1}
 
 
-def _wire_stage_by_url() -> dict[str, str]:
-    """기사 주소 → 그 기사가 말한 연결(선수→행선지)의 증거 단계(src/rumor_map — 공식 이적 기록·서로 다른 매체 수). 이적 속보 배지가
-    기사 하나의 단계 분류를 그대로 믿지 않게 — '1월 이적 앞두고' 기사가 DONE 으로 홈 맨 위에 떴다(2026-12-21)."""
+def _wire_proof() -> dict[str, dict]:
+    """기사 주소 → 그 기사가 말한 연결(선수 → 행선지) 중 증거가 가장 센 것(src/rumor_map · src/news_verify)."""
     try:
         links = _rumor_links()[0]
-    except Exception:  # noqa: BLE001 — 이적설 계산 실패가 속보를 막지 않게
+    except Exception:  # noqa: BLE001 — 이적설 계산 실패가 홈을 막지 않게
         return {}
-    out: dict[str, str] = {}
+    out: dict[str, dict] = {}
     for lk in links.values():
-        st = lk["stage"] if lk["stage"] in _WIRE_RANK else "interest"     # 루머·부인 → 가장 낮은 칸
+        rank = (bool(lk.get("official")), _WIRE_RANK.get(lk["stage"], 0), lk["evidence"]["outlets"])
         for n in lk["news"]:
             u = n.get("link")
-            if u and _WIRE_RANK[st] > _WIRE_RANK.get(out.get(u, ""), 0):
-                out[u] = st
+            if u and (u not in out or rank > out[u]["rank"]):
+                out[u] = {"rank": rank, "lk": lk}
     return out
 
 
+def _proven_stage(link: str, stage: str, proof: dict | None = None) -> str:
+    """기사 하나에 붙이는 단계 — '합의·완료'는 증거(공식 기록·매체 둘 이상)가 받칠 때만. 못 받치면 연결의 단계, 연결도 없으면 빈칸."""
+    if stage not in ("agreed", "done"):
+        return stage
+    p = (_wire_proof() if proof is None else proof).get(link)
+    if not p or p["lk"].get("settled"):
+        return ""
+    st = p["lk"]["stage"]
+    return stage if _WIRE_RANK.get(st, 0) >= _WIRE_RANK[stage] else st if st in _WIRE_RANK else ""
+
+
 def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
-    """이적 속보 — 뉴스 수집(Google News 팀별·매체 RSS·블루스카이 기자, 매일 2시간마다)에서 '이적'으로 분류되고 단계가 있는
-    기사(관심·협상·합의·완료). 같은 선수 이야기는 한 줄(가장 앞선 단계·최신, 매체 수). 예전엔 리그마다 RSS 1~2개만 읽어
-    EPL 은 이적시장이 닫히면 BBC 가십만 남았다(2026-10-23 사용자: 'BBC 만 나오는데 원천이 더 없나')."""
-    import re as _re  # noqa: PLC0415
+    """이적 속보 — 검증된 소식만(2026-12-29 사용자: '2024년 기사가 AGREED 로 … 검증된 것만'). 뉴스 수집(Google News 팀별·매체 RSS·
+    FotMob·블루스카이 기자, 2시간마다)에서 이적으로 분류된 기사를 선수별 한 줄로 묶고, 공식 이적 기록이 있거나 서로 다른 매체 둘
+    이상이 같은 행선지를 말한 이야기만 싣는다. 단계는 기사 하나의 말이 아니라 연결의 증거 단계(src/rumor_map · src/news_verify)."""
     import sqlite3  # noqa: PLC0415
     st = ds.read_table("standings", league=league)
     teams = [] if st is None or st.empty else sorted(set(st["squad"].astype(str)))
@@ -2399,51 +2412,60 @@ def _transfer_wire(league: str, days: int = 10, limit: int = 18) -> list[dict]:
         try:
             rows = c.execute(
                 f"""SELECT a.link, a.team, a.source, coalesce(nullif(a.headline_ko, ''), a.headline), a.headline,
-                           coalesce(nullif(substr(a.published, 1, 16), ''), a.first_seen), m.stage,
-                           (SELECT group_concat(p.player, '|') FROM news_players p WHERE p.link = a.link AND p.how = 'full')
+                           coalesce(nullif(substr(a.published, 1, 16), ''), a.first_seen)
                     FROM news_articles a JOIN news_meta m ON m.link = a.link
                     WHERE m.kind = 'transfer' AND m.stage IN ('interest', 'talks', 'agreed', 'done') AND a.first_seen >= ?
-                      AND a.team IN ({','.join('?' * len(teams))})
-                      AND EXISTS (SELECT 1 FROM news_players p WHERE p.link = a.link AND p.how = 'full')""", (since, *teams)).fetchall()
+                      AND a.team IN ({','.join('?' * len(teams))})""", (since, *teams)).fetchall()
         finally:
             c.close()
     except sqlite3.Error:
         return []
-    groups: dict = {}
-    proof = _wire_stage_by_url()
     from news_classify import NOT_A_MOVE, _fold as _nfold, agree_kind, stage_cap  # noqa: PLC0415 — 제목의 유보 표현('urged'·'plan … confirmed')은 확정·합의가 아니다
     import news_archive  # noqa: PLC0415
-    for link, team, src, title, title_en, pub, stage, players in rows:
-        if NOT_A_MOVE.search(_nfold(title_en or title or "")) or news_archive.hit(title_en or title, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에 떴다(2026-12-28)
+    import news_verify  # noqa: PLC0415
+    proof, groups, today = _wire_proof(), {}, _today_kst()
+    for link, team, src, title, title_en, pub in rows:
+        p = proof.get(link)
+        lk = p and p["lk"]
+        if not lk or lk.get("unverified") or lk.get("settled") or lk.get("moved_to") or not news_verify.verified(lk, today) or lk["stage"] not in _WIRE_RANK:
             continue
-        stage = stage_cap(str(title_en or title or ""), stage)
-        cap = proof.get(link)
-        if cap and _WIRE_RANK[cap] < _WIRE_RANK[stage]:   # 증거가 못 받치는 단계는 내린다(공식 기록·여러 매체면 그대로)
-            stage = cap
-        key = (str(players).split("|")[0] if players else "") or _re.sub(r"\W+", "", str(title).lower())[:40]
-        g = groups.get(key)
-        if g is None:
-            groups[key] = {"link": link, "team": team, "src": src, "title": title, "title_en": title_en, "pub": str(pub or ""),
-                           "stage": stage, "sources": {src}}
+        en = str(title_en or title or "")
+        if NOT_A_MOVE.search(_nfold(en)) or news_archive.hit(en, src):      # 지난 이적 기록 쪽 — 엠볼로 → 샬케가 '완료'로 홈에
             continue
-        g["sources"].add(src)
-        if (_WIRE_RANK[stage], str(pub or "")) > (_WIRE_RANK[g["stage"]], g["pub"]):
-            g.update({"link": link, "team": team, "src": src, "title": title, "title_en": title_en, "pub": str(pub or ""),
-                      "stage": stage})
+        # 대표 기사 — 연결의 단계를 가장 잘 말하는 제목, 그 선수가 앞쪽에 나오는 제목, 같으면 최신
+        f_en = _nfold(en)
+        lead = 0 <= f_en.find(_nfold(lk["player"]).split()[-1]) <= max(30, len(f_en) // 2)
+        said = stage_cap(en, next((n["stage"] for n in lk["news"] if n.get("link") == link), "interest"))
+        rank = (p["rank"], -abs(_WIRE_RANK.get(said, 0) - _WIRE_RANK[lk["stage"]]), lead, str(pub or ""))
+        g = groups.get(lk["key"])
+        if g is None or rank > g["rank"]:
+            groups[lk["key"]] = {"rank": rank, "lk": lk, "link": link, "team": team, "src": src, "title": title, "title_en": en,
+                                 "pub": str(pub or "")}
     out = []
-    for g in sorted(groups.values(), key=lambda g: (g["pub"][:10], _WIRE_RANK[g["stage"]], len(g["sources"])), reverse=True)[:limit]:
-        n = len(g["sources"])
-        tier = _WIRE_TIER[g["stage"]]
-        if g["stage"] == "agreed" and agree_kind(str(g["title_en"] or g["title"] or "")) == "personal":
+    for g in sorted(groups.values(), key=lambda g: (g["pub"][:10], g["rank"][0]), reverse=True)[:limit]:
+        lk, tier = g["lk"], _WIRE_TIER[g["lk"]["stage"]]
+        n = news_verify.outlets(lk, today)
+        if lk["stage"] == "agreed" and (lk.get("agree") or agree_kind(g["title_en"])) == "personal":
             tier = "terms"                                  # 선수 개인 조건 합의 — 구단 간 합의(이적료)와 다르다
         out.append({"title": _clean_title(g["title"]), "title_en": _clean_title(g["title_en"]),
                     "source": g["src"] + (f" 외 {n - 1}곳" if n > 1 else ""), "tier": tier,
-                    "link": g["link"], "published": g["pub"].replace("T", " "), "team": g["team"]})
+                    "link": g["link"], "published": g["pub"].replace("T", " "), "team": g["team"],
+                    "outlets": n, "official": bool(lk.get("official")), "player": lk["player"]})
     return out
 
 
 def _merge_wire(news: list[dict], rss: list[dict], limit: int) -> list[dict]:
-    """뉴스 이적 속보 + 리그 RSS(BBC 가십 등) — 최신순, 같은 제목 한 번."""
+    """검증된 이적 속보 + 리그 RSS(BBC·Guardian) — RSS 는 검증된 이야기의 선수를 다룬 것만, 단계는 그 이야기의 것으로. 최신순."""
+    from news_classify import _fold as _nfold  # noqa: PLC0415
+    who = {_nfold(b["player"]): b for b in news if b.get("player")}
+    have = {(b["player"], str(b.get("published") or "")[:10]) for b in news if b.get("player")}
+    kept = []
+    for b in rss:
+        t = f" {_nfold(b.get('title_en') or '')} "
+        v = next((x for k, x in who.items() if f" {k} " in t), None)
+        if v and (v["player"], str(b.get("published") or "")[:10]) not in have:
+            kept.append({**b, "tier": v["tier"], "outlets": v["outlets"], "official": v["official"], "player": v["player"]})
+    rss = kept
     seen, out = set(), []
     for b in sorted(news + rss, key=lambda b: str(b.get("published") or "")[:10], reverse=True):
         k = str(b.get("title") or "")[:40]
@@ -2471,6 +2493,8 @@ def _tm_until_kr(s) -> str:
     if not m:
         return str(s or "")
     d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if (y, mo, d) < (_today_kst().year, _today_kst().month, _today_kst().day):
+        return "복귀 시점 미정"                         # 예상일이 지났는데 아직 명단에 — '12/21 복귀 예상'이 12/29 소식함에 있었다
     return f"{'' if y == _today_kst().year else f'{y}/'}{mo}/{d} 복귀 예상"
 
 
@@ -2503,6 +2527,8 @@ def _fm_return_kr(s: str) -> str:
     w = low.split()
     if len(w) == 3 and w[1] in _MONTH:
         part = {"early": "초", "mid": "중순", "late": "말"}.get(w[0], "")
+        if w[2].isdigit() and (int(w[2]), _MONTH[w[1]], {"초": 10, "중순": 20}.get(part, 31)) < (_today_kst().year, _today_kst().month, _today_kst().day):
+            return "복귀 시점 미정"
         return f"{_MONTH[w[1]]}월 {part} 복귀 예상".replace("  ", " ")
     return t
 
@@ -3748,6 +3774,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
     rows = rows[:NEWS_MAX]
     links = [str(r.get("link") or "") for r in rows]
     meta = _news_meta(links)               # 종류·이적 단계·기자(src/news_classify.py)
+    proof = _wire_proof()                  # 합의·완료 배지는 증거가 받칠 때만
     every = _news_tags_any_league(links)   # STORY 묶음용 — 다른 리그 선수 태그까지(이적설 대상은 남의 리그 선수가 많다)
     out = []
     for r in rows:
@@ -3766,7 +3793,7 @@ def news(team: str, league: str = ACTIVE_LEAGUE):
             "image": str(r.get("image") or "") if str(r.get("image") or "").startswith("http") else "",
             "link": ln,
             "is_new": bool(fs and fs >= today),
-            "kind": m.get("kind") or "other", "stage": m.get("stage") or "",
+            "kind": m.get("kind") or "other", "stage": _proven_stage(ln, m.get("stage") or "", proof),
             "journalists": [j for j in str(m.get("journalists") or "").split("|") if j],
         })
     recent = (_today_kst() - datetime.timedelta(days=14)).isoformat()
@@ -3803,6 +3830,9 @@ def _news_faces(rows: list, tagmap: dict) -> list[dict]:
     since = (end - datetime.timedelta(days=news_faces.DAYS)).isoformat()
     xs = [x for x in xs if x[1] >= since]
     meta = _news_meta([str(r.get("link") or "") for r, _, _ in xs])
+    proof = _wire_proof()
+    for ln, m in meta.items():
+        m["stage"] = _proven_stage(ln, m["stage"] or "", proof)
     return news_faces.faces([{"players": p, "day": d, "kind": (m := meta.get(str(r.get("link") or ""), {})).get("kind") or "other", "stage": m.get("stage") or "",
                               "headline": str(r.get("headline_ko") or r.get("headline") or ""), "headline_en": str(r.get("headline") or ""),
                               "source": str(r.get("source") or ""), "link": str(r.get("link") or "")} for r, d, p in xs], end)
@@ -4334,6 +4364,12 @@ def _person_key(n) -> tuple[str, str]:
     from unidecode import unidecode  # noqa: PLC0415
     t = unidecode(str(n or "")).lower().replace("-", " ").split()
     return (t[-1], t[0][:1]) if t else ("", "")
+
+
+def _same_full(a, b) -> bool:
+    """이름 전체가 같은 사람인가 — 낱말이 모두 같거나(순서 무관), 겹치는 낱말이 둘 이상이면서 한쪽이 다른 쪽에 다 들어감."""
+    x, y = set(_mbio._plain(str(a or "")).split()), set(_mbio._plain(str(b or "")).split())
+    return bool(x) and (x == y or (len(x & y) >= 2 and (x <= y or y <= x)))
 
 
 @_memo(ttl=21600)
@@ -4915,15 +4951,19 @@ def _formation_bucket_needs(team: str, league: str) -> dict:
         return {}
     resolve = _players_lookup(league)
     cnt: dict[str, int] = {}
+    seats: dict[str, int] = {}
     for p in pl["placements"]:
         r = resolve(p.get("player"))
-        bk = _pos_bucket(r) if r is not None else _fine_bucket(p.get("slot"))
-        if bk == "W":                       # _fine_bucket 은 윙어를 W로 → 슬롯 좌우로 분리
-            s = str(p.get("slot") or "").upper()
-            bk = "RW" if s.startswith("R") else "LW"
+        s = str(p.get("slot") or "").upper()
+        seat = _fine_bucket(p.get("slot"))
+        seat = ("RW" if s.startswith("R") else "LW") if seat == "W" else seat      # _fine_bucket 은 윙어를 W로 → 슬롯 좌우로 분리
+        bk = _pos_bucket(r) if r is not None else seat
+        bk = ("RW" if s.startswith("R") else "LW") if bk == "W" else bk
+        seats[seat] = seats.get(seat, 0) + 1
         if bk in _LINE_OF_BUCKET:
             cnt[bk] = cnt.get(bk, 0) + 1
-    return cnt
+    # 다른 자리에서 뛰는 선수까지 그 포지션 자리로 세지 않게 — 풀백 자리의 센터백 때문에 구에이·디아스의 맨시티 CB 가 '3자리, 시급'(2026-12-29)
+    return {b: min(n, max(1, seats.get(b, 0))) for b, n in cnt.items()}
 
 
 @_memo(ttl=21600)
@@ -5288,6 +5328,13 @@ _ROLE_TM = {"GK": "Goalkeeper", "LB": "Left-Back", "CB": "Centre-Back", "RB": "R
 _MK_DAY = {"초": 5, "중순": 15, "말": 25}
 
 
+def _month_year(mo: int, today: datetime.date) -> int:
+    """연도 없는 '12월 초'의 연도 — 석 달 안에 지난 달이면 지난 것, 아니면 앞으로 올 달(web/lib/kst.ts monthYear 와 같은 규칙).
+    1월 1일이 되면 '12월 초 복귀 예상'이 올해 12월로 읽혀 부상자 114명이 1년 결장으로 바뀔 참이었다(2026-12-29)."""
+    k = (mo - today.month) % 12
+    return today.year + (today.month - 1 + (k - 12 if k >= 9 else k)) // 12
+
+
 def _weeks_out(until, today=None) -> float:
     """부상 복귀까지 남은 주 — TM 'dd/mm/yyyy' · FotMob 한국어('12월 초 복귀 예상'·'약 1~2주'·'출전 불투명'). 모르면 4주."""
     import re  # noqa: PLC0415
@@ -5302,7 +5349,7 @@ def _weeks_out(until, today=None) -> float:
     g = re.match(r"(\d{1,2})월 (초|중순|말)", t)
     if g:
         mo = int(g.group(1))
-        y = today.year + (1 if mo < today.month - 1 else 0)
+        y = _month_year(mo, today)
         n = (datetime.date(y, mo, _MK_DAY[g.group(2)]) - today).days / 7
         return n if n >= 0 else 1.0
     g = re.match(r"약 (\d+)(?:~(\d+))?(일|주|개월)", t)
@@ -6119,7 +6166,9 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     import rumor_map as rm  # noqa: PLC0415
     from leagues import DATA_DIR, LEAGUES  # noqa: PLC0415
     cp = DATA_DIR / "news_claims.csv"
-    key = (ds._db_mtime(), cp.stat().st_mtime if cp.exists() else 0)
+    import news_verify  # noqa: PLC0415
+    vp = news_verify.OUT
+    key = (ds._db_mtime(), cp.stat().st_mtime if cp.exists() else 0, vp.stat().st_mtime if vp.exists() else 0)
     hit = _RUMOR_LINKS.get("v")
     if hit and hit[0] == key and hit[1] > _t.time():
         return hit[2]
@@ -6158,6 +6207,8 @@ def _rumor_links() -> tuple[dict, dict, dict]:
     # 공식 이적 기록(TM, 이번 창) — 있으면 확정, 다른 클럽으로 옮긴 선수의 연결은 끝난 얘기(src/rumor_map.SUPPORT_MIN)
     official = rm.official_moves({lg: ds.read_table("transfers", league=lg) for lg in LEAGUES}, _league_window, canon)
     links = rm.collect(tm_rows, claims, canon, trust, _today_kst(), official=official, sellers=rm.past_sellers(tables, canon))
+    news_verify.apply(links, news_verify.load(), _today_kst())       # AI 검증 — 내리거나 빼기만
+    news_verify.settle_old(links, news_verify.facts(lambda lg: ds.read_table("transfermarkt_contracts", league=lg)))
     track = {k: [v["hits"], v["n"]] for k, v in (_news_track().get("outlets") or {}).items() if not v.get("few")}
     for lk in links.values():                             # 매체의 지난 이적시장 적중 — 판정된 보도가 적으면 없음(화면 '기록 없음')
         for n in lk["news"]:
@@ -6233,6 +6284,8 @@ def captains(team: str, league: str = ACTIVE_LEAGUE):
 
     resolve = _players_lookup(league)
     wiki = sorted([w for w in _wiki_squad(team, league) if w["rank"]], key=lambda w: w["rank"])
+    if wiki:
+        wiki = [w for w, g in zip(wiki, _is_gone(team, league, [w["player"] for w in wiki])) if not g]      # 떠난 주장(하우엘레이우)
     if wiki:
         inj = _active_injuries(team, league)
         out = []
@@ -6386,6 +6439,8 @@ def _signals_league(league: str) -> list[dict]:
             except ValueError:
                 continue
             days = (du - today).days
+            if days <= 730 and _is_gone(sq, league, [r.get("player")])[0]:
+                continue                                  # 이미 떠난 선수의 계약
             _cph = str(r.get("tm_photo") or "")   # 계약 레코드 본인 사진(가장 정확)
             # 날짜 칸은 비운다 — 만료일이 '사건 날짜'처럼 보였다. 만료일은 설명에 '만료 2028-06-30'으로
             if (sq, _mbio._plain(str(r.get("player") or ""))) in on_loan:      # 임대 온 선수의 날짜는 임대 종료일

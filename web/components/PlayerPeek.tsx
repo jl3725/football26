@@ -22,7 +22,7 @@ import LinkBlock from "./window/LinkBlock";
 
 export type PeekHint = Partial<Pick<DbPlayer,
   "photo" | "pos" | "age" | "ovr" | "value_eur" | "nationality" | "role" | "big_match" | "squad" | "league" | "logo">>;
-export type PeekReq = { name: string; club?: string; league?: string; hint?: PeekHint; link?: WinLink; linkLogo?: string };   // link = 이적 지도에서 연 이적설(근거를 함께 보인다)
+export type PeekReq = { name: string; club?: string; league?: string; hint?: PeekHint; link?: WinLink; linkLogo?: string; from?: string };   // link = 이적 지도에서 연 이적설(근거를 함께 보인다)
 
 type OpenFn = (e: React.MouseEvent | { clientX: number; clientY: number }, req: PeekReq) => void;
 const Ctx = createContext<OpenFn>(() => {});
@@ -48,6 +48,8 @@ function resolve(db: DbPlayer[], req: PeekReq): DbPlayer | null {
     const loose = db.filter((p) => norm(p.player).endsWith(last) && req.club && norm(p.squad) === norm(req.club));
     return loose.length === 1 ? loose[0] : null;
   }
+  // 이적 지도 — 지금 소속까지 맞아야 그 선수다. 파우메이라스의 에밀리아노 마르티네스가 첼시 골키퍼로, 샤흐타르의 알리송이 리버풀 골키퍼로 열렸다
+  if (req.from !== undefined) return cands.find((p) => [req.from, req.club].some((c) => c && norm(p.squad) === norm(c))) ?? null;
   if (cands.length === 1) return cands[0];
   if (req.club) {
     const byClub = cands.find((p) => norm(p.squad) === norm(req.club!));

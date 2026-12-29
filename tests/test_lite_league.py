@@ -142,8 +142,9 @@ def test_fotmob_injury_changes_new_only() -> None:
 
 def test_merge_wire_dedupes_and_sorts() -> None:
     import api.main as M
-    news = [{"title": "첼시, 토모리 영입 추진", "published": "2026-10-21", "source": "Football Insider 외 2곳"}]
+    news = [{"title": "첼시, 토모리 영입 추진", "published": "2026-10-21", "source": "Football Insider 외 2곳", "player": "Fikayo Tomori",
+             "tier": "talks", "outlets": 3, "official": False}]
     rss = [{"title": "첼시, 토모리 영입 추진", "published": "2026-10-20", "source": "BBC"},
-           {"title": "본머스 이적 루머", "published": "2026-10-22", "source": "BBC"}]
+           {"title": "본머스 이적 루머", "title_en": "Bournemouth join Fikayo Tomori race", "published": "2026-10-22", "source": "BBC"}]
     out = M._merge_wire(news, rss, 10)
     assert [b["title"] for b in out] == ["본머스 이적 루머", "첼시, 토모리 영입 추진"] and out[1]["source"].startswith("Football Insider")

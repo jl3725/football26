@@ -46,6 +46,12 @@ jobs:
         # ci_try — 실패도 실행 원장(data/ops/runs/daily_news.jsonl)에 남기고, 끝의 ci_report 가 빨간불로 알린다
         run: bash scripts/ci_try.sh "news" python scripts/fetch_news_daily.py --all   # 전 리그(라이트 리그 포함, src/leagues.py)
 
+      # 이적 소식 검증 — 같은 선수의 제목 묶음을 현 소속·입단일과 함께 AI 에 보여 주고 단계를 확인(내리거나 빼기만, src/news_verify.py)
+      - name: Verify transfer stories (이적 검증)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: bash scripts/ci_try.sh "news_verify" python src/news_verify.py
+
       # 이적 그래프 증분 — 새 루머 주장·공식 이적 기록으로 LINKED_TO(증거 단계)·Claim 만 AuraDB 에 MERGE(scripts/kg_sync_transfers.py).
       # 예전엔 하루 1번(build_kg --fast)이라 이적시장 중 그래프가 화면보다 늦었다(2026-12-21 사용자 '이적은 실시간성')
       - name: Transfer graph (KG 이적 증분)

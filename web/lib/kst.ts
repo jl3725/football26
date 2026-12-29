@@ -2,6 +2,8 @@
 // 이적시장 칸은 현지 날짜로 세어 오전 9시까지 하루 컸다 — 같은 창이 D-3 과 D-4 로 나란히 보였다(2026-12-29).
 const H9 = 9 * 36e5, DAY = 864e5;
 export const kstDate = (t: number | Date = Date.now()) => new Date(Number(t) + H9).toISOString().slice(0, 10);
+/** 연도 없는 '12월 초'의 연도 — 석 달 안에 지난 달이면 지난 것, 아니면 앞으로 올 달(api _month_year 와 같은 규칙). */
+export const monthYear = (mo: number, now = kstDate()) => { const y = +now.slice(0, 4), m = +now.slice(5, 7), k = (mo - m + 12) % 12; return y + Math.floor((m - 1 + (k >= 9 ? k - 12 : k)) / 12); };
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / DAY);
 /** 오늘(한국)부터 그날까지. 0 = 오늘, 음수 = 지난 날. */
 export const daysUntil = (iso: string) => daysBetween(kstDate(), iso);

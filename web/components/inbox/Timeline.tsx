@@ -13,7 +13,7 @@ const T = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8
 export default function Timeline({ d, team, league, accent, open }: { d: InboxTimeline; team: string; league: string; accent: string; open: (e: MouseEvent<HTMLElement>, player: string, photo: string) => void }) {
   const narrow = useNarrow(), now = T(d.today), a = narrow ? now - 17 : T(d.from), b = narrow ? now + 11 : T(d.to), span = b - a + 1;
   const x = (t: number) => Math.min(100, Math.max(0, ((t - a) / span) * 100)), mid = (day: string) => x(T(day) + .5);
-  const ms = d.matches.filter((m) => T(m.date) >= a && T(m.date) <= b), next = ms.find((m) => !m.done), lanes = d.lanes.filter((l) => l.spans.some((v) => !v.to || T(v.to) > a + 2));
+  const ms = d.matches.filter((m) => T(m.date) >= a && T(m.date) <= b), next = ms.find((m) => !m.done && T(m.date) >= now - 1), lanes = d.lanes.filter((l) => l.spans.some((v) => !v.to || T(v.to) > a + 2));
   const short = surnames(lanes.map((l) => l.player));
   const wide = narrow ? 245 : 880, px = (t: string) => [...t].reduce((n, c) => n + (c > "\u1100" ? 12.5 : 6.8), 16), fits = (t: string, w: number) => (w / 100) * wide > px(t);      // 막대보다 긴 글은 넣지 않는다(잘린 '허벅…' 대신 설명 풍선)
   return (
@@ -25,7 +25,7 @@ export default function Timeline({ d, team, league, accent, open }: { d: InboxTi
       <div className={s.stage}>
         <div className={s.grid} aria-hidden="true">{ms.map((m) => <i key={m.date + m.opp} data-done={m.done ? "1" : undefined} style={{ left: `${mid(m.date)}%` }} />)}<b><span>TODAY</span></b></div>
         <div className={s.row} data-top="1">
-          <div className={s.who}><b>MATCHES</b><small>{next ? `다음 경기 ${T(next.date) === now ? "오늘" : `D-${T(next.date) - now}`}` : "예정 경기 없음"}</small></div>
+          <div className={s.who}><b>MATCHES</b><small>{next ? `다음 경기 ${T(next.date) <= now ? "오늘" : `D-${T(next.date) - now}`}` : "예정 경기 없음"}</small></div>
           <ol className={s.track}>{ms.map((m) => (
             <li key={m.date + m.opp} data-r={m.done ? m.res : "N"} data-next={m === next ? "1" : undefined} style={{ left: `${mid(m.date)}%` }}
               title={`${m.kst || md(m.date)} · ${m.comp} · ${m.home ? "홈" : "원정"} vs ${m.opp}${m.score ? ` ${m.score}` : ""}`}>

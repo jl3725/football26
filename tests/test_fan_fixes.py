@@ -163,3 +163,28 @@ def test_belgian_substitution_reads_both_players(monkeypatch) -> None:
         {"type": {"type": "substitution"}, "text": "Substitution, Arsenal. Kai Havertz replaces Viktor Gyökeres.", "participants": [a("Kai Havertz"), a("Viktor Gyökeres")]}]}
     monkeypatch.setattr(s.requests, "get", lambda *x, **k: type("R", (), {"status_code": 200, "json": lambda self: body})())
     assert [(r["player_in"], r["player_out"]) for r in s.scrape_event("1")] == [("Dennis Praet", "Cedric Jan Van Meirvenne"), ("Kai Havertz", "Viktor Gyökeres")]
+
+
+def test_month_without_year_near_new_year():
+    """'12월 초 복귀 예상'이 1월 1일부터 올해 12월로 읽혀 부상자 114명이 1년 결장이 될 참이었다(2026-12-29)."""
+    import api.main as M
+    d = dt.date
+    assert M._month_year(12, d(2027, 1, 2)) == 2026 and M._month_year(10, d(2027, 1, 2)) == 2026
+    assert M._month_year(2, d(2026, 12, 29)) == 2027 and M._month_year(12, d(2026, 12, 29)) == 2026
+    assert M._month_year(8, d(2026, 12, 29)) == 2027                                    # 긴 부상 — 여덟 달 뒤
+    assert M._weeks_out("12월 초 복귀 예상", d(2027, 1, 2)) == 1.0                      # 지났으면 시점 미정(1주로 센다)
+    assert 4 < M._weeks_out("2월 초 복귀 예상", d(2026, 12, 29)) < 8
+
+
+def test_past_return_date_is_unknown():
+    import api.main as M
+    y = M._today_kst().year
+    assert M._tm_until_kr(f"01/01/{y - 1}") == "복귀 시점 미정" and M._tm_until_kr(f"15/02/{y + 1}") == f"{y + 1}/2/15 복귀 예상"
+    assert M._fm_return_kr(f"Early January {y - 1}") == "복귀 시점 미정" and M._fm_return_kr(f"Early December {y + 1}") == "12월 초 복귀 예상"
+
+
+def test_same_full_name_only():
+    import api.main as M
+    assert not M._same_full("Abdulai Juma Bah", "Alexander Bah")                        # 아우크스부르크 주전이 '벤피카 임대'였다
+    assert not M._same_full("Lucas Lund Pedersen", "Lasse Pedersen")
+    assert M._same_full("Heung-min Son", "Son Heung-Min") and M._same_full("Abdulai Juma Bah", "Juma Bah")

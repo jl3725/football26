@@ -3,7 +3,7 @@
 // 알 수 없다. 화면마다 색 기준이 달랐다(OVR 등급표 3종, 초록·빨강 계열 5~6가지, OVR 용 tier() 를 '50 = 평균' 지수에 사용).
 // 규칙: 숫자 옆에는 이 파일의 단어(MeaningTag)를 붙이고, 색은 TONE 다섯 단계만 쓴다.
 
-import { kstDate } from "@/lib/kst";
+import { kstDate, monthYear } from "@/lib/kst";
 
 export type Tone = "best" | "good" | "avg" | "weak" | "bad";
 export const TONE: Record<Tone, { c: string; bg: string; bar: string }> = {
@@ -155,7 +155,7 @@ export const backBy = (u?: string | null): string => {
   const t = (u ?? "").trim(), a = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t), b = /^(\d{4})-(\d{2})-(\d{2})/.exec(t), iso = a ? `${a[3]}-${a[2]}-${a[1]}` : b ? t.slice(0, 10) : "";
   if (!t || t.toLowerCase() === "nan") return "";
   const q = /^(\d{1,2})월\s*(초|중순|말)?\s*복귀 예상$/.exec(t);                                        // FotMob '12월 초 복귀 예상' — 그 열흘이 지났으면 미정
-  if (q) { const now = kstDate(), y = +now.slice(0, 4) + (+q[1] < +now.slice(5, 7) - 1 ? 1 : 0), end = q[2] === "초" ? 10 : q[2] === "중순" ? 20 : 31; return `${y}-${q[1].padStart(2, "0")}-${end}` < now ? "복귀 시점 미정" : t; }
+  if (q) { const now = kstDate(), y = monthYear(+q[1]), end = q[2] === "초" ? 10 : q[2] === "중순" ? 20 : 31; return `${y}-${q[1].padStart(2, "0")}-${end}` < now ? "복귀 시점 미정" : t; }
   return !iso ? t : iso < kstDate() ? "복귀 시점 미정" : `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}`;
 };
-export const untilText = (u?: string | null) => { const t = backBy(u); return !t || /복귀|훈련|불투명|점검|아웃/.test(t) ? t : `${t} 복귀 예정`; };
+export const untilText = (u?: string | null) => { const t = backBy(u); return /^\d{1,2}\/\d{1,2}$/.test(t) ? `${t} 복귀 예정` : /^(약|몇|며칠)/.test(t) ? `${t} 결장 예상` : t; };      // 날짜에만 '복귀 예정' — '보도 BBC 복귀 예정'이 있었다

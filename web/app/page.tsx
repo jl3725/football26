@@ -61,12 +61,14 @@ function prefetchViews() {
 }
 
 /** 뒤로 가기 — 화면이 다시 그려져 그 높이까지 자라면 보던 자리로. 사용자가 먼저 움직이면 그만둔다 */
+let quit: (() => void) | null = null;
 function returnTo(y?: number) {
+  quit?.();                                                                              // 뒤로를 연달아 누르면 앞의 것을 끝낸다 — 두 자리를 오가며 화면이 튀었다
   if (!y || y < 40) return;
   const end = performance.now() + 7000, keys = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   let stop = false, tall = 0, calm = 0;
   const halt = () => { stop = true; keys.forEach((k) => window.removeEventListener(k, halt)); };
-  keys.forEach((k) => window.addEventListener(k, halt, { passive: true }));
+  keys.forEach((k) => window.addEventListener(k, halt, { passive: true })); quit = halt;
   const step = () => {
     if (stop || performance.now() > end) return halt();
     const h = document.documentElement.scrollHeight;

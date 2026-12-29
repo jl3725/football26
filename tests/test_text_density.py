@@ -44,9 +44,10 @@ def test_injury_names_file_covers_current_tm_names() -> None:
     assert len(missing) <= 20, sorted(missing)[:20]
 
 
-def test_tm_until_and_news_desc() -> None:
+def test_tm_until_and_news_desc(monkeypatch) -> None:
     import api.main as M
-    y = datetime.date.today().year
+    y = 2026
+    monkeypatch.setattr(M, "_today_kst", lambda: datetime.date(y, 10, 20))         # 지난 예상은 '복귀 시점 미정'(tests/test_fan_fixes.py)
     assert M._tm_until_kr(f"23/10/{y}") == "10/23 복귀 예상"
     assert M._tm_until_kr(f"05/01/{y + 1}") == f"{y + 1}/1/5 복귀 예상"
     assert M._tm_until_kr("") == "" and M._tm_until_kr("12월 초 복귀 예상") == "12월 초 복귀 예상"

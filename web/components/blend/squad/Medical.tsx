@@ -1,5 +1,5 @@
 "use client";
-import { kstDate } from "@/lib/kst";
+import { kstDate, monthYear } from "@/lib/kst";
 import { useEffect, useState } from "react";
 import { getAnalytics, getSchedule, type Analytics, type Match, type Overview } from "@/lib/api";
 import { backBy } from "@/lib/meaning";
@@ -15,7 +15,7 @@ const DAY = 864e5, LINE = [["ATT", "공격", "#d98169"], ["MID", "중원", "#caa
 const back = (s: string, now: Date): { lo: Date; d: Date; about: string } | null => {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ""); if (m) { const d = new Date(+m[3], +m[2] - 1, +m[1]); return { lo: d, d, about: "" }; }
   const q = /^(\d{1,2})월\s*(초|중순|말)?\s*복귀 예상$/.exec(s || ""); if (!q) return null;
-  const mo = +q[1] - 1, y = now.getFullYear() + (mo < now.getMonth() - 1 ? 1 : 0), end = new Date(y, mo + 1, 0).getDate(), [a, b] = q[2] === "초" ? [1, 10] : q[2] === "중순" ? [11, 20] : q[2] === "말" ? [21, end] : [1, end];
+  const mo = +q[1] - 1, y = monthYear(+q[1]), end = new Date(y, mo + 1, 0).getDate(), [a, b] = q[2] === "초" ? [1, 10] : q[2] === "중순" ? [11, 20] : q[2] === "말" ? [21, end] : [1, end];
   return { lo: new Date(y, mo, a), d: new Date(y, mo, b), about: `${q[1]}월${q[2] ? ` ${q[2]}` : ""}` };
 };
 const later = <T extends { d: Date }>(b: T | null, now: Date) => (b && b.d >= now ? b : null);            // 예정일이 지났는데 아직 명단에 있음 = 미정

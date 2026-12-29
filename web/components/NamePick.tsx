@@ -2,7 +2,7 @@
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { DbPlayer } from "@/lib/api";
 import { LEAGUE_LIST } from "@/lib/leagues";
-import { composing, findClubs, findCoaches, findPlayers, useNames, type ClubHit, type CoachHit } from "@/lib/search";
+import { composing, findClubs, findCoaches, findPlayers, useNames, type ClubHit, type CoachHit, type Names } from "@/lib/search";
 import { tier } from "@/lib/ui";
 import Photo from "./v2/Photo";
 
@@ -18,9 +18,10 @@ export default function NamePick({ text, onText, onPick, onBest, where, coaches 
 }) {
   const [on, setOn] = useState(false), [open, setOpen] = useState(false), [at, setAt] = useState(0), id = useId(), list = useRef<HTMLDivElement>(null);
   const { ix, fail } = useNames(on), q = useDeferredValue(text.trim());
-  const hits = useMemo<Hit[]>(() => (!ix || !q ? [] : coaches
-    ? [...findCoaches(ix, q, 5).map((m) => ({ kind: "coach" as const, m })), ...findClubs(ix, q, 6).map((c) => ({ kind: "club" as const, c }))]
-    : findPlayers(ix, q, 8, where).map((p) => ({ kind: "player" as const, p }))), [ix, q, coaches, where]);
+  const find = (x: Names, t: string): Hit[] => (coaches
+    ? [...findCoaches(x, t, 5).map((m) => ({ kind: "coach" as const, m })), ...findClubs(x, t, 6).map((c) => ({ kind: "club" as const, c }))]
+    : findPlayers(x, t, 8, where).map((p) => ({ kind: "player" as const, p })));
+  const hits = useMemo<Hit[]>(() => (!ix || !q ? [] : find(ix, q)), [ix, q, coaches, where]); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = q.length >= 2 || /[가-힣]/.test(q), what = coaches ? "감독·구단" : "선수";
   useEffect(() => { setAt(0); onBest?.(hits[0] ?? null); }, [hits]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }); }, [at]);
@@ -28,7 +29,10 @@ export default function NamePick({ text, onText, onPick, onBest, where, coaches 
   const key = (e: React.KeyboardEvent) => {
     if (composing(e)) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setOpen(true); setAt((i) => Math.max(0, Math.min(hits.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))); }
-    else if (e.key === "Enter" && hits[at]) { e.preventDefault(); take(hits[at]); }
+    else if (e.key === "Enter") {
+      const now = (e.target as HTMLInputElement).value.trim(), h = now === q ? hits[at] : ix && now ? find(ix, now)[0] : undefined;      // 치자마자 누른 Enter — 지금 글자로
+      if (h) { e.preventDefault(); take(h); }
+    }
     else if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); }
   };
   return (

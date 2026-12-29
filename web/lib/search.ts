@@ -40,18 +40,19 @@ export function score(q: Query, key: Key): number {
 
 export type ClubHit = { club: string; league: string; logo: string; ko: string; power: number };      // power = 상위 11명 OVR 평균 — '레알'의 첫 줄은 Real Madrid
 export type CoachHit = { name: string; club: string; league: string };
-export type Names = { players: { p: DbPlayer; key: Key; full: Key }[]; clubs: { c: ClubHit; key: Key }[]; coaches: { m: CoachHit; key: Key }[] };
+export type Names = { players: { p: DbPlayer; key: Key; full: Key }[]; clubs: { c: ClubHit; key: Key }[]; coaches: { m: CoachHit; key: Key }[]; part?: boolean };      // part = 한글 이름표를 못 받아 영문만
 let cache: Promise<Names> | null = null;
 /** 전 리그 이름표 — 처음 찾을 때 한 번(선수 DB·한글 이름은 api.ts 가 세션에 담아 둔다). 한글 이름을 못 받으면 영문만으로. */
-export const names = (): Promise<Names> => (cache ??= Promise.all([getDatabase(), getNamesKo().catch(() => ({ players: {}, clubs: {} } as Awaited<ReturnType<typeof getNamesKo>>))]).then(([db, ko]) => {
+export const names = (): Promise<Names> => (cache ??= Promise.all([getDatabase(), getNamesKo().catch(() => ({ players: {}, clubs: {}, part: true } as Awaited<ReturnType<typeof getNamesKo>> & { part?: boolean }))]).then(([db, ko]) => {
   const only = new Map<string, string | null>();                                          // 이적하면 '선수|구단'이 어긋난다 — 그 이름이 하나뿐이면 이름만으로
   for (const [k, v] of Object.entries(ko.players)) { const n = k.slice(0, k.lastIndexOf("|")); only.set(n, only.has(n) && only.get(n) !== v ? null : v); }
   const clubs = new Map<string, ClubHit>(), alias = (c: string) => [c, ko.clubs[c], ...(ko.club_alias?.[c] ?? [])];
   const ovr = new Map<string, number[]>();
   for (const p of db.players) if (p.squad) { if (!clubs.has(p.squad)) clubs.set(p.squad, { club: p.squad, league: p.league, logo: p.logo, ko: ko.clubs[p.squad] ?? "", power: 0 }); ovr.set(p.squad, [...(ovr.get(p.squad) ?? []), p.ovr]); }
   for (const c of clubs.values()) { const x = ovr.get(c.club)!.sort((a, b) => b - a).slice(0, 11); c.power = x.reduce((a, b) => a + b, 0) / 11; }
+  if ("part" in ko) cache = null;                                                        // 다음에 다시 — 한 번 실패로 창을 닫을 때까지 한글 검색이 안 됐다
   return {
-    players: db.players.map((p) => { const id = `${p.player}|${p.squad}`, n = [p.player, ko.players[id] ?? only.get(p.player), ...(ko.player_alias?.[id] ?? [])]; return { p, key: keyOf(n), full: keyOf([`${p.player} ${p.squad}`, `${n[1] ?? p.player} ${ko.clubs[p.squad] ?? p.squad}`]) }; }),
+    part: "part" in ko, players: db.players.map((p) => { const id = `${p.player}|${p.squad}`, n = [p.player, ko.players[id] ?? only.get(p.player), ...(ko.player_alias?.[id] ?? [])]; return { p, key: keyOf(n), full: keyOf([`${p.player} ${p.squad}`, `${n[1] ?? p.player} ${ko.clubs[p.squad] ?? p.squad}`]) }; }),
     clubs: [...clubs.values()].map((c) => ({ c, key: keyOf(alias(c.club)) })),
     coaches: (ko.managers ?? []).map(([name, club, league, kr]) => ({ m: { name, club, league }, key: keyOf([name, kr]) })),
   };
@@ -60,7 +61,13 @@ export const names = (): Promise<Names> => (cache ??= Promise.all([getDatabase()
 /** 찾으려 할 때(on)만 불러온다. */
 export function useNames(on: boolean): { ix: Names | null; fail: boolean } {
   const [ix, setIx] = useState<Names | null>(null), [fail, setFail] = useState(false);
-  useEffect(() => { if (!on || ix) return; let live = true; setFail(false); names().then((x) => live && setIx(x), () => live && setFail(true)); return () => { live = false; }; }, [on, ix]);
+  const [n, again] = useState(0);                                                        // 못 받으면 3초부터 간격을 늘려 다섯 번까지 다시(무료 서버는 첫 요청이 자주 끊긴다)
+  useEffect(() => {
+    if (!on || (ix && !ix.part)) return; let live = true, t = 0;
+    const retry = () => { if (n < 5) t = window.setTimeout(() => again(n + 1), 3000 * 2 ** n); };
+    names().then((x) => { if (live) { setIx(x); setFail(false); if (x.part) retry(); } }, () => { if (live) { setFail(true); retry(); } });
+    return () => { live = false; clearTimeout(t); };
+  }, [on, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ix, fail };
 }
 const top = <T,>(xs: T[], s: (x: T) => number, by: (a: T, b: T) => number, n: number) => xs.map((x) => [s(x), x] as const).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0] || by(a[1], b[1])).slice(0, n).map((x) => x[1]);
