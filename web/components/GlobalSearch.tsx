@@ -27,7 +27,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);   // 등장 애니메이션
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(0), held = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -69,7 +69,8 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
       : [...cRes.map((c) => ({ kind: "club" as const, c })), ...pRes.map((p) => ({ kind: "player" as const, p }))]
   ), [short, suggestions, cRes, pRes]);
 
-  useEffect(() => { setActive(0); }, [q]);
+  useEffect(() => { setActive(0); held.current = false; }, [q]);
+  useEffect(() => { if (!ix || !held.current) return; held.current = false; const it = best(q.trim()); if (open && it) pick(it); }, [ix]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { rowRefs.current[active]?.scrollIntoView({ block: "nearest" }); }, [active]);
 
   const pick = (it: Item) => {
@@ -83,6 +84,7 @@ export default function GlobalSearch({ accent, onPickPlayer, onPickTeam }: {
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
     else if (e.key === "Enter") {                       // 치자마자 누르면 목록이 아직 앞 글자의 것 — 지금 글자로 다시 찾는다(추천 첫 줄 홀란이 열렸다)
       e.preventDefault(); const now = (e.target as HTMLInputElement).value.trim();
+      if (!ix) { held.current = true; return; }        // 이름표가 아직 — 도착하면 그때 연다
       const it = now === s ? items[active] : best(now); if (it) pick(it);
     }
   };
