@@ -63,7 +63,7 @@ export function playHalf(n: 1 | 2, a: Side, b: Side, seed: number, plan: [Plan, 
   return { chances, lambda: l, poss, events: events(n, [a, b], at, r) };
 }
 // 슛이 아닌 사건의 반마다 기대 횟수 — 상대 라인 높이별 오프사이드, 내 압박별 전방 탈취·파울, 코너킥(게임 규칙)
-const OFF = [0.45, 1, 1.9], REGAIN = [0.3, 0.9, 1.7], FOUL = [1.1, 1.5, 2.1], CORNER = 2.1;
+const OFF = [0.45, 1, 1.9], REGAIN = [0.3, 0.9, 1.7], FOUL = [4.4, 5.3, 6.6], CORNER = 1.4;
 function events(n: 1 | 2, sides: [Side, Side], at: Attack[], r: Rng): Ev[] {
   const from = n === 1 ? 1 : 46, out: Ev[] = [], min = () => from + 1 + Math.floor(r() * 43);
   ([0, 1] as const).forEach((s) => {

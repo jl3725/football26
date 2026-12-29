@@ -5,7 +5,7 @@ import { begin, buy, finish, roll, seedOf, type Drawn, type Line, type Live, typ
 import { best3, choose, deal, emptyTN, GRADES, settle, slim, type Grade, type Night, type Res } from "./tonight";
 import { openForm, scouted, takeForm } from "./special";
 import { FORMATIONS } from "../xi";
-import { manage, okTac, PRESET, type Tac } from "./tactics";
+import { manage, okTac, PRESET, styleOf, type Tac } from "./tactics";
 import { pidOf, STYLE, type Card, type Data, type Style } from "./types";
 
 // 저장본을 바꾸는 길은 이 함수 하나 — 화면은 '무엇을 하겠다'만 보내고, 될 일인지와 결과는 여기서 정한다.
@@ -36,7 +36,7 @@ function one(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
       const xs = a.xi.filter((x) => x != null); if (!xs.every(own) || new Set(xs).size !== xs.length) return { err: "가지고 있지 않은 카드" }; if (new Set(xs.map(pidOf)).size !== xs.length) return { err: "같은 선수는 한 장만 출전" };
       return { save: { ...s, form: a.form, xi: a.xi.map((x) => x ?? null) } }; }
     case "style": return Object.hasOwn(STYLE, a.style) ? { save: { ...s, style: a.style, tac: [...PRESET[a.style]] as Tac } } : { err: "없는 전술" };            // 기본 전술 = 다이얼 묶음
-    case "tac": return okTac(a.tac) ? { save: { ...s, tac: [...a.tac] as Tac } } : { err: "없는 전술" };
+    case "tac": return okTac(a.tac) ? { save: { ...s, tac: [...a.tac] as Tac, style: styleOf(a.tac).style } } : { err: "없는 전술" };            // 이름표 = 가장 가까운 기본 전술
     case "start": {
       if (!int(a.i, 0, 2) || s.games[a.i] || !s.rivals[a.i]) return { err: "오늘 치를 수 없는 경기" }; if (s.live) return s.live.i === a.i ? { save: s } : { err: "진행 중인 다른 경기 있음" };
       const xi = s.xi.map((x) => (own(x) ? d.byId.get(x)! : null)), foe = foeOf(d, s.rivals[a.i]); if (xi.length !== 11 || xi.some((c) => !c) || !foe) return { err: "선발 11명 부족" };

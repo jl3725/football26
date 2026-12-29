@@ -29,7 +29,7 @@ export function useSave(d: Data | null, night: Night | null, acct: Acct | null |
   const run = useCallback(async (a: Act): Promise<Out | No> => {
     if (!d) return { err: "선수 카드 준비 중" }; const me = who.current, env = { now: Date.now(), night: n.current, test: me?.slot === "test" };
     if (!me) { const was = read() ?? ref.current, o = act(was, d, a, env); if (o.save && o.save !== was) put(o.save); return o; }
-    const before = ref.current; if (before && ["xi", "style", "seen", "choose"].includes(a.t)) { const o = act(before, d, a, env); if (!("err" in o)) show(o.save); }
+    const before = ref.current; if (before && ["xi", "style", "tac", "seen", "choose"].includes(a.t)) { const o = act(before, d, a, env); if (!("err" in o)) show(o.save); }
     wait.current++; const job = line.current.then(() => me.act(a)).catch((): No => ({ err: "서버 연결 실패 · 잠시 뒤 다시" })); line.current = job;
     const o = await job as (Out | No) & { extra?: Card[] }; wait.current--; if (who.current?.id !== me.id || who.current.slot !== me.slot) return o;
     for (const c of o.extra ?? []) if (!d.byId.has(c.id)) d.byId.set(c.id, c);
