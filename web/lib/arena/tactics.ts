@@ -134,7 +134,7 @@ export function explain(me: Side, opp: Side, b = 0.6, top = 3): { works: Point[]
     switch (k) {
       case "press": return v < 0 ? [`${D} 압박에 ${A} 빌드업 차단`, `${D} ${lv(0, d[0])} · ${A} 후방 배급 열세`] : d[0] === 0 ? [`${D} 낮은 압박, ${A} 빌드업 여유`, `${D} ${lv(0, 0)}`] : [`${A} 빌드업이 ${D} 압박보다 우위`, `${A} 후방 배급 우위 · ${D} ${lv(0, d[0])}`];
       case "escape": return [`압박을 벗겨 낸 ${A}의 전진 공간`, `${A} 후방 배급 우위 · ${D} ${lv(0, d[0])}`];
-      case "tempo": return v > 0 ? (a[2] === 2 ? [`${A} 직접 전개, ${D} 강한 압박 건너뛰기`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 2)}`] : [`${D} 낮은 압박 앞 ${A} 짧은 전개`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 0)}`]) : a[2] === 0 ? [`${A} 짧은 전개, ${D} 강한 압박에 노출`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 2)}`] : [`내려선 ${D} 앞 ${A} 급한 전개`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 0)}`];
+      case "tempo": return v > 0 ? (a[2] === 2 ? [`${A} 직접 전개, ${D} 강한 압박 건너뛰기`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 2)}`] : [`${D} 낮은 압박 앞 ${A} 짧은 전개`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 0)}`]) : a[2] === 0 ? [`${A} 짧은 전개, ${D} 강한 압박에 노출`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 2)}`] : [`${D} 낮은 압박 앞 ${A} 급한 전개`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 0)}`];
       case "space": return v > 0 ? [`${D} 높은 라인 뒤 공간`, `${D} ${lv(1, 2)}`] : [`${D} 낮은 라인, 뒷공간 없음`, `${D} ${lv(1, 0)}`];
       case "compact": return d[1] === 2 ? [`${D} 높은 라인의 좁은 간격, ${A} 중앙 막힘`, `${D} ${lv(1, 2)}`] : [`${D} 박스 앞 밀집, ${A} 중앙 막힘`, `${D} ${lv(1, 0)}`];
       case "depth": return v > 0 ? [`${A} 높은 라인, 가까운 공격 거리`, `${A} ${lv(1, 2)}`] : [`${A} 낮은 라인, 먼 공격 거리`, `${A} ${lv(1, 0)}`];
@@ -146,7 +146,8 @@ export function explain(me: Side, opp: Side, b = 0.6, top = 3): { works: Point[]
     const A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽", lvl = mine ? c.x.all - c.y.all : c.y.all - c.x.all, put = (p: Point, good: boolean) => { if (Math.abs(p.pct) >= 3) (good ? works : risks).push(p); };
     for (const w of at.why) { const [title, note] = say(w.k, w.v, mine); put({ key: `${mine ? "m" : "o"}-${w.k}`, mine, pct: pct(w.v), title, note, src: "rule" }, mine === w.v > 0); }
     if (at.why.some((w) => w.k === "gaps") && tacOf(mine ? opp : me)[3] !== 1) { const d = tacOf(mine ? opp : me)[3], v = K.ww * (d - 1), ce = at.share.central * v, wi = -at.share.wide * v, [bt, bn] = say("gaps", -1, mine); put({ key: `${mine ? "m" : "o"}-gaps-`, mine, pct: pct(Math.min(ce, wi)), title: bt, note: bn, src: "rule" }, !mine); }
-    for (const r of Object.keys(at.share) as Route[]) { const rel = at.raw[r] - lvl; if (Math.abs(rel) < 1) continue; put({ key: `${mine ? "m" : "o"}-${r}`, mine, pct: pct(at.share[r] * rel), title: `${A} ${LANE[r][0]} ${rel > 0 ? "우위" : "열세"}`, note: `${D} ${LANE[r][1]} 대비 ${rel > 0 ? "+" : "−"}${Math.abs(rel).toFixed(1)}`, src: "data" }, mine === rel > 0); }
+    for (const r of Object.keys(at.share) as Route[]) { const raw = at.raw[r], rel = raw - lvl; if (Math.abs(rel) < 1) continue; const same = raw > 0 === rel > 0, n = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;   // 우위·열세는 실제 능력 차의 부호가 같을 때만 — 아니면 팀 전력 차에 견준 말로
+      put({ key: `${mine ? "m" : "o"}-${r}`, mine, pct: pct(at.share[r] * rel), title: same ? `${A} ${LANE[r][0]} ${rel > 0 ? "우위" : "열세"}` : `${A} ${LANE[r][0]} — 전력 차보다 작은 ${raw > 0 ? "우위" : "열세"}`, note: same ? `${D} ${LANE[r][1]} 대비 ${n(raw)}` : `${D} ${LANE[r][1]} 대비 ${n(raw)} · 팀 전력 차 ${n(lvl)}`, src: "data" }, mine === rel > 0); }
   });
   const by = (xs: Point[]) => xs.sort((p, q) => Math.abs(q.pct) - Math.abs(p.pct)).slice(0, top);
   return { works: by(works), risks: by(risks) };
