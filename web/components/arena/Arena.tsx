@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { mountHolo } from "@/lib/holo";
-import { PITY, PRICE } from "@/lib/arena/pack";
 import type { Act } from "@/lib/arena/act";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
@@ -18,10 +17,11 @@ import Form, { FormPack, Scouted } from "./Form";
 import History from "./History";
 import Home, { Move } from "./Home";
 import Match from "./Match";
-import { Foil, Odds, PackOpen } from "./Pack";
+import { Foil, PackOpen } from "./Pack";
+import Shop from "./Shop";
 import Squad from "./Squad";
 import { NightPlay, NightPractice, NightResult, NightTab, unseen } from "./Tonight";
-import { Coin, Crests, Full, Marks, PCard } from "./ui";
+import { Coin, Crests, Marks, PCard } from "./ui";
 import type { Got } from "./card";
 import a from "./arena.module.css";
 import ac from "./account.module.css";
@@ -32,8 +32,8 @@ const TABS: [Tab, string, string, string][] = [["home", "ARENA", "홈", "trophy"
 const read = (): Tab => { const h = window.location.hash.slice(1); return TABS.some((t) => t[0] === h) ? (h as Tab) : "home"; };
 
 export default function Arena({ login = null }: { login?: Config }) {
-  const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Card[] | null>(null), [move, setMove] = useState(false);
-  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState(false);
+  const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false);
+  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState<false | "new" | "back">(false);
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]), tester = acct?.slot === "test";
   const { save, put, run, ok, err: serr } = useSave(d, night, acct);
   const load = useCallback(() => { setErr(false); fetch("/api/arena").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setD(parse(x))).catch(() => setErr(true)); }, []);
@@ -51,8 +51,8 @@ export default function Arena({ login = null }: { login?: Config }) {
   const go = useCallback((t: Tab) => { if (t !== read()) window.location.hash = t === "home" ? "" : t; setTab(t); window.scrollTo({ top: 0 }); }, []);
   const xi = useMemo(() => (save && d ? save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)) : []), [save, d]);
   const open = async (premium: boolean) => { const o = await run({ t: "pack", premium }); if (!("err" in o) && o.drawn) setPack((p) => ({ xs: o.drawn!, premium, n: (p?.n ?? 0) + 1 })); };
-  const special = async (key: string) => { if (save?.offer?.issue !== key) { const o = await run({ t: "form", issue: key }); if ("err" in o) { setNote(o.err); return; } } setTrio(true); };
-  const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards); };
+  const special = async (key: string) => { const back = save?.offer?.issue === key; if (!back) { const o = await run({ t: "form", issue: key }); if ("err" in o) { setNote(o.err); return; } } setTrio(back ? "back" : "new"); };
+  const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards.map((card) => ({ card, isNew: true, coin: 0 }))); };
   const full = xi.length === 11 && xi.every(Boolean);
   return (
     <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}>
@@ -75,18 +75,16 @@ export default function Arena({ login = null }: { login?: Config }) {
               : tab === "form" ? <Form save={save} d={d} run={run} onHistory={setHist} onPack={(k) => void special(k)} />
               : tab === "squad" ? <Squad save={save} run={run} d={d} />
               : tab === "cards" ? <Cards save={save} d={d} onHistory={setHist} />
-              : tab === "packs" ? <div className={a.packs}><header><h2>PACKS <span>코인은 경기로만 획득</span><Odds /></h2></header><ul>
-                  <li><Foil kind="daily" /><div><b>DAILY PACK</b><p>매일 자정 하나 · 5장</p><button type="button" className={a.cta} disabled={save.free} onClick={() => open(false)}>{save.free ? "내일 다시 도착" : "무료 개봉"}</button></div></li>
-                  <li><Foil kind="star" /><div><b>STAR PACK</b><p>82 이상 한 장 확정 · 5장</p><button type="button" className={a.cta} disabled={save.coins < PRICE} onClick={() => open(true)}><Coin n={PRICE} /> 개봉</button><small>86 이상 확정까지 {PITY - save.miss}팩</small></div></li></ul></div>
+              : tab === "packs" ? <Shop save={save} d={d} night={nt} onPack={open} onSpecial={(k) => void special(k)} go={go} />
               : <Home save={save} run={run} onMove={() => setMove(true)} d={d} xi={xi} go={go} onPack={open} onPlay={setPlay} night={nt} />}
           </main>
-          {start && <Full label="처음 받은 카드" className={a.open} onClose={() => setStart(null)}><div className={a.sum} data-start="1"><h2>STARTER PACK <span>카드 {start.length}장 · 최고 전력으로 자동 구성</span></h2><ul>{[...start].reverse().map((c, i) => <li key={c.id} style={{ "--i": start.length - i } as React.CSSProperties}><PCard c={c} /></li>)}</ul><p><button type="button" className={a.cta} onClick={() => setStart(null)}>ARENA 입장</button></p></div></Full>}
-          {pack && save && <PackOpen key={pack.n} drawn={pack.xs} premium={pack.premium} coins={save.coins} onClose={() => setPack(null)} onAgain={() => open(true)} />}
+          {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
+          {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
           {play != null && save && d && (full || save.live) && <Match key={`${save.day}-${play}`} save={save} run={run} d={d} i={play} xi={xi as Card[]} onClose={() => setPlay(null)} onSquad={() => { setPlay(null); go("squad"); }} />}
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}
-          {trio && save && d && <FormPack save={save} d={d} run={run} onClose={() => setTrio(false)} />}
+          {trio && save && d && <FormPack save={save} d={d} run={run} intro={trio === "new"} onClose={() => setTrio(false)} />}
           {!trio && !pack && !tn && play == null && save?.gift?.length && d ? <Scouted save={save} d={d} run={run} /> : null}
           {hist && save && d && <History pid={hist} save={save} d={d} onClose={() => setHist("")} />}
           {move && d && <Move save={save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}

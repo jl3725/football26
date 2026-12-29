@@ -15,6 +15,7 @@ import { clubBg } from "../player/format";
 import GoalScene from "../schedule/GoalScene";
 import { SCENE_NOTE } from "../schedule/GoalReel";
 import gs from "../schedule/goalScene.module.css";
+import { PackIntro } from "./Pack";
 import { Coin, Crest, Full, PCard, useCrest } from "./ui";
 import a from "./arena.module.css";
 import t from "./tonight.module.css";
@@ -52,7 +53,7 @@ function Board({ d, v, sel, onSel }: { d: Data; v: Show; sel: number | null; onS
 
 /** 오늘의 세 라운드 고르기. */
 export function NightPlay({ save, run, d, onClose }: { save: Save; run: Run; d: Data; onClose: () => void }) {
-  const tn = save.tn ?? emptyTN, todo = left(tn), [i, setI] = useState(todo[0] ?? 0), [sel, setSel] = useState<number | null>(null), [end, setEnd] = useState(false), [msg, setMsg] = useState("");
+  const tn = save.tn ?? emptyTN, todo = left(tn), [i, setI] = useState(todo[0] ?? 0), [sel, setSel] = useState<number | null>(null), [end, setEnd] = useState(false), [msg, setMsg] = useState(""), [pre, setPre] = useState(() => !still() && todo.length > 0), shut = useCallback(() => setPre(false), []);
   const pick = tn.picks.find((p) => p.day === tn.day && p.round === i), trio = pick?.trio ?? tn.offers[i], r = ROUNDS[i], next = todo.find((x) => x !== i), mine = tn.picks.filter((p) => p.day === tn.day);
   const take = async () => { if (sel == null) return; setMsg(""); const o = await run({ t: "choose", round: i, me: sel }); if ("err" in o) { setSel(null); setMsg(o.err); } };
   if (end || !trio) return (
@@ -61,8 +62,9 @@ export function NightPlay({ save, run, d, onClose }: { save: Save; run: Run; d: 
   return (
     <Full label="TONIGHT PACK" onClose={onClose} className={`${a.open} ${t.night}`}>
       <button type="button" className={a.skip} onClick={onClose}>닫기</button>
+      {pre && <PackIntro kind="tonight" onEnd={shut} />}
       <div className={t.play} key={i}><header><small>ROUND {i + 1} / {ROUNDS.length}</small><h2>{r.en} <span>{r.ko}</span></h2><p>{msg ? msg : pick ? (pick.me === pick.ai ? "AI와 같은 선택" : `AI의 이유 — ${why(trio[pick.ai], r.key)}`) : "오늘 밤 가장 빛날 한 명"}</p></header>
-        <Board d={d} v={{ trio, line: r.key, me: pick?.me ?? null, ai: pick?.ai ?? -1, open: !!pick }} sel={sel} onSel={setSel} />
+        {!pre && <Board d={d} v={{ trio, line: r.key, me: pick?.me ?? null, ai: pick?.ai ?? -1, open: !!pick }} sel={sel} onSel={setSel} />}
         <footer>{!pick ? <button type="button" className={a.cta} disabled={sel == null} onClick={take}>{sel == null ? "카드 선택" : "이 카드로 결정"}</button>
           : next != null ? <button type="button" className={a.cta} onClick={() => { setSel(null); setI(next); }}>다음 라운드</button> : <button type="button" className={a.cta} onClick={() => setEnd(true)}>봉인 완료</button>}</footer></div>
     </Full>
