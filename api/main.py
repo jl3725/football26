@@ -2486,7 +2486,7 @@ def _one_story(buzz: list[dict]) -> list[dict]:
     """두 리그에 걸친 같은 이적 기사(사는 팀·파는 팀 리그)는 한 줄 — 매체가 많은 쪽. 홈에 '리버풀, 바르셀로나 스타'가 두 번 나왔다(2026-12-28)."""
     best: dict[str, dict] = {}
     for b in buzz:
-        k = re.sub(r"\W+", "", str(b.get("title") or "")).lower()[:40]
+        k = str(b.get("player") or "").lower() or re.sub(r"\W+", "", str(b.get("title") or "")).lower()[:40]      # 검증된 소식은 선수로(제목이 달라도 한 이야기)
         n = int(m.group(1)) if (m := re.search(r"외 (\d+)곳$", str(b.get("source") or ""))) else 0
         if k and (k not in best or n > best[k]["n"]):
             best[k] = {"n": n, "b": b}
