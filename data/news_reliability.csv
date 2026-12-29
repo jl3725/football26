@@ -1,21 +1,22 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,363,299,0.824,0.824,3712,agreed:89/103 denied:7/10 done:112/120 interest:51/75 talks:40/55,False
+all,ALL,364,300,0.824,0.824,3721,agreed:89/103 denied:7/10 done:112/120 interest:52/76 talks:40/55,False
 journalist,Charles Erb,1,1,1.0,0.859,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.859,0,done:1/1,True
 journalist,Jack Patmore,1,1,1.0,0.859,0,agreed:1/1,True
 journalist,The Athletic,1,0,0.0,0.659,0,interest:0/1,True
-outlet,Pasión Fútbol,6,6,1.0,0.929,31,agreed:1/1 done:1/1 interest:4/4,False
+outlet,Pasión Fútbol,6,6,1.0,0.93,31,agreed:1/1 done:1/1 interest:4/4,False
 outlet,MLSsoccer.com,5,5,1.0,0.922,5,done:4/4 talks:1/1,False
 outlet,Tu Futbolero,5,5,1.0,0.922,63,agreed:1/1 done:3/3 interest:1/1,False
 outlet,Marca,33,30,0.909,0.9,0,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
-outlet,懂球帝,3,3,1.0,0.899,351,done:2/2 talks:1/1,False
+outlet,懂球帝,3,3,1.0,0.9,351,done:2/2 talks:1/1,False
 outlet,ESPN,54,48,0.889,0.884,15,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
-outlet,Sky.de,2,2,1.0,0.882,2,done:2/2,True
+outlet,Sky.de,2,2,1.0,0.883,2,done:2/2,True
 outlet,BBC,1,1,1.0,0.859,2,done:1/1,True
 outlet,BVM Sports,1,1,1.0,0.859,1,done:1/1,True
 outlet,Betsuites,1,1,1.0,0.859,0,done:1/1,True
 outlet,Bulinews,1,1,1.0,0.859,27,done:1/1,True
 outlet,Burgundy Wave,1,1,1.0,0.859,0,done:1/1,True
+outlet,Foot Mercato,1,1,1.0,0.859,2,interest:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.859,4,done:1/1,True
 outlet,Get German Football News,1,1,1.0,0.859,3,done:1/1,True
 outlet,Head Topics,1,1,1.0,0.859,26,done:1/1,True
@@ -29,7 +30,7 @@ outlet,St. Louis CITY SC,1,1,1.0,0.859,1,done:1/1,True
 outlet,TechnoSports Media Group,1,1,1.0,0.859,0,agreed:1/1,True
 outlet,The 42,1,1,1.0,0.859,0,talks:1/1,True
 outlet,The72,1,1,1.0,0.859,14,agreed:1/1,True
-outlet,Tribuna.com,1,1,1.0,0.859,104,interest:1/1,True
+outlet,Tribuna.com,1,1,1.0,0.859,105,interest:1/1,True
 outlet,TuttoMercatoWeb,1,1,1.0,0.859,65,talks:1/1,True
 outlet,Wisevoter,1,1,1.0,0.859,18,done:1/1,True
 outlet,World Soccer Talk,1,1,1.0,0.859,0,done:1/1,True
