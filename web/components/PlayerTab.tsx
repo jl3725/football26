@@ -370,6 +370,28 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
           )}
         </div>
       )}
+      {/* WORK RATE — 평점이 거의 세지 않는 '공을 되찾는 행동'을 따로 보여 준다(src/work_rate.py · 2026-12-29). OVR 에는 쓰지 않는다 */}
+      {enough && d.work_rate && (() => {
+        const w = d.work_rate, wm = pctMeaning(w.index);
+        return (
+          <div className="pd-work" title={`WORK RATE ${w.index} — 같은 포지션 ${w.n}명 중 백분위 (${wm.label})`}>
+            <div className="pd-work-head">
+              <div className="pd-sim-title">WORK RATE <span>활동량</span>
+                <Info label="WORK RATE 기준">
+                  <p><b>공을 되찾는 행동</b>(90분당)으로 본 활동량 · 같은 포지션 {w.n.toLocaleString()}명 안 백분위</p>
+                  <p>구성 — {w.parts.map((x) => `${x.label.replace("/90", "")} ${Math.round(x.w * 100)}%`).join(" · ")}</p>
+                  <p className="muted">뛴 거리·스프린트 기록 아님(공개 원천 없음) · 비중 = 시즌이 바뀌어도 되풀이되는 정도(같은 선수 946명 대조)</p>
+                  <p className="muted">이 지수는 OVR 계산에 쓰지 않음</p>
+                </Info>
+              </div>
+              <div className="pd-work-num"><MeaningTag sm m={wm} /><b style={{ color: wm.c }}>{w.index}</b></div>
+            </div>
+            <div className="pd-work-bars">
+              {w.parts.map((x) => <Bar key={x.key} label={x.label} pct={x.pct} raw={x.raw} />)}
+            </div>
+          </div>
+        );
+      })()}
   </>;
   const sample = <>
       {!enough && (

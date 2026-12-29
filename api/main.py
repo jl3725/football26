@@ -3470,6 +3470,9 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
         tpool, t_scope = _template_pool_all(tpl_key, min_min, basis, comps), "전체 리그"
     prof = ptpl.profile(trow, tpool, tpl_key)
     cur_m, pri_m = float(trow.get("_cur_minutes") or 0), float(trow.get("_prior_minutes") or 0)
+    # WORK RATE(src/work_rate.py) — 같은 포지션 안 활동량 백분위(공을 되찾는 행동 넷 · 보여 주기만, OVR 미반영). 레이더와 같은 비교 대상·같은 표본 기준
+    import work_rate as wr  # noqa: PLC0415
+    work = None if is_gk or cur_m + pri_m < 450 else wr.profile(trow, tpool)
     template = {"key": tpl_key, "en": ptpl.LABEL[tpl_key][0], "ko": ptpl.LABEL[tpl_key][1], "n": int(len(tpool)), "scope": t_scope,
                 "basis": basis, "cur_minutes": int(cur_m), "prior_minutes": int(pri_m),
                 "comps": comps, "league_minutes": int(_num(trow.get("_league_minutes"), 0)),
@@ -3558,7 +3561,7 @@ def player_detail(team: str, player: str, league: str = ACTIVE_LEAGUE, basis: st
         "assists": int(_num(row.get("assists"))),
         "contract_until": str(row.get("tm_contract_until") or ""),
         "joined": str(row.get("tm_joined_date") or "")[:10] or None,     # 입단일 — 헤더 '입단 2023-07 · 계약 ~2028-06'
-        "is_gk": is_gk, "categories": prof["categories"], "radar": prof["radar"], "template": template,
+        "is_gk": is_gk, "categories": prof["categories"], "radar": prof["radar"], "template": template, "work_rate": work,
         # 포지션별 OVR(src/position_ovr.py) — 대표 포지션과 다른 자리 OVR·익숙함(0~1)
         "main_pos": main_pos, "positions": positions,
         # 리그 간 비교(P2 ⑥) — 리그 수준, EPL 환산 평점(리그 보정), 다른 리그로 옮기면 예상 OVR(_project_ovr)
