@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { mountHolo } from "@/lib/holo";
 import { PITY, PRICE } from "@/lib/arena/pack";
 import type { Act } from "@/lib/arena/act";
+import { LAB, labOn, labSet } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
 import type { Drawn } from "@/lib/arena/store";
@@ -33,11 +34,13 @@ const read = (): Tab => { const h = window.location.hash.slice(1); return TABS.s
 
 export default function Arena({ login = null }: { login?: Config }) {
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Card[] | null>(null), [move, setMove] = useState(false);
-  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState(false);
-  const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]), tester = acct?.slot === "test";
-  const { save, put, run, ok, err: serr } = useSave(d, night, acct);
+  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState(false), [lab0, setLab0] = useState(false);
+  const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]);
+  // 로그인 없는 시험 모드(lib/arena/lab.ts) — 운영이 아닌 빌드에서, 아무도 로그인하지 않았을 때만. 로그인하면 계정의 시험용 기록(관리자)이 그대로 맡는다
+  const free = acc.state === "off" || acc.state === "out", lab = LAB && lab0 && free, tester = acct?.slot === "test" || lab, swap = (on: boolean) => { labSet(on); setLab0(on); setNote(""); };
+  const { save, put, run, ok, err: serr } = useSave(d, night, acct, lab);
   const load = useCallback(() => { setErr(false); fetch("/api/arena").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setD(parse(x))).catch(() => setErr(true)); }, []);
-  useEffect(() => { load(); setTab(read()); const f = () => setTab(read()); window.addEventListener("hashchange", f); const off = mountHolo(); return () => { window.removeEventListener("hashchange", f); off(); }; }, [load]);
+  useEffect(() => { load(); setTab(read()); setLab0(labOn()); const f = () => setTab(read()); window.addEventListener("hashchange", f); const off = mountHolo(); return () => { window.removeEventListener("hashchange", f); off(); }; }, [load]);
   // TONIGHT PACK — 경기 정보를 받으면 끝난 경기의 등급부터 확정하고 오늘의 세 라운드를 나눈다. 10분 넘게 떠났다 오면 다시 받는다
   useEffect(() => {
     if (!d) return; let at = 0, on = true; const get = () => { if (Date.now() - at < 6e5) return; at = Date.now(); fetch("/api/tonight").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) { setNight(parseNight(x)); setNerr(false); } }).catch(() => { at = 0; if (on) setNerr(true); }); };
@@ -61,9 +64,10 @@ export default function Arena({ login = null }: { login?: Config }) {
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
           <header className={a.head}><a className={a.home} href="/" aria-label="SCOUT.AI로 돌아가기">‹ <span>SCOUT.AI</span></a><strong>ARENA</strong>
             {save && <nav aria-label="ARENA 메뉴">{TABS.map(([k, en, ko, icon]) => <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={20} color="currentColor" /><b>{en === "ARENA" ? "HOME" : en}</b><span>{ko}</span>{k === "packs" && !save.free && <i aria-label="무료 팩 도착" />}{k === "tonight" && unseen(save.tn).length > 0 && <i aria-label="등급 확정" />}</button>)}</nav>}
+            {LAB && free && <button type="button" className={ac.lab} aria-pressed={lab} onClick={() => swap(!lab)}><b>TEST MODE</b><span>{lab ? "켜짐 · 끝내기" : "시험용 기록"}</span></button>}
             {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}{save && <Coin n={tester ? Infinity : save.coins} />}</header>
           <main className={a.main}>
-            {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => setTest(false)} />}
+            {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => (lab ? swap(false) : setTest(false))} />}
             {(serr || note) && <p className={a.warn} role="alert">{serr || note}</p>}
             {!ok && <p className={a.warn} role="alert">이 브라우저는 기록을 저장할 수 없음. 비공개 창이거나 저장 공간이 가득 찬 상태</p>}
             {err ? <div className={a.wait}><p>선수 카드를 받지 못한 상태</p><button type="button" className={a.cta} onClick={load}>다시 받기</button></div>
@@ -89,7 +93,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           {trio && save && d && <FormPack save={save} d={d} run={run} onClose={() => setTrio(false)} />}
           {!trio && !pack && !tn && play == null && save?.gift?.length && d ? <Scouted save={save} d={d} run={run} /> : null}
           {hist && save && d && <History pid={hist} save={save} d={d} onClose={() => setHist("")} />}
-          {move && d && <Move save={save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}
+          {move && d && <Move save={lab ? undefined : save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}
         </div>
       </PeekProvider>
