@@ -41,3 +41,5 @@ export function foeOf(d: Data, v: Rival): Foe | null {
   const by = d.byName, xi = c.xi.map((m): Man => { const k = by.get(`${m.name}|${c.team}`); return { id: k?.id, name: m.name, role: m.role, ovr: m.ovr, g: k?.g ?? 0.06, a: k?.a ?? 0.06, photo: m.photo, club: c.team, league: c.league }; });
   return { ...v, league: c.league, crest: c.logo, color: c.color, formation: c.formation, ovr: c.ovr, style: c.style, note: "이번 시즌 가장 자주 쓴 선발", xy: c.xi.map((m) => [m.x, m.y]), side: { name: c.team, color: c.color, logo: c.logo, style: c.style, bonus: 0, xi } };
 }
+/** 교체 — 그 자리에 들어온 선수의 그 자리 OVR. */
+export const swap = (s: Side, subs: [number, string][], d: Data): Side => ({ ...s, xi: s.xi.map((m, i): Man => { const id = subs.find((x) => x[0] === i)?.[1], c = id ? d.byId.get(id) : undefined; return c ? { id: c.id, name: c.name, role: m.role, ovr: slotOvr(c, m.role), g: c.g, a: c.a, photo: c.photo, club: c.club, league: c.lg, sub: true } : m; }) });

@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { choose, emptyTN, GRADES, gradeInfo, HINTS, judge, kick, left, NIGHT_ODDS, practice, ROUNDS, why, WIN, type Night, type Pick, type Res, type Seal, type TN } from "@/lib/arena/tonight";
+import { emptyTN, GRADES, gradeInfo, HINTS, judge, kick, left, NIGHT_ODDS, practice, ROUNDS, tally, why, WIN, type Night, type Pick, type Res, type Seal, type TN } from "@/lib/arena/tonight";
 import type { Save } from "@/lib/arena/store";
+import type { Run } from "@/lib/arena/useSave";
 import { fresh } from "@/lib/arena/rng";
 import { TIERS, type Card, type Data } from "@/lib/arena/types";
 import { sweep } from "@/lib/holo";
@@ -50,17 +51,17 @@ function Board({ d, v, sel, onSel }: { d: Data; v: Show; sel: number | null; onS
 }
 
 /** 오늘의 세 라운드 고르기. */
-export function NightPlay({ save, put, now, d, onClose }: { save: Save; put: (s: Save) => void; now: () => Save | null; d: Data; onClose: () => void }) {
-  const tn = save.tn ?? emptyTN, todo = left(tn), [i, setI] = useState(todo[0] ?? 0), [sel, setSel] = useState<number | null>(null), [end, setEnd] = useState(false);
+export function NightPlay({ save, run, d, onClose }: { save: Save; run: Run; d: Data; onClose: () => void }) {
+  const tn = save.tn ?? emptyTN, todo = left(tn), [i, setI] = useState(todo[0] ?? 0), [sel, setSel] = useState<number | null>(null), [end, setEnd] = useState(false), [msg, setMsg] = useState("");
   const pick = tn.picks.find((p) => p.day === tn.day && p.round === i), trio = pick?.trio ?? tn.offers[i], r = ROUNDS[i], next = todo.find((x) => x !== i), mine = tn.picks.filter((p) => p.day === tn.day);
-  const take = () => { const s = now(); if (sel == null || !s) return; const x = choose(s, d, i, sel, tn.day); if (x) put(x); };
+  const take = async () => { if (sel == null) return; setMsg(""); const o = await run({ t: "choose", round: i, me: sel }); if ("err" in o) { setSel(null); setMsg(o.err); } };
   if (end || !trio) return (
     <Full label="오늘의 선택" onClose={onClose} className={`${a.open} ${t.night}`}><div className={t.done}><h2>SEALED <span>오늘의 카드 {mine.length}장 봉인</span></h2>
       <ul>{mine.map((p) => <Slot key={p.round} p={p} d={d} big />)}</ul><p>경기가 끝나고 평점이 모이면 등급 공개. 보통 다음 날 아침</p><button type="button" className={a.cta} onClick={onClose}>확인</button></div></Full>);
   return (
     <Full label="TONIGHT PACK" onClose={onClose} className={`${a.open} ${t.night}`}>
       <button type="button" className={a.skip} onClick={onClose}>닫기</button>
-      <div className={t.play} key={i}><header><small>ROUND {i + 1} / {ROUNDS.length}</small><h2>{r.en} <span>{r.ko}</span></h2><p>{pick ? (pick.me === pick.ai ? "AI와 같은 선택" : `AI의 이유 — ${why(trio[pick.ai], r.key)}`) : "오늘 밤 가장 빛날 한 명"}</p></header>
+      <div className={t.play} key={i}><header><small>ROUND {i + 1} / {ROUNDS.length}</small><h2>{r.en} <span>{r.ko}</span></h2><p>{msg ? msg : pick ? (pick.me === pick.ai ? "AI와 같은 선택" : `AI의 이유 — ${why(trio[pick.ai], r.key)}`) : "오늘 밤 가장 빛날 한 명"}</p></header>
         <Board d={d} v={{ trio, line: r.key, me: pick?.me ?? null, ai: pick?.ai ?? -1, open: !!pick }} sel={sel} onSel={setSel} />
         <footer>{!pick ? <button type="button" className={a.cta} disabled={sel == null} onClick={take}>{sel == null ? "카드 선택" : "이 카드로 결정"}</button>
           : next != null ? <button type="button" className={a.cta} onClick={() => { setSel(null); setI(next); }}>다음 라운드</button> : <button type="button" className={a.cta} onClick={() => setEnd(true)}>봉인 완료</button>}</footer></div>
@@ -153,7 +154,7 @@ export function NightBand({ save, d, n, err, onPlay, onResult, onPractice, go }:
 }
 /** TONIGHT 탭 — 오늘 세 장, AI 와의 전적, 등급별 수, 지난 기록. */
 export function NightTab({ save, d, n, onPlay, onResult, onPractice, ...rest }: { save: Save; d: Data; n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }) {
-  const tn = save.tn ?? emptyTN, past = [...tn.picks].filter((p) => p.grade).reverse(), all = tn.vs.w + tn.vs.d + tn.vs.l, [m, setM] = useState(12);
+  const tn = save.tn ?? emptyTN, past = [...tn.picks].filter((p) => p.grade).reverse(), all = tn.vs.w + tn.vs.d + tn.vs.l, sum = tally(tn), [m, setM] = useState(12);
   return (
     <div className={t.tab}>
       <NightBand save={save} d={d} n={n} onPlay={onPlay} onResult={onResult} onPractice={onPractice} go={() => document.getElementById("tn-log")?.scrollIntoView({ behavior: "smooth" })} {...rest} />
@@ -162,7 +163,7 @@ export function NightTab({ save, d, n, onPlay, onResult, onPractice, ...rest }: 
           <dl className={a.season}><div><dt>승</dt><dd>{tn.vs.w}</dd></div><div><dt>무</dt><dd>{tn.vs.d}</dd></div><div><dt>패</dt><dd>{tn.vs.l}</dd></div><div><dt>승률</dt><dd>{all ? `${Math.round((tn.vs.w / all) * 100)}%` : "–"}</dd></div></dl>
           <p className={t.note}>{all < 30 ? `${all}번 대결 · 30번은 넘어야 운과 구분 가능` : "AI와 다른 카드를 고른 대결만 집계"}</p></section>
         <section className={a.block}><header><h2>GRADES <span>지금까지 받은 등급</span></h2></header>
-          <ul className={t.shelf}>{GRADES.map((g) => <li key={g.key} data-g={g.key}><b>{past.filter((p) => p.grade === g.key && !p.none).length}</b><span>{g.en}</span><i>{g.cut}</i></li>)}</ul></section>
+          <ul className={t.shelf}>{GRADES.map((g) => <li key={g.key} data-g={g.key}><b>{sum.count[g.key] ?? 0}</b><span>{g.en}</span><i>{g.cut}</i></li>)}</ul></section>
       </div>
       <section className={a.block} id="tn-log"><header><h2>LOG <span>고른 카드의 실제 경기</span></h2><button type="button" className={a.sub} onClick={onPractice} disabled={!n}>지난 경기로 연습</button></header>
         {past.length ? <ul className={t.log}>{past.slice(0, m).map((p) => { const s = p.trio[p.me], c = d.byId.get(s.id), r = p.res?.[p.me], x = p.res?.[p.ai], ac = d.byId.get(p.trio[p.ai].id); return c ? <li key={`${p.day}-${p.round}`}><span className={t.lc}><PCard c={c} g={p.grade} quiet /></span><span><b>{c.name}</b><i>{r ? `${r.h} ${r.hs}–${r.as} ${r.a}` : "출전 기록 없음"}</i></span><strong data-g={p.grade}>{gradeInfo(p.grade!).en}<i>{r ? r.r.toFixed(2) : ""}</i></strong><span className={t.la}>{p.me === p.ai ? "AI와 같은 선택" : `AI ${ac ? surname(ac.name) : ""} ${x ? x.r.toFixed(1) : "결장"}`}<em data-k={p.vs}>{p.vs === "w" ? "승" : p.vs === "l" ? "패" : p.vs === "d" ? "무" : "–"}</em></span><Coin n={p.coin ?? 0} plus /></li> : null; })}</ul>
