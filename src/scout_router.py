@@ -183,8 +183,9 @@ def _index() -> dict:
     return {"clubs": clubs, "players": players}
 
 
-def _find(text: str, entries: list, latin: bool) -> list:
-    """질문 안에 나온 별칭 — 영문은 단어 경계, 한글은 부분 문자열. 겹치는 자리는 긴 것 하나만."""
+def _find(text: str, entries: list, latin: bool, spans: list | None = None, inside: tuple | list = ()) -> list:
+    """질문 안에 나온 별칭 — 영문은 단어 경계, 한글은 부분 문자열. 겹치는 자리는 긴 것 하나만.
+    spans = 찾은 자리를 담아 줄 목록, inside = 그 자리 안에 통째로 들어가는 더 짧은 별칭은 버린다(클럽 이름 속 낱말)."""
     found, used = [], []
     # 영문 대조엔 한글을 빼고 — unidecode 가 한글을 로마자로 바꿔 '맞아'가 'maja'(Josh Maja)로 잡혔다
     t_lat, t_raw = f" {_norm(re.sub(r'[ㄱ-ㅎㅏ-ㅣ가-힣]+', ' ', text))} ", text.lower()
@@ -198,17 +199,23 @@ def _find(text: str, entries: list, latin: bool) -> list:
         hay = t_raw if hangul else t_lat
         needle = alias if hangul else f" {alias} "
         i = hay.find(needle)
-        if i < 0 or any(a <= i < b for a, b in used):
+        j = i + len(needle)
+        if i < 0 or any(a <= i < b for a, b in used) or any(a <= i and j <= b and b - a > j - i for a, b in inside):
             continue
-        used.append((i, i + len(needle)))
+        used.append((i, j))
+        if spans is not None:
+            spans.append((i, j))
         found.append(e)
     return found
 
 
 def parse(q: str, team: str | None, league: str) -> dict:
     idx = _index()
-    clubs = _find(q, idx["clubs"], True) + _find(q, idx["clubs"], False)
-    players = _find(q, idx["players"], True) + _find(q, idx["players"], False)
+    held: list = []
+    clubs = _find(q, idx["clubs"], True) + _find(q, idx["clubs"], False, spans=held)
+    # 클럽 이름 속 낱말은 선수로 읽지 않는다 — '맨시티' 안의 '시티'가 선수 별칭의 끝 낱말('웰링턴 시티' · 위키가 도시 문서의
+    # 넘겨주기를 준 것)로 잡혀 팀 질문이 선수 질문이 됐다(2026-12-30). 같은 길이('기마랑이스')는 그대로 둔다
+    players = _find(q, idx["players"], True) + _find(q, idx["players"], False, inside=held)
     seen, uniq = set(), []
     for p in players:                                   # 같은 선수(영문·한글로 두 번)는 하나 — 동명이인은 OVR 높은 쪽 먼저
         if (p[1], p[2]) not in seen:
