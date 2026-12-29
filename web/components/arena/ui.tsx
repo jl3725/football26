@@ -8,7 +8,8 @@ export { Crests, Marks, PCard, useCrest, type Mark } from "./card";
 export const Coin = ({ n, big, plus }: { n: number; big?: boolean; plus?: boolean }) => <span className={a.coin} data-big={big ? "1" : undefined}><i aria-hidden="true" /><b>{plus && n > 0 ? "+" : ""}{Number.isFinite(n) ? n.toLocaleString() : "∞"}</b><span className={a.sr}>코인</span></span>;
 export const Crest = ({ src, name, size = 40, color }: { src?: string; name: string; size?: number; color?: string }) => (src ? <img className={a.crest} src={src} alt="" width={size} height={size} style={{ width: size, height: size }} /> : <span className={a.star} style={{ width: size, height: size, "--c": color ?? "#4a5a78" } as CSSProperties} aria-hidden="true">{name.slice(0, 3).toUpperCase()}</span>);
 
-export const Back = ({ glow }: { glow?: string }) => <span className={a.back} data-glow={glow}><b>ARENA</b><i>SCOUT.AI</i></span>;
+/** 카드 뒷면 — glow = 등급(재질 색 빛으로 먼저 암시), kind = 특별판 뒷면(form·month). */
+export const Back = ({ glow, kind }: { glow?: string; kind?: string }) => <span className={a.back} data-glow={glow} data-kind={kind}><b>ARENA</b><i>SCOUT.AI</i></span>;
 
 /** 0 에서 n 까지 올라가는 숫자. */
 export function Up({ n, ms = 900 }: { n: number; ms?: number }) {
