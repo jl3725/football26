@@ -55,7 +55,7 @@ def simulate(target_club: str, new_manager: str) -> dict:
     nm_club = _mgr_to_club().get(new_manager.lower(), new_manager)   # 이름→클럽, 없으면 클럽명으로
     cur, new = tactical_profile(target_club), tactical_profile(nm_club)
     if not cur or not new:
-        return {"error": f"프로필 없음 (target={target_club}, new={nm_club})"}
+        return {"error": f"‘{new_manager if cur else target_club}’ 전술 자료 없음"}
 
     # 2) 현 스쿼드 적합도: 각 선수 스타일 vs '새 감독의 같은 역할' centroid
     cent_cache: dict = {}

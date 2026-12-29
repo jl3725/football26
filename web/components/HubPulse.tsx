@@ -1,6 +1,6 @@
 "use client";
 import { useLiveSides } from "@/lib/standings";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Fixture, HubBoot, InjuryImpactRow, RaceTeam, ResultMatch, TableGap, TotsPlayer, TotsSub, WatchMatch } from "@/lib/api";
 import Pitch from "./Pitch";
 import { useNarrow } from "./TeamSeason";
@@ -23,7 +23,14 @@ import Photo, { Blend, V2 } from "./v2/Photo";
 type Pick = (team: string, league?: string) => void;
 
 // ── RESULTS: 최근 결과 띠(방송 하단 자막처럼 천천히 흐름, 마우스를 올리면 멈춤) ──
-export function ResultsTicker({ results, onPick, comps }: { results: ResultMatch[]; onPick: Pick; comps?: string[] }) {
+export function ResultsTicker({ results, onPick, comps, days = 3 }: { results: ResultMatch[]; onPick: Pick; comps?: string[]; days?: number }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(false);                // 한 화면에 다 들어가면 세워 둔다 — 한 경기뿐인 주에 같은 경기가 둘로 보였다(2026-12-29)
+  useEffect(() => {
+    const v = rail.current, dup = v?.querySelector<HTMLElement>(".tk5-dup"); if (!v || !dup) return;
+    const put = () => { const a = v.querySelector<HTMLElement>(".tk5-item"), z = dup.previousElementSibling as HTMLElement | null; if (a && z) setStill(z.offsetLeft + z.offsetWidth - a.offsetLeft <= v.clientWidth); };
+    put(); const ro = new ResizeObserver(put); ro.observe(v); return () => ro.disconnect();
+  });
   // 하루 갱신 결과 + 라이브(진행 중·방금 끝난 경기, ESPN) — 아직 일정 파일에 안 들어온 경기를 앞에
   const live = useLiveAll();
   const preview = useMatchPreview();   // 스코어를 누르면 경기 리뷰(매치 서랍)
@@ -67,8 +74,8 @@ export function ResultsTicker({ results, onPick, comps }: { results: ResultMatch
   };
   return (
     <div className="tk5" aria-label="최근 경기 결과">
-      <span className="tk5-label">{extra.some((e) => e.state === "in") ? <><i className="live-dot" />LIVE</> : "RESULTS"}<em>최근 3일</em></span>
-      <div className="tk5-viewport">
+      <span className="tk5-label">{extra.some((e) => e.state === "in") ? <><i className="live-dot" />LIVE</> : "RESULTS"}<em>최근 {days}일</em></span>
+      <div className="tk5-viewport" ref={rail} data-still={still || undefined}>
         <div className="tk5-track" style={{ animationDuration: `${Math.max(40, (results.length + extra.length) * 5)}s` }}>
           {extra.map((e, i) => liveItem(e, `la${i}`))}
           {results.map((m, i) => item(m, `a${i}`))}
@@ -259,7 +266,7 @@ export function GoldenBoot({ rows, onPick }: { rows: HubBoot[]; onPick: Pick }) 
           <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
             {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
           </button>
-          <button className="gb5-who" onClick={() => onPick(r.club, r.league)}>
+          <button className="gb5-who" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} title={`${r.player} 미리보기`}>
             <b>{r.player}</b>
             <span className="gb5-bar"><i style={{ width: `${(r.goals / lead) * 100}%` }} /></span>
             <em className="dots5"><i title={r.club}>{r.club_logo && <img src={r.club_logo} alt="" />}{clubShort(r.club, rows.map((q) => q.club))}</i>{r.xg != null ? <i>xG {r.xg.toFixed(1)}</i> : null}{r.mpg ? <i>{r.mpg}분당 1골</i> : null}</em>

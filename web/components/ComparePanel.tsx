@@ -53,7 +53,7 @@ function StatRow({ label, a, b, fmt, better = "high", tag, note }: {
   );
 }
 
-// B 는 같은 스쿼드(bTeam·bLeague 없음) 또는 8개 리그 누구든(P2 ⑥). 리그가 다르면 두 선수 모두 8개 리그 같은 템플릿
+// B 는 같은 스쿼드(bTeam·bLeague 없음) 또는 전체 리그 누구든(P2 ⑥). 리그가 다르면 두 선수 모두 전체 리그 같은 템플릿
 // 기준 백분위(peers=all)로 받아 같은 잣대로 놓고, 평점은 EPL 척도로 환산, 서로의 리그로 옮겼을 때 예상 OVR 을 보탠다.
 export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onClear }: {
   team: string; a: string; b: string; bTeam?: string; bLeague?: string; accent: string; onClear: () => void;
@@ -122,10 +122,10 @@ export default function ComparePanel({ team, a, b, bTeam, bLeague, accent, onCle
         <CompareRadar a={sameTpl ? da.radar : (da.radar_line ?? da.radar)} b={sameTpl ? db.radar : (db.radar_line ?? db.radar)} ca={accent} />
       </div>
       <div style={{ textAlign: "center", fontSize: "var(--t1)", opacity: 0.6, marginTop: -2 }}>
-        {sameTpl ? `${da.template?.ko ?? "같은 포지션"} 백분위` : "라인 공통 축"}{cross ? " · 8개 리그 기준" : ""}
+        {sameTpl ? `${da.template?.ko ?? "같은 포지션"} 백분위` : "라인 공통 축"}{cross ? " · 전체 리그 기준" : ""}
         <Info label="비교 기준">
           <p>{sameTpl ? `같은 ${da.template?.ko ?? "포지션"} 템플릿 백분위(전 대회 기록).` : `포지션이 달라(${da.template?.ko ?? "?"} · ${db.template?.ko ?? "?"}) 라인 공통 축으로 비교.`}</p>
-          {cross && <p>리그가 달라 두 선수 모두 8개 리그 같은 템플릿과 비교(같은 잣대).</p>}
+          {cross && <p>리그가 달라 두 선수 모두 전체 리그 같은 템플릿과 비교(같은 잣대).</p>}
           <p>점선 = 50(중간) · 바깥일수록 상위 · 초록 = 더 나은 쪽(나이는 표시만).</p>
           {cross && <p>OVR 은 리그 수준이 들어간 절대 척도라 바로 비교 가능. &lsquo;○○ 기준 OVR&rsquo; = 그 리그로 옮기면 예상(더 센 리그로 갈 때만 레벨 차 × 0.1 적응 할인, 30세 이상 −1).</p>}
         </Info>

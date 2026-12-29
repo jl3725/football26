@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 
+from match_center import pct3
+
 STATS = [  # (ESPN 이름, 화면 라벨, 표시 형식)
     ("possessionPct", "점유율", "pct"), ("totalShots", "슈팅", "int"), ("shotsOnTarget", "유효 슈팅", "int"),
     ("wonCorners", "코너킥", "int"), ("saves", "선방", "int"), ("passPct", "패스 성공률", "ratio"),
@@ -289,7 +291,7 @@ def build(p: dict, home: str, away: str, fans: dict | None = None, elo: dict | N
             continue
         pick = max(("h", "d", "a"), key=lambda k: v.get(k) or 0)
         word = {"h": f"{home} 승", "d": "무승부", "a": f"{away} 승"}[pick]
-        pred.append({"source": label, "pick": word, "p": round(float(v.get(pick) or 0), 3), "hit": (pick == outcome) and not live})
+        pred.append({"source": label, "pick": word, "p": pct3(v)[pick] / 100, "hit": (pick == outcome) and not live})
     if not live:
         lines = _context_lines(lines, ctx, name, win, lose)
 
@@ -315,6 +317,9 @@ def build(p: dict, home: str, away: str, fans: dict | None = None, elo: dict | N
         hv, av = _num(v["home"]), _num(v["away"])
         if fmt == "ratio":
             hv, av = round(hv * 100), round(av * 100)
+        elif key == "possessionPct" and hv:          # 원천이 따로 반올림해 34·67 = 101 이 되던 것
+            hv = round(hv)
+            av = 100 - hv
         stats.append({"key": key, "label": label, "h": hv, "a": av, "fmt": fmt})
 
     return {"state": p["state"], "detail": p["detail"], "score": p["score"], "headline": head, "lines": lines,

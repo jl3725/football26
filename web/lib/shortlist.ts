@@ -1,4 +1,5 @@
 "use client";
+import { kstDate } from "./kst";
 import { useCallback, useSyncExternalStore } from "react";
 
 // SHORTLIST — 이적 작업대에 고정한 후보(팀별, 이 브라우저에만). 사실(OVR·이적료·계약)은 저장하지 않고
@@ -47,7 +48,7 @@ export function useShortlist(team: string) {
     const cur = read(team);
     const on = cur.some((x) => x.player === it.player && x.club === it.club);
     write(team, on ? cur.filter((x) => !(x.player === it.player && x.club === it.club))
-      : [...cur, { ...it, added: new Date().toISOString().slice(0, 10) }].slice(-MAX_SHORTLIST));
+      : [...cur, { ...it, added: kstDate() }].slice(-MAX_SHORTLIST));
     return !on;
   }, [team]);
   const remove = useCallback((player: string, club: string) => write(team, read(team).filter((x) => !(x.player === player && x.club === club))), [team]);

@@ -212,6 +212,29 @@ NOT_YET = re.compile(r"\byet\s+to\b|\bset\s+to\s+(?:table|submit|open|hold|accel
 SOON = re.compile(r"\b(?:set|about|due|poised)\s+to\b|\bon\s+the\s+(?:verge|brink)\b|\bfinali[sz]ing\b")
 
 
+# 옮겼다·데려왔다는 낱말 — 확정·합의는 이런 말이 제목에 있을 때만(2026-12-29). AI 분류가 낱말 없는 제목을 확정·합의로 읽었다:
+# "Juventus, vendere Yildiz non basta"(합의) · "Renato Marin alcança marca importante"(확정) · "El Alavés le cierra la puerta al Betis"(합의)
+MOVED = _rx(r"signs?\b", "signed", "signing", "acquir", "loan", "lands", r"to join\b", "leaves", "leaving", "swap", "fee ", "bolster", "waive", "drafted", "superdraft", "homegrown",
+            "transfer is done", "transfer done", "completed", r"trad(?:es?|ed|ing)\b", r"in trade\b", "transfers ", r"exit\b", "parting ways", "part ways", "extends", "says yes",
+            "returns to", "departs", "departure", r"adds?\b.{0,30}\b(?:defender|midfielder|forward|striker|goalkeeper|winger)", "has been struck", "move to", "moves to", "poised for",
+            "verpflichte", "holt", "wechselt", "wechsel zu", "prasentiert", "leiht", "ausgeliehen", "bindet", "legt sich", "neuzugang", "verlasst",
+            "verhuist", "principeakkoord", "contractakkoord", "jawoord", "ontbind", "keert terug", "zet loopbaan voort", "ziehen", "haalt", "presenteert", "huurt", "verhuur", "overstap", "vertrek", "verlaat", "legt vast", "aanwinst", "komst",
+            "signature", "mettent fin", "direction ", "recrut", "signe", "paraph", "rebondit", "debarque", "prete", "engage", "quitte", "s engage", "c est oui", "renfort",
+            "cesion", "apalabra", "saldra", "salida", "ya es del", "blinda", "fichaje", r"ficha\b", "fichado", "ficho", "firma", "cedido", "traspas", "llega", "incorpora", "nuevo", "vuelve", "anuncia", "repesca",
+            "acquist", "ceduto", "cessione", "prestito", "chiude", "arriva", "nuovo", "separano",
+            "contrat", "reforco", "emprest", "chegada", "regressa", "confirma",
+            "transfer olan", "veda etti", "yeni takimi", "uzatildi", "uzatti", "yeniledi", "bitir", "tamam", "imza", "anlas", "kiralik", "kirala", "resmen", "acikla", "transfer edildi", "kadrosuna",
+            "henter", "skifter", "underskriv", "lejer", "udlejer")
+# 이적이 아닌 '합류·계약' — 에이전시를 옮김 · 아마추어 하부 리그
+NOT_A_MOVE = re.compile(r"\b(?:new\s+|neue\w*\s+)?(?:agency|agencies|spielerberater|berateragentur|berater\b|agencia\s+de\s+represent\w+)|\b(?:joins?|changes?|switch\w*)\s+(?:new\s+)?agents?\b|"
+                        r"\b(?:kreisliga|bezirksliga|landesliga|kreisklasse|sunday\s+league|tercera\s+rfef)\b")
+
+
+def _latin(s: str) -> bool:
+    a = [ch for ch in str(s or "") if ch.isalpha()]
+    return bool(a) and sum(ch < "\u0250" for ch in a) / len(a) > 0.7
+
+
 def stage_cap(headline: str, stage: str) -> str:
     """확정·합의 단계를 제목의 유보 표현으로 낮춘다 — 협상 낱말이 있으면 협상, 아니면 관심. 물음표 제목도 유보.
     규칙 분류·AI 분류·이적설 주장(src/rumor_map)·이적 속보 배지가 같은 함수를 쓴다(이미 쌓인 주장도 읽을 때 낮춘다)."""
@@ -220,8 +243,10 @@ def stage_cap(headline: str, stage: str) -> str:
     f = _fold(headline)
     if HEDGE.search(f) or "?" in str(headline or ""):
         return "talks" if TALKS.search(f) else "interest"
-    if STAY.search(f):
+    if STAY.search(f) or NOT_A_MOVE.search(f):
         return "interest"
+    if _latin(headline) and not any(r.search(f) for r in (MOVED, DONE_STRONG, AGREED, DONE_WEAK)):
+        return "talks" if TALKS.search(f) else "interest"          # 라틴 글자가 아닌 제목(한국어·중국어·그리스어)은 낱말로 못 본다 — 분류 그대로
     if NOT_YET.search(f):
         return "talks" if TALKS.search(f) else "interest"
     if stage == "done" and OPEN_MOVE.search(f):

@@ -2,13 +2,13 @@
 // 전역 PlayerPeek — 화면 어디서든 선수 이름/토큰/칩 클릭 → 미니 프로필 팝오버.
 // 데이터: getDatabase() 세션 캐시로 즉시 표시 → getPlayerDetail 로 G/A·계약·시장가 추이 보강.
 import { faceIn, fly, morph } from "@/lib/morph";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import FormPair, { RecentStrip, fmToSs } from "./FormPair";
 import { compEn, lgEn } from "@/lib/match";
 import { COMP_COLOR } from "./SeasonLog";
 import {
-  ahead, getDatabase, getPlayerDetail, getPlayers, fmtEur, activeLeague,
-  type DbPlayer, type PlayerDetail,
+  ahead, foldName, getDatabase, getPlayerDetail, getPlayers, fmtEur, activeLeague,
+  type DbPlayer, type PlayerDetail, type WinLink,
 } from "@/lib/api";
 import { tier, roleClass } from "@/lib/ui";
 import { ssMeaning, SS_NOTE } from "@/lib/meaning";
@@ -18,10 +18,11 @@ import { Skel } from "./Skeleton";
 import { JustPlayedLine } from "./JustPlayed";
 import { isLeagueCode } from "@/lib/leagues";
 import Photo from "./v2/Photo";
+import LinkBlock from "./window/LinkBlock";
 
 export type PeekHint = Partial<Pick<DbPlayer,
   "photo" | "pos" | "age" | "ovr" | "value_eur" | "nationality" | "role" | "big_match" | "squad" | "league" | "logo">>;
-export type PeekReq = { name: string; club?: string; league?: string; hint?: PeekHint };
+export type PeekReq = { name: string; club?: string; league?: string; hint?: PeekHint; link?: WinLink; linkLogo?: string };   // link = 이적 지도에서 연 이적설(근거를 함께 보인다)
 
 type OpenFn = (e: React.MouseEvent | { clientX: number; clientY: number }, req: PeekReq) => void;
 const Ctx = createContext<OpenFn>(() => {});
@@ -32,13 +33,15 @@ export const usePeek = () => useContext(Ctx);
 const TeamCtx = createContext<((club: string, league: string) => void) | undefined>(undefined);
 export const useOpenTeam = () => useContext(TeamCtx);
 
-function norm(s: string): string {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-}
+const norm = (s: string) => foldName(s).trim();
 
 function resolve(db: DbPlayer[], req: PeekReq): DbPlayer | null {
   const n = norm(req.name);
-  const cands = db.filter((p) => norm(p.player) === n);
+  let cands = db.filter((p) => norm(p.player) === n);
+  const two = String(req.name || "").trim().split(/\s+/);
+  if (cands.length === 0 && two.length === 2 && /-/.test(req.name)) {     // 'Son Heung-Min' = 'Heung-Min Son'(원천마다 성 위치가 다르다 — src/short_name.py swapped_order)
+    const m = norm(`${two[1]} ${two[0]}`); cands = db.filter((p) => norm(p.player) === m);
+  }
   if (cands.length === 0) {
     // 성(姓)만 일치 + 구단 일치 폴백 (라인업 토큰은 성만 노출되는 경우 대비)
     const last = n.split(" ").pop() || n;
@@ -59,8 +62,14 @@ function resolve(db: DbPlayer[], req: PeekReq): DbPlayer | null {
 
 const soon = (c: string, lg: string) => { ahead(() => getPlayers(c, lg)); };      // 명단도 미리 — 미리 만들어 둔 응답이라 가볍다
 
-const PEEK_W = 316;
-const PEEK_H = 350; // 위/아래 배치 판단용 추정치
+const EDGE = 8, FULL = 540;      // FULL = 내용이 다 찼을 때의 보통 높이 — 위·아래 가운데 어느 쪽에 둘지 정할 때만 쓴다. 자리는 늘 실제 높이로 잡는다
+type At = { left: number; right: number; top: number; bottom: number };                   // 누른 것의 네 변
+/** 화면 안의 자리 — 아래, 위, 옆 순서로 누른 것을 가리지 않는 데를 찾고, 없으면 넓은 쪽에 두되 화면 안으로 민다. 창 높이는 CSS 가 화면 높이까지로 막고, 넘친 내용은 창 안에서 스크롤. */
+export function peekSpot(at: At, w: number, h: number, vw: number, vh: number) {
+  const full = Math.max(h, FULL), x = Math.min(Math.max(EDGE, (at.left + at.right) / 2 - w / 2), Math.max(EDGE, vw - w - EDGE)), under = vh - at.bottom - EDGE * 2, over = at.top - EDGE * 2, fit = (y: number) => Math.max(EDGE, Math.min(y, vh - EDGE - h));
+  if (under < full && over < full) for (const side of [at.right + EDGE, at.left - EDGE - w]) if (side >= EDGE && side + w <= vw - EDGE) return { x: side, y: fit((at.top + at.bottom - full) / 2) };
+  return { x, y: fit(under >= full || under >= over ? at.bottom + EDGE : at.top - EDGE - h) };
+}
 
 export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
   children: React.ReactNode;
@@ -68,29 +77,26 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
   onOpenTeam?: (club: string, league: string) => void;
 }) {
   const [req, setReq] = useState<PeekReq | null>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const at = useRef<At>({ left: 0, right: 0, top: 0, bottom: 0 }), win = useRef<HTMLDivElement>(null);
   const [base, setBase] = useState<DbPlayer | null>(null);
   const [detail, setDetail] = useState<PlayerDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const seq = useRef(0);
+  const seq = useRef(0), from = useRef<HTMLElement | null>(null);
 
   const open: OpenFn = useCallback((e, r) => {
     const t = (e as React.MouseEvent).currentTarget as HTMLElement | undefined;
     const rect = t?.getBoundingClientRect?.();
-    const ax = rect ? rect.left + rect.width / 2 : (e as { clientX: number }).clientX;
-    const ay = rect ? rect.bottom : (e as { clientY: number }).clientY;
-    const ayTop = rect ? rect.top : ay;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const x = Math.min(Math.max(8, ax - PEEK_W / 2), vw - PEEK_W - 8);
-    const below = ay + 8 + PEEK_H <= vh;
-    const y = below ? ay + 8 : Math.max(8, ayTop - PEEK_H - 8);
-    setPos({ x, y });
-    const face = faceIn(t ?? null);
+    const { clientX: cx, clientY: cy } = e as { clientX: number; clientY: number };
+    at.current = rect && rect.width + rect.height ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : { left: cx, right: cx, top: cy, bottom: cy };
+    const face = faceIn(t ?? null); from.current = t ?? null;
     setReq(face && !r.hint?.photo ? { ...r, hint: { ...r.hint, photo: face.src } } : r);
     fly(face, () => document.querySelector<HTMLImageElement>(".peek img.peek-photo"));   // 누른 카드·명단·포메이션의 얼굴이 창의 사진으로
   }, []);
 
-  const close = useCallback(() => { setReq(null); setBase(null); setDetail(null); }, []);
+  const close = useCallback(() => {
+    if (win.current?.contains(document.activeElement)) from.current?.focus?.({ preventScroll: true });       // 닫으면 초점을 누른 자리로
+    setReq(null); setBase(null); setDetail(null);
+  }, []);
 
   useEffect(() => {
     if (!req) return;
@@ -114,11 +120,19 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
       .catch(() => { if (seq.current === my) setDetailLoading(false); });
   }, [req]);
 
+  // 자리 — 그려지기 전에 한 번, 기록·평점이 늦게 채워져 창이 자랄 때마다, 화면 크기가 바뀔 때마다 실제 높이로 다시 잡는다
+  useLayoutEffect(() => {
+    const e = win.current; if (!req || !e) return;
+    const put = () => { const p = peekSpot(at.current, e.offsetWidth, e.offsetHeight, window.innerWidth, window.innerHeight); e.style.left = `${p.x}px`; e.style.top = `${p.y}px`; };
+    put(); e.focus({ preventScroll: true }); const ro = new ResizeObserver(put); ro.observe(e); window.addEventListener("resize", put);
+    return () => { ro.disconnect(); window.removeEventListener("resize", put); };
+  }, [req]);
+
   useEffect(() => {
     if (!req) return;
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") close(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") { ev.stopImmediatePropagation(); close(); } };       // 뒤에 열린 경기 창까지 함께 닫히지 않게
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [req, close]);
 
   const h = req?.hint;
@@ -149,7 +163,8 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
       {req && (
         <>
           <div className="peek-backdrop" onClick={close} />
-          <div className="peek" style={{ left: pos.x, top: pos.y }} role="dialog" aria-label={name}>
+          <div className="peek" ref={win} role="dialog" aria-modal="true" tabIndex={-1} aria-label={name}>
+            <div className="peek-in">
             <div className="peek-band" style={{ background: `linear-gradient(90deg, ${tc.deep}, ${tc.light})` }} />
             <div className="peek-head">
               {photo
@@ -172,7 +187,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
               <div className="peek-ovr" title={ovr != null ? `OVR ${ovr} · ${tc.ko}` : undefined}>
                 {ovr != null
                   ? <b style={{ color: tc.light }}>{ovr}</b>
-                  : <Skel w={34} h={30} style={{ margin: "0 auto" }} />}
+                  : detailLoading ? <Skel w={34} h={30} style={{ margin: "0 auto" }} /> : <b>—</b>}
                 <span style={{ letterSpacing: 0.2, display: "block", lineHeight: 1.25 }}>OVR</span>
                 {ovr != null && <span style={{ letterSpacing: 0, display: "block", color: tc.light, fontSize: "var(--t1)", whiteSpace: "nowrap" }}>{tc.ko}</span>}
                 {ovr != null && detail?.trend && <span style={{ display: "block", marginTop: 2 }}><TrendArrow t={detail.trend} ovr={ovr} /></span>}
@@ -186,6 +201,8 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
                 {bigMatch && <span className="role-bm">⚡ 빅매치 검증</span>}
               </div>
             )}
+
+            {req.link && <LinkBlock x={req.link} logo={req.linkLogo} />}
 
             <JustPlayedLine d={detail} />
 
@@ -222,7 +239,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
               </div>
               {log && log.by_comp.filter((c) => c.apps).length > 1 && (
                 <div className="peek-ct" role="table" aria-label="대회별 기록">
-                  <div className="peek-ct-r h" role="row"><span>COMPETITION</span><span>APPS</span><span>MIN</span><span>G</span><span>A</span><span title="경기별 평점(원천 평균, FotMob 척도)의 평균 — 위 시즌 평점은 Sofascore 척도라 조금 낮음">RTG</span></div>
+                  <div className="peek-ct-r h" role="row"><span>COMP</span><span>APPS</span><span>MIN</span><span>G</span><span>A</span><span title="경기별 평점(원천 평균, FotMob 척도)의 평균 — 위 시즌 평점은 Sofascore 척도라 조금 낮음">RTG</span></div>
                   {log.by_comp.filter((c) => c.apps).map((c) => {
                     const lab = !c.code || isLeagueCode(c.code) ? (lgEn(league) || "LEAGUE") : (compEn(c.code) || c.comp);
                     const mn = c.rating ? ssMeaning(fmToSs(c.rating)) : null;
@@ -269,6 +286,7 @@ export function PeekProvider({ children, onOpenPlayer, onOpenTeam }: {
               </div>
             )}
 
+            </div>
             <div className="peek-actions">
               {club && onOpenPlayer && (
                 <button className="primary" style={{ background: `linear-gradient(120deg, ${tc.light}, ${tc.deep})` }}

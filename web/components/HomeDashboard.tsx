@@ -11,11 +11,16 @@ import AllDashboard from "./AllDashboard";
 import { Skel, SkelCards } from "./Skeleton";
 import { phaseOf, seasonStatusText } from "@/lib/season";
 import LeagueFixtures from "./LeagueFixtures";
+import Jump from "./blend/Jump";
 import SectionHead from "./SectionHead";
 import Info from "./Info";
 import WeeklyDigest from "./WeeklyDigest";
 import { LEAGUES_ACTIVE, leagueSeasonLabel } from "@/lib/leagues";
 import { liftHex } from "@/lib/match";
+import { TONE } from "@/lib/meaning";
+import { mgrName, outletName } from "@/lib/names";
+import { retryOnce } from "@/lib/retry";
+import { zoneNote, zoneOf } from "@/lib/zones";
 import LeagueMap from "./LeagueMap";
 import LeagueLauncher from "./LeagueLauncher";
 import Photo from "./v2/Photo";
@@ -44,9 +49,12 @@ function Podium({ rows, onPick }: { rows: Home["standings"]; onPick: (t: string)
 }
 
 // 섹션 머리 — 영어 제목 + 작은 한글 보조(디자인 v5 공통형)
-function Sec({ en, kr, right }: { en: string; kr: string; accent?: string; right?: ReactNode }) {
-  return <SectionHead title={en} kr={kr} right={right} />;
+function Sec({ en, kr, right, id }: { en: string; kr: string; accent?: string; right?: ReactNode; id?: string }) {
+  return <SectionHead id={id} title={en} kr={kr} right={right} />;
 }
+// 리그 홈 길잡이(blend/Jump) — 화면에 있는 구획만 놓인 순서대로 나온다. lh-market 은 이적 지도, lh-table·lh-xi 는 LeagueFocus 머리
+const JUMP: [string, string, string][] = [["lh-week", "THIS WEEK", "이번 주"], ["lh-market", "MARKET", "이적"], ["lh-recap", "RECAP", "리뷰"], ["lh-digest", "DIGEST", "주간 요약"], ["lh-table", "STANDINGS", "순위"],
+  ["lh-xi", "PLAYERS", "선수"], ["lh-wire", "WIRE", "속보"], ["lh-signals", "SIGNALS", "감지"], ["lh-news", "NEWS", "뉴스"]];
 
 type LeagueOpt = { key: string; label: string };
 // 이적 속보 단계(뉴스 이적 분류 — 관심 · 협상 · 합의 · 완료)
@@ -72,7 +80,8 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   view?: "all" | "league" | "INTL"; onView?: (v: "all" | "league" | "INTL") => void;   // 페이지가 주소와 함께 관리
   initialIntlComp?: string;
 }) {
-  const [h, setH] = useState<Home | null>(null);
+  const [h, setH] = useState<Home | null>(null), [wireMore, setWireMore] = useState(false), [sigMore, setSigMore] = useState(false);
+  const [bad, setBad] = useState(false), [again, setAgain] = useState(0);       // 두 번 받아도 실패 — 회색 자리표시 대신 '다시 시도'
   const [own, setOwn] = useState<"all" | "league" | "INTL">("all");   // 전체 · 리그 홈 · 국가대표(페이지가 안 넘기면 자체 상태)
   const comp = view ?? own;
   const setComp = (v: "all" | "league" | "INTL") => { setOwn(v); onView?.(v); };
@@ -81,13 +90,13 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   useEffect(() => { let a = true; getIntlHub().then((h) => a && setIntlState(h.status)).catch(() => {}); return () => { a = false; }; }, []);
   const [lab, setLab] = useState<LeagueLab | null>(null);              // 리그 분석 랩(결과·주목할 매치·순위표·베스트 XI …)
   // leagueLabel 변경(리그 전환) 시 재조회 — getHome 은 모듈 활성리그(_league) 사용
-  useEffect(() => { let a = true; setH(null); getHome().then((d) => a && setH(d)).catch(() => {}); return () => { a = false; }; }, [leagueLabel]);
+  useEffect(() => { let a = true; setH(null); setBad(false); retryOnce(() => getHome(), 8000).then((d) => a && setH(d)).catch(() => a && setBad(true)); return () => { a = false; }; }, [leagueLabel, again]);
   useEffect(() => {
     if (comp !== "league") return;
     let a = true; setLab(null);
-    getLeagueLab(league).then((d) => a && setLab(d)).catch(() => {});
+    retryOnce(() => getLeagueLab(league), 8000).then((d) => a && setLab(d)).catch(() => {});
     return () => { a = false; };
-  }, [league, comp]);
+  }, [league, comp, again]);
 
   // 리그 고르기 — 전체 홈은 리그 지도(LeagueMap), 리그 홈·국가대표는 접는 런처(LeagueLauncher). 예전엔 리그 탭 15개가
   // 한 줄이라 잘리고 위계가 안 보였다(2026-10-22 사용자와 기획).
@@ -116,6 +125,13 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   if (comp === "INTL") return (
     <div className="fade home"><div className="wc-topbar">{switcher}</div><International accent={accent} onPickTeam={pickTL} initialComp={initialIntlComp} /></div>
   );
+  if (!h && bad) return (
+    <div className="fade home">
+      <div className="wc-topbar">{switcher}</div>
+      <div className="nodata-card"><h3>{leagueLabel}</h3><p>서버 응답 없음 — 무료 서버가 깨어나는 데 1~2분</p>
+        <button className="loan-more" onClick={() => setAgain((n) => n + 1)}>다시 시도</button></div>
+    </div>
+  );
   if (!h) return (
     <div className="fade home skel-wrap">
       <div className="wc-topbar">{switcher}</div>
@@ -128,7 +144,8 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
   const inSeason = phaseOf(h.window) === "in_season";
   const deals = h.transfers.top_deals;
   const feat = deals[0];
-  const maxSpend = Math.max(1, ...h.transfers.net_spend.map((n) => n.spend));
+  const maxNet = Math.max(1, ...h.transfers.net_spend.map((n) => Math.abs(n.net)));
+  const from = (c: string) => (/^without club$/i.test(c) ? "무소속" : c);
 
   // 이적시장 — 창이 열려 있거나 두 주 안에 열리면 경기 다음 자리로 올린다(빼거나 겹쳐 보이지 않게 한 곳에만)
   const hot = ["open", "deadline", "shut", "soon"].includes(windowInfo(h.window)?.phase ?? "");
@@ -144,7 +161,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
                   : feat.to_logo && <img className="feat-logo" src={feat.to_logo} alt="" />}
                 <div className="feat-mid">
                   <div className="feat-name">{feat.player}</div>
-                  <div className="feat-move">{feat.from} <span className="feat-arr">→</span> {feat.to}</div>
+                  <div className="feat-move">{from(feat.from)} <span className="feat-arr">→</span> {feat.to}</div>
                 </div>
                 <div className="feat-fee teko" style={{ color: accent }}>{feeLabel(feat.fee_eur, feat.fee_text)}</div>
               </div>
@@ -156,23 +173,23 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
                 <span className="row2-idx">{i + 2}</span>
                 {d.photo ? <Photo className="row2-photo" src={d.photo} alt="" />
                   : d.to_logo ? <img src={d.to_logo} alt="" /> : <span className="ph22" />}
-                <div className="row2-mid"><b>{d.player}</b><span>{d.from} → {d.to}</span></div>
+                <div className="row2-mid"><b>{d.player}</b><span>{from(d.from)} → {d.to}</span></div>
                 <span className="row2-r teko">{feeLabel(d.fee_eur, d.fee_text)}</span>
               </button>
             ))}
-            {deals.length === 0 && <div className="mgr-meta">이번 창 영구이적 없음</div>}
+            {deals.length === 0 && <div className="mgr-meta">이번 시즌 영구 이적 없음</div>}
           </div>
         </div>
 
         <div className="card">
-          <div className="card-h">NET SPEND <small>순지출 순위</small></div>
+          <div className="card-h">NET SPEND <small>순지출 순위 · 지출 − 수입</small></div>
           <div className="rows">
             {h.transfers.net_spend.slice(0, 7).map((n) => (
-              <button className="netx" key={n.team} onClick={() => onPickTeam(n.team)}>
+              <button className="netx" key={n.team} onClick={() => onPickTeam(n.team)} title={`지출 ${eurM(n.spend)} · 수입 ${eurM(n.income)}`}>
                 {n.logo ? <img src={n.logo} alt="" /> : <span className="ph22" />}
                 <span className="netx-team">{n.team}</span>
-                <span className="netx-track"><span className="netx-fill" style={{ width: `${(n.spend / maxSpend) * 100}%`, background: accent }} /></span>
-                <span className="netx-val teko">{eurM(n.spend)}</span>
+                <span className="netx-track"><span className="netx-fill" style={{ width: `${(Math.abs(n.net) / maxNet) * 100}%`, background: n.net < 0 ? TONE.good.c : accent }} /></span>
+                <span className="netx-val teko">{n.net < 0 ? `+${eurM(-n.net)}` : eurM(n.net)}</span>
               </button>
             ))}
           </div>
@@ -206,24 +223,26 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
 
         <div className="kpis">
           <div className="kpi"><div className="kpi-n teko" style={{ color: accent }}>{eurM(h.kpi.spend)}</div><div className="kpi-l">이적 총지출</div></div>
-          <div className="kpi"><div className="kpi-n teko">{h.kpi.deals}</div><div className="kpi-l">영입 건수</div></div>
+          <div className="kpi"><div className="kpi-n teko">{h.kpi.deals}</div><div className="kpi-l">영입 · 임대 제외</div></div>
           <div className="kpi"><div className="kpi-n teko">{h.kpi.mgr_changes}</div><div className="kpi-l">감독 교체</div></div>
           <div className="kpi"><div className="kpi-n teko">{h.kpi.injuries}</div><div className="kpi-l">부상·복귀 소식</div></div>
         </div>
       </div>
 
-      {lab && <div style={{ marginTop: 18 }}><ResultsTicker results={lab.results ?? []} onPick={(t, lg) => pickTL(t, lg)} comps={[ESPN_CODE[league] ?? ""]} /></div>}
+      <Jump items={JUMP} />
+
+      {lab && <div style={{ marginTop: 18 }}><ResultsTicker results={lab.results ?? []} onPick={(t, lg) => pickTL(t, lg)} comps={[ESPN_CODE[league] ?? ""]} days={7} /></div>}
 
       {h.window.closing && <DeadlineDay key={league} league={league} onPick={(t, lg) => pickTL(t, lg)} />}
 
       {/* ── 이번 주 경기(매치 센터) — 시즌 중엔 이적보다 먼저. 빅매치는 강조 카드 + 목록 배지 ── */}
-      <LeagueFixtures head={<Sec en="THIS WEEK" kr="이번 주 경기" accent={accent} />} league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
+      <LeagueFixtures head={<Sec id="lh-week" en="THIS WEEK" kr="이번 주 경기" accent={accent} />} league={league} accent={accent} onPick={(t, lg) => pickTL(t, lg)} />
 
       {hot && market}
 
       {lab && (lab.results ?? []).length > 0 && (
         <>
-          <Sec en="MATCH RECAP" kr="경기 리뷰" />
+          <Sec id="lh-recap" en="MATCH RECAP" kr="경기 리뷰" />
           <MatchRecap results={lab.results!} extra={pendingFixtures(lab, league)} />
         </>
       )}
@@ -236,7 +255,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       )}
 
       {/* ── 이번 주에 바뀐 것: 폼 ▲▼ · 부상 변동 · 뉴스 언급 · 루머 · A매치 (규칙 기반 주간 요약) ── */}
-      <Sec en="WEEKLY DIGEST" kr="이번 주 요약" />
+      <Sec id="lh-digest" en="WEEKLY DIGEST" kr="이번 주 요약" />
       <WeeklyDigest league={league} />
 
       {/* ── 리그 집중: 전체 순위표 · 우승 경쟁 · 전력 대비 · 베스트 XI · 득점왕 · 기대값 · 도움왕 · 팀 스타일 · 볼 위닝 · 부상 타격 ── */}
@@ -246,20 +265,21 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       {/* ── 이적 속보 (LIVE 피드) ── */}
       {h.buzz && h.buzz.length > 0 && (
         <>
-          <Sec en="TRANSFER WIRE" kr="이적 속보" accent={accent}
+          <Sec id="lh-wire" en="TRANSFER WIRE" kr="이적 속보" accent={accent}
             right={<span className="wire-live"><span className="wc-dot" />LIVE</span>} />
           <div className="card">
-            <div className="wire">
+            <div className="wire" data-cut={wireMore ? undefined : ""}>
               {h.buzz.slice(0, 12).map((b, i) => (
                 <a className="wire-row" key={i} href={b.link || undefined} target="_blank" rel="noreferrer">
                   <span className={`wire-tag ${b.tier === "done" || b.tier === "agreed" ? "agreed" : "rumor"}`}>{WIRE_KO[b.tier] ?? "루머"}</span>
                   <div className="wire-mid">
                     <b>{b.title}</b>
-                    <span>{[b.source, b.published ? b.published.slice(5) : ""].filter(Boolean).join(" · ")}</span>
+                    <span>{[outletName(b.source), b.published ? b.published.slice(5) : ""].filter(Boolean).join(" · ")}</span>
                   </div>
                 </a>
               ))}
             </div>
+            {h.buzz.length > 6 && <button className="more5 more5-p" onClick={() => setWireMore((v) => !v)}>{wireMore ? "SHOW LESS" : `SHOW ${Math.min(12, h.buzz.length) - 6} MORE`}</button>}
           </div>
         </>
       )}
@@ -267,11 +287,11 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       {!hot && market}
 
       {/* ── 자동 감지 ── */}
-      <Sec en="LIVE SIGNALS" kr="자동 감지" accent={accent}
+      <Sec id="lh-signals" en="LIVE SIGNALS" kr="자동 감지" accent={accent}
         right={<span className="sec-count">{h.signals.length}</span>} />
       <div className="card">
         <div className="sig-grid">
-          {h.signals.slice(0, 8).map((s, i) => (
+          {h.signals.slice(0, sigMore ? undefined : 8).map((s, i) => (
             <button className={`sigx ${s.tone}`} key={i} onClick={() => s.team && onPickTeam(s.team)}>
               {s.photo
                 ? <span className="sigx-av"><Photo src={s.photo} alt="" /><em>{s.icon}</em></span>
@@ -284,6 +304,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             </button>
           ))}
         </div>
+        {h.signals.length > 8 && <button className="more5" onClick={() => setSigMore((v) => !v)}>{sigMore ? "SHOW LESS" : `SHOW ${h.signals.length - 8} MORE`}</button>}
       </div>
 
       {/* ── 감독 교체 ── */}
@@ -296,10 +317,10 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
               <button className="mgx" key={i} onClick={() => onPickTeam(c.team)}>
                 {c.photo ? <Photo className="mgx-photo" src={c.photo} alt="" /> : <span className="mgx-ph" />}
                 {c.logo && <img className="mgx-logo" src={c.logo} alt="" />}
-                <div className="mgx-name">{c.current.replace(/\s*\(interim\)/i, "")}</div>
+                <div className="mgx-name">{mgrName(c.current)}</div>
                 <div className="mgx-prev">
                   {c.previous_photo && <Photo className="mgx-prev-photo" src={c.previous_photo} alt="" />}
-                  ← {c.previous.replace(/\s*\(interim\)/i, "")}
+                  ← {mgrName(c.previous)}
                 </div>
                 <div className="mgx-meta">{[c.formation, c.changed_at].filter(Boolean).join(" · ")}</div>
               </button>
@@ -309,7 +330,7 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
       )}
 
       {/* ── 뉴스 · 순위 ── */}
-      <Sec en="LATEST" kr="뉴스 · 승격·강등" accent={accent} />
+      <Sec id="lh-news" en="LATEST" kr="뉴스 · 승격·강등" accent={accent} />
       <div className="home-grid">
         <div className="card">
           <div className="card-h">HEADLINES <small>헤드라인</small></div>
@@ -317,8 +338,8 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
             {h.news.length === 0 && <div className="mgr-meta">뉴스 없음</div>}
             {h.news.slice(0, 6).map((n, i) => (
               <a className="newx" key={i} href={n.link || undefined} target="_blank" rel="noreferrer">
-                {n.image ? <img src={n.image} alt="" /> : <span className="newx-ph" />}
-                <div className="newx-mid"><b>{n.headline}</b><span>{[n.team, n.source].filter(Boolean).join(" · ")}</span></div>
+                {n.image ? <img src={n.image} alt="" /> : n.logo ? <img className="newx-c" src={n.logo} alt="" /> : <span className="newx-ph" />}
+                <div className="newx-mid"><b>{n.headline}</b><span>{[n.team, outletName(n.source)].filter(Boolean).join(" · ")}</span></div>
               </a>
             ))}
           </div>
@@ -333,23 +354,25 @@ export default function HomeDashboard({ accent, onPickTeam, onPickLeagueTeam, le
               <br />강등 <b style={{ color: "#e0556b" }}>{h.roster_next?.relegated?.join(", ") || "-"}</b>
             </div>
           </div>
-        ) : lab?.table && lab.table.length > 4 ? (() => {
-          const tb = [...lab.table].sort((a, b) => a.rank - b.rank);
-          const safe = tb[tb.length - 4];               // 잔류 마지노선(아래에서 4번째)
+        ) : (() => {
+          const tb = [...(lab?.table ?? [])].sort((a, b) => a.rank - b.rank), at = (t: { rank: number }) => zoneOf(league, t.rank, tb.length)?.kind;
+          const low = tb.filter((t) => at(t) === "rel" || at(t) === "rpo"), safe = tb[tb.length - low.length - 1];     // 잔류 마지노선 = 강등권(플레이오프 포함) 바로 위. MLS 는 강등이 없다
+          if (!low.length || !safe) return null;
           return (
             <div className="card">
               <div className="card-h">RELEGATION <small>지금 강등권</small></div>
               <div className="rows">
-                {tb.slice(-3).map((t) => (
+                {low.map((t) => (
                   <div className="stx-foot" key={t.team} style={{ marginTop: 0, display: "flex", justifyContent: "space-between", gap: 8 }}>
-                    <span>{t.rank}위 <b style={{ color: "#e0556b" }}>{t.team}</b> {t.points}점</span>
+                    <span>{t.rank}위 <b style={{ color: "#e0556b" }}>{t.team}</b> {t.points}점{at(t) === "rpo" ? " · 강등 PO" : ""}</span>
                     <span>잔류선({safe.team} {safe.points}점)까지 {Math.max(0, safe.points - t.points)}점</span>
                   </div>
                 ))}
+                {zoneNote(league) && <div className="mgr-meta">{zoneNote(league)}</div>}
               </div>
             </div>
           );
-        })() : null}
+        })()}
       </div>
     </div>
   );

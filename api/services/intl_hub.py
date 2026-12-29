@@ -15,6 +15,7 @@ import pandas as pd
 
 import api.bootstrap  # noqa: F401
 import fetch_intl as fi
+import kst
 import player_registry as preg
 from api.services import intl
 
@@ -65,7 +66,7 @@ def key_nations() -> set[str]:
 
 
 def hub(today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     soon = (today + dt.timedelta(days=14)).isoformat()
     w, last, wstate = intl._target(today, kinds=("break",))   # 대회(아시안컵 등)는 아래 next_tournament 카드로 따로
@@ -96,7 +97,7 @@ def hub(today: dt.date | None = None) -> dict:
 
 def match_list(scope: str = "key", when: str = "upcoming", conf: str = "", kind: str = "", code: str = "",
                limit: int = 80, today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     m = intl.matches()
     if m.empty:
@@ -340,7 +341,7 @@ def nations() -> list[dict]:
 
 def nation_payload(nation: str, today: dt.date | None = None) -> dict:
     """한 나라 대표팀 — 다음 경기·최근 결과(폼)·나가는 대회(조 편성)·최근 소집 명단(우리 리그 선수 표시)."""
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     keys = fi.nation_keys(nation) | {preg.norm(nation)}
     meta = {c["code"]: c for c in competitions()}

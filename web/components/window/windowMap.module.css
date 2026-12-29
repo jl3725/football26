@@ -77,7 +77,7 @@
 @media (max-width: 900px) { .lists { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .bar { gap: 8px; padding: 10px; }
-  .seg button { padding: 6px 9px; }
+  .seg button { min-height: 40px; padding: 6px 9px; }
   .key { margin: 0; }
   .club::before { inset: -3px; }
   .face { transform: translate(-50%, -15px); }

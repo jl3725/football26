@@ -55,7 +55,7 @@ def person_ko(title: str) -> str:
     return re.sub(r"\s*\([^)]*\)\s*$", "", str(title or "")).strip() or str(title or "")
 
 
-def player_titles_ko(names: list[str], born: dict[str, int] | None = None) -> dict[str, str]:
+def player_titles_ko(names: list[str], born: dict[str, int | tuple] | None = None) -> dict[str, str]:
     """{선수 이름: 한국어 제목}. 영어 문서가 동명이인 안내(또는 한국어 링크 없음)면 '이름 (footballer, born 생년)' →
     '이름 (footballer)' 문서로 한 번 더. 2026-11-09 사용자 '김민재는 왜 안 나오나' — 'Kim Min-jae' 가 동명이인 안내 문서라
     한글 이름이 비어 한글 검색·Ask Scout 에서 못 찾았다(이강인·이재성은 바로 선수 문서)."""
@@ -65,8 +65,9 @@ def player_titles_ko(names: list[str], born: dict[str, int] | None = None) -> di
     for n in names:
         if n in out:
             continue
-        if born.get(n):
-            cand[f"{n} (footballer, born {born[n]})"] = (n, 0)
+        years = born.get(n) or ()                       # 생년을 모르면 나이로 낸 두 해를 다 물어본다(생일 전·후)
+        for y in (years if isinstance(years, tuple) else (years,)):
+            cand[f"{n} (footballer, born {y})"] = (n, 0)
         cand[f"{n} (footballer)"] = (n, 1)
     best: dict[str, tuple[int, str]] = {}
     for t, ko in langlinks_ko(list(cand)).items():
@@ -78,9 +79,10 @@ def player_titles_ko(names: list[str], born: dict[str, int] | None = None) -> di
 
 
 KO_API = "https://ko.wikipedia.org/w/api.php"
+EN_API = "https://en.wikipedia.org/w/api.php"
 
 
-def ko_redirects(titles: list[str]) -> dict[str, list[str]]:
+def ko_redirects(titles: list[str], api: str = KO_API) -> dict[str, list[str]]:
     """{한국어 제목: [그 문서로 넘겨주는 다른 표기]} — '아스날 FC'·'맨시티'·'클럽 브뤼헤' 같은 흔한 표기를
     손으로 적지 않고 위키 넘겨주기에서 모은다(Ask Scout 애칭 사전, 2026-10-20)."""
     import requests  # noqa: PLC0415
@@ -91,7 +93,7 @@ def ko_redirects(titles: list[str]) -> dict[str, list[str]]:
                   "titles": "|".join(chunk), "format": "json", "formatversion": 2}
         while True:
             for _ in range(4):
-                r = requests.get(KO_API, params=params, headers=wiki.HEADERS, timeout=60)
+                r = requests.get(api, params=params, headers=wiki.HEADERS, timeout=60)
                 if r.status_code != 429:
                     break
                 time.sleep(min(60, int(r.headers.get("retry-after") or 10) + 2))
@@ -158,6 +160,20 @@ def fan_nicknames(rows: list[dict], club_league: dict) -> list[dict]:
     return out
 
 
+def en_nicknames(titles: dict[str, str]) -> list[tuple[str, str]]:
+    """[(클럽, 영문 별칭)] — 영어 위키 넘겨주기('Spurs'·'Man Utd'). 세 낱말까지, 숫자·여자팀·유소년·시즌 문서는 빼고
+    두 클럽에 걸리는 말('City')은 쓰지 않는다. titles = {클럽: 영어 문서 제목}."""
+    import re  # noqa: PLC0415
+    of = {t: c for c, t in titles.items()}
+    who: dict[str, set] = {}
+    for t, alts in ko_redirects(list(of), EN_API).items():
+        for a in alts:
+            if of.get(t) and re.fullmatch(r"[^\W\d_][^\d_()]{2,27}", a) and len(a.split()) <= 3 \
+                    and not re.search(r"women|ladies|reserve|academy|youth|under|season|list|history|supporter|stadium|kit|song|chant", a, re.I):
+                who.setdefault(a, set()).add(of[t])
+    return [(next(iter(c)), a) for a, c in who.items() if len(c) == 1]
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -189,12 +205,14 @@ def main() -> int:
             continue
         for a in dict.fromkeys(alts):
             rows.append({"kind": "club_alias", "league": club_league[c], "name": c, "ko": a})
+    for c, a in en_nicknames(clubs):
+        rows.append({"kind": "club_alias", "league": club_league[c], "name": c, "ko": a})
     players = []
-    born: dict[str, int] = {}
+    born: dict[str, int | tuple] = {}
     for lg in LEAGUES:
         p = data_path("players_full", lg)
         if p.exists():
-            d = pd.read_csv(p, usecols=lambda c: c in ("player", "squad", "minutes", "birth_date"))
+            d = pd.read_csv(p, usecols=lambda c: c in ("player", "squad", "minutes", "birth_date", "age"))
             d = d[d["minutes"].fillna(0) > 0]
             for r in d.itertuples():
                 players.append((lg, str(r.squad), str(r.player)))
@@ -202,11 +220,31 @@ def main() -> int:
                 for pl, bd in zip(d["player"].astype(str), d["birth_date"].astype(str)):
                     if bd[:4].isdigit():
                         born.setdefault(pl, int(bd[:4]))
+            if "age" in d.columns:                      # 이번 시즌 표엔 생년월일이 없다 — 나이로 두 해(2026-12-29: Luis Díaz·João Pedro 한글 이름 빠짐)
+                year = pd.Timestamp.now().year
+                for pl, ag in zip(d["player"].astype(str), pd.to_numeric(d["age"], errors="coerce")):
+                    if ag == ag:
+                        born.setdefault(pl, (year - int(ag), year - int(ag) - 1))
     names = sorted({pl for _, _, pl in players})
     pk = player_titles_ko(names, born)
     for lg, sq, pl in players:
         if pl in pk:
             rows.append({"kind": "player", "league": lg, "name": pl, "squad": sq, "ko": person_ko(pk[pl])})
+    # 선수 표기 흔들림 — '엘링 홀란드'·'버질 반다이크'·'아르다 귈러'도 한국어 위키 넘겨주기에 있다(kind=player_alias)
+    alts = ko_redirects(sorted(set(pk.values())))
+    for lg, sq, pl in players:
+        for a in dict.fromkeys(person_ko(x) for x in alts.get(pk.get(pl, ""), [])):
+            if a != person_ko(pk[pl]):
+                rows.append({"kind": "player_alias", "league": lg, "name": pl, "squad": sq, "ko": a})
+    boss: dict[str, tuple[str, str]] = {}               # 감독 — '아르테타'로도 MANAGER SWAP 에서 찾게(위키 문서 제목은 감독 프로필에 있다)
+    for lg in LEAGUES:
+        try:
+            prof = json.loads(data_path("manager_profiles", lg, ext="json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        boss.update({p["name"]: (lg, p.get("wiki_title") or p["name"]) for p in prof.values() if isinstance(p, dict) and p.get("name")})
+    mk = langlinks_ko(sorted({t for _, t in boss.values()}))
+    rows += [{"kind": "manager", "league": lg, "name": n, "ko": person_ko(mk[t])} for n, (lg, t) in boss.items() if t in mk]
     if len(rows) < 100:
         print(f"[names-ko] {len(rows)}건 — 너무 적어 기존 파일 유지")
         return 1
@@ -216,7 +254,7 @@ def main() -> int:
         nick = old[old["kind"] == "club_nick"].to_dict("records")
     rows += nick
     df = pd.DataFrame(rows)
-    multi = df["kind"].isin(["club_alias", "club_nick"])                              # 별칭·애칭은 클럽당 여러 개
+    multi = df["kind"].isin(["club_alias", "club_nick", "player_alias"])              # 별칭·애칭은 여러 개
     alias = df[multi].drop_duplicates(["kind", "league", "name", "ko"])
     pd.concat([df[~multi].drop_duplicates(["kind", "league", "name"]), alias]).to_csv(
         OUT, index=False, encoding="utf-8")

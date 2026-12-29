@@ -4,7 +4,7 @@ import FormPair from "./FormPair";
 import { useCallback, useEffect, useState } from "react";
 import { getOverview, type Fixture, type FixtureSide, type Overview, type ResultMatch } from "@/lib/api";
 import { liveLabel, useLive } from "@/lib/live";
-import { colorsClose, compLabel, compTone, ddayLabel, lgKo, liftHex, rankLabel, streak } from "@/lib/match";
+import { colorsClose, compLabel, compTone, ddayLabel, lgKo, liftHex, pct3, rankLabel, streak } from "@/lib/match";
 import { MatchPreviewCtx } from "@/lib/matchPreview";
 import { futTier, hexA } from "@/lib/ui";
 import { TONE, ovrMeaning, type Meaning } from "@/lib/meaning";
@@ -69,6 +69,7 @@ function Drawer({ m: m0, onClose }: { m: Fixture; onClose: () => void }) {
     return () => { alive = false; window.removeEventListener("keydown", esc); };
   }, [m0, onClose]);
 
+  const fq = m.fans && pct3(m.fans), mq = m.model && pct3(m.model);   // 화면 % — 카드와 같은 반올림(합 100)
   const lv = useLive(m.event_id);
   const res = (m as ResultMatch).home && "goals" in m.home ? (m as ResultMatch) : null;   // 결과 띠에서 연 경기
   const state = lv?.state ?? (res || m.d_day < 0 ? "post" : "pre");
@@ -128,7 +129,7 @@ function Drawer({ m: m0, onClose }: { m: Fixture; onClose: () => void }) {
               {(m.fans || m.model) && (
                 <div className="pv-vs-grid">
                   <div className="pv-vs-h"><span /><b>FANS</b><b>MODEL</b></div>
-                  {([["홈 승", m.fans?.h, m.model?.h], ["무승부", m.fans?.d, m.model?.d], ["원정 승", m.fans?.a, m.model?.a],
+                  {([["홈 승", fq && fq.h / 100, mq && mq.h / 100], ["무승부", fq && fq.d / 100, mq && mq.d / 100], ["원정 승", fq && fq.a / 100, mq && mq.a / 100],
                     ["양 팀 득점", m.fans?.btts, m.model?.btts], ["2.5골 이상", null, m.model?.o25]] as [string, number | null | undefined, number | undefined][])
                     .filter(([, f, mo]) => f != null || mo != null)
                     .map(([k, f, mo]) => (

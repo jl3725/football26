@@ -58,7 +58,7 @@ export function influenceMeaning(rank: number | null | undefined, n: number | nu
 
 // OVR(현재 기량 45~99) — OVR GUIDE 와 같은 띠. tier()(lib/ui) 도 같은 경계를 쓴다.
 export const OVR_BANDS: { min: number; range: string; en: string; ko: string; desc: string; c: string; deep: string }[] = [
-  { min: 90, range: "90+", en: "WORLD CLASS", ko: "월드클래스", desc: "세계 최정상 — 8개 리그 통틀어 10명 안팎", c: "#f9dd7e", deep: "#c2902a" },
+  { min: 90, range: "90+", en: "WORLD CLASS", ko: "월드클래스", desc: "세계 최정상 — 전체 리그 통틀어 10명 안팎", c: "#f9dd7e", deep: "#c2902a" },
   { min: 86, range: "86–89", en: "ELITE", ko: "엘리트", desc: "빅클럽 핵심 주전 · 대표팀 주축", c: "#7fe3b0", deep: "#1f8a4c" },
   { min: 82, range: "82–85", en: "TOP STARTER", ko: "상위 주전", desc: "상위권 팀 주전", c: "#8fdde3", deep: "#2a8f97" },
   { min: 77, range: "77–81", en: "STARTER", ko: "주전급", desc: "리그 주전급", c: "#7fb4f0", deep: "#2b62b0" },

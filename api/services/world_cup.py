@@ -15,6 +15,7 @@ import datastore as ds
 import teammeta as tm
 from api.services.player_data import number, photo_url, player_frame
 from leagues import ACTIVE_LEAGUE
+from short_name import swapped_order
 
 ROUNDS = [
     "group-stage",
@@ -84,7 +85,12 @@ def _player_index():
             previous = candidates.get(key)
             if previous is None or minutes > previous[2]:
                 candidates[key] = (row, league, minutes)
-    return {key: (value[0], value[1]) for key, value in candidates.items()}, normalize
+    index = {key: (value[0], value[1]) for key, value in candidates.items()}
+    for value in candidates.values():                    # 대표팀 명단은 'Son Heung-Min', 선수 표는 'Heung-Min Son' — 뒤집은 표기로도 찾는다
+        turned = swapped_order(value[0]["player"])
+        if turned:
+            index.setdefault(normalize(turned), (value[0], value[1]))
+    return index, normalize
 
 
 def _live_fifa_ranking():

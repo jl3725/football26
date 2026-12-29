@@ -10,6 +10,7 @@ export default function OvrGuide() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    ref.current?.querySelector(".ovrg-pop")?.scrollIntoView({ block: "nearest", behavior: "smooth" });      // 화면 아래쪽에서 열면 잘렸다
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [open]);

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { feeLabel, getLeagueWindow, type LeagueWindow, type WinDeal, type WinLink } from "@/lib/api";
+import { leagueSeasonLabel } from "@/lib/leagues";
 import { liftHex } from "@/lib/match";
 import { clubShort, surname } from "@/lib/names";
 import { dLabel, windowInfo } from "@/lib/window";
@@ -10,20 +11,17 @@ import SectionHead from "../SectionHead";
 import { Skel } from "../Skeleton";
 import { useNarrow } from "../TeamSeason";
 import Photo from "../v2/Photo";
+import { STAGE, stageOf } from "./LinkBlock";
 import s from "./windowMap.module.css";
 
 // 리그 이적 지도 — 리그 홈의 주인공 그림. 구단을 순위대로 둥글게 놓고 누가 어디서 어디로 갔는지 선으로 잇는다.
 //   DONE  = 확정 이적(선 굵기 = 이적료, 색 = 판 구단 → 산 구단) · LINKS = 이적설(선 = 단계, 굵기 = 열기)
 //   안쪽 선 = 리그 안 이적 · 바깥 얼굴 = 리그 밖에서 왔거나 밖으로 나간 선수. 구단을 누르면 그 구단 것만 밝히고 아래에 명단.
 type P = { x: number; y: number };
-type Item = { id: string; player: string; from: string; to: string; photo: string; size: number; tag: string; tone: string; width: number };
+type Item = { id: string; player: string; from: string; to: string; photo: string; size: number; tag: string; tone: string; width: number; link?: WinLink };
 type Placed = Item & { at: P; club?: string; dir?: "in" | "out"; path?: string };
 
 const money = (v: number) => (v >= 1e9 ? `€${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `€${Math.round(v / 1e6)}M` : v > 0 ? `€${Math.round(v / 1e3)}K` : "€0");
-const STAGE: Record<string, { en: string; ko: string; c: string; r: number }> = {
-  done: { en: "AGREED", ko: "합의", c: "var(--positive)", r: 3 }, agreed: { en: "AGREED", ko: "합의", c: "var(--positive)", r: 3 },
-  talks: { en: "TALKS", ko: "협상", c: "var(--warning)", r: 2 }, interest: { en: "INTEREST", ko: "관심", c: "#8fa3c2", r: 1 }, rumour: { en: "INTEREST", ko: "관심", c: "#8fa3c2", r: 1 },
-};
 
 /** 타원 위에 n 개를 같은 간격으로 — 각도가 아니라 둘레 길이로 나눈다(각도로 나누면 위아래가 몰린다). 맨 위에서 시계 방향. */
 function ring(n: number, cx: number, cy: number, rx: number, ry: number): { p: P; out: P }[] {
@@ -56,7 +54,7 @@ function useBoard(d: LeagueWindow | null, mode: "done" | "links", scope: string,
     const clubs = d.teams.map((t, i) => ({ ...t, ...seat[i], c: liftHex(t.color), size: narrow ? 22 + 12 * Math.sqrt(spend[i] / top) : 30 + 24 * Math.sqrt(spend[i] / top), spend: spend[i] }));
     const items: Item[] = mode === "done"
       ? d.deals.filter((x) => scope === "all" || x.window === scope).map((x, i) => ({ id: `d${i}`, player: x.player, from: x.from, to: x.to, photo: x.photo, size: x.fee_eur, tag: x.loan ? "임대" : x.fee_eur ? money(x.fee_eur) : "FREE", tone: "", width: 1.2 + Math.sqrt(x.fee_eur / 1e6) * (narrow ? .3 : .48) }))
-      : d.links.map((x, i) => ({ id: `l${i}`, player: x.player, from: x.from, to: x.to, photo: x.photo, size: STAGE[x.stage].r * 100 + x.heat, tag: STAGE[x.stage].ko, tone: STAGE[x.stage].c, width: 1 + (x.heat / 100) * 2.2 }));
+      : d.links.map((x, i) => ({ id: `l${i}`, player: x.player, from: x.from, to: x.to, photo: x.photo, size: stageOf(x).r * 100 + x.heat, tag: stageOf(x).ko, tone: stageOf(x).c, link: x, width: 1 + (x.heat / 100) * 2.2 }));
     items.sort((a, b) => b.size - a.size);
     const inside: (Item & { a: P; b: P; k: P; path: string; tip: string; ca: string; cb: string })[] = [], outer: Item[] = [];
     for (const it of items) {
@@ -91,7 +89,7 @@ function useBoard(d: LeagueWindow | null, mode: "done" | "links", scope: string,
       const base = [0, .62, -.62, 1.2][k] * (sel ? 1 : 0), spot = (turn: number, more: number) => {
       const ox = c.out.x * Math.cos(turn) - c.out.y * Math.sin(turn), oy = c.out.x * Math.sin(turn) + c.out.y * Math.cos(turn);
       const far = reach * more + (sel && !narrow ? 14 : 0) + (narrow ? 20 : 4) * Math.max(0, -oy);
-      return { x: Math.min(W - (narrow ? 20 : 46), Math.max(narrow ? 20 : 46, c.p.x + ox * far * (narrow ? 1 : 1.12))), y: Math.min(H - (narrow ? 36 : 56), Math.max(narrow ? 18 : 26, c.p.y + oy * far)) };
+      return { x: Math.min(W - (narrow ? 32 : 46), Math.max(narrow ? 32 : 46, c.p.x + ox * far * (narrow ? 1 : 1.12))), y: Math.min(H - (narrow ? 36 : 56), Math.max(narrow ? 18 : 26, c.p.y + oy * far)) };
       };
       const at = [[0, 1], [.3, 1.05], [-.3, 1.05], [0, 1.25], [.55, 1.15], [-.55, 1.15]].map(([r, m]) => spot(base + r, m)).find(clear);
       if (!at) continue;
@@ -118,18 +116,18 @@ export default function WindowMap({ league, accent, onPick, children }: { league
     for (const x of d?.teams ?? []) if (!sel || x.team === sel) for (const [w, v] of Object.entries(x.by)) if (scope === "all" || w === scope) { t.in += v.in; t.out += v.out; t.spend += v.spend; t.income += v.income; }
     return t;
   }, [d, sel, scope]);
-  const meta = info?.phase === "soon" ? `${info.kr} 창 ${dLabel(info.days)}` : info && d?.window.is_open ? `${info.kr} 창 OPEN · ${info.days != null && info.days >= 0 ? dLabel(info.days) : "마감"}` : d?.season;
+  const meta = info?.phase === "soon" ? `${info.kr} 창 ${dLabel(info.days)}` : info && d?.window.is_open ? `${info.kr} 창 OPEN · ${info.days != null && info.days >= 0 ? dLabel(info.days) : "마감"}` : d && leagueSeasonLabel(league, d.season);
   const head = (
-    <SectionHead title="TRANSFER MARKET" kr="이적 시장" meta={meta} info={<>
+    <SectionHead id="lh-market" title="TRANSFER MARKET" kr="이적 시장" meta={meta} info={<>
       <p><b>DONE</b> 확정 이적. 선 굵기 = 이적료, 색 = 판 구단 → 산 구단. 바깥 얼굴 = 리그 밖에서 온 선수(초록)와 나간 선수(빨강).</p>
-      <p><b>LINKS</b> 이적설. 초록 = 합의, 노랑 = 협상, 회색 = 관심. 굵기 = 보도 열기.</p>
+      <p><b>LINKS</b> 이적설. 초록 = 합의(최근 30일, 서로 다른 매체 둘 이상), 노랑 = 협상·개인 조건, 회색 = 관심. 굵기 = 보도 열기. 얼굴을 누르면 출처와 날짜.</p>
       <p className="muted">구단은 순위 순, 크기 = 지출. 구단을 누르면 그 구단의 명단. 임대 복귀와 2군 승격은 제외, 임대료는 지출에 넣지 않음.</p></>} />
   );
   if (bad) return <>{head}{children}</>;
   if (!d || !b) return <>{head}<Skel h={narrow ? 700 : 710} r={12} style={{ marginBottom: 12 }} /></>;
 
   const club = sel ? b.clubs.find((c) => c.team === sel)! : null, pc = (p: P): CSSProperties => ({ left: `${(p.x / b.W) * 100}%`, top: `${(p.y / b.H) * 100}%` });
-  const open = (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string }) => peek(e, { name: x.player, club: b.clubs.some((c) => c.team === x.to) ? x.to : x.from, league, hint: { photo: x.photo } });
+  const open = (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string; link?: WinLink }) => peek(e, { link: x.link, linkLogo: x.link && (d.teams.find((t) => t.team === x.to)?.logo ?? d.others[x.to]?.logo), name: x.player, club: b.clubs.some((c) => c.team === x.to) ? x.to : x.from, league, hint: { photo: x.photo } });
   const face = (x: Placed, kind: "in" | "sp") => (
     <button type="button" key={x.id} className={s.face} data-k={kind} style={{ ...pc(x.at), ["--c" as string]: x.tone || b.clubs.find((c) => c.team === x.to)?.c }} onClick={(e) => open(e, x)}
       title={`${x.player} · ${x.from || "무소속"} → ${x.to || "무소속"} · ${x.tag}`}>
@@ -185,13 +183,13 @@ export default function WindowMap({ league, accent, onPick, children }: { league
 
 /** 고른 구단의 영입 · 방출 · 이적설 */
 function ClubMoves({ d, club, scope, onPick, onClose, open }: { d: LeagueWindow; club: string; scope: string; onPick: (t: string) => void; onClose: () => void;
-  open: (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string }) => void }) {
+  open: (e: React.MouseEvent<HTMLElement>, x: { player: string; to: string; from: string; photo: string; link?: WinLink }) => void }) {
   const xs = d.deals.filter((x) => scope === "all" || x.window === scope), lk = d.links.filter((x) => x.from === club || x.to === club);
   const by = Object.entries(d.teams.find((t) => t.team === club)!.by).filter(([w]) => scope === "all" || w === scope).map(([, v]) => v), n = (k: "in" | "out") => by.reduce((a, v) => a + v[k], 0), e = (k: "spend" | "income") => by.reduce((a, v) => a + v[k], 0);
   const row = (x: WinDeal | WinLink, i: number, side: "in" | "out", right: ReactNode) => {
     const other = side === "in" ? x.from : x.to, logo = d.teams.find((t) => t.team === other)?.logo ?? d.others[other]?.logo;
     return (
-      <li key={x.player + i}><button type="button" onClick={(ev) => open(ev, x)}>
+      <li key={x.player + i}><button type="button" onClick={(ev) => open(ev, "stage" in x ? { ...x, link: x } : x)}>
         {x.photo ? <Photo src={x.photo} alt="" /> : <em>{surname(x.player).slice(0, 2)}</em>}
         <span><b>{x.player}</b><small>{side === "in" ? "←" : "→"} {logo && <img src={logo} alt="" />}{other ? clubShort(other) : "무소속"}</small></span>{right}
       </button></li>
@@ -208,7 +206,7 @@ function ClubMoves({ d, club, scope, onPick, onClose, open }: { d: LeagueWindow;
       <div className={s.lists}>
         {list("IN", `영입 ${n("in")}명`, money(e("spend")), ins.map((x, i) => row(x, i, "in", fee(x))), "이 기간 영입 없음", n("in"))}
         {list("OUT", `방출 ${n("out")}명`, money(e("income")), outs.map((x, i) => row(x, i, "out", fee(x))), "이 기간 방출 없음", n("out"))}
-        {list("LINKS", "이적설", `${lk.length}건`, lk.map((x, i) => row(x, i, x.to === club ? "in" : "out", <strong style={{ color: STAGE[x.stage].c }}>{STAGE[x.stage].ko}</strong>)), "진행 중인 이적설 없음")}
+        {list("LINKS", "이적설", `${lk.length}건`, lk.map((x, i) => row(x, i, x.to === club ? "in" : "out", <strong style={{ color: stageOf(x).c }}>{stageOf(x).ko}</strong>)), "진행 중인 이적설 없음")}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { kstDate } from "@/lib/kst";
 import { useEffect, useState } from "react";
 import { getAnalytics, getSchedule, type Analytics, type Match, type Overview } from "@/lib/api";
 import { titleCase } from "@/lib/names";
@@ -26,7 +27,7 @@ export default function Medical({ ov }: { ov: Overview }) {
     getSchedule(ov.team).then((x) => a && setMs(x.matches)).catch(() => {}); getAnalytics(ov.team).then((x) => a && setAn(x)).catch(() => {});
     return () => { a = false; };
   }, [ov.team]);
-  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const now = new Date(`${kstDate()}T00:00`);
   const men = ov.injuries.map((x) => ({ ...x, d: null as Date | null, lo: null as Date | null, about: "", ...back(x.until, now) })).sort((a, b) => (a.d?.getTime() ?? 9e15) - (b.d?.getTime() ?? 9e15)), known = men.flatMap((x) => (x.d ? [x.d.getTime()] : []));
   const span = Math.min(98, Math.max(35, ...known.map((t) => (t - now.getTime()) / DAY + 7))), side = w < 620 ? 0 : 236, lane = Math.max(120, w - side - 8), px = (t: number) => (Math.min(span, Math.max(0, (t - now.getTime()) / DAY)) / span) * lane;
   const next = ms.filter((m) => m.status !== "completed" && !m.result).map((m) => ({ m, t: new Date(`${m.date}T00:00`).getTime() })).filter((x) => x.t >= now.getTime()).sort((a, b) => a.t - b.t), shown = next.filter((x) => x.t <= now.getTime() + span * DAY);

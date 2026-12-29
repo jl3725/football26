@@ -115,7 +115,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   const blend = useContext(Blend);
   const [d, setD] = useState<PlayerDetail | null>(null);
   const [sim, setSim] = useState<SimilarResult[]>([]);
-  const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 8개 리그 | 같은 리그
+  const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 전체 리그 | 같은 리그
   const [basis, setBasis] = useState<"blend" | "season">("blend");     // 세부 지표 — 시즌 초 안정화 | 이번 시즌만
   const [comps, setComps] = useState<"all" | "league">("all");          // 세부 지표 — 전 대회(리그 + 유럽·컵) | 리그만
   // 레이더 포지션 탭(대표 포지션 템플릿이 기본) — 선수가 바뀌면 저절로 기본으로(선수 이름과 함께 기억)
@@ -322,9 +322,9 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
       {d.template ? (
         <div className="pd-tpl">
           <span className="pd-tpl-k">{d.template.en}</span>
-          <span className="pd-tpl-s">{d.template.scope === "리그" ? "리그" : "8개 리그"} {d.template.ko} {d.template.n}명 대비
+          <span className="pd-tpl-s">{d.template.scope === "리그" ? "리그" : "전체 리그"} {d.template.ko} {d.template.n}명 대비
             <Info wide label="세부 지표 기준">
-              <p><b>백분위</b> — 같은 {d.template.ko} {d.template.n}명({d.template.scope === "리그" ? "같은 리그" : "8개 리그"}) 대비. 50 = 중간.</p>
+              <p><b>백분위</b> — 같은 {d.template.ko} {d.template.n}명({d.template.scope === "리그" ? "같은 리그" : "전체 리그"}) 대비. 50 = 중간.</p>
               <p><b>기록</b> — {d.template.comps === "league" ? "리그 경기만."
                 : d.template.x_comps?.length
                   ? <>리그 {(d.template.league_minutes ?? 0).toLocaleString()}′ + {d.template.x_comps.map((c) => `${c.name} ${c.minutes}′${c.weight < 1 ? `(×${c.weight})` : ""}`).join(" · ")}. 유럽·컵은 리그 표 척도로 맞춰 섞음.</>
@@ -413,7 +413,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
                 <p><b>% = 유사도</b> — 플레이 스타일 + 기록, 100 = 판박이</p>
                 <p className="muted">기록은 리그 수준 보정</p>
               </Info></span>
-            <span className="it-chips" style={{ marginLeft: "auto" }}>{([["all", "8개 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
+            <span className="it-chips" style={{ marginLeft: "auto" }}>{([["all", "전체 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
               <button key={v} className={simScope === v ? "on" : ""} onClick={() => setSimScope(v)}>{l}</button>))}</span></div>
           <div className="pd-sim-list">
             {sim.map((s, i) => {
@@ -538,7 +538,7 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
         <div className="pl-detail">
           {cmpMode
             ? (<>
-                <ComparePicker exclude={sel ?? undefined} onPick={(r) => { setCmpExt(r); setCmp(null); }} />
+                <ComparePicker exclude={sel ?? undefined} club={team} onPick={(r) => { setCmpExt(r); setCmp(null); }} />
                 {sel && (cmpExt || cmp)
                   ? <ComparePanel team={team} a={sel} b={cmpExt?.player ?? cmp!} bTeam={cmpExt?.team} bLeague={cmpExt?.league}
                       accent={accent} onClear={() => { setCmp(null); setCmpExt(null); }} />

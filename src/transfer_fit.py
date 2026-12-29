@@ -513,24 +513,46 @@ def _precedent(source_league, target_league):
         return None
 
 
+def _name_rows(pool: pd.DataFrame, q: str) -> pd.DataFrame:
+    """이름 → 선수 줄. 정확한 이름 → 악센트·대소문자 무시 → 낱말이 모두 들어 있는 이름(성만 입력 등).
+    한글은 이름 사전으로만 — 로마자로 바꾸면 '포로'(Pedro Porro)가 poro 가 되어 Porozo 로 평가됐다(2026-12-29)."""
+    import re  # noqa: PLC0415
+    names = pool["player"].astype(str)
+    if (names == q).any():
+        return pool[names == q]
+    if re.search(r"[가-힣]", q):
+        p = ROOT / "data" / "names_ko.csv"
+        if not p.exists():
+            return pool.iloc[0:0]
+        kd = pd.read_csv(p, dtype=str).fillna("")
+        want = q.replace(" ", "")
+        kd = kd[kd["kind"].isin(["player", "player_alias"])]
+        hit = kd[kd["ko"].map(lambda k: k.replace(" ", "") == want or want in k.split())]["name"]
+        return pool[names.isin(set(hit))]
+    from unidecode import unidecode  # noqa: PLC0415
+    words = lambda s: re.sub(r"[^\w\s]", " ", unidecode(str(s)).lower()).split()  # noqa: E731
+    key = words(q)
+    if not key:
+        return pool.iloc[0:0]
+    norm = names.map(words)
+    same = norm.map(lambda w: w == key)
+    return pool[same] if same.any() else pool[norm.map(lambda w: set(key) <= set(w))]
+
+
 def evaluate_fit(candidate: str, target_club: str, target_role: str,
                  source_league: str | None = None) -> dict:
     api, pool = _api(), _pool()
 
-    cand = pool[pool["player"].astype(str) == candidate]
-    if cand.empty:                                   # 악센트·대소문자 무시 → 그래도 없으면 한 명뿐인 부분 일치(성만 입력 등)
-        from unidecode import unidecode  # noqa: PLC0415
-        key = unidecode(str(candidate)).lower().strip()
-        norm = pool["player"].astype(str).map(lambda x: unidecode(x).lower())
-        cand = pool[norm == key]
-        if cand.empty and len(key) >= 4:
-            hit = pool[norm.str.contains(key, regex=False)]
-            if hit["player"].nunique() == 1:
-                cand = hit
-    if source_league:
-        cand = cand[cand["_league"] == source_league] if not cand[cand["_league"] == source_league].empty else cand
+    cand = _name_rows(pool, str(candidate).strip())
+    if source_league and (cand["_league"] == source_league).any():
+        cand = cand[cand["_league"] == source_league]
     if cand.empty:
-        return {"error": f"후보 '{candidate}' 를 찾을 수 없음"}
+        return {"error": f"‘{candidate}’ 일치 선수 없음", "matches": []}
+    if cand["player"].nunique() > 1:                    # 성이 겹친다(Harry Kane · Naël Kane) — 거절하지 않고 고르게 한다
+        rows = [{"player": str(r["player"]), "squad": str(r["squad"]), "league": str(r["_league"]), "ovr": int(api._player_ovr(r))}
+                for _, r in cand.iterrows()]
+        rows.sort(key=lambda r: -r["ovr"])
+        return {"error": f"‘{candidate}’ 일치 선수 {len(rows)}명 · 평가할 선수 선택", "matches": rows[:6]}
     row = cand.sort_values("_min", ascending=False).iloc[0]
     candidate = str(row["player"])
     # 역할 — 비어 있으면 후보의 본 포지션(TM). 예전엔 화면 기본값이 '중앙 MF'라 크바라츠헬리아(LW)를 CM 으로 평가했다(2026-10-19)
@@ -623,7 +645,7 @@ def evaluate_fit(candidate: str, target_club: str, target_role: str,
     risk_lv = "High" if risk >= 55 else ("Medium" if risk >= 30 else "Low")
 
     return {
-        "candidate": candidate, "source_league": src, "target_club": target_club,
+        "candidate": candidate, "source_league": src, "own_club": str(row["squad"]) == target_club, "target_club": target_club,
         "target_league": tgt, "role": role, "natural_role": natural, "base_ovr": base, "proj_ovr": proj,
         "role_note": (f"본 포지션 {natural} — {role} 로 평가" if natural and role != natural else ""),
         "components": {"RoleFit": round(rolefit), "TacticalFit": round(tacticalfit),

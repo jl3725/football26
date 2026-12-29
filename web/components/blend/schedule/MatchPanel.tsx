@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { activeLeague, getMatch, getTeamFixtures, type Fixture, type Match, type MatchDetail, type Overview } from "@/lib/api";
 import { useGoTab } from "@/lib/goTab";
-import { compEnKo, liftHex } from "@/lib/match";
+import { compEnKo, liftHex, pct3 } from "@/lib/match";
 import { useMatchPreview } from "@/lib/matchPreview";
 import { surname } from "@/lib/names";
 import { ReviewSections } from "../../MatchReview";
@@ -22,7 +22,7 @@ function Upcoming({ ov, m, next, met }: { ov: Overview; m: Match; next: boolean;
   return (
     <div className="sx-u">
       <section><h3>WIN PROBABILITY <span>승부 예측</span></h3>
-        {fx === undefined ? <Skel h={120} r={12} /> : rows.length ? <><p className="sx-k"><span>승</span><span>무</span><span>패</span></p><ul>{rows.map(([en, ko, p]) => { const w = home ? p!.h : p!.a, l = home ? p!.a : p!.h; return <li key={en}><b>{en}<small>{ko}</small></b><span>{([[w, c, "#0b1018"], [p!.d, "#3a4351", "#fff"], [l, "#8a94a8", "#0b1018"]] as const).map(([v, bg, ink], i) => <i key={i} style={{ width: `${v * 100}%`, background: bg, color: ink }}>{v >= 0.1 && `${Math.round(v * 100)}%`}</i>)}</span></li>; })}</ul>{fx?.model?.score && <p className="sx-s">예상 스코어 <b>{fx.model.score}</b></p>}</>
+        {fx === undefined ? <Skel h={120} r={12} /> : rows.length ? <><p className="sx-k"><span>승</span><span>무</span><span>패</span></p><ul>{rows.map(([en, ko, p]) => { const q = pct3(p!), w = home ? p!.h : p!.a, l = home ? p!.a : p!.h; return <li key={en}><b>{en}<small>{ko}</small></b><span>{([[w, c, "#0b1018", home ? q.h : q.a], [p!.d, "#3a4351", "#fff", q.d], [l, "#8a94a8", "#0b1018", home ? q.a : q.h]] as const).map(([v, bg, ink, n], i) => <i key={i} style={{ width: `${v * 100}%`, background: bg, color: ink }}>{v >= 0.1 && `${n}%`}</i>)}</span></li>; })}</ul>{fx?.model?.score && <p className="sx-s">유력 스코어 {fx.home.team} <b>{fx.model.score.replace("-", "–")}</b> {fx.away.team}</p>}</>
           : <p className="pv-empty">예측은 경기 1~2주 전 공개</p>}
         {(fx && preview) || (next && go) ? <p className="sx-a">{fx && preview && <button type="button" onClick={() => preview(fx)}>MATCH PREVIEW<small>프리뷰 열기</small></button>}{next && go && <button type="button" onClick={() => go("overview", "ov-next")}>MATCHDAY<small>예상 선발 · 줄별 비교</small></button>}</p> : null}
       </section>

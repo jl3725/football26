@@ -5,6 +5,9 @@ import { TONE } from "@/lib/meaning";
 import AiNote from "./AiNote";
 import Info from "./Info";
 import { usePeek } from "./PlayerPeek";
+import { Skel } from "./Skeleton";
+import { daysUntil } from "@/lib/kst";
+import { ddayLabel } from "@/lib/match";
 
 // WEEKLY DIGEST — 지난 7일 이 리그에서 '바뀐 것'만(설계도 3단계 주간 스카우팅 다이제스트). 규칙 기반·숫자는 데이터 값.
 // 결과·일정·경기 리뷰·이적 속보는 위 섹션이 이미 보여 주므로 여기선 폼 ▲▼ · 부상 변동 · 뉴스 언급 · 루머 · A매치만.
@@ -12,10 +15,12 @@ import { usePeek } from "./PlayerPeek";
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 
 export default function WeeklyDigest({ league }: { league: string }) {
-  const [d, setD] = useState<Digest | null>(null);
+  const [d, setD] = useState<Digest | null | undefined>(undefined);   // undefined = 받는 중(자리를 잡아 둔다 — 늦게 끼어들면 아래가 600px 밀렸다)
   const peek = usePeek();
-  useEffect(() => { let a = true; setD(null); getDigest(league).then((x) => a && setD(x)).catch(() => {}); return () => { a = false; }; }, [league]);
+  useEffect(() => { let a = true; setD(undefined); getDigest(league).then((x) => a && setD(x)).catch(() => a && setD(null)); return () => { a = false; }; }, [league]);
+  if (d === undefined) return <Skel h={580} r={12} />;
   if (!d) return null;
+  const cup = d.intl?.kind === "tournament";   // 아시안컵 — 유럽 리그는 쉬지 않는다. 날짜도 소집(7일 전)이 아니라 첫 경기
   const P = ({ name, club }: { name: string; club: string }) => (
     <span className="peekable wd-name" onClick={(e) => peek(e, { name, club })}>{name}</span>
   );
@@ -24,8 +29,8 @@ export default function WeeklyDigest({ league }: { league: string }) {
       {d.summary && <AiNote text={d.summary.text} at={d.summary.at} label="THIS WEEK" sub="AI 주간 서술" clamp={2} />}
       {d.intl && (
         <div className="wd-intl">
-          <b>{d.intl.label}</b> {md(d.intl.start)}–{md(d.intl.end)} <em>D-{d.intl.days_to}</em>
-          <span> · 리그 휴식</span>
+          <b>{d.intl.label}</b> {md(cup ? d.intl.first_match : d.intl.start)}–{md(d.intl.end)} <em>{ddayLabel(daysUntil(cup ? d.intl.first_match : d.intl.start))}</em>
+          <span> · {cup ? "클럽 경기 계속" : "리그 휴식"}</span>
           <Info label="A매치 기간"><p>팀 화면 일정 탭에서 소집 선수·대표팀 경기를 볼 수 있어요.</p></Info>
         </div>
       )}

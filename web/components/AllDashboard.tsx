@@ -1,4 +1,5 @@
 "use client";
+import { daysUntil, kstParts } from "@/lib/kst";
 import dynamic from "next/dynamic";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getHomeAll, getFixtures, getHubPulse, getLeagueLab, fmtEur, feeLabel, type HomeAll, type Fixture, type HubMover, type HubPulse, type LeagueLab, type Trend, type HubSnapshot } from "@/lib/api";
@@ -7,7 +8,7 @@ import LeagueFocus from "./LeagueFocus";
 import { MatchRecap } from "./MatchReview";
 import PredictionLeague from "./PredictionLeague";
 import { Skel, SkelCards } from "./Skeleton";
-import { outletName } from "@/lib/names";
+import { mgrName, outletName } from "@/lib/names";
 import CountUp from "./CountUp";
 import MatchCard, { MatchHero } from "./MatchCard";
 import SectionHead from "./SectionHead";
@@ -26,15 +27,11 @@ import { SS_NOTE, ovrMeaning, ssMeaning } from "@/lib/meaning";
 import { ageText } from "@/lib/ui";
 import Photo, { Blend, V2 } from "./v2/Photo";
 import Home2 from "./blend/Home2";
+import { retryOnce } from "@/lib/retry";
 import MatchCover from "./blend/MatchCover";
 import Poster from "./team/Poster";
 
 const DeadlineDay = dynamic(() => import("./deadline/DeadlineDay"), { ssr: false });   // 마감 며칠만 쓰는 화면 — 평소 홈 첫 화면에 싣지 않는다
-
-// 무료 서버(Render)가 잠들었다 깨는 중이면 첫 요청이 시간 초과될 수 있어 15초 뒤 한 번만 더 시도한다.
-function retryOnce<T>(f: () => Promise<T>, waitMs = 15000): Promise<T> {
-  return f().catch(() => new Promise<T>((res, rej) => setTimeout(() => f().then(res, rej), waitMs)));
-}
 
 // 전 리그 홈(디자인 v5) — '오늘 무엇을 봐야 하나' 순서로:
 //   이번 주 최대 빅매치(크게) + 요약 숫자 → 빅매치 3 → 무엇이 바뀌었나 · 리그 순위 → 빅딜 · 주의 보드 → 이적 소식 · 감독 교체.
@@ -47,10 +44,7 @@ type Row = {
   keyWhy?: boolean;   // why 가 이 탭의 핵심(몸값 대비·시장가치 변화) — 폰에서도 이름 아래 한 줄로(폰은 오른쪽 why 칸을 숨긴다)
 };
 
-const TODAY_EN = () => {
-  const d = new Date();
-  return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}`;
-};
+const TODAY_EN = () => { const d = kstParts(); return `${String(d.m).padStart(2, "0")}.${String(d.d).padStart(2, "0")} ${d.en}`; };
 
 function PlayerRow({ r, rank, onPick }: { r: Row; rank?: number; onPick: Pick }) {
   const peek = usePeek();
@@ -60,7 +54,7 @@ function PlayerRow({ r, rank, onPick }: { r: Row; rank?: number; onPick: Pick })
       <button className="pr5-ph peekable" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} aria-label={`${r.player} 미리보기`}>
         {r.photo ? <Photo src={r.photo} alt="" /> : r.club_logo ? <img className="logo" src={r.club_logo} alt="" /> : <span />}
       </button>
-      <button className="pr5-who" onClick={() => onPick(r.club, r.league)} title={`${r.club} 팀 화면`}>
+      <button className="pr5-who" onClick={(e) => peek(e, { name: r.player, club: r.club, league: r.league })} title={`${r.player} 미리보기`}>
         <b>{r.player}</b>
         <span>{r.club_logo && <img src={r.club_logo} alt="" />}{r.sub}</span>
         {r.keyWhy && <span className="pr5-why-m">{r.why}</span>}
@@ -71,9 +65,16 @@ function PlayerRow({ r, rank, onPick }: { r: Row; rank?: number; onPick: Pick })
   );
 }
 
-// LEAGUE FOCUS 탭 — TIER 1·2 는 탭, 2부·TIER 3 는 '+N' 메뉴(13개 리그를 한 줄에 놓으면 폰에서 세 줄, 2026-10-23)
+// LEAGUE FOCUS 탭 — TIER 1·2 는 탭, 2부·TIER 3 는 '+N' 메뉴(리그 열셋을 한 줄에 놓으면 폰에서 세 줄, 2026-10-23)
 function FocusTabs({ snaps, cur, onPick }: { snaps: HubSnapshot[]; cur: string; onPick: (lg: string) => void }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector(".ft5-menu")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const close = (e: MouseEvent | KeyboardEvent) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close); document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
   const main = snaps.filter((x) => (x.rank_group ?? 0) < 2);
   const more = snaps.filter((x) => (x.rank_group ?? 0) >= 2);
   const inMore = more.some((x) => x.league === cur);
@@ -81,7 +82,7 @@ function FocusTabs({ snaps, cur, onPick }: { snaps: HubSnapshot[]; cur: string; 
     <div className="seg5 seg5-head ft5">
       {main.map((x) => <button key={x.league} className={x.league === cur ? "on" : ""} onClick={() => onPick(x.league)}>{lgEn(x.league) || x.league_name}</button>)}
       {more.length > 0 && (
-        <span className="ft5-more">
+        <span className="ft5-more" ref={box}>
           <button className={inMore ? "on" : "ft5-more-btn"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {inMore ? lgEn(cur) : `+${more.length}`} ▾
           </button>
@@ -135,7 +136,6 @@ const POS_SHORT: Record<string, string> = {
   "Left Winger": "LW", "Right Winger": "RW", "Second Striker": "SS", "Centre-Forward": "CF",
 };
 const posShort = (p: string) => POS_SHORT[p] ?? p;
-const ddays = (until: string) => Math.round((new Date(until).getTime() - Date.now()) / 86400000);
 
 export default function AllDashboard({ onPick, switcher, leagueMap }: {
   accent?: string; onPick: Pick; switcher?: ReactNode; leagueMap?: ReactNode;
@@ -149,7 +149,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   const [mvMore, setMvMore] = useState(false);
   const [lg, setLg] = useState<string>("");
   const [watch, setWatch] = useState<"all" | "inj" | "con">("all");
-  const [dealsMore, setDealsMore] = useState(false);
+  const [dealsMore, setDealsMore] = useState(false), [wireMore, setWireMore] = useState(false);
   const [xferOpen, setXferOpen] = useState(false);   // 이적시장 마감 중엔 이적·감독 섹션을 접어 둔다(홈이 13,000px 이던 것)
   const { pins } = usePins(), v2 = useContext(V2), blend = useContext(Blend);
   const [opener, setOpener] = useState(false);
@@ -218,6 +218,9 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
   ].filter((t) => t.rows.length > 0);
   const curMv = MV.find((t) => t.k === mv) ?? MV[0];
   const MV_INFO: Record<string, ReactNode> = {
+    form: <><p><b>최근 5경기</b> — 전 대회 경기별 평점의 평균(출전 시간 가중). 리그 수준만큼 보정한 순서.</p>
+      <p className="muted">최근 5경기 중 4경기 이상 평점이 있고 3주 안에 뛴 선수 · 리그당 3명.</p></>,
+    prospect: <><p><b>21세 이하</b> — 시즌 평점을 리그 수준만큼 보정한 순서. 표시된 평점은 보정 전 값.</p></>,
     value: <><p><b>몸값 대비</b> — 같은 나이·포지션·몸값 선수들의 평균 OVR(기대 OVR)보다 실제 OVR 이 얼마나 높은가.</p>
       <p className="muted">28세 이하 · OVR 70+ · 리그당 3명 · 포지션(GK·DEF·MID·ATT)당 2명, 차이가 같으면 몸값 낮은 순.</p></>,
     riser: <><p><b>TM 최근 갱신</b> — Transfermarkt 는 리그마다 시즌에 몇 번 몰아서 시장가치를 갱신합니다. 선수마다 가장 최근 갱신에서 오른 폭(직전 값 → 갱신 값).</p>
@@ -236,9 +239,12 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
     ...d.injuries.map((p): W => ({ key: "i" + p.player + p.date, player: p.player, club: p.club, club_logo: p.club_logo, league: p.league, photo: p.photo,
       sub: sub(p.club, p.injury), badge: p.event === "return" ? "복귀" : "부상", tone: p.event === "return" ? "up" : "warn", kind: "inj" })),
     ...d.contracts.map((p): W => ({ key: "c" + p.player, player: p.player, club: p.club, club_logo: p.club_logo, league: p.league, photo: p.photo,
-      sub: sub(p.club, `OVR ${p.ovr}`, p.until ? `${p.until.slice(0, 7).replace("-", ".")} 만료` : ""), badge: p.until ? `D-${ddays(p.until)}` : "만료 임박", tone: "neutral", kind: "con" })),
+      sub: sub(p.club, `OVR ${p.ovr}`, p.until ? `${p.until.slice(0, 7).replace("-", ".")} 만료` : ""), badge: p.until ? `D-${daysUntil(p.until)}` : "만료 임박", tone: "neutral", kind: "con" })),
   ];
-  const wList = W_ALL.filter((w) => watch === "all" || w.kind === watch)
+  // ALL = 부상과 계약을 번갈아 — 부상만 열두 명이라 계약은 한 줄도 안 보이고 INJURIES 와 똑같았다(2026-12-29)
+  const inj = W_ALL.filter((w) => w.kind === "inj"), con = W_ALL.filter((w) => w.kind === "con");
+  const mix = Array.from({ length: Math.max(inj.length, con.length) }, (_, i) => [inj[i], con[i]]).flat().filter(Boolean);
+  const wList = (watch === "all" ? mix : W_ALL.filter((w) => w.kind === watch))
     .sort((a, b) => Number(pinned.has(b.club)) - Number(pinned.has(a.club)));
 
   // 같은 경기를 여러 섹션에 반복하지 않는다 — BIG MATCHES 의 PSG–Lyon·바르사–레알이 바로 아래 MATCHES TO WATCH 에
@@ -449,12 +455,12 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           {d.top_deals.length > 6 && <button className="more5" onClick={() => setDealsMore((v) => !v)}>{dealsMore ? "SHOW LESS" : `SHOW ${d.top_deals.length - 6} MORE`}</button>}
         </section>
         <section className="card h5-card h5-side">
-          <SectionHead title="MANAGER MOVES" kr="감독 교체" meta={`시즌 중 ${d.manager_changes.filter((c) => c.in_season).length}건 · 최근 순`} />
+          <SectionHead title="MANAGER MOVES" kr="감독 교체" meta={`시즌 중 ${s?.manager_changes_inseason ?? d.manager_changes.filter((c) => c.in_season).length}건 · 최근 순`} />
           <div className="pr5-list">
             {d.manager_changes.slice(0, 7).map((c, i) => (
               <button className="mg5" key={i} onClick={() => onPick(c.team, c.league)}>
                 {c.photo ? <Photo className="mg5-ph" src={c.photo} alt="" /> : c.logo ? <img className="mg5-ph logo" src={c.logo} alt="" /> : <span className="mg5-ph" />}
-                <span className="mg5-who"><b>{c.current}</b><span>{c.logo && <img src={c.logo} alt="" />}{c.team} · {c.previous} 후임</span></span>
+                <span className="mg5-who"><b>{mgrName(c.current)}</b><span>{c.logo && <img src={c.logo} alt="" />}{c.team} · {mgrName(c.previous) === "공석" ? "공석 뒤 부임" : `${c.previous} 후임`}</span></span>
                 <span className="mg5-date">{c.changed_at ? c.changed_at.slice(5).replace("-", ".") : (c.when_label ?? "")}</span>
               </button>
             ))}
@@ -465,7 +471,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
 
       <section className="card h5-card">
         <SectionHead title="TRANSFER WIRE" kr="이적 소식" meta="최신순" />
-        <div className="bz5-list">
+        <div className="bz5-list" data-cut={wireMore ? undefined : ""}>
           {d.buzz.slice(0, 10).map((b, i) => (
             <a className="bz5" key={i} href={b.link || undefined} target="_blank" rel="noopener noreferrer">
               <span className={`bdg ${b.tier === "agreed" || b.tier === "done" ? "up" : "neutral"}`}>{{ done: "DONE", agreed: "AGREED", terms: "TERMS", talks: "TALKS" }[b.tier as string] ?? "RUMOUR"}</span>
@@ -475,6 +481,7 @@ export default function AllDashboard({ onPick, switcher, leagueMap }: {
           ))}
           {d.buzz.length === 0 && <p className="empty5">새 이적 소식 없음</p>}
         </div>
+        {d.buzz.length > 6 && <button className="more5 more5-p" onClick={() => setWireMore((v) => !v)}>{wireMore ? "SHOW LESS" : `SHOW ${Math.min(10, d.buzz.length) - 6} MORE`}</button>}
       </section>
       </>}
   </>;

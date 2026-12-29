@@ -367,7 +367,7 @@ DIGEST_STALE_DAYS = 3   # 이보다 오래된 리그 문단 = 낡음(watchdog ai
 
 
 def run_digest() -> int:
-    from api.main import digest  # noqa: PLC0415
+    from api.main import DIGEST_CARDS, digest_now  # noqa: PLC0415 — 저장된 문단이 섞이지 않은 지금 숫자
     from leagues import LEAGUES  # noqa: PLC0415
     store = _read("digest")
     made, failed = 0, []
@@ -377,7 +377,7 @@ def run_digest() -> int:
         if llm.remaining() <= 0:
             break
         try:
-            d = digest(league=lg)
+            d = digest_now(league=lg)
         except Exception as e:  # noqa: BLE001
             print(f"  ! {lg} digest 실패: {type(e).__name__}")
             failed.append(lg)
@@ -389,7 +389,8 @@ def run_digest() -> int:
                                       since=d["since"], until=d["until"], facts=json.dumps(facts, ensure_ascii=False))
         text = write_checked(prompt, facts) or (llm.remaining() > 0 and write_checked(prompt, facts)) or None
         if text:
-            store[lg] = {"text": text, "since": d["since"], "until": d["until"], "at": _now().isoformat(timespec="seconds")}
+            store[lg] = {"text": text, "since": d["since"], "until": d["until"], "at": _now().isoformat(timespec="seconds"),
+                         "cards": {k: d[k] for k in DIGEST_CARDS if k in d}}
             made += 1
             print(f"  + {lg}")
         else:

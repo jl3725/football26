@@ -350,6 +350,16 @@ def results_from(rows_by_league: dict, today: dt.date, days: int = 3, team: str 
 SHOCK_P = 0.25   # 이긴 쪽의 경기 전 이길 확률이 이보다 낮으면 이변(SHOCK)
 
 
+def pct3(p: dict | None) -> dict:
+    """승·무·패 확률 → 합이 늘 100 인 정수 — 화면(web/lib/match.ts pct3)과 같은 셈. 칸마다 따로 반올림하면 넷 중 하나가 99·101 이었고
+    (44·28·29), 파이썬과 화면의 반올림이 달라 같은 경기가 46%·47% 로 갈렸다(2026-12-29). 모자란 만큼은 나머지가 큰 칸부터(같으면 큰 확률)."""
+    v = {k: round(float((p or {}).get(k) or 0) * 1000) for k in ("h", "d", "a")}
+    out = {k: x // 10 for k, x in v.items()}
+    for k in sorted(v, key=lambda k: (-(v[k] % 10), -v[k]))[:max(0, 100 - sum(out.values()))] if sum(v.values()) else ():
+        out[k] += 1
+    return out
+
+
 def upset_note(m: dict, pre: dict | None = None) -> str:
     """이변이면 한 줄 설명(아니면 빈 문자열). pre = 경기 전 기록한 예측(data/predictions_log.csv — {model|elo: {h, d, a}}):
     이긴 쪽의 경기 전 이길 확률(우리 모델, 없으면 Elo 기준)이 SHOCK_P 미만이면 이변. 2026-11-09 사용자 — 순위·전력 차이 규칙은
@@ -362,7 +372,7 @@ def upset_note(m: dict, pre: dict | None = None) -> str:
     for key, label in (("model", "모델"), ("elo", "Elo 기준")):
         p = ((pre or {}).get(key) or {}).get(side)
         if p is not None and p == p:
-            return f"경기 전 이길 확률 {round(float(p) * 100)}%({label}) · {w.get('team', '')} 승" if float(p) < SHOCK_P else ""
+            return f"경기 전 이길 확률 {pct3(pre[key])[side]}%({label}) · {w.get('team', '')} 승" if float(p) < SHOCK_P else ""
     if w.get("rank") and l.get("rank") and w.get("league") and w.get("league") == l.get("league") and w["rank"] - l["rank"] >= 8:
         return f"{w['rank']}위가 {l['rank']}위를 꺾음"
     if w.get("ovr") and l.get("ovr") and l["ovr"] - w["ovr"] >= 5:

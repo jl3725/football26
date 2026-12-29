@@ -213,7 +213,7 @@ export type FitComponents = {
   Potential: number; Value: number; RecruitFit: number; PriceRealism: number; Risk: number; Euro: number;
 };
 export type Fit = {
-  available: boolean; reason?: string; error?: string;
+  available: boolean; reason?: string; error?: string; matches?: { player: string; squad: string; league: string; ovr: number }[]; own_club?: boolean;
   candidate: string; club?: string; role: string; natural_role?: string | null; role_note?: string;
   source_league?: string; target_club?: string; target_league?: string;
   base_ovr?: number; proj_ovr?: number;
@@ -334,7 +334,7 @@ export type PlayerDetail = {
   ovr_parts?: OvrPart[]; ratings?: RatingSources; form?: number | null; recent?: RecentForm | null;
   categories: MetricCat[];
   radar: { axis: string; value: number; low?: boolean; full?: string }[];
-  // 포지션 템플릿(src/position_templates.py) — GK·CB·FB·DM·CM·AM·W·ST, 같은 템플릿 비교 대상 수·범위(리그 | 8개 리그)
+  // 포지션 템플릿(src/position_templates.py) — GK·CB·FB·DM·CM·AM·W·ST, 같은 템플릿 비교 대상 수·범위(리그 | 전체 리그)
   template?: { key: string; en: string; ko: string; n: number; scope: string;
     basis?: "blend" | "season"; cur_minutes?: number; prior_minutes?: number; prior_share?: number; possession?: number | null; padj?: number;
     comps?: "all" | "league"; league_minutes?: number; x_minutes?: number; x_comps?: { code: string; name: string; minutes: number; weight: number }[];
@@ -375,7 +375,10 @@ export type Transfers = {
 export type Context = { today: string; data_season: string; window: Window; windows?: Windows };
 // ── 리그 이적 지도(/api/league-window · src/window_map.py) — 구단을 둥글게 놓고 확정 이적·이적설을 선으로 ──
 export type WinDeal = { player: string; from: string; to: string; pos: string; age: number | null; fee_eur: number; fee_text: string; loan: boolean; photo: string; window: string };
-export type WinLink = { player: string; from: string; to: string; stage: string; heat: number; outlets: number; last: string; pos: string; blocked: boolean; photo: string; ovr: number | null };
+export type WinLink = { player: string; from: string; to: string; stage: string; heat: number; outlets: number; last: string; pos: string; blocked: boolean; photo: string; ovr: number | null;
+  // 근거(src/window_map.proof) — 단계별 기사 수 · 첫 보도 · 대표 기사 둘(rate = 그 매체의 지난 시장 적중 [맞힘, 판정]) · TM 확률 · 합의 종류
+  n?: number; first?: string; by?: Partial<Record<"agreed" | "talks" | "interest" | "denied", number>>; agree?: "club" | "personal" | ""; tm?: { prob: number | null; date: string } | null;
+  src?: { outlet: string; stage: string; date: string; link?: string | null; headline: string; rate?: [number, number] | null }[] };
 export type WinSum = { in: number; out: number; spend: number; income: number };
 export type LeagueWindow = { league: string; season: string; window: Window; teams: { team: string; rank: number; logo: string; color: string; by: Record<string, WinSum> }[];
   deals: WinDeal[]; links: WinLink[]; others: Record<string, { logo: string; league: string }> };
@@ -426,7 +429,7 @@ export type Analytics = {
 
 export type SimilarResult = { player: string; squad: string; pos: string; age: number; value_eur: number; logo: string; score: number; style: number; perf: number;
   cheaper?: boolean;   // 스카우팅 리포트 — 이 선수 가치의 70% 미만이면 '더 싼 대안'
-  league?: string; cross_league?: boolean };   // 유사 선수는 8개 리그 전체(성적 점수만 리그 수준 보정)
+  league?: string; cross_league?: boolean };   // 유사 선수는 전체 리그 전체(성적 점수만 리그 수준 보정)
 // 스카우팅 리포트 한 장(/api/scout-report, src/scout_report.py) — 판단 문장은 규칙, 숫자는 원자료 그대로
 export type ScoutMetric = { cat: string; label: string; pct: number; raw: number | null };
 export type ScoutReport = {
@@ -471,7 +474,7 @@ export const getMatch = (t: string, eid: string, l = _league) =>
   j<MatchDetail>(`/api/match/${encodeURIComponent(t)}/${encodeURIComponent(eid)}?league=${encodeURIComponent(l)}`);
 export const getPlayers = (t: string, l = _league) => j<Players>(`/api/players/${q(t, l)}`);
 // basis — blend(기본: 시즌 초 안정화 + 점유율 보정) | season(이번 시즌만, 점유율 보정은 유지)
-// comps — all(기본: 리그 + 유럽·컵) | league(리그만) · peers=all — 8개 리그 같은 템플릿과 비교(리그 간 비교)
+// comps — all(기본: 리그 + 유럽·컵) | league(리그만) · peers=all — 전체 리그 같은 템플릿과 비교(리그 간 비교)
 // tpl — 레이더 템플릿(포지션 탭 DM·FB…), 없으면 대표 포지션 템플릿
 export const getPlayerDetail = (t: string, p: string, l = _league, basis: "blend" | "season" = "blend",
   comps: "all" | "league" = "all", peers: "auto" | "all" = "auto", tpl?: string) =>
@@ -552,7 +555,7 @@ export type InfluenceData = { available: boolean; team?: string; n?: number; arm
 export const getInfluence = (t: string, l = _league) => j<InfluenceData>(`/api/influence/${q(t, l)}`);
 // 이적설 지도(NETWORK RUMOURS 렌즈) — TM 루머 + 열린 시장 뉴스 루머(매체 적중률 가중), src/rumor_map.py
 export type RumorStage = "denied" | "rumour" | "interest" | "talks" | "agreed" | "done";
-export type RumorNews = { outlet: string; journalists: string; stage: RumorStage; date: string; link?: string; headline?: string; trust: number };
+export type RumorNews = { outlet: string; journalists: string; stage: RumorStage; date: string; link?: string; headline?: string; trust: number; rate?: [number, number] | null };
 export type RumorClub = { club: string; logo: string; league: string | null };
 export type RumorWhere = { name: string; club: string; league: string; photo: string; ovr: number; age: number | null; minutes: number };
 export type RumorLink = { player: string; from: string; to: string; heat: number; stage: RumorStage;
@@ -662,12 +665,13 @@ type DbResp = { league: string; players: DbPlayer[]; nationalities: string[]; le
 // 세션 내 캐시 — DB 는 세션 중 불변. 탭 재방문 시 재요청 없이 즉시(대용량 전리그 목록).
 let _dbCache: Promise<DbResp> | null = null;
 // 한글 이름 사전(전역 검색 한글 검색) — 선수 키 'Declan Rice|Arsenal'
-let _koCache: Promise<{ players: Record<string, string>; clubs: Record<string, string> }> | null = null;
-export const getNamesKo = () => (_koCache ??= j<{ players: Record<string, string>; clubs: Record<string, string> }>(`/api/names-ko`)
+export type NamesKo = { players: Record<string, string>; clubs: Record<string, string>; club_alias?: Record<string, string[]>; player_alias?: Record<string, string[]>; managers?: [string, string, string, string?][] };
+let _koCache: Promise<NamesKo> | null = null;
+export const getNamesKo = () => (_koCache ??= j<NamesKo>(`/api/names-ko`)
   .catch((e) => { _koCache = null; throw e; }));
 // 검색용 접기 — 악센트·대소문자 무시(Mbappé = mbappe, Ødegaard = odegaard). 한글은 그대로
-export const foldName = (s: string) => s.toLowerCase().replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss")
-  .replace(/[łđ]/g, (c) => (c === "ł" ? "l" : "d")).normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
+const LETTER: Record<string, string> = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i", "ə": "e" };      // 악센트가 아니라 다른 글자라 따로(Yıldız = yildiz)
+export const foldName = (s: string) => s.toLowerCase().replace(/[øæœßłđðþıə]/g, (c) => LETTER[c]).normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
 export const getDatabase = () => (_dbCache ??= j<DbResp>(`/api/database`).catch((e) => { _dbCache = null; throw e; }));
 
 export type Signal = { date: string; team: string; logo: string; type: string; tone: string; icon: string; player: string; photo: string; title: string; detail: string };
@@ -696,7 +700,7 @@ export const getSignals = (team = "", l = _league, limit = 60) =>
 export type HomeDeal = { player: string; to: string; to_logo: string; from: string; pos: string; fee_eur: number; fee_text: string; photo: string };
 export type HomeNet = { team: string; logo: string; spend: number; income: number; net: number };
 export type HomeMgr = { team: string; logo: string; previous: string; current: string; photo: string; previous_photo: string; formation: string; changed_at: string };
-export type HomeNews = { headline: string; team: string; source: string; image: string; link: string };
+export type HomeNews = { headline: string; team: string; source: string; image: string; link: string; logo?: string };
 export type BuzzItem = { title: string; title_en: string; source: string; tier: string; link: string; published: string };
 export type Home = {
   season: string; window: Window;
@@ -850,7 +854,7 @@ export type ReviewTeam = { team: string; league: string | null; logo: string; co
 export type MatchReview = { event_id: string; comp: string; date: string; state: "pre" | "in" | "post"; detail: string;
   score: { home: number; away: number }; headline: string; lines: string[]; goals: ReviewGoal[]; cards: ReviewCard[]; pens: ReviewPen[];
   stats: ReviewStat[]; star: { player: string; side: ReviewSide; goals: number; assists: number } | null;
-  predictions: { source: string; pick: string; p: number; hit: boolean }[]; venue: string; attendance: number | null;
+  predictions: { source: string; pick: string; p: number; hit: boolean }[]; pred_at?: string | null; venue: string; attendance: number | null;
   ht: { home: number; away: number } | null; home: ReviewTeam; away: ReviewTeam;
   ai?: { text: string; at: string } | null };   // AI 경기 리포트(배치 생성·검증 통과분, 종료 경기만)
 export const getReview = (eventId: string, comp = "") =>

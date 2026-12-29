@@ -34,7 +34,7 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
 
       {/* 드로어 */}
       <aside className="ask-panel" aria-label="Ask Scout" aria-hidden={!open} style={{
-        position: "fixed", top: 0, right: 0, height: "100vh", width: "min(430px, 100vw)", zIndex: 58,
+        position: "fixed", top: 0, right: 0, bottom: 0, width: "min(430px, 100vw)", zIndex: 58,
         background: "rgba(14,14,20,0.98)", backdropFilter: "blur(10px)",
         borderLeft: `1px solid ${hexA(accent, 0.3)}`, boxShadow: open ? "-10px 0 40px rgba(0,0,0,0.45)" : "none",
         transform: open ? "translateX(0)" : "translateX(103%)", visibility: open ? "visible" : "hidden",
@@ -48,7 +48,7 @@ export default function ScoutDock({ team, league, accent, onNavigate }:
             border: "none", background: hexA("#ffffff", 0.08), color: "inherit", cursor: "pointer",
             width: 28, height: 28, borderRadius: "var(--r0)", fontSize: "var(--t3)" }}>✕</button>
         </div>
-        <div style={{ flex: 1, minHeight: 0, padding: "6px 14px 14px", display: "flex", flexDirection: "column" }}>
+        <div style={{ flex: 1, minHeight: 0, padding: "6px 14px calc(14px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column" }}>
           {(open || seen) && <ScoutChat open={open} team={team} league={league} accent={accent} onNavigate={nav} embedded />}
         </div>
       </aside>
