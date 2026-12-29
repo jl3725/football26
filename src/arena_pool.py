@@ -15,7 +15,16 @@ SHRINK = 700.0          # 분 — 적게 뛴 선수의 90분당 기록은 같은
 # 자리별 90분당 득점·도움 기대 — 기록이 적을 때의 바탕(대략의 리그 평균)
 PRIOR = {"GK": (0.0, 0.0), "CB": (0.04, 0.02), "LB": (0.03, 0.09), "RB": (0.03, 0.09), "DM": (0.05, 0.06), "CM": (0.09, 0.11),
          "AM": (0.20, 0.20), "LW": (0.27, 0.18), "RW": (0.27, 0.18), "ST": (0.42, 0.11)}
-FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h")
+FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab")
+# 카드 능력 6가지 — 같은 포지션 템플릿 안 백분위(src/position_templates.M 의 지표 묶음). 화면 web/lib/arena/tactics.ts 의 AB 와 순서가 같다
+ABIL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib", "dribp"), "DEF": ("tkl", "int", "rec", "clr", "blk", "press"),
+        "PHY": ("aerp", "aer", "grdp", "duelp"), "FIN": ("npxg", "npg", "shots", "sot")}
+AB_POOL = 450           # 분 — 견줄 무리에 드는 최소 출전
+AB_FULL = 1200.0        # 분 — 이만큼 뛰어야 차이를 다 인정(그 아래는 0 쪽으로)
+AB_SPREAD = 0.16        # 백분위 1 차이 = OVR 0.16 (같은 포지션 무리에서 맨 끝과 가운데가 약 ±8)
+AB_MAX = 7              # 한 능력이 OVR 에서 벗어나는 한도
+AB_NEED = 4             # 잴 수 있는 능력이 이보다 적으면 전부 OVR 그대로
+DNA_MIN = 5             # 경기 — 이보다 적게 치른 구단은 성향을 재지 않는다
 
 
 def num(v) -> float | None:
@@ -58,7 +67,7 @@ def nation(v) -> str:
     return {"Cote d'Ivoire": "Côte d'Ivoire", "nan": "", "None": ""}.get(s, s)
 
 
-def entry(row, league: str, ovr: int, positions: list[dict], photo: str, past: list | None = None) -> list | None:
+def entry(row, league: str, ovr: int, positions: list[dict], photo: str, past: list | None = None, ab: list | None = None) -> list | None:
     """선수 한 명 → FIELDS 순서의 줄. 자리를 모르는 선수는 뺀다(스쿼드에 놓을 수 없다)."""
     at = {p["role"]: int(p["ovr"]) for p in positions}
     if not at and "GK" in str(row.get("pos") or "").upper():      # 골키퍼는 자리별 OVR 표가 없다 — 한 자리뿐
@@ -68,7 +77,7 @@ def entry(row, league: str, ovr: int, positions: list[dict], photo: str, past: l
     main = positions[0]["role"]
     g, a = rates(row, main)
     return [card_id(row), str(row.get("player")), str(row.get("squad") or ""), league, int(ovr), main, at,
-            int(num(row.get("age")) or 0), nation(row.get("nationality")), photo or "", g, a, past or []]
+            int(num(row.get("age")) or 0), nation(row.get("nationality")), photo or "", g, a, past or [], ab or 0]
 
 
 def styles(vals: list[tuple[float | None, float | None]]) -> list[str]:
@@ -104,3 +113,135 @@ def lineup_of(placements: list[dict], bench: list[dict], gone: set[str] | None =
         out.append({"name": who["player"], "role": p.get("role") or "CM", "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1),
                     "ovr": int(who.get("ovr") or 70), "photo": who.get("photo") or ""})
     return out
+
+
+def abilities(frame, ptpl) -> dict:
+    """선수 줄(frame 의 index) → 능력 6개가 OVR 에서 벗어난 정도(ABIL 순서의 작은 정수). frame = 세부 지표 표(api.main._stat_frame).
+    같은 포지션 템플릿 안 백분위에서 그 선수 자신의 평균을 뺀다 — 수준은 OVR 이 이미 말하므로 여기는 '무엇을 더 잘하나'만 남긴다(합이 0 근처).
+    세부 기록이 없거나 잴 수 있는 능력이 AB_NEED 개 미만이면 줄을 넣지 않는다(화면은 OVR 그대로 쓴다). 골키퍼는 재지 않는다."""
+    import numpy as np  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
+    if frame is None or frame.empty or "_template" not in frame.columns:
+        return {}
+
+    def col(c):
+        return pd.to_numeric(frame[c], errors="coerce").to_numpy(dtype=float)
+    n = len(frame)
+    mins = col("minutes") if "minutes" in frame.columns else np.zeros(n)
+    eff = col("_eff_minutes") if "_eff_minutes" in frame.columns else mins
+    weight = np.clip(np.nan_to_num(eff) / AB_FULL, 0.0, 1.0)
+    tpl = frame["_template"].astype(str).to_numpy()
+    recs, att = None, {}
+    pct = np.full((n, len(ABIL)), np.nan)
+    for t in sorted(set(tpl) - {"GK", "", "nan", "None"}):
+        own = tpl == t
+        pool = own & (np.nan_to_num(mins) >= AB_POOL)
+        if pool.sum() < 8:
+            continue
+        for j, keys in enumerate(ABIL.values()):
+            acc, cnt = np.zeros(n), np.zeros(n)
+            for k in keys:
+                _label, c, inv, rule = ptpl.M[k]
+                if c not in frame.columns:
+                    continue
+                v = col(c)
+                srt = np.sort(v[pool & ~np.isnan(v)])
+                if srt.size < 8:
+                    continue
+                lo, hi = np.searchsorted(srt, v, "left"), np.searchsorted(srt, v, "right")
+                p = ((srt.size - hi) if inv else lo) / srt.size * 100 + 50.0 * (hi - lo) / srt.size
+                ok = own & ~np.isnan(v)
+                if rule:                               # 시도가 너무 적은 성공률은 화면처럼 뺀다
+                    if rule not in att:
+                        recs = recs if recs is not None else frame.to_dict("records")
+                        att[rule] = np.array([ptpl.attempts(r, rule) for r in recs], dtype=float)
+                    ok &= ~(att[rule] < ptpl.MIN_ATTEMPTS)
+                acc += np.where(ok, p, 0.0)
+                cnt += ok
+            pct[own, j] = np.where(cnt[own] > 0, acc[own] / np.maximum(cnt[own], 1), np.nan)
+    have = (~np.isnan(pct)).sum(axis=1)
+    out = {}
+    mean = np.nansum(pct, axis=1) / np.maximum(have, 1)
+    for i in np.nonzero((have >= AB_NEED) & (weight > 0))[0]:
+        dev = [0 if np.isnan(x) else int(max(-AB_MAX, min(AB_MAX, round((x - mean[i]) * AB_SPREAD * weight[i])))) for x in pct[i]]
+        if any(dev):
+            out[frame.index[i]] = dev
+    return out
+
+
+def _pct(vals: dict) -> dict:
+    """구단 → 리그 안 순위(1~99, 가운데 순위)."""
+    xs = sorted(vals.values())
+    return {k: int(max(1, min(99, round((sum(x < v for x in xs) + sum(x <= v for x in xs)) / (2 * len(xs)) * 100)))) for k, v in vals.items()}
+
+
+def _z(vals: dict) -> dict:
+    xs = list(vals.values())
+    m = sum(xs) / len(xs)
+    sd = (sum((x - m) ** 2 for x in xs) / len(xs)) ** .5
+    return {k: (v - m) / sd if sd > 1e-9 else 0.0 for k, v in vals.items()}
+
+
+def dna(ms, goals=None, players=None) -> dict[str, dict[str, int]]:
+    """리그 한 곳의 구단 → 전술 성향 축(그 리그 안 순위 1~99). 재료가 있는 축만 넣는다 — 없는 축을 짐작으로 채우지 않는다.
+    ms = 경기별 팀 기록(match_stats), goals = 골 상황(fotmob_goals), players = 선수 표(크로스 수).
+      poss   점유율 평균
+      press  상대가 공을 가진 시간 대비 태클·가로채기·파울 (빅5 는 Understat PPDA 와 평균 — 둘의 상관 0.5~0.7, 2026-12-29)
+      line   상대가 걸린 오프사이드 수(수비 라인이 높을수록 많다)
+      direct 같은 점유율에서 패스 성공률이 낮은 정도 + 속공 골 비중
+      wide   90분당 크로스(선수 기록의 합 — 세부 기록이 있는 리그만)
+      set    세트피스 골 비중 + 코너킥 수"""
+    import pandas as pd  # noqa: PLC0415
+    if ms is None or ms.empty or "squad" not in ms.columns:
+        return {}
+    t = pd.DataFrame({c: pd.to_numeric(ms[c], errors="coerce") for c in ("poss", "pass_pct", "tackles", "interceptions", "fouls", "corners", "opp_offsides", "ppda") if c in ms.columns})
+    t["squad"] = ms["squad"].astype(str).to_numpy()
+    g = t.groupby("squad")
+    n = g.size()
+    keep = [c for c in n.index if n[c] >= DNA_MIN]
+    if len(keep) < 6:
+        return {}
+    avg = g.mean(numeric_only=True).loc[keep]
+
+    def have(c: str) -> dict:
+        return {} if c not in avg.columns else {k: float(v) for k, v in avg[c].items() if v == v}
+    full = lambda d: len(d) >= .8 * len(keep)  # noqa: E731 — 구단 대부분에 값이 있어야 순위를 매긴다
+    out: dict[str, dict[str, int]] = {c: {} for c in keep}
+
+    def put(axis: str, vals: dict) -> None:
+        if full(vals):
+            for k, v in _pct(vals).items():
+                out[k][axis] = v
+
+    def add(a: dict, b: dict, w: float = 1.0) -> dict:
+        za, zb = _z(a), _z(b) if full(b) else {}
+        return {k: v + w * zb[k] for k, v in za.items() if k in zb} if zb else za
+    poss, pas = have("poss"), have("pass_pct")
+    put("poss", poss)
+    tk, it, fl = have("tackles"), have("interceptions"), have("fouls")
+    if full(poss) and full(tk):
+        act = {k: (tk[k] + it.get(k, 0.0) + fl.get(k, 0.0)) / max(20.0, 100.0 - poss[k]) for k in tk if k in poss}
+        pp = have("ppda")
+        put("press", add(act, {k: -v for k, v in pp.items()}) if full(act) else {})
+    put("line", have("opp_offsides"))
+    situ: dict[str, dict[str, float]] = {}
+    if goals is not None and not goals.empty and {"squad", "situation"} <= set(goals.columns):
+        gg = goals[~goals["situation"].astype(str).isin(["OwnGoal", "none", "nan", ""])]
+        for (sq, si), k in gg.groupby([gg["squad"].astype(str), gg["situation"].astype(str)]).size().items():
+            situ.setdefault(sq, {})[si] = float(k)
+
+    def share(kinds: tuple, prior: float, k: float = 20.0) -> dict:      # 골이 적은 구단은 리그 평균 쪽으로
+        return {c: (sum(situ[c].get(x, 0.0) for x in kinds) + prior * k) / (sum(situ[c].values()) + k) for c in keep if c in situ}
+    if full(poss) and full(pas):
+        xs, ys = [poss[k] for k in pas if k in poss], [pas[k] for k in pas if k in poss]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / max(1e-9, sum((x - mx) ** 2 for x in xs))
+        put("direct", add({k: -(pas[k] - (my + b * (poss[k] - mx))) for k in pas if k in poss}, share(("FastBreak",), .11), .6))
+    cor = have("corners")
+    if full(cor):
+        put("set", add(cor, share(("FromCorner", "SetPiece", "FreeKick", "ThrowInSetPiece"), .19)))
+    if players is not None and not players.empty and {"squad", "minutes", "crosses_per90"} <= set(players.columns):
+        p = pd.DataFrame({"squad": players["squad"].astype(str), "m": pd.to_numeric(players["minutes"], errors="coerce").fillna(0), "c": pd.to_numeric(players["crosses_per90"], errors="coerce")})
+        tot, got = p.groupby("squad")["m"].sum(), p[p["c"].notna()].assign(x=lambda d: d["c"] * d["m"]).groupby("squad").agg(m=("m", "sum"), x=("x", "sum"))
+        put("wide", {c: float(got.at[c, "x"] / got.at[c, "m"] * 11) for c in keep if c in got.index and got.at[c, "m"] >= .7 * tot.get(c, 0) and got.at[c, "m"] > 0})
+    return {c: v for c, v in out.items() if v}

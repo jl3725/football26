@@ -6,6 +6,7 @@ import { autoXI, bestShape } from "./squad";
 import { FORMATIONS } from "../xi";
 import type { Offer } from "./special";
 import type { TN } from "./tonight";
+import { okTac, type Tac } from "./tactics";
 import { STYLE, tierOf, type Card, type Data, type Style } from "./types";
 
 // 저장 — 로그인 없이 이 브라우저에만(localStorage 'arena:v1'). 아이폰 사파리는 7일 동안 안 들어오면 지울 수 있어 '기록 옮기기' 코드(코드로 내보내기·불러오기)를 같이 둔다.
@@ -13,7 +14,7 @@ export type Own = { n: number; at: string; ovr: number; via?: "tn"; p?: [number,
 export type Game = { opp: string; crest: string; gf: number; ga: number; coin: number; mom: string; rating: number };
 export type Live = { i: number; seed: number; form: string; me: Side; opp: Side; plan?: Plan; subs?: [number, string][]; after?: Side };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
 export type Rec = { w: number; d: number; l: number; gf: number; ga: number };
-export type Save = { v: 1; key: string; coins: number; own: Record<string, Own>; fresh: string[]; form: string; xi: (string | null)[]; style: Style; miss: number; packs: number;
+export type Save = { v: 1; key: string; coins: number; own: Record<string, Own>; fresh: string[]; form: string; xi: (string | null)[]; style: Style; /** 다이얼 — 없으면 style 의 기본값(전술 v2 전의 저장본) */ tac?: Tac; miss: number; packs: number;
   day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[]; tn?: TN; off?: number; offer?: Offer; gift?: string[] };      // tn = TONIGHT PACK(고른 카드·등급·AI 전적) · off = 관리자 시험용으로 넘긴 날 수 · offer = 열어 둔 특별판 팩의 세 장 · gift = 받았다고 아직 안 알린 특별판
 export type Drawn = { card: Card; isNew: boolean; coin: number };
 
@@ -50,7 +51,7 @@ export function finish(s: Save, i: number, g: Omit<Game, "coin">, men: Line[] = 
 }
 
 const num = (x: unknown) => typeof x === "number" && Number.isFinite(x), obj = (x: unknown) => !!x && typeof x === "object" && !Array.isArray(x);
-export const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && (s.tn === undefined || (obj(s.tn) && obj(s.tn.vs) && obj(s.tn.best) && Array.isArray(s.tn.offers) && Array.isArray(s.tn.picks) && s.tn.picks.every((p) => Array.isArray(p?.trio) && p.trio.length === 3))) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr) && (o.p === undefined || (Array.isArray(o.p) && o.p.length === 4 && o.p.every(num)))) && (s.offer === undefined || (obj(s.offer) && Array.isArray(s.offer.ids))) && (s.gift === undefined || Array.isArray(s.gift)) && s.form in FORMATIONS && s.style in STYLE && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
+export const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && (s.tn === undefined || (obj(s.tn) && obj(s.tn.vs) && obj(s.tn.best) && Array.isArray(s.tn.offers) && Array.isArray(s.tn.picks) && s.tn.picks.every((p) => Array.isArray(p?.trio) && p.trio.length === 3))) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr) && (o.p === undefined || (Array.isArray(o.p) && o.p.length === 4 && o.p.every(num)))) && (s.offer === undefined || (obj(s.offer) && Array.isArray(s.offer.ids))) && (s.gift === undefined || Array.isArray(s.gift)) && s.form in FORMATIONS && s.style in STYLE && (s.tac === undefined || okTac(s.tac)) && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
 const b64 = (u: Uint8Array) => { let t = ""; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
 const pipe = async (u: Uint8Array, t: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([u as BlobPart]).stream().pipeThrough(t as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)).arrayBuffer());
 /** 저장본 ↔ 글자 코드 — 다른 기기로 옮기거나 보관. 진행 중인 경기는 빼고 담는다. */

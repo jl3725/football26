@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { beats, EDGE, goals, lambdas, PLAN, playHalf, ratings, reply, scenes, SUBS, TIRED, units, type Chance, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
+import { goals, lambdas, PLAN, playHalf, ratings, reply, scenes, SUBS, units, type Chance, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
+import { tiredOf } from "@/lib/arena/tactics";
 import { foeOf, mySide, swap, type Foe, type Rival } from "@/lib/arena/rivals";
 import { slotOvr } from "@/lib/arena/squad";
 import type { Act } from "@/lib/arena/act";
@@ -20,7 +21,7 @@ import a from "./arena.module.css";
 
 export const RULES = (
   <Info label="경기 계산 기준" wide><p>기대 득점 = 1.45 × e^(0.6 × 전력 차 ÷ 10). SCOUT.AI가 리그가 다른 두 팀을 예측할 때 쓰는 식과 같고, 이쪽 공격과 상대 수비, 상대 공격과 이쪽 수비를 따로 비교</p>
-    <p>전술 상성(+{Math.round((EDGE - 1) * 100)}%), 하프타임 지시, 교체 효과, 같은 구단·같은 나라 호흡은 게임 규칙. 실제 데이터로 확인한 효과가 아님</p><p>상대는 이번 시즌 가장 자주 쓴 선발. 결과는 시작할 때 정해지며 새로고침해도 같은 경기</p></Info>
+    <p>전술 보정의 크기, 하프타임 지시, 교체 효과, 같은 구단·같은 나라 호흡은 게임 규칙. 실제 데이터로 확인한 효과가 아님</p><p>상대는 이번 시즌 가장 자주 쓴 선발. 결과는 시작할 때 정해지며 새로고침해도 같은 경기</p></Info>
 );
 /** 이쪽 색은 붉은색 — 상대도 붉은 구단이면 흰색으로 바꿔 두 팀이 늘 갈린다. */
 const RED = "#ff4d5e";
@@ -36,7 +37,7 @@ const Team = ({ s, foe, right }: { s: Side; foe?: Foe; right?: boolean }) => <di
 /** 경기 전 — 두 팀의 라인별 전력과 예상 결과(같은 계산을 400번). */
 function Pre({ me, foe, i, mine, onGo, onSquad }: { me: Side; foe: Foe; i: number; mine: string; onGo: () => void; onSquad: () => void }) {
   const x = units(me), y = units(foe.side), odds = useMemo(() => { let w = 0, d = 0; const N = 400; for (let k = 0; k < N; k++) { const g = [1, 2].map((n) => playHalf(n as 1 | 2, me, foe.side, k * 131 + 7).chances), p = goals(g[0], 0) + goals(g[1], 0), q = goals(g[0], 1) + goals(g[1], 1); if (p > q) w++; else if (p === q) d++; } return [w, d, N - w - d].map((v) => Math.round((v / N) * 100)); }, [me, foe]);
-  const edge = beats(me.style, foe.side.style) ? 1 : beats(foe.side.style, me.style) ? -1 : 0, best = [...foe.side.xi].sort((p, q) => q.ovr - p.ovr)[0], top = (s: Side) => [...s.xi].sort((p, q) => q.ovr - p.ovr).slice(0, 3);
+  const edge = 0, best = [...foe.side.xi].sort((p, q) => q.ovr - p.ovr)[0], top = (s: Side) => [...s.xi].sort((p, q) => q.ovr - p.ovr).slice(0, 3);
   const L = 60, bar = (n: string, l: number, r: number) => <div className={a.unit} data-lead={Math.abs(l - r) < 0.5 ? "" : l > r ? "l" : "r"}><b>{l.toFixed(0)}</b><span><i style={{ width: `${Math.max(4, ((l - L) / 35) * 100)}%` }} /></span><em>{n}</em><span><i style={{ width: `${Math.max(4, ((r - L) / 35) * 100)}%` }} /></span><b>{r.toFixed(0)}</b></div>;
   return (
     <div className={a.pre}>
@@ -60,7 +61,7 @@ function Pre({ me, foe, i, mine, onGo, onSquad }: { me: Side; foe: Foe; i: numbe
 
 /** 중계 한 반 — 2D 경기장에서 시계가 흐르고, 기회가 나면 전개부터 슛까지 이어 보여 준다. 골은 골문 앞에서 한 번 더. */
 function Play({ sides, foe, xy, colors, cs, prev, from, to, poss, seed, onDone }: { sides: [Side, Side]; foe: Foe; xy: [[number, number][], [number, number][]]; colors: [string, string]; cs: Chance[]; prev: Chance[]; from: number; to: number; poss: number; seed: number; onDone: () => void }) {
-  const [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [again, setAgain] = useState<Chance | null>(null), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0] })), [cs, poss]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false);
+  const [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [again, setAgain] = useState<Chance | null>(null), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0], events: [] })), [cs, poss]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false);
   const over = () => { if (done.current) return; done.current = true; setK(cs.length); setAct(null); onDone(); };
   const wing = (c: Chance) => { const s = sides[c.side].xi.indexOf(c.helper as Man), p = s >= 0 ? xy[c.side][s] : null; return p ? Math.max(-1, Math.min(1, (p[0] - 50) / 38)) : 0; };
   const goal = act && hit && act.chance.result === "goal" ? act.chance : null, seen = [...prev, ...cs.slice(0, k), ...(act && hit && !cs.slice(0, k).includes(act.chance) ? [act.chance] : [])], sc = [goals(seen, 0), goals(seen, 1)], club = (s: 0 | 1) => (s ? { team: foe.name, league: foe.kind === "club" ? foe.league : null, color: colors[1] } : { team: "MY XI", league: null, color: colors[0] });
@@ -102,8 +103,8 @@ function Half({ me, foe, cs, poss, bench, d, onGo }: { me: Side; foe: Foe; cs: C
         <section><h3>TEAM TALK <span>후반 지시</span></h3>
           <div className={a.plans}>{(Object.keys(PLAN) as Plan[]).map((p) => <button key={p} type="button" aria-pressed={plan === p} onClick={() => setPlan(p)}><b>{PLAN[p].en}</b><span>{PLAN[p].ko}</span><small>득점 {PLAN[p].own === 1 ? "그대로" : `${PLAN[p].own > 1 ? "+" : ""}${Math.round((PLAN[p].own - 1) * 100)}%`} · 실점 {PLAN[p].opp === 1 ? "그대로" : `${PLAN[p].opp > 1 ? "+" : ""}${Math.round((PLAN[p].opp - 1) * 100)}%`}</small></button>)}</div>
           <div className={a.next}><small>후반 기대 득점</small><b>{l[0].toFixed(2)}</b><i>:</i><b>{l[1].toFixed(2)}</b><span>{foe.name} 지시 — {PLAN[ai].ko}</span></div><Stats cs={cs} poss={poss} /></section>
-        <section><h3>SUBSTITUTIONS <span>교체 {subs.length}/{SUBS} · 숫자는 후반 OVR, 선발은 체력 저하 −{TIRED}</span></h3>
-          <ul className={a.eleven}>{now.xi.map((m, i) => <li key={i}><button type="button" aria-pressed={out === i} data-in={m.sub ? "1" : undefined} disabled={m.role === "GK" ? false : !m.sub && subs.length >= SUBS} onClick={() => setOut(out === i ? null : i)}><Face club={m.club} league={m.league} name={m.name} color="#ff4d5e" size={34} /><span><b>{surname(m.name)}</b><small>{m.role}{m.sub ? ` · ${surname(me.xi[i].name)} 대신` : ""}</small></span><em>{m.sub || m.role === "GK" ? m.ovr : m.ovr - TIRED}</em></button></li>)}</ul>
+        <section><h3>SUBSTITUTIONS <span>교체 {subs.length}/{SUBS} · 숫자는 후반 OVR, 선발은 체력 저하 −{tiredOf(me)}</span></h3>
+          <ul className={a.eleven}>{now.xi.map((m, i) => <li key={i}><button type="button" aria-pressed={out === i} data-in={m.sub ? "1" : undefined} disabled={m.role === "GK" ? false : !m.sub && subs.length >= SUBS} onClick={() => setOut(out === i ? null : i)}><Face club={m.club} league={m.league} name={m.name} color="#ff4d5e" size={34} /><span><b>{surname(m.name)}</b><small>{m.role}{m.sub ? ` · ${surname(me.xi[i].name)} 대신` : ""}</small></span><em>{m.sub || m.role === "GK" ? m.ovr : Math.round(m.ovr - tiredOf(me))}</em></button></li>)}</ul>
           {out != null && <div className={a.bench}><p>{surname(me.xi[out].name)} 자리({role}) 교체 선수</p>{now.xi[out].sub && <button type="button" onClick={() => { setSubs((s) => s.filter((x) => x[0] !== out)); setOut(null); }}>교체 취소</button>}<ul>{cand.map(({ c, v }) => <li key={c.id}><button type="button" onClick={() => { setSubs((s) => [...s.filter((x) => x[0] !== out), [out, c.id]]); setOut(null); }}><Face club={c.club} league={c.lg} name={c.name} color="#5b6a80" size={34} /><span><b>{surname(c.name)}</b><small>{c.pos}</small></span><em>{v}</em></button></li>)}</ul></div>}</section>
       </div>
       <p className={a.acts}><button type="button" className={a.cta} onClick={() => onGo(plan, subs)}>SECOND HALF</button></p>

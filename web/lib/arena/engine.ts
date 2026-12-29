@@ -1,63 +1,87 @@
 import type { GoalRec, GoalStart } from "../goalScene";
 import { LINE, type Role } from "../xi";
 import { poisson, rng, weighted, type Rng } from "./rng";
-import { STYLE, type Style } from "./types";
+import { clash, hold, power, tacOf, tiredOf, type Attack, type Route, type Tac } from "./tactics";
+import type { Style } from "./types";
 
 // ARENA 경기 계산 — 브라우저 안에서 끝난다. 기대 득점은 사이트 예측 모델의 '리그가 다른 팀끼리' 식과 같다(src/predict_model.cross_lambdas):
-//   λ = 1.45 × exp(0.6 × 전력 차 / 10). 전력 차는 한 덩어리가 아니라 내 공격 쪽 ↔ 상대 수비 쪽으로 나눠 잰다.
-// 전술 상성·하프타임 지시·교체 효과·호흡은 데이터로 확인한 값이 아니라 게임 규칙이다(화면 ⓘ 에 그렇게 적는다).
-export const MU = 1.45, B = 0.6, EDGE = 1.1, TIRED = 3, SUBS = 3;
+//   λ = 1.45 × Σ 길의 몫 × exp(0.6 × 그 길의 차 / 10). 길 = 중앙 전개 · 측면 · 전환 · 세트피스, 차 = 내 공격 능력 − 상대 수비 능력 + 전술 보정(tactics.ts).
+// 전술 보정의 크기·하프타임 지시·교체 효과·호흡은 데이터로 확인한 값이 아니라 게임 규칙이다(화면 ⓘ 에 그렇게 적는다).
+export const MU = 1.38, B = 0.6, SUBS = 3;
 export type Plan = "keep" | "attack" | "defend";
 export const PLAN: Record<Plan, { en: string; ko: string; own: number; opp: number }> = {
   keep: { en: "HOLD", ko: "그대로", own: 1, opp: 1 }, attack: { en: "ATTACK", ko: "공격적으로", own: 1.25, opp: 1.22 }, defend: { en: "DEFEND", ko: "지키기", own: 0.75, opp: 0.74 } };
-export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean };
-export type Side = { name: string; color: string; logo?: string; xi: Man[]; style: Style; bonus: number };
+export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean; /** 능력 여섯 가지가 OVR 에서 벗어난 정도 */ ab?: number[] };
+export type Side = { name: string; color: string; logo?: string; xi: Man[]; style: Style; bonus: number; /** 다이얼 — 없으면 style 의 기본값(옛 저장본) */ tac?: Tac };
 export type Result = "goal" | "save" | "post" | "wide" | "block";
-export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null };
-export type Half = { chances: Chance[]; poss: number; lambda: [number, number] };
+export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null; route?: Route };
+/** 슛이 아닌 사건 — 국면 계산에서 나온다(높은 라인 → 오프사이드, 강한 압박 → 탈취·파울, 측면·내려선 상대 → 코너킥). */
+export type Ev = { id: string; min: number; side: 0 | 1; kind: "offside" | "regain" | "foul" | "corner"; who: string };
+export type Half = { chances: Chance[]; poss: number; lambda: [number, number]; events: Ev[] };
 
 const avg = (xs: number[], none: number) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : none);
 /** 라인별 전력 — late = 후반(교체로 들어오지 않은 필드 선수는 지친다). */
 export function units(s: Side, late = false): { att: number; mid: number; def: number; gk: number; all: number } {
-  const v = (m: Man) => m.ovr + s.bonus - (late && !m.sub && m.role !== "GK" ? TIRED : 0), of = (l: string) => s.xi.filter((m) => LINE[m.role] === l).map(v), all = avg(s.xi.map(v), 60);
+  const tired = late ? tiredOf(s) : 0, v = (m: Man) => m.ovr + s.bonus - (!m.sub && m.role !== "GK" ? tired : 0), of = (l: string) => s.xi.filter((m) => LINE[m.role] === l).map(v), all = avg(s.xi.map(v), 60);
   return { att: avg(of("ATT"), all - 4), mid: avg(of("MID"), all - 4), def: avg(of("DEF"), all - 4), gk: avg(of("GK"), all - 20), all };
 }
-export const beats = (a: Style, b: Style) => STYLE[a].beats === b;
-/** 90분 기대 득점 [나, 상대]. */
+/** 90분 기대 득점 [나, 상대] — 국면 계산(tactics.clash)을 득점으로. */
 export function lambdas(a: Side, b: Side, plan: [Plan, Plan] = ["keep", "keep"], late = false): [number, number] {
-  const x = units(a, late), y = units(b, late), go = (u: typeof x) => 0.5 * u.att + 0.35 * u.mid + 0.15 * u.def, stop = (u: typeof x) => 0.5 * u.def + 0.25 * u.mid + 0.25 * u.gk;
-  const l = (p: number, q: number) => MU * Math.exp((B * (p - q)) / 10);
-  return [l(go(x), stop(y)) * (beats(a.style, b.style) ? EDGE : 1) * PLAN[plan[0]].own * PLAN[plan[1]].opp, l(go(y), stop(x)) * (beats(b.style, a.style) ? EDGE : 1) * PLAN[plan[1]].own * PLAN[plan[0]].opp];
+  const c = clash(a, b, late);
+  return [MU * power(c.mine, B) * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * power(c.theirs, B) * PLAN[plan[1]].own * PLAN[plan[0]].opp];
 }
 // 기회의 질 — 페널티 2% · 결정적 기회 14% · 보통 84%. 평균 약 0.11(실제 슛 하나의 기대 득점과 비슷)
 const KIND = [{ w: 2, xg: 0.77 }, { w: 14, xg: 0.36 }, { w: 84, xg: 0.055 }], PER = KIND.reduce((n, k) => n + (k.w * k.xg) / 100, 0);
 const SHOOT: Record<string, number> = { ATT: 1, MID: 0.75, DEF: 0.8, GK: 0 }, between = (a: number, b: number, r: Rng) => a + (b - a) * r();
 
-function chance(min: number, side: 0 | 1, me: Side, opp: Side, r: Rng, i: number): Chance {
+const WAYS: Route[] = ["central", "wide", "break", "set"], FLANK: Record<string, number> = { LW: 3, RW: 3, LB: 2.4, RB: 2.4 }, fin = (m: Man) => m.ovr + (m.ab?.[5] ?? 0), cre = (m: Man) => m.ovr + (m.ab?.[1] ?? 0);
+function chance(min: number, side: 0 | 1, me: Side, opp: Side, r: Rng, i: number, at: Attack): Chance {
   const k = weighted(KIND, (x) => x.w, r), pen = k.xg > 0.7, big = !pen && k.xg > 0.3, xg = pen ? k.xg : Math.max(0.02, k.xg * between(0.6, 1.4, r));
-  const start: GoalStart = pen ? "pen" : weighted<[GoalStart, number]>([["open", 60], ["break", me.style === "counter" ? 26 : 10], ["corner", 16], ["setpiece", 7], ["freekick", big ? 0 : 5]], (x) => x[1], r)[0];
-  const air = start === "corner" || start === "setpiece", head = !pen && start !== "freekick" && r() < (air ? 0.6 : 0.14);
-  const field = me.xi.filter((m) => m.role !== "GK"), up = (m: Man) => (air && m.role === "CB" ? 3.2 : 1) * SHOOT[LINE[m.role]] * (0.015 + m.g) * Math.exp((m.ovr - 80) / 14);
-  const shooter = weighted(field, up, r), helper = pen || start === "freekick" || r() < 0.24 ? null : weighted(field.filter((m) => m !== shooter), (m) => (0.02 + m.a) * Math.exp((m.ovr - 80) / 14), r);
+  const route = weighted(WAYS, (q) => at.share[q] * Math.exp((B * at.diff[q]) / 10), r);                                       // 어느 길에서 난 기회인가 — 길마다의 기대 득점 비중대로
+  const start: GoalStart = pen ? "pen" : route === "break" ? "break" : route === "set" ? weighted<[GoalStart, number]>([["corner", 56], ["setpiece", 27], ["freekick", big ? 0 : 17]], (x) => x[1], r)[0] : "open";
+  const air = start === "corner" || start === "setpiece", head = !pen && start !== "freekick" && r() < (air ? 0.6 : route === "wide" ? 0.3 : 0.07);
+  const field = me.xi.filter((m) => m.role !== "GK"), up = (m: Man) => (air && m.role === "CB" ? 3.2 : 1) * (air ? Math.exp((m.ab?.[4] ?? 0) / 9) : 1) * SHOOT[LINE[m.role]] * (0.015 + m.g) * Math.exp((fin(m) - 80) / 14);
+  const shooter = weighted(field, up, r), helper = pen || start === "freekick" || r() < 0.24 ? null : weighted(field.filter((m) => m !== shooter), (m) => (route === "wide" ? FLANK[m.role] ?? 0.6 : 1) * (0.02 + m.a) * Math.exp((cre(m) - 80) / 14), r);
   const left = shooter.role === "LW" || shooter.role === "LB", wide = left || shooter.role === "RW" || shooter.role === "RB", far = start === "freekick" ? between(19, 27, r) : head || big ? between(4.5, 10.5, r) : between(11, 25, r);
   const x = pen ? 0 : (wide ? (left ? -1 : 1) * between(1, far * 0.55, r) : between(-far * 0.38, far * 0.38, r)), good = r() < xg;
   const how: GoalRec["how"] = pen ? "right" : head ? "header" : r() < (left ? 0.62 : 0.3) ? "left" : "right", high = r() < 0.42;
   const result: Result = good ? "goal" : weighted<[Result, number]>([["save", big || pen ? 60 : 34], ["post", 5], ["wide", 36], ["block", big || pen ? 0 : 24]], (q) => q[1], r)[0];
   const gx = result === "post" ? (r() < 0.5 ? -3.66 : 3.66) : result === "wide" ? (r() < 0.5 ? -1 : 1) * between(4.4, 6.4, r) : result === "save" ? between(-2.4, 2.4, r) : (r() < 0.5 ? -1 : 1) * between(1.2, 3.35, r), gz = result === "wide" && r() < 0.4 ? between(2.8, 4.2, r) : high ? between(1.5, 2.2, r) : between(0.15, 0.6, r);
-  const via: GoalRec["via"] = !helper ? "" : head || (wide && r() < 0.3) ? "cross" : start === "break" || r() < 0.35 ? "through" : "";
+  const via: GoalRec["via"] = !helper ? "" : head || (start === "open" && (route === "wide" ? r() < 0.55 : wide && r() < 0.2)) ? "cross" : start === "break" || r() < 0.35 ? "through" : "";
   const from: GoalRec["from"] = start === "corner" ? [r() < 0.5 ? -34 : 34, 0] : start === "setpiece" ? [between(-20, 20, r), between(22, 34, r)] : null;
-  return { min, side, xg, result, shooter, helper, keeper: opp.xi.find((m) => m.role === "GK")?.name ?? "",
+  return { min, side, xg, result, shooter, helper, route, keeper: opp.xi.find((m) => m.role === "GK")?.name ?? "",
     rec: { id: `${side}-${min}-${i}`, minute: `${min}'`, side: side ? "away" : "home", scorer: shooter.name, assist: helper?.name ?? "", how, start, via, shot: pen ? [0, 11] : [x, far], end: [gx, gz], place: result === "goal" ? `${gx < 0 ? "왼쪽" : "오른쪽"} ${high ? "위" : "아래"}` : "", from, miss: result === "goal" ? undefined : result === "block" ? "save" : result } };
 }
 /** 전반(1)·후반(2). 씨앗과 지시가 같으면 늘 같은 경기. */
 export function playHalf(n: 1 | 2, a: Side, b: Side, seed: number, plan: [Plan, Plan] = ["keep", "keep"]): Half {
-  const r = rng(seed + n * 7919), l = lambdas(a, b, plan, n === 2), share = n === 1 ? 0.46 : 0.54, from = n === 1 ? 1 : 46, to = n === 1 ? 45 : 90, chances: Chance[] = [];
+  const r = rng(seed + n * 7919), c = clash(a, b, n === 2), at = [c.mine, c.theirs], l: [number, number] = [MU * power(c.mine, B) * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * power(c.theirs, B) * PLAN[plan[1]].own * PLAN[plan[0]].opp], share = n === 1 ? 0.46 : 0.54, from = n === 1 ? 1 : 46, to = n === 1 ? 45 : 90, chances: Chance[] = [];
   // 킥오프하자마자 나오는 슛은 그림이 따라갈 수 없다 — 셋째 분부터
-  ([0, 1] as const).forEach((s) => { const k = poisson((l[s] * share) / PER, r); for (let i = 0; i < k; i++) chances.push(chance(from + 2 + Math.floor(r() * (to - from - 1)), s, s ? b : a, s ? a : b, r, i)); });
+  ([0, 1] as const).forEach((s) => { const k = poisson((l[s] * share) / PER, r); for (let i = 0; i < k; i++) chances.push(chance(from + 2 + Math.floor(r() * (to - from - 1)), s, s ? b : a, s ? a : b, r, i, at[s])); });
   chances.sort((x, y) => x.min - y.min || x.side - y.side);
   chances.forEach((c, i) => { const p = chances[i - 1]; if (p && c.min <= p.min) { c.min = Math.min(to, p.min + 1); c.rec.minute = `${c.min}'`; } });                     // 같은 분에 두 장면이 겹치지 않게
-  const x = units(a, n === 2), y = units(b, n === 2), hold = (s: Style) => (s === "possession" ? 7 : s === "counter" ? -6 : 0);
-  return { chances, lambda: l, poss: Math.round(Math.max(28, Math.min(72, 50 + (x.mid - y.mid) * 1.3 + hold(a.style) - hold(b.style) + between(-4, 4, r)))) };
+  const poss = Math.round(Math.max(28, Math.min(72, 50 + (c.x.ctrl - c.y.ctrl) * 1.3 + hold(tacOf(a)) - hold(tacOf(b)) + between(-4, 4, r))));
+  return { chances, lambda: l, poss, events: events(n, [a, b], at, r) };
+}
+// 슛이 아닌 사건의 반마다 기대 횟수 — 상대 라인 높이별 오프사이드, 내 압박별 전방 탈취·파울, 코너킥(게임 규칙)
+const OFF = [0.45, 1, 1.9], REGAIN = [0.3, 0.9, 1.7], FOUL = [1.1, 1.5, 2.1], CORNER = 2.1;
+function events(n: 1 | 2, sides: [Side, Side], at: Attack[], r: Rng): Ev[] {
+  const from = n === 1 ? 1 : 46, out: Ev[] = [], min = () => from + 1 + Math.floor(r() * 43);
+  ([0, 1] as const).forEach((s) => {
+    const me = sides[s], t = tacOf(me), o = tacOf(sides[1 - s]), field = me.xi.filter((m) => m.role !== "GK"), who = (w: (m: Man) => number) => weighted(field, w, r).name, put = (kind: Ev["kind"], k: number, w: (m: Man) => number) => { for (let i = 0; i < k; i++) out.push({ id: `${n}${s}${kind}${i}`, min: min(), side: s, kind, who: who(w) }); };
+    put("offside", poisson(OFF[o[1]] * (0.75 + 0.25 * t[2]), r), (m) => (LINE[m.role] === "ATT" ? 4 : m.role === "AM" ? 1 : 0.1));
+    put("regain", poisson(REGAIN[t[0]] * (1 - 0.6 * at[1 - s].q), r), (m) => (LINE[m.role] === "DEF" ? 0.3 : 1) * Math.exp((m.ab?.[3] ?? 0) / 6));
+    put("foul", poisson(FOUL[t[0]], r), (m) => (LINE[m.role] === "ATT" ? 0.5 : 1));
+    put("corner", poisson(CORNER * (at[s].share.wide + at[s].share.set) / 0.5, r), (m) => (0.02 + m.a) * Math.exp((m.ab?.[1] ?? 0) / 6));
+  });
+  return out.sort((x, y) => x.min - y.min || x.side - y.side);
+}
+/** 상대 감독의 하프타임 대응 — 전반에 본 내 다이얼을 상대로, 다이얼 하나를 한 칸 옮겼을 때 후반 기대 득점 차가 가장 좋아지는 수. 난이도만큼만(EASY 는 그대로). */
+export const RETHINK = [0, 0.55, 0.9];
+export function rethink(opp: Side, me: Side, level: number, seed: number): Side {
+  const p = RETHINK[Math.max(0, Math.min(2, level))] ?? 0; if (!p || rng(seed ^ 0x4a1f)() >= p) return opp;
+  const t0 = tacOf(opp), gap = (t: Tac) => { const [x, y] = lambdas(me, { ...opp, tac: t }, ["keep", "keep"], true); return y - x; }; let best = t0, top = gap(t0) + 0.04;
+  for (let d = 0; d < 4; d++) for (const k of [-1, 1]) { const v = t0[d] + k; if (v < 0 || v > 2) continue; const t = [...t0] as Tac; t[d] = v; const g = gap(t); if (g > top) { top = g; best = t; } }
+  return best === t0 ? opp : { ...opp, tac: best };
 }
 /** 상대 감독의 하프타임 지시 — 지고 있으면 나오고, 두 골 앞서면 내려선다. */
 export const reply = (own: number, opp: number): Plan => (own < opp ? "attack" : own - opp >= 2 ? "defend" : "keep");
