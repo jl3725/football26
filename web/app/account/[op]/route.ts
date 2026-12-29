@@ -9,7 +9,7 @@ import { NICK, RESERVED, type Slot } from "@/lib/account/types";
 // 계정 요청 — me(누구) · join(가입) · act(게임 행동) · nick · remove. 전부 POST + 로그인 열쇠(Authorization).
 // 게임 행동은 화면이 보낸 저장본을 믿지 않는다: 서버에 있는 저장본을 읽어 lib/arena/act.ts 로 계산하고 그 결과만 저장·응답한다.
 export const dynamic = "force-dynamic";
-const API = process.env.API_BASE || "http://127.0.0.1:8000", FRESH = 6e5, MAX = 400_000;
+const API = process.env.API_BASE!, FRESH = 6e5, MAX = 400_000;            // 백엔드 주소 — next.config.mjs 가 정해 빌드 때 박아 준다(/api 프록시와 같은 곳)
 let pool: { at: number; d: Data; n: Night | null } | null = null, busy: Promise<void> | null = null;
 const no = (err: string, status = 400) => NextResponse.json({ err }, { status });
 
