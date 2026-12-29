@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getFit, fmtEur, type Fit } from "@/lib/api";
+import NamePick, { type Hit } from "./NamePick";
 import { hexA, tier } from "@/lib/ui";
 import { scoreMeaning, ovrMeaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
@@ -51,20 +52,23 @@ function CompBar({ label, value, danger }: { label: string; value: number; dange
 export default function FitEvaluator({ team, accent, suggestions, initial }:
   { team: string; accent: string; suggestions: { player: string; role: string }[];
     initial?: { player: string; role: string } | null }) {   // 이적 작업대 SHORTLIST 의 FIT 버튼으로 바로 평가
-  const [cand, setCand] = useState("");
-  const [role, setRole] = useState("");
+  const [text, setText] = useState(""), [best, setBest] = useState<Hit | null>(null);
+  const [cand, setCand] = useState<{ player: string; league: string } | null>(null);      // 고른 사람 — 이름만 보내면 동명이인으로 평가될 수 있어 리그까지
+  const [role, setRole] = useState(""), [byHand, setByHand] = useState(false);            // byHand = 역할을 직접 고름. 아니면 사람이 바뀔 때 본 포지션으로
   const [res, setRes] = useState<Fit | null>(null);
   const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
 
   const evaluate = (c = cand, r = role) => {
-    if (!c.trim()) return;
+    if (!c) return;
     setLoading(true); setRes(null); setFail(false);
-    getFit(c.trim(), team, r).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
+    getFit(c.player, team, r, c.league).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
-  const pick = (s: { player: string; role: string }) => {
-    setCand(s.player); if (s.role) setRole(s.role);
-    evaluate(s.player, s.role || role);
+  const pick = (s: { player: string; role?: string; league?: string }) => {
+    const c = { player: s.player, league: s.league ?? "" }, r = s.role || (byHand ? role : "");
+    setText(s.player); setCand(c); setRole(r); evaluate(c, r);
   };
+  const take = (h: Hit | null) => { if (h?.kind === "player") pick({ player: h.p.player, league: h.p.league }); };
+  const go = () => (cand && text.trim() === cand.player ? evaluate() : take(best)), can = !!text.trim() && !loading && (!!best || !!cand);
   useEffect(() => { if (initial?.player) pick(initial); }, [initial?.player, initial?.role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -74,19 +78,16 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
         <h3><Bar c={accent} />FIT CHECK <small>적합도 평가</small></h3>
         {/* 입력 */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
-          <input className="tool-in" value={cand} onChange={(e) => setCand(e.target.value)} list="fit-cands"
-            onKeyDown={(e) => e.key === "Enter" && evaluate()} placeholder="후보 선수명 (예: Bruno Guimarães)"
-            style={{ flex: "1 1 240px", minWidth: 0, padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)",
-              background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
-          <datalist id="fit-cands">{suggestions.map((s, i) => <option key={i} value={s.player} />)}</datalist>
-          <select className="tool-in" value={role} onChange={(e) => setRole(e.target.value)}
+          <NamePick className="tool" text={text} onText={setText} onPick={take} onBest={setBest} note={(h) => (h.kind === "player" && h.p.squad === team ? "현 소속" : "")}
+            placeholder="후보 선수 검색 (예: 케인, Bruno Guimarães)" label="후보 선수 검색" />
+          <select className="tool-in" value={role} aria-label="평가할 역할" onChange={(e) => { setRole(e.target.value); setByHand(!!e.target.value); }}
             style={{ padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)", background: hexA("#ffffff", 0.06),
               border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>
             {ROLES.map(([v, k]) => <option key={v} value={v} style={{ color: "#111" }}>{k}</option>)}
           </select>
-          <button className="tool-go" onClick={() => evaluate()} disabled={!cand.trim() || loading}
+          <button className="tool-go" onClick={go} disabled={!can}
             style={{ padding: "8px 18px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 700, cursor: "pointer",
-              border: "none", background: accent, color: "#0a0a0a", opacity: (!cand.trim() || loading) ? 0.5 : 1 }}>
+              border: "none", background: accent, color: "#0a0a0a", opacity: can ? 1 : 0.5 }}>
             {loading ? "평가 중…" : "평가"}
           </button>
         </div>
@@ -114,7 +115,11 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
       {res && res.available && res.error && (
         <div className="nodata-card" style={{ marginTop: 16 }}>
           <b>{res.error}</b>
-          <div className="mgr-meta" style={{ marginTop: 6 }}>선수명·역할을 확인해주세요</div>
+          {res.matches && res.matches.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+              {res.matches.map((m) => <button key={`${m.player}|${m.squad}`} className="tool-chip" onClick={() => pick(m)} style={{ fontSize: "var(--t2)", padding: "5px 11px", borderRadius: "var(--r0)", cursor: "pointer", background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>{m.player} · {m.squad}</button>)}
+            </div>
+          )}
         </div>
       )}
       {res && res.available && res.components && <FitCard r={res} accent={accent} />}
@@ -134,7 +139,7 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
       <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 220px", minWidth: 0 }}>
           <div style={{ fontSize: "var(--t4)", fontWeight: 800 }}>{r.candidate}</div>
-          <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{r.source_league} → {r.target_club} · {ROLE_KO[r.role] || r.role}
+          <div style={{ fontSize: "var(--t1)", opacity: 0.6 }}>{r.own_club ? `${r.target_club} 현 소속 · 이 스쿼드에서의 적합도` : `${r.source_league} → ${r.target_club}`} · {ROLE_KO[r.role] || r.role}
             {r.natural_role && r.natural_role !== r.role ? "" : " (본 포지션)"}</div>
           {r.role_note && <div style={{ fontSize: "var(--t1)", color: "#e0a53a", marginTop: 3 }}>⚠ 본 포지션 {ROLE_KO[r.natural_role || ""] || r.natural_role} — {ROLE_KO[r.role] || r.role} 로 평가 중</div>}
           <div style={{ fontSize: "var(--t1)", marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 5px" }}>
@@ -190,7 +195,7 @@ function FitCard({ r, accent }: { r: Fit; accent: string }) {
       )}
 
       {/* 예산 판정 */}
-      {af && (
+      {af && !r.own_club && (
         <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", fontSize: "var(--t1)" }}>
           <span style={{ fontWeight: 700 }}>예산</span>
           <span>적정 이적료 <b>{af.likely_fee_eur ? fmtEur(af.likely_fee_eur) : "?"}</b> / 상한 <b>{af.ceiling_eur ? fmtEur(af.ceiling_eur) : "?"}</b></span>

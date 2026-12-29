@@ -1,4 +1,5 @@
 "use client";
+import { zoneList, zoneNote, zoneOf } from "@/lib/zones";
 import { useContext, type ReactNode } from "react";
 import type { LeagueLab } from "@/lib/api";
 import SectionHead from "./SectionHead";
@@ -66,11 +67,11 @@ function xgAvgOf(rows: LiveTableRow[]): number | null {
 }
 
 // 전체 순위표 읽는 법(STANDINGS ⓘ) — 예전엔 표 아래 한 줄(tb5-note)로 늘 보였다
-function standingsInfo(xgAvg: number | null) {
+function standingsInfo(xgAvg: number | null, league: string, n: number) {
   return (
     <>
       <p><b>OVR ▲▼</b> = 팀 전력 순위보다 실제 순위가 높음 / 낮음.</p>
-      <p>아래 3팀 = 강등권 표시.</p>
+      <p>{zoneList(league, n).map(({ z, at }) => `${z.ko} ${at}`).join(" · ")}{zoneNote(league) && <><br />{zoneNote(league)}</>}</p>
       {xgAvg ? <p><b>xG/G</b> 리그 평균 {xgAvg.toFixed(2)} — <span style={{ color: TONE.good.c }}>평균보다 높음</span> / <span style={{ color: TONE.weak.c }}>낮음</span>(±10%)</p> : null}
       <p className="muted">득실 · 최근 5경기(FORM) · 경기당 xG · 전력 순위(OVR) — 좁은 화면에선 일부 열을 숨깁니다.</p>
     </>
@@ -97,9 +98,9 @@ function StandingsFull({ lab, league, onPick }: { lab: LeagueLab; league: string
         </thead>
         <tbody>
           {rows.map((t) => {
-            const gap = t.str_rank ? t.str_rank - t.rank : 0;
+            const gap = t.str_rank ? t.str_rank - t.rank : 0, z = zoneOf(league, t.rank, n);
             return (
-              <tr key={t.team} onClick={() => onPick(t.team, league)} className={[t.rank === 1 ? "lead" : t.rank > n - 3 ? "rel" : "", t.live ? "is-live" : ""].join(" ").trim()}>
+              <tr key={t.team} onClick={() => onPick(t.team, league)} data-z={z?.kind} title={z ? `${t.rank}위 · ${z.ko}` : undefined} className={[t.rank === 1 ? "lead" : z?.kind === "rel" ? "rel" : z?.kind === "rpo" ? "rpo" : "", z?.cls ?? "", t.live ? "is-live" : ""].filter(Boolean).join(" ")}>
                 <td className="rk">{t.rank}<Move t={t} /></td>
                 <td className="l"><span className="tb5-team">{t.logo ? <img src={t.logo} alt="" /> : <i />}<b>{t.team}</b><LiveChip t={t} /></span></td>
                 <td>{t.played}</td><td className="s">{t.won}</td><td className="s">{t.drawn}</td><td className="s">{t.lost}</td>
@@ -137,7 +138,7 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
   const marks = Object.fromEntries(lt.rows.filter((r) => r.live).map((r) => [r.team, r.live!]));
   const tots = (
     <section className="card h5-card">
-      <SectionHead title="TEAM OF THE SEASON" kr={`${lgEn(league)} 시즌 베스트 XI`}
+      <SectionHead id={full ? "lh-xi" : undefined} title="TEAM OF THE SEASON" kr={`${lgEn(league)} 시즌 베스트 XI`}
         info={<><p>시즌 평균 평점(포지션 평균 대비)으로 고른 베스트 XI입니다.</p><p className="muted">팀 경기 절반 이상 출전한 선수만 · 포메이션은 자동으로 고릅니다.</p></>} />
       {!L ? wait(380) : (L.tots ?? []).length
         ? <TeamOfSeason players={L.tots!} league={league} formation={L.tots_formation} subs={L.tots_subs ?? []} />
@@ -203,7 +204,7 @@ export default function LeagueFocus({ league, lab, onPick, full = false }: { lea
     <div className="h5-stack">
       {full && (
         <section className="card h5-card">
-          <SectionHead title="STANDINGS" kr="전체 순위표" meta={lgEn(league)} info={standingsInfo(xgAvgOf(lt.rows))} />
+          <SectionHead id="lh-table" title="STANDINGS" kr="전체 순위표" meta={lgEn(league)} info={standingsInfo(xgAvgOf(lt.rows), league, lt.rows.length)} />
           {L ? <StandingsFull lab={L} league={league} onPick={onPick} /> : wait(420)}
         </section>
       )}

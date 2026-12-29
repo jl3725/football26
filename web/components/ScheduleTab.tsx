@@ -4,7 +4,9 @@ import { MeaningTag } from "./Meaning";
 import { useEffect, useMemo, useState } from "react";
 import { activeLeague, getSchedule, getMatch, getTeamFixtures, type Schedule, type MatchDetail, type Match, type Fixture } from "@/lib/api";
 import { useMatchPreview } from "@/lib/matchPreview";
+import { nextIndex, noResult } from "@/lib/kst";
 import { compEnKo } from "@/lib/match";
+import { leagueSeasonLabel } from "@/lib/leagues";
 import { ReviewSections } from "./MatchReview";
 import Pitch from "./Pitch";
 import IntlBreak from "./IntlBreak";
@@ -12,7 +14,7 @@ import { usePeek } from "./PlayerPeek";
 import { Skel, SkelPitch, SkelRows } from "./Skeleton";
 import Info from "./Info";
 
-export const seasonLabel = (s: string) => (s ? s.slice(2, 4) + "/" + s.slice(7, 9) : "");
+export const seasonLabel = (s: string) => (s ? leagueSeasonLabel(activeLeague(), s.slice(2, 4) + "/" + s.slice(7, 9)) : "");      // MLS = 2026
 // 대회 배지 색
 const COMP_STYLE: Record<string, string> = {
   "리그": "#8aa0b8", "챔피언스리그": "#5b8def", "유로파리그": "#e08a3c",
@@ -74,7 +76,7 @@ function MatchDetailView({ team, match, accent }: { team: string; match: Match; 
           <div className="scd-opp">vs {match.opponent}</div>
         </div>
         <div className="scd-score" style={{ color: match.status === "completed" ? resColor : "#8a93a3" }}>
-          {match.status === "completed" ? (match.score || "—") : "예정"}
+          {match.status === "completed" ? (match.score || "—") : noResult(match) ? "결과 미수집" : "예정"}
           <span>{match.result === "W" ? "승" : match.result === "L" ? "패" : match.result === "D" ? "무" : ""}</span>
         </div>
         {match.formation && <div className="scd-form">{match.formation}</div>}
@@ -158,7 +160,7 @@ export default function ScheduleTab({ team, accent }: { team: string; accent: st
 
   const comps = Array.from(new Set(data.matches.map((m) => m.comp)));
   const shown = data.matches.map((m, i) => ({ m, i })).filter((x) => comp === "전체" || x.m.comp === comp);
-  const nextIdx = data.matches.findIndex((m) => m.status !== "completed");
+  const nextIdx = nextIndex(data.matches);
   // 요약·PPG 는 대회 필터를 따른다 — 전 대회를 섞은 PPG 에 리그 기준 이름표(우승권·강등권)가 붙던 것(2026-10-20 점검)
   const played = shown.map((x) => x.m).filter((m) => m.status === "completed");
   const leagueOnly = comp === "리그";
@@ -166,7 +168,7 @@ export default function ScheduleTab({ team, accent }: { team: string; accent: st
   const dd = played.filter((m) => m.result === "D").length;
   const l = played.filter((m) => m.result === "L").length;
   const ppg = played.length ? ((w * 3 + dd) / played.length).toFixed(2) : "-";
-  const upcoming = shown.length - played.length;
+  const upcoming = shown.filter((x) => x.m.status !== "completed" && !noResult(x.m)).length;
 
   return (
     <div className="fade">

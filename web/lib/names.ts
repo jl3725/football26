@@ -64,3 +64,5 @@ export function clubShort(name?: string | null, ctx: (string | null | undefined)
 export const outletName = (s?: string | null) => String(s ?? "").replace("懂球帝", "Dongqiudi").replace(/^www\./i, "").replace(/^([\w-]{4,})\.(?:com|net|org|co\.uk)(?= |$)/i, (_, n) => n[0].toUpperCase() + n.slice(1));
 
 export const titleCase = (s: string) => s.split(" ").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+/** 감독 이름 — 서버의 공석 표시(Vacant)는 한글로, 임시 표기는 뗀다 */
+export const mgrName = (s?: string | null) => (!s || /^vacant$/i.test(s) ? "공석" : s.replace(/\s*\(interim\)/i, ""));

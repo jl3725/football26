@@ -8,7 +8,7 @@ import { accent as toAccent } from "@/lib/ui";
 import Sidebar from "@/components/Sidebar";
 import StatusBar from "@/components/StatusBar";
 import TabBar, { TABS, type TabKey } from "@/components/TabBar";
-import GlobalSearch from "@/components/GlobalSearch";
+import GlobalSearch, { FIND_EVENT } from "@/components/GlobalSearch";
 import ScoutDock from "@/components/ScoutDock";
 import MobileNav from "@/components/MobileNav";
 import { PeekProvider } from "@/components/PlayerPeek";
@@ -60,6 +60,24 @@ function prefetchViews() {
   else setTimeout(run, 3000);
 }
 
+/** 뒤로 가기 — 화면이 다시 그려져 그 높이까지 자라면 보던 자리로. 사용자가 먼저 움직이면 그만둔다 */
+let quit: (() => void) | null = null;
+function returnTo(y?: number) {
+  quit?.();                                                                              // 뒤로를 연달아 누르면 앞의 것을 끝낸다 — 두 자리를 오가며 화면이 튀었다
+  if (!y || y < 40) return;
+  const end = performance.now() + 7000, keys = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  let stop = false, tall = 0, calm = 0;
+  const halt = () => { stop = true; keys.forEach((k) => window.removeEventListener(k, halt)); };
+  keys.forEach((k) => window.addEventListener(k, halt, { passive: true })); quit = halt;
+  const step = () => {
+    if (stop || performance.now() > end) return halt();
+    const h = document.documentElement.scrollHeight;
+    if (h - window.innerHeight >= y) { if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); calm = h === tall ? calm + 1 : 0; if (calm > 8) return halt(); }
+    tall = h; setTimeout(step, 100);
+  };
+  step();
+}
+
 // 리그 목록·기본 팀·이름은 lib/leagues.ts 한 곳
 
 export default function Page() {
@@ -79,6 +97,11 @@ export default function Page() {
   // 모든 팀이 '이 구단의 데이터가 아직 없습니다'로 보였다(2026-10-26)
   const [ovErr, setOvErr] = useState<false | "nodata" | "down">(false);
   const [ovTry, setOvTry] = useState(0);
+  const yAt = useRef(0);                                    // 누르기 직전 스크롤 — 뒤로 가면 보던 자리로(예전엔 늘 맨 위, 2026-12-29)
+  useEffect(() => {
+    const keep = () => { yAt.current = window.scrollY; };
+    document.addEventListener("click", keep, true); return () => document.removeEventListener("click", keep, true);
+  }, []);
   const autoPick = useRef("");                              // 화면이 스스로 고른 첫 선수 — 뒤로 가기 기록에 쌓지 않는다
   const [urlPlayer, setUrlPlayer] = useState("");           // Player 탭에서 고른 선수 — 주소에 남겨 공유·새로고침 유지
   const onPick = useCallback((p: string, auto: boolean) => { autoPick.current = auto ? p : ""; setUrlPlayer(p); }, []);
@@ -132,8 +155,9 @@ export default function Page() {
     apply();
     setUrlReady(true);
     prefetchViews();
-    window.addEventListener("popstate", apply);
-    return () => window.removeEventListener("popstate", apply);
+    const back = (e: PopStateEvent) => { apply(); returnTo((e.state as { y?: number } | null)?.y); };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
   }, []);
   useEffect(() => {
     if (!urlReady) return;
@@ -156,6 +180,7 @@ export default function Page() {
     // 선수 탭이 스스로 고른 첫 선수는 새 기록이 아니다 — 쌓으면 뒤로 가기가 '선수 없는 주소 → 다시 첫 선수'를 맴돌아 탭을 못 벗어난다
     const now = new URLSearchParams(window.location.search);
     const auto = !home && tab === "player" && autoPick.current === urlPlayer && now.get("tab") === "player" && now.get("team") === sel;
+    if (!auto) window.history.replaceState({ ...window.history.state, y: yAt.current }, "");
     window.history[auto ? "replaceState" : "pushState"](null, "", qs || window.location.pathname);
   }, [urlReady, league, home, homeView, sel, tab, urlPlayer]);
 
@@ -187,24 +212,22 @@ export default function Page() {
     getDiscover(sel, { top: 150 }).catch(() => {});                // RecruitPool 첫 요청과 같은 주소
   };
   useEffect(() => {
-    if (!urlReady || !sel) return;
+    if (!urlReady || !sel || home) return;                    // 홈에서는 고른 팀이 없다 — 누르지 않은 기본 팀 개요를 받지 않는다
     let alive = true;
     setLoading(true); setOvErr(false);
     getOverview(sel)
       .then((d) => { if (alive) { setOv({ of: sel, d }); setLoading(false); } })
       .catch((e) => { if (alive) { setOv(null); setOvErr((e as { status?: number })?.status === 404 ? "nodata" : "down"); setLoading(false); } });
     return () => { alive = false; };
-  }, [sel, urlReady, ovTry]);
+  }, [sel, urlReady, ovTry, home]);
 
   // 팀 색은 팀 화면에서만 — 전체·리그 홈은 브랜드 색(예전엔 홈도 마지막 팀(아스날) 빨강으로 물들었다)
-  const accent = !home && got ? toAccent(got.d.color) : "#ff4d5e";
+  const teamColor = ov?.color ?? teams.find((t) => t.name === sel)?.color ?? got?.d.color;      // 팀을 옮기는 동안 앞 팀 색·순위가 남지 않게
+  const accent = !home && teamColor ? toAccent(teamColor) : "#ff4d5e";
   const tracking = useTracking(home ? "" : sel);   // Inbox 탭 숫자 = 읽지 않은 영입 후보 소식(Signals 맨 위 TRACKING 과 같은 응답)
   const meta = TABS.find((t) => t.key === tab)!;
 
   const isPromoted = !!nextS?.promoted?.includes(sel);
-  // 휴대폰 검색 — 아래 메뉴 SEARCH 로 열고, 고르거나 바깥을 누르면 닫는다
-  const [find, setFind] = useState(false);
-  useEffect(() => { if (find) document.querySelector<HTMLInputElement>(".global-search-wrap input")?.focus(); }, [find]);
   // 누른 구단의 로고가 팀 화면 머리글로 이어진다 — 새 화면은 개요 응답을 기다리지 않고 누른 로고를 먼저 그린다(crest)
   const [crest, setCrest] = useState({ of: "", src: "" });
   const top = () => window.scrollTo({ top: 0, behavior: "instant" });
@@ -215,13 +238,11 @@ export default function Page() {
   const pickTeam = (t: string) => toTeam(t, () => { setHome(false); setSel(t); setTab("overview"); setNavOpen(false); });
   // 리그를 함께 받아 필요 시 리그 전환 후 팀 선택 (월드컵 탭에서 타 리그 클럽 클릭용)
   const pickLeagueTeam = (t: string, lg?: string, tb?: string) => toTeam(t, () => {
-    setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
     setHome(false); setSel(t); setTab(TABS.some((x) => x.key === tb) ? (tb as TabKey) : "overview"); setNavOpen(false);
   });
   // 전역 검색: 선수 클릭 → 소속팀으로 이동 + Player 탭에 그 선수 카드 표시
   const pickPlayer = (club: string, lg: string, player: string) => {
-    setFind(false);
     if (lg && lg !== league) { setActiveLeague(lg); setLeagueSel(lg); }
     setHome(false); setSel(club); setUrlPlayer(player); setTab("player"); setNavOpen(false); top();
   };
@@ -303,7 +324,7 @@ export default function Page() {
       <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
-      <Sidebar teams={teams} sel={sel}
+      <Sidebar teams={teams} sel={home ? "" : sel}
         onSelect={(t) => { const go = () => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }; if (t === sel && !home) go(); else toTeam(t, go); }}
         seasonLabel={seasonLabel} next={nextS} phase={ctx?.window?.phase} atHome={home && homeView === "league"} onHome={() => {
           setHome(true);
@@ -331,7 +352,7 @@ export default function Page() {
             {!home && <div className="workspace-context">
               <div className="workspace-kicker">
                 <span className="context-pulse" />
-                {got?.d.standing?.rank ? `${leagueLabel} · #${got.d.standing.rank} · ${got.d.standing.points} PTS` : leagueLabel}
+                {ov?.standing?.rank ? `${leagueLabel} · #${ov.standing.rank} · ${ov.standing.points} PTS` : leagueLabel}
               </div>
               <div className="topbar">
                 <div className="tb-team">
@@ -351,7 +372,7 @@ export default function Page() {
                 </div>
               </div>
             </div>}
-            <div className="global-search-wrap" data-open={find ? "1" : undefined} onClick={(e) => { if (e.target === e.currentTarget) setFind(false); }}>
+            <div className="global-search-wrap">
               <GlobalSearch accent={accent} onPickPlayer={(c, l, p) => morph(() => pickPlayer(c, l, p), faceIn(tapped()), "[data-hero]")} onPickTeam={pickLeagueTeam} />
             </div>
           </header>
@@ -365,10 +386,10 @@ export default function Page() {
       </main>
 
       <MobileNav at={!home ? "team" : homeView === "all" ? "all" : "league"} team={sel} logo={ov?.team === sel ? ov.logo : undefined}
-        onHome={() => { setHome(true); setHomeView("all"); setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
-        onLeague={() => { setHome(true); setHomeView("league"); setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
-        onTeam={() => { if (home) { setHome(false); setTab("overview"); } setNavOpen(false); setFind(false); window.scrollTo({ top: 0 }); }}
-        onFind={() => setFind((v) => !v)} />
+        onHome={() => { setHome(true); setHomeView("all"); setNavOpen(false); window.scrollTo({ top: 0 }); }}
+        onLeague={() => { setHome(true); setHomeView("league"); setNavOpen(false); window.scrollTo({ top: 0 }); }}
+        onTeam={() => { if (home) { setHome(false); setTab("overview"); } setNavOpen(false); window.scrollTo({ top: 0 }); }}
+        onFind={() => window.dispatchEvent(new Event(FIND_EVENT))} />
 
       {/* 전역 AI 어시스턴트 — 어느 탭/팀에서도 우하단 버블(⌘K)로 열림, 컨텍스트=현재 팀 */}
       <ScoutDock team={home ? "" : sel} league={league} accent={accent} onNavigate={pickLeagueTeam} />

@@ -42,13 +42,13 @@ export function fly(from: HTMLImageElement | null, to: () => HTMLImageElement | 
     const end = to();
     if (!end) { if (n++ < 12) requestAnimationFrame(go); return; }
     // 창이 뜨는 동안의 움직임(살짝 아래·작게)은 빼고 다 뜬 자리로 — offset* 은 변형을 세지 않는다
-    const css = getComputedStyle(end), r = { left: 0, top: 0, width: end.offsetWidth, height: end.offsetHeight };
-    for (let e: HTMLElement | null = end; e; e = e.offsetParent as HTMLElement | null) { r.left += e.offsetLeft + (e === end ? 0 : e.clientLeft); r.top += e.offsetTop + (e === end ? 0 : e.clientTop); }
+    const css = getComputedStyle(end), spot = () => { let left = 0, top = 0; for (let e: HTMLElement | null = end; e; e = e.offsetParent as HTMLElement | null) { left += e.offsetLeft + (e === end ? 0 : e.clientLeft); top += e.offsetTop + (e === end ? 0 : e.clientTop); } return { left, top }; }, r = { ...spot(), width: end.offsetWidth, height: end.offsetHeight };
     if (!r.width) return;
     const c = document.createElement("img"); c.src = src; c.alt = ""; c.setAttribute("aria-hidden", "true");
     Object.assign(c.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: css.borderRadius, objectFit: css.objectFit, objectPosition: css.objectPosition, background: css.background, zIndex: "99", pointerEvents: "none", transformOrigin: "0 0" });
     document.body.appendChild(c); end.style.visibility = "hidden";
-    const k = a.width / r.width, done = () => { c.remove(); end.style.visibility = ""; };
+    let fin = false; const k = a.width / r.width, done = () => { fin = true; c.remove(); end.style.visibility = ""; };
+    const follow = () => { if (fin) return; const p = spot(); c.style.left = `${p.left}px`; c.style.top = `${p.top}px`; requestAnimationFrame(follow); }; requestAnimationFrame(follow);   // 나는 사이 창이 자라며 자리가 바뀌어도 따라간다
     const run = c.animate([{ transform: `translate(${a.left - r.left}px, ${a.top - r.top}px) scale(${k})` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
     run.onfinish = done; run.oncancel = done; setTimeout(done, 700);
   };

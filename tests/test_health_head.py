@@ -22,3 +22,11 @@ def test_health_accepts_head_and_get() -> None:
     assert c.head("/api/health").status_code == 200
     r = c.get("/api/health")
     assert r.status_code == 200 and r.json().get("ok") is True
+
+
+def test_health_does_not_wait_for_worker_threads() -> None:
+    """일꾼 스레드가 다 묶여도(무거운 첫 계산 대기) 상태 확인은 답한다 — 둘 다 async."""
+    import inspect
+
+    from api.routers import meta
+    assert inspect.iscoroutinefunction(meta.health) and inspect.iscoroutinefunction(meta.health_head)

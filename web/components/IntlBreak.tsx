@@ -48,7 +48,7 @@ export default function IntlBreak({ team }: { team: string }) {
     <div className="card ib-card">
       <div className="ib-head">
         <h3>{w.kind === "tournament" ? "INTERNATIONAL TOURNAMENT" : "INTERNATIONAL BREAK"}<small>{w.label}</small></h3>
-        <span className="ib-when">{md(w.start)} – {md(w.end)}{when && <em>{when}</em>}</span>
+        <span className="ib-when">{md(w.kind === "tournament" ? w.first_match : w.start)} – {md(w.end)}{when && <em>{when}</em>}</span>
       </div>
       {d.players.length === 0 ? (
         <p className="ib-note">소집 기록이 있는 선수가 없습니다.</p>

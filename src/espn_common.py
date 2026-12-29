@@ -270,3 +270,11 @@ def season_squad_of(league: str, start_year: int):
         return sq
 
     return _fn
+
+
+def event_state(e: dict) -> str:
+    """경기 상태 pre·in·post. ESPN 은 연기·취소·미정(STATUS_POSTPONED)도 state='post'·0점 — 정말 끝난(completed) 경기만 post 로.
+    2026-11-16 에 A매치 목록만 고쳐 두고 대회 화면은 그대로라, 아시안컵 2027 36경기가 '0-0 종료 · 36/40경기'로 남아 있었다(2026-12-29)."""
+    st = (e.get("status") or {}).get("type") or {}
+    state = st.get("state") or "pre"
+    return "pre" if state == "post" and not st.get("completed") else state

@@ -14,6 +14,7 @@ import pandas as pd
 
 import api.bootstrap  # noqa: F401
 import fetch_intl as fi
+import kst
 import player_registry as preg
 
 DATA = Path(api.bootstrap.ROOT) / "data"
@@ -42,7 +43,10 @@ def windows() -> list[dict]:
 
 def callups() -> pd.DataFrame:
     c = _load("intl_callups.csv")
-    return c if c is not None else pd.DataFrame(columns=["our_squad", "our_league", "our_player", "squad_for"])
+    if c is None:
+        return pd.DataFrame(columns=["our_squad", "our_league", "our_player", "squad_for"])
+    # 명단 날짜를 못 읽은 줄(세르비아·레바논)의 NaN 이 글자 'nan' 으로 '2027' 보다 뒤에 서고 응답에 실려 10개 구단이 500 이었다(2026-12-29)
+    return c.assign(squad_for=c["squad_for"].fillna("").astype(str)) if "squad_for" in c.columns else c
 
 
 def matches() -> pd.DataFrame:
@@ -94,7 +98,7 @@ def tournament_nations(w: dict) -> set[str]:
 
 
 def team_payload(team: str, league: str, today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or kst.today()
     c = callups()
     c = c[(c["our_squad"] == team) & (c["our_league"] == league)]
     nations = c["nation"].dropna().astype(str).unique() if "nation" in c.columns else []
@@ -128,7 +132,11 @@ def team_payload(team: str, league: str, today: dt.date | None = None) -> dict:
                         # 대상 기간 대표팀 경기(명단 발표 전이어도 일정은 나와 있다) · 지난 명단이면 그때 결과도
                         "fixtures": _nation_fixtures(r.nation, w),
                         "last_results": _nation_fixtures(r.nation, last) if squad_state == "previous" else []})
-    days_to = (dt.date.fromisoformat(w["start"]) - today).days if w else None
+    # 대회(아시안컵)는 소집(7일 전)이 아니라 첫 경기가 시작 — 'D-2'와 'D-9'가 화면마다 달랐다(2026-12-29)
+    first = w and (w["first_match"] if w.get("kind") == "tournament" else w["start"])
+    days_to = (dt.date.fromisoformat(first) - today).days if w else None
+    if state == "now" and days_to and days_to > 0:
+        state = "upcoming"
     return {"window": w, "state": state, "days_to": days_to, "last_window": last, "squad_state": squad_state,
             "players": players, "summary": {"n": len(players), "far": sum(p["far"] for p in players),
                                             "nations": len({p["nation"] for p in players})}}

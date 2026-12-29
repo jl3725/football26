@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { Overview } from "@/lib/api";
+import { leagueSeasonLabel } from "@/lib/leagues";
 import { surname } from "@/lib/names";
 import { ageText } from "@/lib/ui";
 import { usePeek } from "../../PlayerPeek";
@@ -51,7 +52,7 @@ export default function AgeMap({ ov }: { ov: Overview }) {
     <section className="card am" id="sq-age" aria-label="나이 구조">
       <SectionHead title="AGE PROFILE" kr="나이 구조" meta="나이 × 출전 비중"
         info={<><p>{tall ? "아래로 갈수록 나이, 오른쪽일수록 출전 비중" : "가로 = 나이, 세로 = 리그 출전 비중(치른 경기 × 90분 대비)"}. 얼굴 크기 = OVR, 테두리 = 연령대.</p><p><b>시즌 넘기기</b> — 지금 선수단·출전 시간이 그대로일 때 나이만 더한 값. 이적·기량 변화는 넣지 않음.</p><p className="muted">리그 45분 이상 뛴 선수 · 이름이 겹치면 생략(누르면 선수 카드)</p></>}
-        right={<div className="am-t" role="group" aria-label="시즌 넘기기">{[0, 1, 2, 3].map((n) => <button key={n} type="button" aria-pressed={dt === n} onClick={() => setDt(n)}>{season(ov.data_season ?? "", n)}{n === 0 && <em>NOW</em>}</button>)}</div>} />
+        right={<div className="am-t" role="group" aria-label="시즌 넘기기">{[0, 1, 2, 3].map((n) => <button key={n} type="button" aria-pressed={dt === n} onClick={() => setDt(n)}>{season(leagueSeasonLabel(ov.league, ov.data_season ?? ""), n)}{n === 0 && <em>NOW</em>}</button>)}</div>} />
       <div className="am-k">
         <p><b>{avg.toFixed(1)}</b><span>출전 가중 평균 나이<em>{dt ? `지금보다 +${dt}` : s ? `리그에서 ${s.rank_young}번째로 젊음 · 평균 ${s.league_wavg}` : ""}</em></span></p>
         <p data-hot={dt && parts[1] < (s?.prime ?? parts[1]) - 15 ? "1" : undefined}><b>{parts[1]}%</b><span>전성기 비중<em>24–29세 출전 시간</em></span></p>

@@ -84,7 +84,7 @@ export function Similar({ player }: { player: string }) {
     <section className={s.sec} aria-labelledby="ps-sim">
       <div className={s.head}><h3 id="ps-sim">SIMILAR <span>비슷한 선수</span></h3>
         <Info label="유사도 기준"><p>플레이 스타일 + 기록, 100 = 판박이. 기록은 리그 수준 보정</p></Info>
-        <div className={s.tabs} role="group" aria-label="비교 범위">{([["all", "8개 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
+        <div className={s.tabs} role="group" aria-label="비교 범위">{([["all", "전체 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
           <button key={v} type="button" aria-pressed={scope === v} onClick={() => setScope(v)}>{l}</button>))}</div></div>
       {!xs ? <div className={s.wait} style={{ height: 240 }} /> : !xs.length ? <p className={s.note}>같은 리그에 비슷한 선수 없음</p> : (
         <ul className={s.sim}>{xs.map((x) => (

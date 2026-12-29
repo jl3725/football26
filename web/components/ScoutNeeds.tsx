@@ -2,7 +2,7 @@
 import { useContext, useEffect, useState } from "react";
 import { fmtEur, type Needs, type PositionNeed } from "@/lib/api";
 import { tier, ageText } from "@/lib/ui";
-import { TONE, absenceWord } from "@/lib/meaning";
+import { TONE, absenceWord, untilText } from "@/lib/meaning";
 import { SusCard } from "./AbsenceMark";
 import { usePeek } from "./PlayerPeek";
 import Info from "./Info";
@@ -109,7 +109,7 @@ function Detail({ n, team }: { n: PositionNeed; team: string }) {
         <span className="sn-tags">
           {n.depth.map((d) => (
             <button key={d.player} className={`sn-p${d.kind === "secondary" ? " sec" : ""}${d.injured ? " hurt" : ""} peekable`}
-              title={`${d.player} · OVR ${d.ovr}${d.kind === "secondary" ? " · 2·3포지션" : ""}${d.injured ? ` · ${absenceWord(d.absence)} ${d.until || ""}` : ""}${d.recent != null ? ` · LAST 5 ${d.recent}` : ""}`}
+              title={`${d.player} · OVR ${d.ovr}${d.kind === "secondary" ? " · 2·3포지션" : ""}${d.injured ? ` · ${absenceWord(d.absence)} ${untilText(d.until)}` : ""}${d.recent != null ? ` · LAST 5 ${d.recent}` : ""}`}
               onClick={(e) => peek(e, { name: d.player, club: team, hint: { photo: d.photo, ovr: d.ovr } })}>
               {last(d.player)} <b style={{ color: tier(d.ovr).light }}>{d.ovr}</b>{d.injured ? (d.absence === "suspension" ? <SusCard /> : <i>✚</i>) : null}
             </button>
@@ -141,7 +141,7 @@ export default function ScoutNeeds({ needs, team, accent, onRole }: {
         <span className="scout-d">점을 누르면 근거 <Info label="POSITION NEEDS 설명">
           <p>포지션마다 시급도를 <b>매일 다시 계산</b>합니다.</p>
           <ul>
-            <li>뎁스 — 이 자리에 쓸 수 있는 선수 수</li>
+            <li>뎁스 — 이 자리의 팀 수준 선수 수(평균 전력 −7 이상)</li>
             <li>부상 — 결장 주 수와 이 자리 전력 하락</li>
             <li>이번 창 — 나간 선수가 영입으로 대체됐는지</li>
             <li>폼(LAST 5) · 나이 · 계약 만료</li>

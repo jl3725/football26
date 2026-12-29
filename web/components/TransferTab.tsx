@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { feeLabel, getTransfers, getRecommend, getNeeds, fmtEur, type Transfers, type TransferItem, type Recommend, type Needs } from "@/lib/api";
+import { activeLeague, feeLabel, getTransfers, getRecommend, getNeeds, fmtEur, type Transfers, type TransferItem, type Recommend, type Needs } from "@/lib/api";
 import { tier, roleClass, hexA } from "@/lib/ui";
+import { leagueSeasonLabel } from "@/lib/leagues";
 import { TONE } from "@/lib/meaning";
 import FitEvaluator from "./FitEvaluator";
 import ManagerSimPanel from "./ManagerSimPanel";
@@ -129,7 +130,7 @@ export default function TransferTab({ team, accent }: { team: string; accent: st
       <div className="season-note" style={{ marginTop: 0, marginBottom: 14 }}>
         {win?.is_open && data.window_has_data
           ? <b style={{ color: accent }}>{win.label} 창</b>
-          : <><b>{data.data_season} 시즌</b>{win?.is_open ? " · 이번 창 이적 없음" : ""}</>}
+          : <><b>{leagueSeasonLabel(activeLeague(), data.data_season)} 시즌</b>{win?.is_open ? " · 이번 창 이적 없음" : ""}</>}
       </div>
       {/* 순수지 = 지출 − 수입. 부호(+/−)만으로는 헷갈려서 '순지출'·'순수익' 단어로 쓴다 */}
       <div className="stat-strip" style={{ marginTop: 0 }}>

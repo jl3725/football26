@@ -1,4 +1,5 @@
 "use client";
+import { retryOnce } from "@/lib/retry";
 import { useLiveFixture } from "@/lib/standings";
 import { useEffect, useState, type ReactNode } from "react";
 import { getFixtures, type Fixture } from "@/lib/api";
@@ -42,7 +43,7 @@ export default function LeagueFixtures({ league, accent, onPick, head }:
   const [d, setD] = useState<{ big: Fixture[]; matches: Fixture[] } | null>(null);
   useEffect(() => {
     let a = true; setD(null);
-    getFixtures(7, league, 3).then((x) => a && setD({ big: x.big, matches: x.matches ?? [] })).catch(() => a && setD({ big: [], matches: [] }));
+    retryOnce(() => getFixtures(7, league, 3), 8000).then((x) => a && setD({ big: x.big, matches: x.matches ?? [] })).catch(() => a && setD({ big: [], matches: [] }));
     return () => { a = false; };
   }, [league]);
   if (!d) return <>{head}<Skel h={220} /></>;

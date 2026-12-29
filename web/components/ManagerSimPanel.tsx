@@ -4,6 +4,7 @@ import { getManagerSim, type ManagerSim } from "@/lib/api";
 import { hexA } from "@/lib/ui";
 import { idxMeaning, scoreMeaning, TONE, type Meaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
+import NamePick, { type Hit } from "./NamePick";
 import Bar from "./Bar";
 import Info from "./Info";
 
@@ -38,7 +39,7 @@ function Tags({ tags, accent, outline }: { tags: string[]; accent: string; outli
 }
 
 export default function ManagerSimPanel({ team, accent }: { team: string; accent: string }) {
-  const [mgr, setMgr] = useState("");
+  const [text, setText] = useState(""), [best, setBest] = useState<Hit | null>(null), [mgr, setMgr] = useState("");      // mgr = 고른 감독·구단
   const [res, setRes] = useState<ManagerSim | null>(null);
   const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
 
@@ -48,26 +49,25 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
     getManagerSim(team, m.trim()).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
 
+  const take = (h: Hit | null) => { const v = h?.kind === "coach" ? h.m.name : h?.kind === "club" ? h.c.club : ""; if (v) { setText(v); setMgr(v); run(v); } };
+  const can = !!text.trim() && !loading && (!!best || !!mgr);
   return (
     <div className="fade">
       {fail && <p className="tool-fail" role="alert">응답 없음 <button type="button" onClick={() => run()}>다시 시도</button></p>}
       <div className="card">
         <h3><Bar c={accent} />MANAGER SWAP <small>감독 교체 시뮬레이션</small></h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
-          <input className="tool-in" value={mgr} onChange={(e) => setMgr(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && run()} placeholder="새 감독명 또는 클럽명 (예: Hansi Flick / Barcelona)"
-            style={{ flex: "1 1 260px", minWidth: 0, padding: "8px 11px", borderRadius: "var(--r0)", fontSize: "var(--t2)",
-              background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
-          <button className="tool-go" onClick={() => run()} disabled={!mgr.trim() || loading}
+          <NamePick className="tool" coaches text={text} onText={setText} onPick={take} onBest={setBest} placeholder="새 감독 또는 구단 검색 (예: Flick, 바르셀로나)" label="새 감독 또는 구단 검색" />
+          <button className="tool-go" onClick={() => (mgr && text.trim() === mgr ? run() : take(best))} disabled={!can}
             style={{ padding: "8px 18px", borderRadius: "var(--r0)", fontSize: "var(--t2)", fontWeight: 700, cursor: "pointer",
-              border: "none", background: accent, color: "#0a0a0a", opacity: (!mgr.trim() || loading) ? 0.5 : 1 }}>
+              border: "none", background: accent, color: "#0a0a0a", opacity: can ? 1 : 0.5 }}>
             {loading ? "시뮬 중…" : "시뮬레이션"}
           </button>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
           <span style={{ fontSize: "var(--t1)", opacity: 0.5, alignSelf: "center" }}>스타일 예시</span>
           {QUICK.filter((q) => q !== team).map((q) => (
-            <button className="tool-chip" key={q} onClick={() => { setMgr(q); run(q); }}
+            <button className="tool-chip" key={q} onClick={() => { setText(q); setMgr(q); run(q); }}
               style={{ fontSize: "var(--t1)", padding: "3px 9px", borderRadius: "var(--r0)", cursor: "pointer",
                 background: hexA(accent, 0.12), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }}>{q}</button>
           ))}
@@ -91,7 +91,6 @@ export default function ManagerSimPanel({ team, accent }: { team: string; accent
       {res && res.available && res.error && (
         <div className="nodata-card" style={{ marginTop: 16 }}>
           <b>{res.error}</b>
-          <div className="mgr-meta" style={{ marginTop: 6 }}>감독명 또는 클럽명을 확인해주세요 (8개 리그)</div>
         </div>
       )}
       {res && res.available && res.vector_changes && <SimResult r={res} accent={accent} />}

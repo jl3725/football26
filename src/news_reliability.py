@@ -146,6 +146,12 @@ def club_names(tr: pd.DataFrame) -> tuple[dict[str, set[str]], set[str]]:
             for sq in pd.read_csv(p)["squad"].astype(str):
                 out[sq] |= {sq, tm.team_fullname(sq), *news_sources.cached_local_names(sq)}
     ours = set(out)
+    # 언론이 쓰는 줄임말(team_names 표) — 'Inter Milan' 이 Milan 으로 읽혀 지엘린스키가 '밀란행 완료'가 됐다(2026-12-29)
+    import team_names as tnm  # noqa: PLC0415
+    by_norm = {tnm.norm(c): c for c in ours}
+    for a in tnm._ALIAS:  # noqa: SLF001
+        if len(a.split()) >= 2 and (c := by_norm.get(tnm.norm(a))):
+            out[c].add(a)
     for c in tr.get("club", pd.Series(dtype=str)).dropna().astype(str).unique():
         if not re.search(r"\b(u\d{2}|ii|b|youth|reserves?|without club|retired|career break|unknown)\b", c.lower()):
             out[c].add(c)

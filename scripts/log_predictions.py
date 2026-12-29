@@ -93,6 +93,25 @@ def main() -> int:
         rows[str(m["event_id"])] = {**rows.get(str(m["event_id"]), {}), **_row(m, now)}
         up += 1
 
+    # 번호가 바뀐 경기 — 라이트 리그 일정이 FotMob 번호에서 ESPN 번호로 바뀌며 옛 기록 139줄이 결과를 못 받았다(2026-12-29).
+    # 같은 두 팀의 앞뒤 하루 안 경기면 새 번호로 옮겨 결과를 채운다
+    lost = {(str(r["home"]), str(r["away"])): e for e, r in rows.items()
+            if r.get("result") not in ("H", "D", "A") and str(r["date"])[:10] < today.isoformat()}
+    moved_id = 0
+    if lost:
+        since = min(dt.date.fromisoformat(str(rows[e]["date"])[:10]) for e in lost.values())
+        for m in mc.results_from(src["rows"], today, (today - since).days + 1):
+            eid, old = str(m.get("event_id") or ""), lost.get((m["home"]["team"], m["away"]["team"]))
+            if not eid or not old or old not in rows or (eid != old and eid in rows):
+                continue
+            r = rows[old]
+            if abs((dt.date.fromisoformat(m["date"]) - dt.date.fromisoformat(str(r["date"])[:10])).days) > 1:
+                continue
+            hg, ag = m["home"]["goals"], m["away"]["goals"]
+            rows.pop(old)
+            rows[eid] = {**r, "event_id": eid, "hg": hg, "ag": ag, "result": "H" if hg > ag else "A" if hg < ag else "D"}
+            moved_id += 1
+
     # 2) 최근 7일 끝난 경기 — 기록이 없으면 보관된 팬·Elo + 경기 전 데이터로 다시 계산한 모델로 추가, 결과 채우기
     back = res = 0
     for m in mc.results_from(src["rows"], today, 7):
@@ -133,7 +152,7 @@ def main() -> int:
     out = pd.DataFrame(list(rows.values()), columns=COLS).sort_values(["date", "kickoff"])
     out.to_csv(OUT, index=False)
     print(f"[predictions-log] 예정 갱신 {up} · 지난 경기 추가 {back} · 결과 채움 {res} · v3 재계산 {rep_n} · "
-          f"ClubElo 옮김 {moved} · Elo 기준 채움 {filled} · 전체 {len(out)}")
+          f"ClubElo 옮김 {moved} · Elo 기준 채움 {filled} · 번호 바뀐 경기 {moved_id} · 전체 {len(out)}")
     return 0
 
 

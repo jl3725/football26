@@ -4,7 +4,7 @@ import ScoutTake from "./ScoutTake";
 import JustPlayedStrip from "./JustPlayed";
 import FormPair, { RecentStrip } from "./FormPair";
 import { useContext, useEffect, useRef, useState } from "react";
-import { getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData } from "@/lib/api";
+import { getDatabase, getPlayers, getPlayerDetail, getSimilar, getHeatmaps, fmtEur, foldName, type Players, type PlayerDetail, type SimilarResult, type HeatmapData, type DbPlayer } from "@/lib/api";
 import { tier, hexA, roleClass, futTier } from "@/lib/ui";
 import { lgEn } from "@/lib/match";
 import { clubShort } from "@/lib/names";
@@ -115,7 +115,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   const blend = useContext(Blend);
   const [d, setD] = useState<PlayerDetail | null>(null);
   const [sim, setSim] = useState<SimilarResult[]>([]);
-  const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 8개 리그 | 같은 리그
+  const [simScope, setSimScope] = useState<"all" | "league">("all");   // 유사 선수 — 전체 리그 | 같은 리그
   const [basis, setBasis] = useState<"blend" | "season">("blend");     // 세부 지표 — 시즌 초 안정화 | 이번 시즌만
   const [comps, setComps] = useState<"all" | "league">("all");          // 세부 지표 — 전 대회(리그 + 유럽·컵) | 리그만
   // 레이더 포지션 탭(대표 포지션 템플릿이 기본) — 선수가 바뀌면 저절로 기본으로(선수 이름과 함께 기억)
@@ -322,9 +322,9 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
       {d.template ? (
         <div className="pd-tpl">
           <span className="pd-tpl-k">{d.template.en}</span>
-          <span className="pd-tpl-s">{d.template.scope === "리그" ? "리그" : "8개 리그"} {d.template.ko} {d.template.n}명 대비
+          <span className="pd-tpl-s">{d.template.scope === "리그" ? "리그" : "전체 리그"} {d.template.ko} {d.template.n}명 대비
             <Info wide label="세부 지표 기준">
-              <p><b>백분위</b> — 같은 {d.template.ko} {d.template.n}명({d.template.scope === "리그" ? "같은 리그" : "8개 리그"}) 대비. 50 = 중간.</p>
+              <p><b>백분위</b> — 같은 {d.template.ko} {d.template.n}명({d.template.scope === "리그" ? "같은 리그" : "전체 리그"}) 대비. 50 = 중간.</p>
               <p><b>기록</b> — {d.template.comps === "league" ? "리그 경기만."
                 : d.template.x_comps?.length
                   ? <>리그 {(d.template.league_minutes ?? 0).toLocaleString()}′ + {d.template.x_comps.map((c) => `${c.name} ${c.minutes}′${c.weight < 1 ? `(×${c.weight})` : ""}`).join(" · ")}. 유럽·컵은 리그 표 척도로 맞춰 섞음.</>
@@ -413,7 +413,7 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
                 <p><b>% = 유사도</b> — 플레이 스타일 + 기록, 100 = 판박이</p>
                 <p className="muted">기록은 리그 수준 보정</p>
               </Info></span>
-            <span className="it-chips" style={{ marginLeft: "auto" }}>{([["all", "8개 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
+            <span className="it-chips" style={{ marginLeft: "auto" }}>{([["all", "전체 리그"], ["league", "같은 리그"]] as const).map(([v, l]) => (
               <button key={v} className={simScope === v ? "on" : ""} onClick={() => setSimScope(v)}>{l}</button>))}</span></div>
           <div className="pd-sim-list">
             {sim.map((s, i) => {
@@ -442,6 +442,19 @@ function Detail({ team, player, accent, heatmap }: { team: string; player: strin
   return (
     <div className="card pd-card">
       {head}{trend}{spark}{just}{take}{form}{ovr}{badges}{usage}{influence}{value}{tabs}{tplHead}{visual}{sample}{cats}{similar}{news}
+    </div>
+  );
+}
+
+/** 등록 선수 · 이번 시즌 출전 없음 — 분석할 기록이 없으니 아는 것만. */
+function IdleCard({ p }: { p: DbPlayer }) {
+  const t = tier(p.ovr);
+  return (
+    <div className="card idle-card">
+      {p.photo ? <Photo src={p.photo} alt="" /> : null}
+      <div><h2>{p.player}</h2><p>{[p.pos, p.age > 0 ? `${p.age}세` : "", p.nationality, p.value_eur ? fmtEur(p.value_eur) : ""].filter(Boolean).join(" · ")}</p>
+        <p><b>NO APPEARANCES</b> 등록 선수 · 이번 시즌 출전 기록 없음</p></div>
+      <strong style={{ color: t.light }} title={`OVR ${p.ovr} · ${t.ko}`}>{p.ovr}<Info label="OVR 기준"><p>이번 시즌 출전이 없어 지난 시즌 기록과 시장가치로 계산한 값.</p></Info></strong>
     </div>
   );
 }
@@ -476,12 +489,18 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
     return () => { a = false; };
   }, [team]);
   // 주소의 선수를 따라간다(검색·공유 링크·뒤로 가기) — 스쿼드에 없으면 첫 선수. 악센트·대소문자 무시(주소의 'Odegaard' = 'Ødegaard')
-  const auto = useRef(false);
+  const auto = useRef(false), [idle, setIdle] = useState<DbPlayer | null>(null);      // 등록만 되고 출전이 없는 선수(로드리구) — 첫 선수로 바뀌지 않게 그 선수의 카드를 보인다
   useEffect(() => {
     if (!data) return;
-    const hit = initialPlayer && data.players.find((p) => foldName(p.player) === foldName(initialPlayer));
-    auto.current = !hit; setSel((hit ? hit.player : data.players[0]?.player) ?? null);
-  }, [data, initialPlayer]);
+    const same = (n: string) => foldName(n) === foldName(initialPlayer ?? ""), first = data.players[0]?.player ?? null;
+    const hit = initialPlayer && data.players.find((p) => same(p.player));
+    setIdle(null);
+    if (hit || !initialPlayer) { auto.current = !hit; setSel(hit ? hit.player : first); return; }
+    let a = true; setSel(null);
+    getDatabase().then((db) => db.players.find((p) => p.squad === team && same(p.player)) ?? null, () => null)
+      .then((p) => { if (!a) return; if (p) setIdle(p); else { auto.current = true; setSel(first); } });
+    return () => { a = false; };
+  }, [data, initialPlayer, team]);
   useEffect(() => { if (sel) onPlayer?.(sel, auto.current); }, [sel, onPlayer]);   // 고른 선수를 주소에(공유·새로고침)
   if (!data) return (
     <div className="player-layout skel-wrap">
@@ -538,13 +557,13 @@ export default function PlayerTab({ team, accent, initialPlayer, onPlayer }: {
         <div className="pl-detail">
           {cmpMode
             ? (<>
-                <ComparePicker exclude={sel ?? undefined} onPick={(r) => { setCmpExt(r); setCmp(null); }} />
+                <ComparePicker exclude={sel ?? undefined} club={team} onPick={(r) => { setCmpExt(r); setCmp(null); }} />
                 {sel && (cmpExt || cmp)
                   ? <ComparePanel team={team} a={sel} b={cmpExt?.player ?? cmp!} bTeam={cmpExt?.team} bLeague={cmpExt?.league}
                       accent={accent} onClear={() => { setCmp(null); setCmpExt(null); }} />
                   : <div className="card"><div className="mgr-meta" style={{ padding: 20 }}><b>B 선수</b>를 카드에서 고르거나 <b>다른 클럽·리그</b>에서 검색 · A: {sel}</div></div>}
               </>)
-            : (sel && <Detail team={team} player={sel} accent={accent} heatmap={hm} />)}
+            : sel ? <Detail team={team} player={sel} accent={accent} heatmap={hm} /> : idle && <IdleCard p={idle} />}
         </div>
       </div>
       {report && sel && <ScoutReport team={team} player={sel} accent={accent} onClose={() => toggleReport(false)} />}

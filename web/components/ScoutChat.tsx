@@ -1,4 +1,6 @@
 "use client";
+import { pct3 } from "@/lib/match";
+import { composing } from "@/lib/search";
 import { useEffect, useRef, useState } from "react";
 import { getScout, fmtEur, type Scout } from "@/lib/api";
 import { hexA, tier } from "@/lib/ui";
@@ -170,7 +172,7 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
     );
   }
   // 실시간 도구 — 팀의 지금(다음 경기 예측·부상) · 선수 뉴스 · 리그 이번 주
-  const pc = (v?: number | null) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+  const tri = (p: { h: number; d: number; a: number }) => { const q = pct3(p); return `${q.h}%·${q.d}%·${q.a}%`; };
   if (d.intent === "team_now") {
     return (
       <div style={box}>
@@ -178,9 +180,9 @@ function ResultCard({ d, accent, onNavigate }: { d: Scout; accent: string; onNav
           <div key={i} style={{ fontSize: "var(--t1)", marginBottom: 6 }}>
             <b>{m.home} vs {m.away}</b> <span style={{ opacity: 0.6 }}>{m.date} · {m.comp}</span>
             <div style={{ opacity: 0.85 }}>
-              {m.model && <>MODEL {pc(m.model.h)}·{pc(m.model.d)}·{pc(m.model.a)} </>}
-              {m.fans && <>· 팬 {pc(m.fans.h)}·{pc(m.fans.d)}·{pc(m.fans.a)} </>}
-              {m.elo && <>· Elo {pc(m.elo.h)}·{pc(m.elo.d)}·{pc(m.elo.a)}</>}
+              {m.model && <>MODEL {tri(m.model)} </>}
+              {m.fans && <>· 팬 {tri(m.fans)} </>}
+              {m.elo && <>· Elo {tri(m.elo)}</>}
             </div>
           </div>
         ))}
@@ -356,7 +358,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
       {needAuth && (
         <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", padding: "8px 10px", borderRadius: "var(--r0)", background: hexA("#e0a53a", 0.1), border: `1px solid ${hexA("#e0a53a", 0.4)}` }}>
           <span style={{ fontSize: "var(--t1)" }}>접근 비밀번호</span>
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveToken()}
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !composing(e) && saveToken()}
             placeholder="비밀번호" style={{ flex: 1, padding: "6px 10px", borderRadius: "var(--r0)", fontSize: "var(--t1)", background: hexA("#ffffff", 0.06), border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />
           <button onClick={saveToken} style={{ padding: "6px 14px", borderRadius: "var(--r0)", fontSize: "var(--t1)", fontWeight: 700, cursor: "pointer", border: "none", background: accent, color: "#0a0a0a" }}>저장</button>
         </div>
@@ -364,7 +366,7 @@ export default function ScoutChat({ team, league, accent, onNavigate, embedded, 
 
       {/* 입력 */}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
+        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !composing(e) && send()}
           placeholder="스카우트에게 질문… (예: 이 팀 여름 보강 우선순위)"
           style={{ flex: 1, padding: "10px 13px", borderRadius: "var(--r0)", fontSize: "var(--t2)", background: hexA("#ffffff", 0.06),
             border: `1px solid ${hexA(accent, 0.3)}`, color: "inherit" }} />

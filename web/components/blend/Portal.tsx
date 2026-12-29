@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export default function Portal({ ov, season, week }: { ov: Overview; season: TeamSeason | null | undefined; week: ThisWeek | null | undefined }) {
   const go = useGoTab(); if (!go) return null;
   const u = ov.ovr.unit_rank, lines = ([["ATT", "공격", ov.ovr.attack, u?.attack], ["MID", "중원", ov.ovr.midfield, u?.midfield], ["DEF", "수비", ov.ovr.defense, u?.defense]] as const).filter((x) => x[2] != null);
-  const prof = season?.profile ?? [], t = ov.transfers, big = [...t.in].sort((a, b) => (b.fee_eur ?? 0) - (a.fee_eur ?? 0)).slice(0, 3), sum = (xs: { fee_eur?: number | null }[]) => xs.reduce((a, x) => a + (x.fee_eur ?? 0), 0);
+  const prof = season?.profile ?? [], t = ov.transfers, big = [...t.in].sort((a, b) => (b.fee_eur ?? 0) - (a.fee_eur ?? 0)).slice(0, 3), nIn = t.in_count ?? t.in.length, nOut = t.out_count ?? t.out.length, got = t.spend ?? 0, sold = t.income ?? 0;
   const past = [...(season?.recent ?? [])].slice(0, 4).reverse(), next = (week?.week ?? []).slice(0, 3);
   const tile = (k: TabKey, icon: string, en: string, ko: string, has: string, body: ReactNode) => (
     <li key={k}><button type="button" onClick={() => go(k)}>
@@ -31,7 +31,7 @@ export default function Portal({ ov, season, week }: { ov: Overview; season: Tea
         {tile("schedule", "calendar", "SCHEDULE", "일정", "시즌 달력 · 라인업 · 경기 리뷰 · 다시보기",
           <ol className="pt-m">{past.map((m) => { const home = m.home.team === ov.team, me = home ? m.home : m.away, o = home ? m.away : m.home, g = (me.goals ?? 0) - (o.goals ?? 0); return <li key={m.event_id} data-r={g > 0 ? "W" : g < 0 ? "L" : "D"}><Badge src={o.logo} size={24} /><em>{me.goals}-{o.goals}</em></li>; })}{next.map((m, i) => { const o = m.home.team === ov.team ? m.away : m.home; return <li key={m.event_id ?? i} data-next={i === 0 ? "1" : "0"}><Badge src={o.logo} size={24} /><em>{m.d_day === 0 ? "오늘" : `D-${m.d_day}`}</em></li>; })}</ol>)}
         {tile("transfer", "target", "RECRUIT", "영입", "보강 포지션 · 이적 흐름 · 영입 후보 · 예산",
-          <div className="pt-r"><div>{big.map((x) => <Face key={x.player} club={ov.team} league={ov.league} name={x.player} size={34} />)}</div><dl><div><dt>IN {t.in.length}</dt><dd>{sum(t.in) ? fmtEur(sum(t.in)) : "—"}</dd></div><div><dt>OUT {t.out.length}</dt><dd>{sum(t.out) ? fmtEur(sum(t.out)) : "—"}</dd></div></dl></div>)}
+          <div className="pt-r"><div>{big.map((x) => <Face key={x.player} club={ov.team} league={ov.league} name={x.player} size={34} />)}</div><dl><div><dt>IN {nIn}</dt><dd>{got ? fmtEur(got) : "—"}</dd></div><div><dt>OUT {nOut}</dt><dd>{sold ? fmtEur(sold) : "—"}</dd></div></dl></div>)}
       </ul>
     </section>
   );

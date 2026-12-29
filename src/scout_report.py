@@ -117,7 +117,7 @@ def talk_items(tm_rows: list[dict], news_rows: list[dict], track: dict | None = 
         if not k:
             continue
         out[k] = {"to_club": k, "date": str(r.get("date") or ""), "source": "Transfermarkt", "stage": "",
-                  "probability": r.get("probability"), "headline": ""}
+                  "probability": None if r.get("probability") != r.get("probability") else r.get("probability"), "headline": ""}      # NaN 은 JSON 이 아니다 — 루머 있는 선수의 리포트가 500
     for r in news_rows:
         k = str(r.get("to_club") or "")
         if not k:

@@ -15,6 +15,8 @@ import pandas as pd
 
 import api.bootstrap  # noqa: F401
 import fetch_intl as fi
+from espn_common import event_state
+import kst
 import player_registry as preg
 from api.services import intl
 
@@ -65,7 +67,7 @@ def key_nations() -> set[str]:
 
 
 def hub(today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     soon = (today + dt.timedelta(days=14)).isoformat()
     w, last, wstate = intl._target(today, kinds=("break",))   # 대회(아시안컵 등)는 아래 next_tournament 카드로 따로
@@ -96,7 +98,7 @@ def hub(today: dt.date | None = None) -> dict:
 
 def match_list(scope: str = "key", when: str = "upcoming", conf: str = "", kind: str = "", code: str = "",
                limit: int = 80, today: dt.date | None = None) -> dict:
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     m = intl.matches()
     if m.empty:
@@ -264,7 +266,7 @@ def comp_detail(code: str, season: str = "") -> dict:
             cc = (ev.get("competitions") or [{}])[0]
             side = {x.get("homeAway"): x for x in cc.get("competitors", [])}
             h, a = side.get("home", {}), side.get("away", {})
-            st = ((ev.get("status") or {}).get("type") or {}).get("state", "pre")
+            st = event_state(ev)
             stage = " · ".join(n.get("headline", "") for n in cc.get("notes", []) if isinstance(n, dict) and n.get("headline"))
             rows.append({"event_id": str(ev.get("id")), "date": (ev.get("date") or "")[:10], "kickoff": ev.get("date") or "",
                          "stage": stage, "state": st, "round": str((ev.get("season") or {}).get("slug") or ""),
@@ -319,7 +321,7 @@ def comp_detail(code: str, season: str = "") -> dict:
             "kind": c["kind"], "kind_ko": KIND_LABEL.get(c["kind"], c["kind"]), "edition": e,
             "editions": [{"season": x["season"], "status": x["status"], "champion": x.get("champion")} for x in eds],
             "matches": rows, "groups": groups, "rounds": rounds,
-            "players": by_nation, "club_impact": club_impact[:16]}
+            "players": by_nation, "club_impact": club_impact}
 
 
 def nations() -> list[dict]:
@@ -340,7 +342,7 @@ def nations() -> list[dict]:
 
 def nation_payload(nation: str, today: dt.date | None = None) -> dict:
     """한 나라 대표팀 — 다음 경기·최근 결과(폼)·나가는 대회(조 편성)·최근 소집 명단(우리 리그 선수 표시)."""
-    today = today or dt.date.today()
+    today = today or kst.today()
     t = today.isoformat()
     keys = fi.nation_keys(nation) | {preg.norm(nation)}
     meta = {c["code"]: c for c in competitions()}

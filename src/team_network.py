@@ -363,7 +363,7 @@ def insights(team: str, lead: dict, chem: dict, duos: list, orig: dict, nat: dic
     txt = f"유스 출신 {acq.get('academy', 0)}명 · 최근 두 이적창 영입 {len(recent)}명" + (f"({_fee(fee)})" if fee else "")
     if srcs:
         n_other = sum(s["n"] for s in orig.get("sources", []) if s["league"] == "OTHER")
-        txt += f" · 8개 리그 중 최다 {srcs[0]['league']} {srcs[0]['n']}명" + (f"(그 밖 리그 {n_other}명)" if n_other else "")
+        txt += f" · 수록 리그 중 최다 {srcs[0]['league']} {srcs[0]['n']}명" + (f"(그 밖 리그 {n_other}명)" if n_other else "")
     line = f"유스 {acq.get('academy', 0)}명" + (f" · {_fee(fee)}" if fee else "") + (f" · 최다 {srcs[0]['league']}" if srcs else "")
     out.append({"lens": "origins", "icon": "⌂", "tone": "info", "title": "스쿼드 구성", "text": txt,
                 "evidence": [f"{p['name']} ← {p['origin'].get('from_club') or '?'}" for p in recent[:3]],

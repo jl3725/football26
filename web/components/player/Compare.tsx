@@ -9,7 +9,7 @@ import s from "./player.module.css";
 import { duoInk, Overlay, type Pair } from "./Versus";
 
 // 비교 — 맞대결 포스터(위) → 겹친 레이더로 모양 차이 → 지표마다 양쪽으로 뻗는 막대로 정확한 차이.
-// 리그가 다르면 두 선수 모두 8개 리그 같은 템플릿 기준(peers=all)으로 받아 같은 잣대로 놓는다.
+// 리그가 다르면 두 선수 모두 전체 리그 같은 템플릿 기준(peers=all)으로 받아 같은 잣대로 놓는다.
 function Wings({ rows }: { rows: Pair[] }) {
   return (
     <ul className={s.pairs} ref={seen}>{rows.map((r) => (
@@ -74,10 +74,10 @@ export default function Compare({ team, a, b, bTeam, bLeague, onPair }: { team: 
       </section></div>
       <section className={s.sec} aria-labelledby="cp-pct" style={{ "--ca": ink[0], "--cb": ink[1] } as CSSProperties}>
         <div className={s.head}>
-          <h3 id="cp-pct">PROFILE <span>{same ? `${x.template!.ko} 백분위` : "포지션이 다른 두 선수 — 공통 항목"}{cross ? " · 8개 리그 기준" : ""}</span></h3>
+          <h3 id="cp-pct">PROFILE <span>{same ? `${x.template!.ko} 백분위` : "포지션이 다른 두 선수 — 공통 항목"}{cross ? " · 전체 리그 기준" : ""}</span></h3>
           <Info label="비교 기준">
             <p><b>막대 길이</b> — 같은 포지션 대비 백분위(100 = 1등). 진한 쪽이 앞선 선수.</p>
-            {cross && <p>리그가 달라 두 선수 모두 8개 리그 같은 포지션과 비교. &lsquo;○○ 기준 OVR&rsquo; = 그 리그로 옮길 때 예상(더 센 리그로 갈 때만 레벨 차 × 0.1 할인, 30세 이상 −1).</p>}
+            {cross && <p>리그가 달라 두 선수 모두 전체 리그 같은 포지션과 비교. &lsquo;○○ 기준 OVR&rsquo; = 그 리그로 옮길 때 예상(더 센 리그로 갈 때만 레벨 차 × 0.1 할인, 30세 이상 −1).</p>}
           </Info>
           {rows.length > 0 && <p className={s.form}><span>{surname(x.player)} 우위 <b>{won(1)}</b></span><span>{surname(y.player)} 우위 <b>{won(-1)}</b></span></p>}
         </div>

@@ -26,7 +26,7 @@ export default function NetNational({ nat, name, team, accent }: { nat: NetNatio
     <div className="net-natweb">
       <h4 className="net-h">NATIONAL TEAM WEB <span>WC 명단 {nat.players.length}명 · {team} {nat.n_ours}명</span>
         <Info wide label="대표팀 동료 보는 법">
-          <p>{name} 2026 월드컵 명단 {nat.players.length}명 — {team} {nat.n_ours}명 · {clubs.length}개 클럽{other ? ` · 8개 리그 밖 ${other.n}명` : ""}.</p>
+          <p>{name} 2026 월드컵 명단 {nat.players.length}명 — {team} {nat.n_ours}명 · {clubs.length}개 클럽{other ? ` · 수록 리그 밖 ${other.n}명` : ""}.</p>
           <ul>
             <li>가운데 = 국기 · 둘레 = 대표 선수의 소속 클럽</li>
             <li>원 크기·숫자 = 그 클럽의 대표 선수 수 · {team} 강조</li>
@@ -53,7 +53,7 @@ export default function NetNational({ nat, name, team, accent }: { nat: NetNatio
       </svg>
       {cur && (
         <div className="net-natweb-sel">
-          <div className="net-nat-head">{cur.logo && <img src={cur.logo} alt="" />}<b>{cur.club === "OTHER" ? "8개 리그 밖" : cur.club}</b><em>{name} 대표 {cur.n}명</em></div>
+          <div className="net-nat-head">{cur.logo && <img src={cur.logo} alt="" />}<b>{cur.club === "OTHER" ? "수록 리그 밖" : cur.club}</b><em>{name} 대표 {cur.n}명</em></div>
           <div className="net-nat-list">
             {cur.players.map((n) => {
               const p = byPlayer[n];
@@ -66,7 +66,7 @@ export default function NetNational({ nat, name, team, accent }: { nat: NetNatio
               );
             })}
           </div>
-          {other && cur.club !== "OTHER" && <button className="net-more" onClick={() => setSel("OTHER")}>8개 리그 밖 {other.n}명 보기</button>}
+          {other && cur.club !== "OTHER" && <button className="net-more" onClick={() => setSel("OTHER")}>수록 리그 밖 {other.n}명 보기</button>}
         </div>
       )}
     </div>
