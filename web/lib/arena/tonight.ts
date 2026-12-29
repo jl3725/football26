@@ -21,7 +21,7 @@ export function parseNight(x: Raw): Night {
 export const GRADES = [
   { key: "historic", en: "HISTORIC", ko: "해트트릭", rule: "한 경기 3골 이상", cut: "3골 이상", coin: 800, p: 0.3 },
   { key: "phenom", en: "PHENOMENAL", ko: "압도적 활약", rule: "평점 9.0 이상", cut: "9.0 이상", coin: 250, p: 3.7 },
-  { key: "hot", en: "HOT", ko: "뜨거운 활약", rule: "평점 8.0 이상", cut: "8.0 이상", coin: 80, p: 12.3 },
+  { key: "hot", en: "ON FIRE", ko: "뜨거운 활약", rule: "평점 8.0 이상", cut: "8.0 이상", coin: 80, p: 12.3 },
   { key: "prime", en: "PRIME", ko: "제 몫", rule: "평점 7.0 이상", cut: "7.0 이상", coin: 25, p: 37.3 },
   { key: "base", en: "BASE", ko: "기본", rule: "평점 7.0 미만", cut: "7.0 미만", coin: 10, p: 46.7 }] as const;
 export type Grade = (typeof GRADES)[number]["key"];
@@ -36,10 +36,19 @@ export const NIGHT_ODDS: Record<Tier, number> = { world: 1, elite: 7, star: 20, 
 export const WIN = 20, OPEN_H = 36;          // AI 를 이기면 받는 코인 · 이 시간 안에 시작하는 경기의 선수
 const DAY = 864e5, HOUR = 36e5, GIVE_UP = 10 * DAY, LATE = 40 * HOUR;
 
-export type Pick = { day: string; round: number; trio: Seal[]; me: number; ai: number; ovr: number; isNew: boolean; res?: (Res | null)[]; grade?: Grade; vs?: "w" | "d" | "l"; coin?: number; seen?: boolean; none?: boolean };
-export type Best = { g: Grade; r: number; at: string; n: number };
-export type TN = { day: string; offers: (Seal[] | null)[]; picks: Pick[]; vs: { w: number; d: number; l: number }; best: Record<string, Best> };
-export const emptyTN: TN = { day: "", offers: [], picks: [], vs: { w: 0, d: 0, l: 0 }, best: {} };
+export type Pick = { day: string; round: number; trio: Seal[]; me: number; ai: number; ovr: number; isNew: boolean; res?: (Res | null)[]; grade?: Grade; vs?: "w" | "d" | "l"; coin?: number; seen?: boolean; none?: boolean; guest?: boolean; /** 이 경기로 받은 HOT FORM 카드 */ sp?: string };
+export type Best = { g: Grade; r: number; at: string; n: number };      // at = 그 경기 날짜
+export type Eye = { n: number; me: number; ai: number };                          // 셋 중 최고를 맞힌 수 — 나와 AI
+export type TN = { day: string; offers: (Seal[] | null)[]; picks: Pick[]; vs: { w: number; d: number; l: number }; best: Record<string, Best>; count?: Partial<Record<Grade, number>>; eye?: Record<string, Eye> };      // count·eye = 처음부터의 합(picks 는 최근 것만 남긴다)
+export const emptyTN: TN = { day: "", offers: [], picks: [], vs: { w: 0, d: 0, l: 0 }, best: {} }, KEEP = 60;
+/** 셋 중 실제 평점이 가장 높았던 카드 — 뛴 선수가 둘은 되어야 비교가 된다. */
+export function best3(p: Pick): number | null { const r = (p.res ?? []).map((x) => x?.r ?? 0); return r.filter(Boolean).length < 2 ? null : r.indexOf(Math.max(...r)); }
+/** 결과를 본 기록은 가볍게 — 저장본이 작아야 계정 저장이 빠르다. */
+export const slim = (p: Pick): Pick => ({ ...p, trio: p.trio.map((s) => ({ ...s, comp: "", hint: [0, 0, 0, 0] as Seal["hint"] })), res: p.res?.map((r, i) => (r && i !== p.me ? { ...r, eid: "", ko: "", h: "", a: "", hs: 0, as: 0 } : r)) });
+export function tally(t: TN): { count: Partial<Record<Grade, number>>; eye: Record<string, Eye> } {
+  if (t.count && t.eye) return { count: { ...t.count }, eye: { ...t.eye } }; const x = { count: {} as Partial<Record<Grade, number>>, eye: {} as Record<string, Eye> }; for (const p of t.picks) if (p.grade) add(x, p); return x;
+}
+function add(x: { count: Partial<Record<Grade, number>>; eye: Record<string, Eye> }, p: Pick) { if (!p.none) x.count[p.grade!] = (x.count[p.grade!] ?? 0) + 1; const b = best3(p), k = ROUNDS[p.round].key, e = x.eye[k] ?? { n: 0, me: 0, ai: 0 }; if (b != null) x.eye[k] = { n: e.n + 1, me: e.me + +(b === p.me), ai: e.ai + +(b === p.ai) }; }
 
 const lineOf = (c?: Card) => (c ? (LINE[c.pos] === "GK" ? "DEF" : LINE[c.pos]) : "");
 /** 같은 라인에서 셋 — 겹치지 않고, 한 경기에서는 많아야 둘. 씨앗이 같으면 같은 세 장. */
@@ -75,7 +84,7 @@ type Bag = { coins: number; own: Record<string, { n: number; at: string; ovr: nu
 export function choose<S extends Bag>(s: S, d: Data, round: number, me: number, day: string): S | null {
   const t = s.tn ?? emptyTN, o = t.offers[round], c = o && d.byId.get(o[me].id); if (!o || !c || t.picks.some((p) => p.day === day && p.round === round)) return null;
   const had = s.own[c.id], pick: Pick = { day, round, trio: o, me, ai: aiOf(o), ovr: c.ovr, isNew: !had };
-  return { ...s, coins: s.coins + (had ? DUP[tierOf(c.ovr).key] : 0), own: { ...s.own, [c.id]: had ? { ...had, n: had.n + 1 } : { n: 1, at: day, ovr: c.ovr } }, fresh: had ? s.fresh : [c.id, ...s.fresh].slice(0, 80), tn: { ...t, picks: [...t.picks, pick].slice(-90) } };
+  return { ...s, coins: s.coins + (had ? DUP[tierOf(c.ovr).key] : 0), own: { ...s.own, [c.id]: had ? { ...had, n: had.n + 1 } : { n: 1, at: day, ovr: c.ovr } }, fresh: had ? s.fresh : [c.id, ...s.fresh].slice(0, 80), tn: { ...t, picks: [...t.picks, pick].slice(-KEEP) } };
 }
 const resOf = (n: Night, s: Seal): Res | null => n.by.get(s.id)?.find((x) => Date.parse(x.ko) >= Date.parse(s.ko) - HOUR)?.res ?? null;
 export function judge(p: Pick, res: (Res | null)[]): Pick {
@@ -85,14 +94,14 @@ export function judge(p: Pick, res: (Res | null)[]): Pick {
 /** 끝난 경기를 찾아 봉인을 푼다 — 결장이면 다음 경기까지 봉인이 이어지고, 열흘 안에 기록이 없으면 BASE. AI 카드의 경기가 아직이면 기다린다. */
 export function settle<S extends Bag>(s: S, n: Night, now: number): S {
   const t = s.tn; if (!t || !t.picks.some((p) => !p.grade)) return s;
-  let coins = s.coins, hit = false; const vs = { ...t.vs }, best = { ...t.best };
+  let coins = s.coins, hit = false; const vs = { ...t.vs }, best = { ...t.best }, sum = tally(t);
   const picks = t.picks.map((p) => {
     if (p.grade) return p; const res = p.trio.map((x) => resOf(n, x)), me = p.trio[p.me], ai = p.trio[p.ai];
     if (!res[p.me] ? now - Date.parse(me.ko) < GIVE_UP : !res[p.ai] && now - Date.parse(ai.ko) < LATE) return p;
-    const q = judge(p, res); hit = true; coins += q.coin ?? 0; if (q.vs) vs[q.vs]++;
+    const q = judge(p, res); hit = true; coins += q.coin ?? 0; if (q.vs) vs[q.vs]++; add(sum, q);
     const r = q.res![q.me]; if (r) { const b = best[me.id], up = !b || rank(q.grade!) > rank(b.g) || (q.grade === b.g && r.r > b.r); best[me.id] = { ...(up ? { g: q.grade!, r: r.r, at: r.ko.slice(0, 10) } : b), n: (b?.n ?? 0) + 1 }; }
     return q; });
-  return hit ? { ...s, coins, tn: { ...t, picks, vs, best } } : s;
+  return hit ? { ...s, coins, tn: { ...t, picks, vs, best, ...sum } } : s;
 }
 /** 연습 — 이미 끝난 하루의 경기에서 세 장. 힌트와 예상은 그 경기 전 기록으로만 만들어 둔 것이라 결과를 새지 않는다. 코인·전적 없음. */
 export function practice(n: Night, d: Data, seed: number): { day: string; line: string; pick: Omit<Pick, "me"> } | null {

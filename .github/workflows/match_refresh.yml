@@ -176,6 +176,10 @@ jobs:
           python scripts/build_db.py > /dev/null
           bash scripts/ci_try.sh "precompute_hub" python scripts/precompute_hub.py
 
+      # ARENA 특별 카드 — 화~월 한 주(또는 지난달)의 평점이 다 모이면 한 번만 발행한다. 낼 때가 아니면 바로 끝난다
+      - name: ARENA special cards (HOT FORM · MONTHLY)
+        run: bash scripts/ci_try.sh "arena_special" python src/arena_special.py
+
       - name: Validate core data contracts (2단계)
         run: python scripts/validate_data.py --no-optional
 

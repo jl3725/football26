@@ -5,6 +5,7 @@ import { PITY, PRICE } from "@/lib/arena/pack";
 import { foeOf, mySide } from "@/lib/arena/rivals";
 import { better, slotOvr } from "@/lib/arena/squad";
 import { fromCode, points, REWARD, toCode, type Save } from "@/lib/arena/store";
+import type { Run } from "@/lib/arena/useSave";
 import { STYLE, type Card, type Data } from "@/lib/arena/types";
 import { leagueName } from "@/lib/leagues";
 import { FORMATIONS } from "@/lib/xi";
@@ -12,28 +13,29 @@ import Info from "../Info";
 import { clubBg } from "../player/format";
 import { Face } from "../v2/kit";
 import { Foil, Odds } from "./Pack";
+import { FormBand } from "./Form";
 import { NightBand } from "./Tonight";
 import type { Night } from "@/lib/arena/tonight";
 import { Coin, Crest, Full, PCard } from "./ui";
 import a from "./arena.module.css";
 
 /** 기록 옮기기 — 이 브라우저에만 저장되므로, 글자 코드로 내보내고 다른 기기에서 불러온다. */
-export function Move({ save, put, onClose }: { save?: Save; put: (s: Save) => void; onClose: () => void }) {
+export function Move({ save, put, onClose }: { save?: Save; put?: (s: Save) => void; onClose: () => void }) {
   const [code, setCode] = useState(""), [text, setText] = useState(""), [msg, setMsg] = useState(""), [sure, setSure] = useState<Save | null>(null);
   const out = async () => { if (!save) return; const c = await toCode(save).catch(() => ""); setCode(c); if (!c) { setMsg("이 브라우저에서는 코드를 만들 수 없음"); return; } try { await navigator.clipboard.writeText(c); setMsg("코드 복사 완료"); } catch { setMsg("아래 코드를 길게 눌러 복사"); } };
   const inn = async () => { const s = await fromCode(text); if (!s) { setMsg("올바르지 않은 코드"); setSure(null); } else { setSure(s); setMsg(`카드 ${Object.keys(s.own).length}장 · 코인 ${s.coins.toLocaleString()} 기록. ${save ? "불러오면 지금 기록은 사라짐" : "불러오기 준비 완료"}`); } };
   return (
     <Full label="기록 옮기기" onClose={onClose} className={a.modal}><div>
       <header><h2>TRANSFER SAVE <span>기록 옮기기</span></h2><button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button></header>
-      <p>기록은 이 브라우저에만 저장. 아이폰 사파리는 7일 동안 방문이 없으면 지울 수 있어 코드 보관 권장</p>
+      <p>{put ? "기록은 이 브라우저에만 저장. 아이폰 사파리는 7일 동안 방문이 없으면 지울 수 있어 코드 보관 권장" : "계정에 저장 중. 코드는 보관용 사본"}</p>
       {save && <button type="button" className={a.cta} onClick={out}>기록 코드 복사</button>}{code && <textarea readOnly value={code} rows={3} aria-label="기록 코드" onFocus={(e) => e.target.select()} />}
-      <label>다른 기기의 코드<textarea value={text} rows={3} onChange={(e) => { setText(e.target.value); setSure(null); }} placeholder="ARENA1. 으로 시작하는 코드" /></label>
-      {sure ? <button type="button" className={a.cta} onClick={() => { put(sure); onClose(); }}>이 기록으로 바꾸기</button> : <button type="button" className={a.sub} onClick={inn} disabled={!text.trim()}>코드 확인</button>}
+      {put && <><label>다른 기기의 코드<textarea value={text} rows={3} onChange={(e) => { setText(e.target.value); setSure(null); }} placeholder="ARENA1. 으로 시작하는 코드" /></label>
+      {sure ? <button type="button" className={a.cta} onClick={() => { put(sure); onClose(); }}>이 기록으로 바꾸기</button> : <button type="button" className={a.sub} onClick={inn} disabled={!text.trim()}>코드 확인</button>}</>}
       {msg && <p role="status">{msg}</p>}</div></Full>
   );
 }
-export default function Home({ save, put, d, xi, go, onPack, onPlay, night }: { night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; put: (s: Save) => void; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
-  const [move, setMove] = useState(false), ready = xi.every(Boolean), side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
+export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMove }: { onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
+  const ready = xi.every(Boolean), side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
   const order = FORMATIONS[save.form].map((s, i) => ({ s, i })).sort((p, q) => q.s.y - p.s.y || p.s.x - q.s.x).reverse();
   return (
     <>
@@ -54,9 +56,10 @@ export default function Home({ save, put, d, xi, go, onPack, onPlay, night }: { 
         </div>
       </section>
       <section className={a.block}>
-        <header><h2>MY XI <span>{save.form} · {STYLE[save.style].ko}{side ? ` · 전력 ${units(side).all.toFixed(1)}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => put({ ...save, form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
+        <header><h2>MY XI <span>{save.form} · {STYLE[save.style].ko}{side ? ` · 전력 ${units(side).all.toFixed(1)}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
         <button type="button" className={a.strip} onClick={() => go("squad")} aria-label="스쿼드 편집">{order.map(({ s, i }) => <span key={i}>{xi[i] ? <PCard c={xi[i]!} v={slotOvr(xi[i]!, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</span>)}</button>
       </section>
+      <FormBand save={save} d={d} go={() => go("form")} />
       <section className={a.duo}>
         <div className={a.block}><header><h2>SEASON {save.month.replace("-", ".")} <span>한 달이 한 시즌</span></h2></header>
           <dl className={a.season}><div><dt>승점</dt><dd>{points(r)}</dd></div><div><dt>경기</dt><dd>{n}</dd></div><div><dt>승·무·패</dt><dd>{r.w}·{r.d}·{r.l}</dd></div><div><dt>득실</dt><dd>{r.gf - r.ga > 0 ? "+" : ""}{r.gf - r.ga}</dd></div></dl>
@@ -64,8 +67,7 @@ export default function Home({ save, put, d, xi, go, onPack, onPlay, night }: { 
         <div className={a.block}><header><h2>STAR PACK <span>82 이상 한 장 확정</span><Odds /></h2></header>
           <div className={a.shop}><Foil kind="star" /><div><p>86 이상 확정까지 <b>{PITY - save.miss}팩</b></p><u role="img" aria-label={`${PITY}팩 중 ${save.miss}팩`}><i style={{ width: `${(save.miss / PITY) * 100}%` }} /></u><button type="button" className={a.cta} disabled={save.coins < PRICE} onClick={() => onPack(true)}><Coin n={PRICE} /> 개봉</button><small>{save.coins < PRICE ? `${(PRICE - save.coins).toLocaleString()} 코인 부족` : `보유 ${save.coins.toLocaleString()} 코인`}</small></div></div></div>
       </section>
-      <footer className={a.foot}><button type="button" onClick={() => setMove(true)}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
-      {move && <Move save={save} put={put} onClose={() => setMove(false)} />}
+      <footer className={a.foot}><button type="button" onClick={onMove}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
     </>
   );
 }

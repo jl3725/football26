@@ -1,10 +1,12 @@
 "use client";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { beats, EDGE, goals, lambdas, PLAN, playHalf, ratings, reply, scenes, SUBS, TIRED, units, type Chance, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
-import { foeOf, mySide, type Foe, type Rival } from "@/lib/arena/rivals";
+import { foeOf, mySide, swap, type Foe, type Rival } from "@/lib/arena/rivals";
 import { slotOvr } from "@/lib/arena/squad";
-import { finish, REWARD, seedOf, type Live, type Save } from "@/lib/arena/store";
-import { STYLE, type Card, type Data } from "@/lib/arena/types";
+import type { Act } from "@/lib/arena/act";
+import { REWARD, type Live, type Save } from "@/lib/arena/store";
+import type { Run } from "@/lib/arena/useSave";
+import { pidOf, STYLE, type Card, type Data } from "@/lib/arena/types";
 import { surname } from "@/lib/names";
 import type { Move } from "@/lib/arena/play";
 import { FORMATIONS } from "@/lib/xi";
@@ -25,7 +27,6 @@ const RED = "#ff4d5e";
 function mineOf(opp: string): string { const [r, g, b] = [1, 3, 5].map((i) => parseInt(opp.slice(i, i + 2), 16) || 0), hi = Math.max(r, g, b), lo = Math.min(r, g, b); return hi === r && hi - lo > 50 && Math.max(g, b) < r * 0.62 ? "#eef2f5" : RED; }
 const line = (c: Chance) => { const way = c.rec.start === "pen" ? "페널티킥" : c.rec.how === "header" ? "헤더" : c.rec.start === "freekick" ? "프리킥" : "슛"; return c.result === "goal" ? `${way} 득점${c.helper ? ` · 도움 ${surname(c.helper.name)}` : ""}` : c.result === "save" ? `${way} · ${surname(c.keeper)} 선방` : c.result === "post" ? `${way} · 골대` : c.result === "wide" ? `${way} · 빗나감` : `${way} · 수비 차단`; };
 const xgOf = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s).reduce((n, c) => n + c.xg, 0), on = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s && (c.result === "goal" || c.result === "save")).length, all = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s).length;
-const swap = (s: Side, subs: [number, string][], d: Data): Side => ({ ...s, xi: s.xi.map((m, i): Man => { const id = subs.find((x) => x[0] === i)?.[1], c = id ? d.byId.get(id) : undefined; return c ? { id: c.id, name: c.name, role: m.role, ovr: slotOvr(c, m.role), g: c.g, a: c.a, photo: c.photo, club: c.club, league: c.lg, sub: true } : m; }) });
 
 function Stats({ cs, poss }: { cs: Chance[]; poss: number }) {
   return <div className={a.stats}><Versus label="기대 득점" l={xgOf(cs, 0)} r={xgOf(cs, 1)} fix={2} /><Versus label="슛" l={all(cs, 0)} r={all(cs, 1)} /><Versus label="유효 슛" l={on(cs, 0)} r={on(cs, 1)} /><Versus label="점유율" l={poss} r={100 - poss} max={100} unit="%" /></div>;
@@ -93,7 +94,7 @@ const Feed = ({ cs, foe, colors, full }: { cs: Chance[]; foe: Foe; colors: [stri
 /** 하프타임 — 지시 하나, 교체 세 명까지. 고르는 대로 후반 기대 득점이 바뀐다. */
 function Half({ me, foe, cs, poss, bench, d, onGo }: { me: Side; foe: Foe; cs: Chance[]; poss: number; bench: Card[]; d: Data; onGo: (p: Plan, subs: [number, string][]) => void }) {
   const [plan, setPlan] = useState<Plan>("keep"), [subs, setSubs] = useState<[number, string][]>([]), [out, setOut] = useState<number | null>(null), gs = [goals(cs, 0), goals(cs, 1)], ai = reply(gs[1], gs[0]), now = swap(me, subs, d), l = lambdas(now, foe.side, [plan, ai], true).map((v) => v * 0.54), role = out != null ? me.xi[out].role : null;
-  const cand = role ? bench.filter((c) => !subs.some((s) => s[1] === c.id && s[0] !== out)).map((c) => ({ c, v: slotOvr(c, role) })).sort((p, q) => q.v - p.v).slice(0, 6) : [];
+  const cand = role ? bench.filter((c) => !subs.some((s) => pidOf(s[1]) === pidOf(c.id) && s[0] !== out)).map((c) => ({ c, v: slotOvr(c, role) })).sort((p, q) => q.v - p.v).slice(0, 6) : [];
   return (
     <div className={a.ht}>
       <header><small>HALF TIME</small><h2><span>MY XI</span><b>{gs[0]}</b><i>–</i><b>{gs[1]}</b><span>{foe.name}</span></h2></header>
@@ -111,21 +112,23 @@ function Half({ me, foe, cs, poss, bench, d, onGo }: { me: Side; foe: Foe; cs: C
 }
 function Table({ xs, name }: { xs: Rated[]; name: ReactNode }) { return <section><h3>{name}</h3><ul className={a.rate}>{[...xs].sort((p, q) => q.rating - p.rating).map((m) => <li key={m.name}><Face club={m.club} league={m.league} name={m.name} color={m.side ? "#5b6a80" : "#ff4d5e"} size={32} /><span><b>{surname(m.name)}</b><small>{m.role}{m.goals ? ` · 득점 ${m.goals}` : ""}{m.assists ? ` · 도움 ${m.assists}` : ""}</small></span><em data-lv={m.rating >= 8 ? "3" : m.rating >= 7 ? "2" : m.rating < 6 ? "0" : "1"}>{m.rating.toFixed(1)}</em></li>)}</ul></section>; }
 
-export default function Match({ save, put, d, i, xi, onClose, onSquad }: { save: Save; put: (s: Save) => void; d: Data; i: number; xi: Card[]; onClose: () => void; onSquad: () => void }) {
+export default function Match({ save, run: act, d, i, xi, onClose, onSquad }: { save: Save; run: Run; d: Data; i: number; xi: Card[]; onClose: () => void; onSquad: () => void }) {
   const [live] = useState<Live | null>(save.live?.i === i ? save.live : null), [run, setRun] = useState<Live | null>(live), rv: Rival = save.rivals[i], foe = useMemo(() => foeOf(d, rv), [d, rv]), pre = useMemo(() => mySide(xi, save.form, save.style), [xi, save.form, save.style]);
-  const [phase, setPhase] = useState<"pre" | "h1" | "ht" | "h2" | "ft">(live ? (live.plan ? "h2" : "h1") : "pre"), me = run?.me ?? pre, opp = run?.opp ?? foe?.side ?? pre, seed = run?.seed ?? 0, base = useRef(save), form = run?.form ?? save.form, won = useRef<number | null>(null);
-  const h1 = useMemo(() => playHalf(1, me, opp, seed), [me, opp, seed]), g1 = [goals(h1.chances, 0), goals(h1.chances, 1)], plan = run?.plan ?? "keep", after = useMemo(() => swap(me, run?.subs ?? [], d), [me, run?.subs, d]), h2 = useMemo(() => playHalf(2, after, opp, seed, [plan, reply(g1[1], g1[0])]), [after, opp, seed, plan, g1[0], g1[1]]);          // eslint-disable-line react-hooks/exhaustive-deps
+  const [phase, setPhase] = useState<"pre" | "h1" | "ht" | "h2" | "ft">(live ? (live.plan ? "h2" : "h1") : "pre"), me = run?.me ?? pre, opp = run?.opp ?? foe?.side ?? pre, seed = run?.seed ?? 0, base = useRef(save), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), form = run?.form ?? save.form, won = useRef<number | null>(null);
+  const h1 = useMemo(() => playHalf(1, me, opp, seed), [me, opp, seed]), g1 = [goals(h1.chances, 0), goals(h1.chances, 1)], plan = run?.plan ?? "keep", after = useMemo(() => run?.after ?? swap(me, run?.subs ?? [], d), [me, run?.after, run?.subs, d]), h2 = useMemo(() => playHalf(2, after, opp, seed, [plan, reply(g1[1], g1[0])]), [after, opp, seed, plan, g1[0], g1[1]]);          // eslint-disable-line react-hooks/exhaustive-deps
   const cs = useMemo(() => [...h1.chances, ...h2.chances], [h1, h2]), rated = useMemo(() => ratings(after, opp, cs, seed), [after, opp, cs, seed]);
   if (!foe) return null;
   const colors: [string, string] = [mineOf(clubBg(foe.color)), clubBg(foe.color)], xy: [[number, number][], [number, number][]] = [FORMATIONS[form].map((s) => [s.x, s.y]), foe.xy], sides1: [Side, Side] = [me, opp], sides2: [Side, Side] = [after, opp];
-  const go = () => { const l: Live = { i, seed: seedOf(save, i), form: save.form, me: pre, opp: foe.side }; base.current = { ...save, live: l }; put(base.current); setRun(l); setPhase("h1"); };
-  const second = (p: Plan, subs: [number, string][]) => { const l: Live = { ...run!, plan: p, subs }; base.current = { ...base.current, live: l }; put(base.current); setRun(l); setPhase("h2"); };
+  const send = async (a: Act, ok: (s: Save, coin: number) => void) => { if (busy) return; setBusy(true); setMsg(""); const o = await act(a); setBusy(false); if ("err" in o) setMsg(o.err); else { base.current = o.save; ok(o.save, o.coin ?? 0); } };
+  const go = () => void send({ t: "start", i }, (s) => { setRun(s.live); setPhase("h1"); });
+  const second = (p: Plan, subs: [number, string][]) => void send({ t: "second", plan: p, subs }, (s) => { setRun(s.live); setPhase("h2"); });
   const gf = goals(cs, 0), ga = goals(cs, 1), mom = [...rated].sort((p, q) => q.rating - p.rating)[0];
-  const full = () => { if (won.current == null) { const r = finish(base.current, i, { opp: foe.name, crest: foe.crest, gf, ga, mom: mom.name, rating: mom.rating }); won.current = r.coin; put(r.save); } setPhase("ft"); };
-  const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => m.id === id) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
+  const full = () => { if (won.current == null) void send({ t: "full" }, (_, coin) => { won.current = coin; setPhase("ft"); }); else setPhase("ft"); };
+  const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => pidOf(m.id ?? "") === pidOf(id)) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
   return (
     <Full label={`${foe.name} 경기`} onClose={phase === "pre" || phase === "ft" ? onClose : undefined} className={a.match} style={{ "--h": colors[0], "--ho": inkOn(colors[0]), "--a": colors[1] } as CSSProperties}>
       <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined}><Team s={me} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
+      {msg && <p className={a.warn} role="alert">{msg}{run?.plan && phase === "h2" ? <button type="button" className={a.sub} onClick={full}>다시 저장</button> : null}</p>}
       {phase === "pre" && <Pre me={pre} foe={foe} i={i} mine={colors[0]} onGo={go} onSquad={onSquad} />}
       {phase === "h1" && <Play key="1" sides={sides1} foe={foe} xy={xy} colors={colors} cs={h1.chances} prev={[]} from={1} to={45} poss={h1.poss} seed={seed} onDone={() => setPhase("ht")} />}
       {phase === "ht" && <Half me={me} foe={foe} cs={h1.chances} poss={h1.poss} bench={bench} d={d} onGo={second} />}

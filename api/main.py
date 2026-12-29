@@ -5799,6 +5799,26 @@ def _arena_clubs() -> list[dict]:
     return out
 
 
+def _arena_pid(row) -> str:
+    import rating_history as rh  # noqa: PLC0415
+    return rh.pid(row)
+
+
+def _arena_past(league: str, since: str) -> dict[str, list[list[int]]]:
+    """선수 → [[since 부터 며칠째, OVR]] — 값이 바뀐 날만(PLAYER HISTORY 의 선). 모델이 바뀐 뒤의 평행이동은 rating_history 가 이미 했다."""
+    import rating_history as rh  # noqa: PLC0415
+    h = rh.load(league)
+    if h.empty or not rh.current_model(h):
+        return {}
+    h = h.assign(o=pd.to_numeric(h["ovr"], errors="coerce"), d=(pd.to_datetime(h["date"].astype(str).str[:10]) - pd.Timestamp(since)).dt.days).dropna(subset=["o"]).sort_values("d")
+    out: dict[str, list[list[int]]] = {}
+    for p, d, o in zip(h["pid"].astype(str), h["d"], h["o"]):
+        x = out.setdefault(p, [])
+        if not x or x[-1][1] != int(o):
+            x.append([int(d), int(o)])
+    return out
+
+
 @app.get("/api/arena")
 def arena():
     """ARENA(게임) 재료 — 카드 선수(OVR 72+)와 상대 구단. 계산은 전부 화면이 한다(src/arena_pool.py). 배포본에 미리 만들어 둔다."""
@@ -5808,7 +5828,8 @@ def arena():
     if _ARENA_BODY["body"] is None or _ARENA_BODY["key"] != key:
         body = disk_get(_ARENA_CACHE)
         if body is None:
-            rows = {}
+            import arena_special as sp  # noqa: PLC0415
+            rows, h0 = {}, f"{SEASON_START}-08-01"
             for lg in ds.available_leagues():
                 full = _pf(lg)
                 if full is None or "player" not in full.columns:
@@ -5816,16 +5837,18 @@ def arena():
                 df = full
                 if "left_for" in df.columns:
                     df = df[df["left_for"].isna() | (df["left_for"].astype(str).str.strip() == "")]
+                past = _arena_past(lg, h0)
                 for _, r in df.iterrows():
                     ovr = _player_ovr(r)
-                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r)) if ovr >= ap.MIN_OVR else None
+                    e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r))) if ovr >= ap.MIN_OVR else None
                     if e and (e[0] not in rows or rows[e[0]][4] < e[4]):
                         rows[e[0]] = e
             if not rows:
                 raise HTTPException(404, "players not found")
             pool = sorted(rows.values(), key=lambda e: (-e[4], e[1]))
-            crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool})}
-            body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            issues = sp.public()
+            crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool} | {c[k] for i in issues for c in i["cards"] for k in ("club", "opp")})}
+            body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests, "h0": h0, "issues": issues}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         _ARENA_BODY.update(key=key, body=body)
     return Response(content=_ARENA_BODY["body"], media_type="application/json")
 

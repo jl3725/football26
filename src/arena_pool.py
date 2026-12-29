@@ -15,7 +15,7 @@ SHRINK = 700.0          # 분 — 적게 뛴 선수의 90분당 기록은 같은
 # 자리별 90분당 득점·도움 기대 — 기록이 적을 때의 바탕(대략의 리그 평균)
 PRIOR = {"GK": (0.0, 0.0), "CB": (0.04, 0.02), "LB": (0.03, 0.09), "RB": (0.03, 0.09), "DM": (0.05, 0.06), "CM": (0.09, 0.11),
          "AM": (0.20, 0.20), "LW": (0.27, 0.18), "RW": (0.27, 0.18), "ST": (0.42, 0.11)}
-FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a")
+FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h")
 
 
 def num(v) -> float | None:
@@ -58,7 +58,7 @@ def nation(v) -> str:
     return {"Cote d'Ivoire": "Côte d'Ivoire", "nan": "", "None": ""}.get(s, s)
 
 
-def entry(row, league: str, ovr: int, positions: list[dict], photo: str) -> list | None:
+def entry(row, league: str, ovr: int, positions: list[dict], photo: str, past: list | None = None) -> list | None:
     """선수 한 명 → FIELDS 순서의 줄. 자리를 모르는 선수는 뺀다(스쿼드에 놓을 수 없다)."""
     at = {p["role"]: int(p["ovr"]) for p in positions}
     if not at and "GK" in str(row.get("pos") or "").upper():      # 골키퍼는 자리별 OVR 표가 없다 — 한 자리뿐
@@ -68,7 +68,7 @@ def entry(row, league: str, ovr: int, positions: list[dict], photo: str) -> list
     main = positions[0]["role"]
     g, a = rates(row, main)
     return [card_id(row), str(row.get("player")), str(row.get("squad") or ""), league, int(ovr), main, at,
-            int(num(row.get("age")) or 0), nation(row.get("nationality")), photo or "", g, a]
+            int(num(row.get("age")) or 0), nation(row.get("nationality")), photo or "", g, a, past or []]
 
 
 def styles(vals: list[tuple[float | None, float | None]]) -> list[str]:
