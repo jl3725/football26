@@ -21,7 +21,7 @@ export function useAccount(cfg: Config): Account {
     const t = await token(); if (!t) return { status: 401, err: "로그인이 풀린 상태" } as unknown as T & { status: number };
     const r = await fetch(`/account/${op}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` }, body: JSON.stringify(body ?? {}), cache: "no-store" }), x = await r.json().catch(() => ({ err: "서버 응답 오류" })); if (r.status === 401 && live.current) setState("out"); return { ...x, status: r.status };
   }, [token]);
-  const load = useCallback(async () => { try { if (!(await token())) { setState("out"); return; } const r = await call<{ me?: Me; err?: string }>("me"); if (!live.current) return; if (r.me) { setMe(r.me); setState("in"); } else if (r.status === 404) setState("join"); else { setErr(r.err ?? ""); setState("out"); } } catch { if (live.current) { setErr("로그인 확인 실패 · 새로고침 뒤 다시"); setState("out"); } } }, [call, token]);
+  const load = useCallback(async () => { try { if (!(await token())) { setState("out"); return; } const r = await call<{ me?: Me | null; err?: string }>("me"); if (!live.current) return; if (r.me) { setMe(r.me); setState("in"); } else if (r.me === null) setState("join"); else { setErr(r.err ?? ""); setState("out"); } } catch { if (live.current) { setErr("로그인 확인 실패 · 새로고침 뒤 다시"); setState("out"); } } }, [call, token]);
   useEffect(() => {
     live.current = true; if (!cfg) return; const q = new URLSearchParams(window.location.search), back = q.has("code") || q.has("error");
     if (cfg.kind === "supabase" && !back && !get(KEY)) { setState("out"); return () => { live.current = false; }; }

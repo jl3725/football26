@@ -57,7 +57,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
           <header className={a.head}><a className={a.home} href="/" aria-label="SCOUT.AI로 돌아가기">‹ <span>SCOUT.AI</span></a><strong>ARENA</strong>
             {save && <nav aria-label="ARENA 메뉴">{TABS.map(([k, en, ko, icon]) => <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={20} color="currentColor" /><b>{en === "ARENA" ? "HOME" : en}</b><span>{ko}</span>{k === "packs" && !save.free && <i aria-label="무료 팩 도착" />}{k === "tonight" && unseen(save.tn).length > 0 && <i aria-label="등급 확정" />}</button>)}</nav>}
-            {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}{save && <Coin n={save.coins} />}</header>
+            {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}{save && <Coin n={tester ? Infinity : save.coins} />}</header>
           <main className={a.main}>
             {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => setTest(false)} />}
             {(serr || note) && <p className={a.warn} role="alert">{serr || note}</p>}

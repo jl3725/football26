@@ -62,8 +62,8 @@ export async function POST(req: NextRequest, { params }: { params: { op: string 
       if (save) await st.commit(u.id, "main", 0, save, [], save.day, {}); return me(q);
     }
     if (params.op === "remove") { await st.remove(u.id); return NextResponse.json({ ok: true }); }
+    if (params.op === "me") return p ? me(p) : NextResponse.json({ me: null });
     if (!p) return no("가입 전", 404);
-    if (params.op === "me") return me(p);
     if (params.op === "nick") { const e = badNick(); if (e) return no(e); const q = await st.rename(u.id, nick); return q === "taken" ? no("이미 있는 닉네임", 409) : me(q); }
     if (params.op === "act") { const slot: Slot = b.slot === "test" ? "test" : "main", a = b.act as Act; if (!a || typeof a !== "object" || typeof a.t !== "string") return no("잘못된 요청"); if ((slot === "test" || a.t === "adm") && !isAdmin(u, p)) return no("관리자 전용", 403); return await play(u, p, slot, a); }
     return no("없는 주소", 404);

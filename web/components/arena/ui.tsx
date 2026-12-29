@@ -11,7 +11,7 @@ import a from "./arena.module.css";
 // ARENA 공용 부품 — 카드·코인·구단 문장. 카드 재질(홀로그램·금속)은 사이트의 app/holo.css 그대로.
 export const Crests = createContext<Record<string, [string, string]>>({});
 export const useCrest = (club: string): [string, string] => useContext(Crests)[club] ?? ["", "#4a5a78"];
-export const Coin = ({ n, big, plus }: { n: number; big?: boolean; plus?: boolean }) => <span className={a.coin} data-big={big ? "1" : undefined}><i aria-hidden="true" /><b>{plus && n > 0 ? "+" : ""}{n.toLocaleString()}</b><span className={a.sr}>코인</span></span>;
+export const Coin = ({ n, big, plus }: { n: number; big?: boolean; plus?: boolean }) => <span className={a.coin} data-big={big ? "1" : undefined}><i aria-hidden="true" /><b>{plus && n > 0 ? "+" : ""}{Number.isFinite(n) ? n.toLocaleString() : "∞"}</b><span className={a.sr}>코인</span></span>;
 export const Crest = ({ src, name, size = 40, color }: { src?: string; name: string; size?: number; color?: string }) => (src ? <img className={a.crest} src={src} alt="" width={size} height={size} style={{ width: size, height: size }} /> : <span className={a.star} style={{ width: size, height: size, "--c": color ?? "#4a5a78" } as CSSProperties} aria-hidden="true">{name.slice(0, 3).toUpperCase()}</span>);
 
 /** 카드마다 받은 등급(TONIGHT PACK) — 스쿼드·보유 카드 어디서나 같은 모습. */

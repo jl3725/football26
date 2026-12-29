@@ -6,6 +6,7 @@ execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [
 const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), Y = at("play"), N = at("tonight"), G = at("act"), X = require(path.join(out, "xi"));
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
+{ const dir = path.join(web, "lib/arena"), hit = fs.readdirSync(dir).filter((f) => f !== "useSave.ts" && /^\s*["']use client["']/.test(fs.readFileSync(path.join(dir, f), "utf-8"))); ok("규칙 파일은 서버에서도 돈다(use client 없음)", !hit.length, hit.join(" ") || "없음"); }
 const r0 = R.rng(7), SHARE = [["world", 12, 90, 93], ["elite", 69, 86, 89], ["star", 153, 82, 85], ["regular", 412, 77, 81], ["squad", 719, 72, 76]], POS = [["GK", 105], ["CB", 276], ["LB", 106], ["RB", 109], ["DM", 130], ["CM", 134], ["AM", 121], ["LW", 115], ["RW", 105], ["ST", 164]];
 const cards = SHARE.flatMap(([k, n, lo, hi]) => Array.from({ length: n }, (_, i) => { const ovr = lo + Math.floor(r0() * (hi - lo + 1)), pos = R.weighted(POS, (p) => p[1], r0)[0], f = pos === "ST" ? 0.45 : pos === "LW" || pos === "RW" ? 0.28 : pos === "GK" ? 0 : 0.07; return { id: `${k}${i}`, name: `P ${k}${i}`, club: `C${Math.floor(r0() * 166)}`, lg: "EPL", ovr, pos, at: { [pos]: ovr }, age: 25, nat: `N${Math.floor(r0() * 12)}`, photo: "", g: f, a: f / 2 + 0.03 }; }));
 const id = new Map(cards.map((c) => [c.id, c]));

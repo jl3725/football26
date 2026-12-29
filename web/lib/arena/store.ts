@@ -1,4 +1,3 @@
-"use client";
 import type { Plan, Side } from "./engine";
 import { openPack, DUP, PRICE, starter } from "./pack";
 import { fresh, hash, today } from "./rng";

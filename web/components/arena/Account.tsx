@@ -27,7 +27,7 @@ export function AccountBox({ acc, local, test, setTest, onClose }: { acc: Accoun
         <label className={c.nick}>닉네임<input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={12} autoComplete="off" placeholder="한글·영문·숫자 2~12자" /></label>
         {n > 0 && <label className={c.tick}><input type="checkbox" checked={bring} onChange={(e) => setBring(e.target.checked)} /><span>이 브라우저 기록 가져오기<small>카드 {n}장 · 코인 {local!.coins.toLocaleString()}. 공식 전적은 가입한 날부터 집계</small></span></label>}
         <label className={c.tick}><input type="checkbox" checked={old} onChange={(e) => setOld(e.target.checked)} /><span>만 14세 이상<small>만 14세 미만은 로그인 없이 이용</small></span></label>
-        <label className={c.tick}><input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} /><span><Privacy /> 동의<small>로그인 정보와 게임 기록 보관</small></span></label>
+        <label className={c.tick}><input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} /><span><span className={c.line}><Privacy /> 동의</span><small>로그인 정보와 게임 기록 보관</small></span></label>
         <button type="submit" className={a.cta} disabled={busy || !old || !yes || !NICK.test(nick.trim())}>{busy ? "저장 중" : "시작"}</button><button type="button" className={a.link} onClick={() => void acc.logout()}>다른 계정으로</button></form>}
       {acc.state === "in" && acc.me && <>
         <form className={c.row} onSubmit={(e) => { e.preventDefault(); void go(() => acc.rename(nick.trim()), "닉네임 변경 완료"); }}><label className={c.nick}>닉네임<input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={12} autoComplete="off" /></label><button type="submit" className={a.sub} disabled={busy || nick.trim() === acc.me.nick || !NICK.test(nick.trim())}>변경</button></form>

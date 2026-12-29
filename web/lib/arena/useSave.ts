@@ -1,3 +1,4 @@
+"use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { act, type Act, type No, type Out } from "./act";
 import { good, type Save } from "./store";
