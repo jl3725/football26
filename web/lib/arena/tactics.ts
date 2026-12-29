@@ -80,6 +80,9 @@ export function attack(tx: Tac, ty: Tac, x: Prof, y: Prof): Attack {
 }
 /** 공격 한쪽의 기대 득점 배수 — Σ 몫 × e^(B × 차 ÷ 10). */
 export const power = (a: Attack, b: number) => (Object.keys(a.share) as Route[]).reduce((n, r) => n + a.share[r] * Math.exp((b * a.diff[r]) / 10), 0);
+/** 두 팀의 득점 배수 [나, 상대] — 전술·능력의 맞물림은 '누가 더 많은 공격을 가져가나'를 정하고 경기 전체의 골 수는 늘리지 않는다:
+ *  전력 차만 있을 때의 배수(e^(±B × 전력 차 ÷ 10))에 견줘 두 팀이 얻은 배수의 평균이 1 이 되게 나눈다(두 팀의 비는 그대로). */
+export function rates(c: { x: Prof; y: Prof; mine: Attack; theirs: Attack }, b: number): [number, number] { const pa = power(c.mine, b), pb = power(c.theirs, b), lv = Math.exp((b * (c.x.all - c.y.all)) / 10), n = (pa / lv + pb * lv) / 2; return [pa / n, pb / n]; }
 /** 두 팀의 국면 계산 한 번 — [내 공격, 상대 공격]과 두 팀의 힘. */
 export function clash(a: Side, b: Side, late = false) { const x = profile(a, late), y = profile(b, late), ta = tacOf(a), tb = tacOf(b); return { x, y, mine: attack(ta, tb, x, y), theirs: attack(tb, ta, y, x) }; }
 /** 점유율에 주는 영향(%p) — 짧게 풀수록, 압박이 강할수록, 라인이 높을수록 공을 오래 가진다. */

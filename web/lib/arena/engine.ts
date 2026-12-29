@@ -1,13 +1,14 @@
 import type { GoalRec, GoalStart } from "../goalScene";
 import { LINE, type Role } from "../xi";
 import { poisson, rng, weighted, type Rng } from "./rng";
-import { clash, hold, power, tacOf, tiredOf, type Attack, type Route, type Tac } from "./tactics";
+import { clash, hold, rates, tacOf, tiredOf, type Attack, type Route, type Tac } from "./tactics";
 import type { Style } from "./types";
 
 // ARENA 경기 계산 — 브라우저 안에서 끝난다. 기대 득점은 사이트 예측 모델의 '리그가 다른 팀끼리' 식과 같다(src/predict_model.cross_lambdas):
-//   λ = 1.45 × Σ 길의 몫 × exp(0.6 × 그 길의 차 / 10). 길 = 중앙 전개 · 측면 · 전환 · 세트피스, 차 = 내 공격 능력 − 상대 수비 능력 + 전술 보정(tactics.ts).
+//   λ = MU × Σ 길의 몫 × exp(0.6 × 그 길의 차 / 10) ÷ 두 팀 배수의 평균. 길 = 중앙 전개 · 측면 · 전환 · 세트피스, 차 = 내 공격 능력 − 상대 수비 능력 + 전술 보정(tactics.ts).
+//   전술이 맞물려도 경기 전체의 골 수는 늘지 않게 나눈다(tactics.rates) — 전술은 골을 더 만드는 게 아니라 누가 가져가는지를 정한다. MU 는 실제 구단 상대 경기당 2.8골 안팎에 맞춘 값.
 // 전술 보정의 크기·하프타임 지시·교체 효과·호흡은 데이터로 확인한 값이 아니라 게임 규칙이다(화면 ⓘ 에 그렇게 적는다).
-export const MU = 1.38, B = 0.6, SUBS = 3;
+export const MU = 1.34, B = 0.6, SUBS = 3;
 export type Plan = "keep" | "attack" | "defend";
 export const PLAN: Record<Plan, { en: string; ko: string; own: number; opp: number }> = {
   keep: { en: "HOLD", ko: "그대로", own: 1, opp: 1 }, attack: { en: "ATTACK", ko: "공격적으로", own: 1.25, opp: 1.22 }, defend: { en: "DEFEND", ko: "지키기", own: 0.75, opp: 0.74 } };
@@ -27,8 +28,8 @@ export function units(s: Side, late = false): { att: number; mid: number; def: n
 }
 /** 90분 기대 득점 [나, 상대] — 국면 계산(tactics.clash)을 득점으로. */
 export function lambdas(a: Side, b: Side, plan: [Plan, Plan] = ["keep", "keep"], late = false): [number, number] {
-  const c = clash(a, b, late);
-  return [MU * power(c.mine, B) * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * power(c.theirs, B) * PLAN[plan[1]].own * PLAN[plan[0]].opp];
+  const p = rates(clash(a, b, late), B);
+  return [MU * p[0] * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * p[1] * PLAN[plan[1]].own * PLAN[plan[0]].opp];
 }
 // 기회의 질 — 페널티 2% · 결정적 기회 14% · 보통 84%. 평균 약 0.11(실제 슛 하나의 기대 득점과 비슷)
 const KIND = [{ w: 2, xg: 0.77 }, { w: 14, xg: 0.36 }, { w: 84, xg: 0.055 }], PER = KIND.reduce((n, k) => n + (k.w * k.xg) / 100, 0);
@@ -54,7 +55,7 @@ function chance(min: number, side: 0 | 1, me: Side, opp: Side, r: Rng, i: number
 }
 /** 전반(1)·후반(2). 씨앗과 지시가 같으면 늘 같은 경기. */
 export function playHalf(n: 1 | 2, a: Side, b: Side, seed: number, plan: [Plan, Plan] = ["keep", "keep"]): Half {
-  const r = rng(seed + n * 7919), c = clash(a, b, n === 2), at = [c.mine, c.theirs], l: [number, number] = [MU * power(c.mine, B) * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * power(c.theirs, B) * PLAN[plan[1]].own * PLAN[plan[0]].opp], share = n === 1 ? 0.46 : 0.54, from = n === 1 ? 1 : 46, to = n === 1 ? 45 : 90, chances: Chance[] = [];
+  const r = rng(seed + n * 7919), c = clash(a, b, n === 2), at = [c.mine, c.theirs], p = rates(c, B), l: [number, number] = [MU * p[0] * PLAN[plan[0]].own * PLAN[plan[1]].opp, MU * p[1] * PLAN[plan[1]].own * PLAN[plan[0]].opp], share = n === 1 ? 0.46 : 0.54, from = n === 1 ? 1 : 46, to = n === 1 ? 45 : 90, chances: Chance[] = [];
   // 킥오프하자마자 나오는 슛은 그림이 따라갈 수 없다 — 셋째 분부터
   ([0, 1] as const).forEach((s) => { const k = poisson((l[s] * share) / PER, r); for (let i = 0; i < k; i++) chances.push(chance(from + 2 + Math.floor(r() * (to - from - 1)), s, s ? b : a, s ? a : b, r, i, at[s])); });
   chances.sort((x, y) => x.min - y.min || x.side - y.side);

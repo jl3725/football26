@@ -32,7 +32,7 @@ export function TacticPad({ style, tac, onStyle, onTac, lite }: { style: Style; 
   );
 }
 const WHY: Record<Read["why"], string> = { build: "후방 빌드업 약점", escape: "빌드업 우위에 압박 완화", flank: "측면 수비 약점", middle: "중앙 수비 약점", pace: "빠른 공격진 경계", slow: "느린 공격진 상대로 전진", behind: "수비 뒤 공간 약점", pressed: "강한 압박 회피" };
-const Pts = ({ xs, none }: { xs: Point[]; none: string }) => <ul className={a.pts}>{xs.length ? xs.map((p) => <li key={p.key} data-src={p.src}><b>{p.title}</b><small>{p.src === "data" ? "능력" : "전술"} · {p.note}</small><em>{p.mine ? "이쪽" : "상대"} 득점 {p.pct > 0 ? "+" : "−"}{Math.abs(p.pct)}%</em></li>) : <li data-none="1"><small>{none}</small></li>}</ul>;
+const Pts = ({ xs, none }: { xs: Point[]; none: string }) => <ul className={a.pts}>{xs.length ? xs.map((p) => <li key={p.key} data-src={p.src}><b>{p.title}</b><small>{p.src === "data" ? "능력" : "전술"} · {p.note}</small><em>{p.mine ? "이쪽" : "상대"} 공격 {p.pct > 0 ? "+" : "−"}{Math.abs(p.pct)}%</em></li>) : <li data-none="1"><small>{none}</small></li>}</ul>;
 
 /** 경기 전 상대 분석 — 상대 성향(데이터)·이 경기 다이얼·감독이 읽은 것, 그리고 통하는 점과 위험한 점. */
 export function Scout({ me, foe, opp, reads, level }: { me: Side; foe: Foe; opp: Side; reads: Read[]; level: number }) {
