@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { goals, lambdas, MU, PLAN, playHalf, ratings, reply, rethink, scenes, SUBS, units, type Chance, type Ev, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
+import { goals, lambdas, MU, PLAN, playHalf, ratings, reply, rethink, scenes, shares, SUBS, units, type Chance, type Ev, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
 import { DIALS, manage, styleOf, tacOf, tiredOf, type Read, type Tac } from "@/lib/arena/tactics";
 import { foeOf, mySide, swap, type Foe, type Rival } from "@/lib/arena/rivals";
 import { slotOvr } from "@/lib/arena/squad";
@@ -42,7 +42,7 @@ const Team = ({ s, foe, right }: { s: Side; foe?: Foe; right?: boolean }) => <di
 
 /** 경기 전 — 두 팀의 라인별 전력과 예상 결과(같은 계산을 400번). */
 function Pre({ me, foe, opp, reads, i, mine, save, run, onGo, onSquad }: { me: Side; foe: Foe; opp: Side; reads: Read[]; i: number; mine: string; save: Save; run: Run; onGo: () => void; onSquad: () => void }) {
-  const x = units(me), y = units(opp), odds = useMemo(() => { let w = 0, d = 0; const N = 400; for (let k = 0; k < N; k++) { const s = k * 131 + 7, h1 = playHalf(1, me, opp, s).chances, g1 = [goals(h1, 0), goals(h1, 1)], h2 = playHalf(2, me, rethink(opp, me, i, s), s, ["keep", reply(g1[1], g1[0])]).chances, p = g1[0] + goals(h2, 0), q = g1[1] + goals(h2, 1); if (p > q) w++; else if (p === q) d++; } return [w, d, N - w - d].map((v) => Math.round((v / N) * 100)); }, [me, opp, i]);
+  const x = units(me), y = units(opp), odds = useMemo(() => { let w = 0, d = 0; const N = 400; for (let k = 0; k < N; k++) { const s = k * 131 + 7, h1 = playHalf(1, me, opp, s).chances, g1 = [goals(h1, 0), goals(h1, 1)], h2 = playHalf(2, me, rethink(opp, me, i, s), s, ["keep", reply(g1[1], g1[0])]).chances, p = g1[0] + goals(h2, 0), q = g1[1] + goals(h2, 1); if (p > q) w++; else if (p === q) d++; } return shares([w, d, N - w - d]); }, [me, opp, i]);
   const best = [...foe.side.xi].sort((p, q) => q.ovr - p.ovr)[0], top = (s: Side) => [...s.xi].sort((p, q) => q.ovr - p.ovr).slice(0, 3);
   const L = 60, bar = (n: string, l: number, r: number) => <div className={a.unit} data-lead={Math.abs(l - r) < 0.5 ? "" : l > r ? "l" : "r"}><b>{l.toFixed(0)}</b><span><i style={{ width: `${Math.max(4, ((l - L) / 35) * 100)}%` }} /></span><em>{n}</em><span><i style={{ width: `${Math.max(4, ((r - L) / 35) * 100)}%` }} /></span><b>{r.toFixed(0)}</b></div>;
   return (

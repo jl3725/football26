@@ -13,7 +13,7 @@ import { badgeOf, isBadge, MARKS, type Badge, type Ident } from "./club";
 // 로그인하지 않으면 브라우저가, 로그인하면 서버(app/account/[op])가 같은 함수를 돌린다. 그래서 코인·카드·전적을 화면에서 고쳐 보낼 수 없다.
 export type Adm = { do: "day" } | { do: "grade"; grade?: Grade } | { do: "card"; id: string } | { do: "reset" };
 export type Act = { t: "begin" } | { t: "sync" } | { t: "pack"; premium: boolean } | { t: "xi"; form: string; xi: (string | null)[] } | { t: "style"; style: Style } | { t: "tac"; tac: Tac }
-  | { t: "start"; i: number } | { t: "second"; plan: Plan; subs: [number, string][]; tac?: Tac } | { t: "full" } | { t: "choose"; round: number; me: number } | { t: "seen" } | { t: "form"; issue: string } | { t: "take"; i: number } | { t: "gift" } | { t: "club"; name: string; badge: Badge } | ({ t: "adm" } & Adm);
+  | { t: "start"; i: number } | { t: "second"; plan: Plan; subs: [number, string][]; tac?: Tac } | { t: "full" } | { t: "choose"; round: number; me: number } | { t: "seen"; /** 오래된 것부터 이만큼만 — 없으면 전부 */ n?: number } | { t: "form"; issue: string } | { t: "take"; i: number } | { t: "gift" } | { t: "club"; name: string; badge: Badge } | ({ t: "adm" } & Adm);
 export type Env = { now: number; night: Night | null; test?: boolean };            // test = 관리자의 시험용 저장본(코인 무한, 날짜 넘기기)
 export type Out = { save: Save; drawn?: Drawn[]; cards?: Card[]; coin?: number; xp?: number };      // xp = 이번 행동으로 오른 구단 경험치
 export type No = { err: string; save?: Save };                                    // save = 거절했지만 저장본은 새것(킥오프가 지나 후보가 바뀐 때)
@@ -103,7 +103,7 @@ function one(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
       const m = MARKS[a.badge.m], b = a.badge; if (m.lv > levelOf(xpOf(s)).lv) return { err: `${m.en} 표식은 LV ${m.lv}부터` };
       return { save: { ...s, club: { name, badge: { s: b.s, p: b.p, m: b.m, a: b.a, b: b.b } } } }; }
     case "gift": { const { gift: _, ...rest } = s; return { save: s.gift ? rest : s }; }
-    case "seen": return { save: s.tn ? { ...s, tn: { ...s.tn, picks: s.tn.picks.map((p) => (p.grade && !p.seen ? slim({ ...p, seen: true }) : p)) } } : s };
+    case "seen": { let n = int(a.n, 1, 99) ? a.n : Infinity; return { save: s.tn ? { ...s, tn: { ...s.tn, picks: s.tn.picks.map((p) => (p.grade && !p.seen && n-- > 0 ? slim({ ...p, seen: true }) : p)) } } : s }; }
     case "adm": return e.test ? adm(s, d, a, e) : { err: "관리자 전용" };
   }
   return { err: "모르는 요청" };

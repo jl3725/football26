@@ -37,7 +37,7 @@ function Special({ kind, save, d, onSpecial, go }: { kind: Sp["kind"]; save: Sav
   );
 }
 /** PACKS 탭 — 팩 다섯 가지를 선반에. 다섯 장을 여는 팩(DAILY·STAR)과 세 장에서 한 장을 고르는 팩(TONIGHT·HOT FORM·MONTHLY XI). */
-export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: Save; d: Data; night: { n: Night | null; onPlay: () => void; onResult: () => void }; onPack: (premium: boolean) => void; onSpecial: (key: string) => void; go: (t: "tonight" | "form") => void }) {
+export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: Save; d: Data; night: { n: Night | null; onPlay: () => void; onResult: () => void }; onPack: (premium: boolean) => void; onSpecial: (key: string) => void; go: (t: "tonight" | "form", k?: Sp["kind"]) => void }) {
   const tn = save.tn ?? emptyTN, todo = left(tn).length, news = unseen(tn).length, wait = tn.picks.filter((x) => !x.grade).length, star = PITY - save.miss;
   return (
     <div className={p.shop}>
@@ -77,7 +77,7 @@ export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: 
             </div>
           </li>
           <Special kind="form" save={save} d={d} onSpecial={onSpecial} go={() => go("form")} />
-          <Special kind="month" save={save} d={d} onSpecial={onSpecial} go={() => go("form")} />
+          <Special kind="month" save={save} d={d} onSpecial={onSpecial} go={() => go("form", "month")} />
         </ul>
       </section>
     </div>

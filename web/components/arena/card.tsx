@@ -36,7 +36,7 @@ export type CardProps = { c: Card; /** 그 자리에서의 OVR */ v?: number; ro
 /** 선수 카드 한 장 — 폭만 정하면 안쪽이 같이 커진다. */
 export function PCard({ c, v, role, off, tag, quiet, g, r, word }: CardProps) {
   const cut = useCutouts(c.lg)(c.club, c.name), [bad, setBad] = useState<string[]>([]), [crest, color] = useCrest(c.club), [opp] = useCrest(c.sp?.opp ?? ""), sp = c.sp, had = useContext(Marks).get(c.id), n = v ?? c.ovr;
-  const pic = [sp?.pic, cut?.head, cut !== undefined ? c.photo : ""].find((x) => x && !bad.includes(x)) ?? "", box = !!pic && pic === c.photo && !/fotmob|premierleague/.test(pic), nm = surname(c.name), long = nm.length > 11 ? 3 : nm.length > 8 ? 2 : 1;
+  const pic = [sp?.pic, cut?.head, cut !== undefined ? c.photo : ""].find((x) => x && !bad.includes(x)) ?? "", box = !!pic && pic === c.photo && !/fotmob|premierleague/.test(pic), nm = surname(c.name), long = nm.length > 14 ? 4 : nm.length > 11 ? 3 : nm.length > 8 ? 2 : 1;
   const mk = off || g === null || sp ? undefined : g ?? had?.g, rt = g ? r : had?.r, at = g ? undefined : had?.at, t = tierOf(c.ovr).key, l = mk && mk !== "prime" ? mk : "base", art = sp ? `${sp.kind}_base` : mk === "historic" ? "historic_base" : `${t}_${l}`, alt = sp ? `${sp.kind}_base2` : mk === "historic" ? "historic_base2" : l === "base" ? `${t}_base2` : l === "phenom" ? `${t}_phenom2` : "";
   const m = sp?.kind === "month" ? +sp.to.slice(5, 7) : 0, d = sp ? deed(sp.g, sp.a, sp.cs, sp.n) : "";
   return (

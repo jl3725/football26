@@ -2,7 +2,7 @@
 // 진짜 선수표 대신 같은 분포의 가짜 카드 1,365장을 쓴다(API 없이 CI 에서 돈다). 난수는 씨앗 고정이라 결과가 늘 같다.
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "arena-")), web = path.join(__dirname, "..");
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "tactics", "pack", "squad", "rivals", "play", "tonight", "act", "special", "lab"].map((f) => path.join(web, "lib/arena", `${f}.ts`)), path.join(web, "lib/account/types.ts")], { stdio: "inherit" });
+execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "tactics", "pack", "squad", "rivals", "play", "tonight", "act", "special", "lab", "stand"].map((f) => path.join(web, "lib/arena", `${f}.ts`)), path.join(web, "lib/account/types.ts")], { stdio: "inherit" });
 const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), Y = at("play"), N = at("tonight"), G = at("act"), C = at("tactics"), X = require(path.join(out, "xi"));
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
@@ -124,6 +124,12 @@ ok("등급 경계", [[6.99, 0], [7, 0], [7.99, 0], [8, 0], [8.99, 0], [9, 0], [9
   const pick = (id2, day) => ({ day: "2026-12-14", round: 0, trio: [0, 1, 2].map(() => ({ id: id2, eid: "e", ko: `${day}T18:00:00Z` })), me: 0, ai: 1, ovr: 80, isNew: false, grade: "phenom", res: [{ ko: `${day}T18:00:00Z`, r: 9.2, g: 1 }, null, null] }), tn = (ps) => ({ ...s0, tn: { ...N.emptyTN, picks: ps } }), g1 = Q.scouted(tn([pick(pid, "2026-12-18"), pick(pid, "2026-12-11")]), W), g2 = Q.scouted(g1, W);
   ok("TONIGHT 선정 — 그 주의 카드 한 번만", g1.own[one.id]?.via === "tn" && g1.gift.length === 1 && g2 === g1 && g1.tn.picks[1].sp === undefined && !go(g1, { t: "gift" }).save.gift, `${g1.gift}`);
   const w = Q.scouted({ ...tn([pick(pid, "2026-12-18")]), own: { [one.id]: { n: 1, at: "", ovr: 82 } } }, W); ok("이미 가진 카드면 코인", w.coins === s0.coins + Q.AGAIN && !w.gift.length, `+${Q.AGAIN}`); }
+
+// 2-6b) 로비 — 어느 포메이션이든 앞 카드가 뒤 카드의 이름을 가리지 않고 칸 안에 선다. 백분율은 합이 100, 등급은 공개한 만큼만 본 것으로
+{ const st = at("stand"), xi_ = X, out_ = []; for (const f of Object.keys(xi_.FORMATIONS)) for (const [asp, big, top, base, far] of [[1200 / 540, 9.8, 83, 3.2, .72], [0.9, 19.4, 87, 2.6, .76]]) { const P = st.stand(f, asp, big, top, base, far), h = (p) => p.w * 1.42 * asp;
+    for (const p of P) { if (p.x - p.w / 2 < 0 || p.x + p.w / 2 > 100 || p.y + h(p) > 92 || p.y < 0 || p.w < big * .45) out_.push(`${f} 밖`); for (const q of P) if (q.y < p.y && Math.abs(p.x - q.x) < (p.w + q.w) * .45 && q.y + h(q) > p.y + h(p) * .05) out_.push(`${f} 가림`); } }
+  ok("로비 카드 — 여섯 포메이션 모두 칸 안·이름 안 가림", !out_.length, [...new Set(out_)].join(" · ") || `${Object.keys(xi_.FORMATIONS).length}가지 × 두 화면`); }
+{ const bad = []; for (let w = 0; w <= 400; w += 7) for (let d = 0; w + d <= 400; d += 11) { const s = E.shares([w, d, 400 - w - d]); if (s.reduce((a, b) => a + b, 0) !== 100 || s.some((x) => x < 0)) bad.push([w, d]); } ok("예상 결과 — 반올림해도 합 100%", !bad.length && E.shares([0, 0, 0]).join() === "0,0,0", E.shares([165, 101, 134]).join(" · ")); }
 
 // 2-7) 로그인 없는 시험 모드(lib/arena/lab.ts) — 실제 기록과 다른 열쇠. 운영은 /arena?test 로 연 브라우저에서만 켜지고, 열지 않았으면 켜 둔 표시가 남아 있어도 실제 기록만 읽는다
 { const mem = new Map(), f = path.join(out, "arena", "lab.js"), lab = (v) => { process.env.ARENA_TEST = v; delete require.cache[require.resolve(f)]; return require(f); }; global.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => void mem.set(k, String(v)), removeItem: (k) => void mem.delete(k) };

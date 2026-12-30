@@ -102,3 +102,8 @@ export function ratings(a: Side, b: Side, chances: Chance[], seed: number): Rate
     return { ...m, side, goals: g, assists: as, rating: Math.round(Math.max(4.5, Math.min(10, v)) * 10) / 10 };
   }));
 }
+/** 횟수 → 백분율 정수. 반올림해도 합이 늘 100 — 버린 나머지가 큰 쪽부터 1씩 더한다. */
+export function shares(xs: number[]): number[] {
+  const n = xs.reduce((s, x) => s + x, 0); if (!n) return xs.map(() => 0); const raw = xs.map((x) => (x / n) * 100), out = raw.map(Math.floor), left = 100 - out.reduce((s, x) => s + x, 0);
+  raw.map((x, i) => [x - out[i], i]).sort((p, q) => q[0] - p[0] || p[1] - q[1]).slice(0, left).forEach(([, i]) => { out[i]++; }); return out;
+}
