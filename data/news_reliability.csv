@@ -1,17 +1,17 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,391,327,0.836,0.836,3885,agreed:95/109 denied:7/10 done:122/130 interest:59/83 talks:44/59,False
+all,ALL,392,328,0.837,0.837,3894,agreed:95/109 denied:7/10 done:123/131 interest:59/83 talks:44/59,False
 journalist,Fabrizio Romano,2,2,1.0,0.891,0,agreed:1/1 done:1/1,True
 journalist,Rafa Cala,2,2,1.0,0.891,0,agreed:1/1 talks:1/1,True
 journalist,Charles Erb,1,1,1.0,0.869,0,done:1/1,True
 journalist,Jack Patmore,1,1,1.0,0.869,0,agreed:1/1,True
 journalist,Paula Lerín,1,1,1.0,0.869,0,done:1/1,True
 journalist,The Athletic,1,0,0.0,0.669,0,interest:0/1,True
-outlet,Pasión Fútbol,7,7,1.0,0.94,33,agreed:1/1 done:1/1 interest:5/5,False
-outlet,Tu Futbolero,6,6,1.0,0.935,76,agreed:1/1 done:4/4 interest:1/1,False
-outlet,懂球帝,6,6,1.0,0.935,362,done:3/3 interest:1/1 talks:2/2,False
-outlet,MLSsoccer.com,5,5,1.0,0.927,5,done:4/4 talks:1/1,False
-outlet,Tribuna.com,3,3,1.0,0.906,109,done:2/2 interest:1/1,False
-outlet,jadwallive.com,3,3,1.0,0.906,11,interest:1/1 talks:2/2,False
+outlet,Pasión Fútbol,7,7,1.0,0.941,33,agreed:1/1 done:1/1 interest:5/5,False
+outlet,Tu Futbolero,6,6,1.0,0.935,77,agreed:1/1 done:4/4 interest:1/1,False
+outlet,懂球帝,6,6,1.0,0.935,364,done:3/3 interest:1/1 talks:2/2,False
+outlet,MLSsoccer.com,5,5,1.0,0.927,6,done:4/4 talks:1/1,False
+outlet,Tribuna.com,3,3,1.0,0.907,109,done:2/2 interest:1/1,False
+outlet,jadwallive.com,3,3,1.0,0.907,11,interest:1/1 talks:2/2,False
 outlet,Marca,33,30,0.909,0.901,0,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
 outlet,Estadio Deportivo,2,2,1.0,0.891,17,agreed:1/1 talks:1/1,True
 outlet,KarloBag.eu,2,2,1.0,0.891,17,agreed:1/1 interest:1/1,True
@@ -19,6 +19,7 @@ outlet,Scarves and Spikes,2,2,1.0,0.891,2,done:2/2,True
 outlet,Sky.de,2,2,1.0,0.891,2,done:2/2,True
 outlet,TechnoSports Media Group,2,2,1.0,0.891,0,agreed:2/2,True
 outlet,ESPN,54,48,0.889,0.885,16,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
+outlet,Atlanta United FC,1,1,1.0,0.869,0,done:1/1,True
 outlet,BBC,1,1,1.0,0.869,2,done:1/1,True
 outlet,BVM Sports,1,1,1.0,0.869,1,done:1/1,True
 outlet,Betsuites,1,1,1.0,0.869,0,done:1/1,True
@@ -29,7 +30,7 @@ outlet,Dosya Haber,1,1,1.0,0.869,3,done:1/1,True
 outlet,Foot Mercato,1,1,1.0,0.869,3,interest:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.869,5,done:1/1,True
 outlet,Get German Football News,1,1,1.0,0.869,4,done:1/1,True
-outlet,Head Topics,1,1,1.0,0.869,30,done:1/1,True
+outlet,Head Topics,1,1,1.0,0.869,31,done:1/1,True
 outlet,Irish Examiner,1,1,1.0,0.869,0,interest:1/1,True
 outlet,L'Équipe,1,1,1.0,0.869,4,interest:1/1,True
 outlet,La Vanguardia,1,1,1.0,0.869,0,done:1/1,True
@@ -51,4 +52,4 @@ outlet,roundtable.io,1,1,1.0,0.869,54,agreed:1/1,True
 outlet,Sport,8,7,0.875,0.862,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC Sport,102,84,0.824,0.824,8,agreed:27/29 denied:2/2 done:16/16 interest:18/28 talks:21/27,False
 outlet,The Guardian,78,56,0.718,0.724,5,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
-outlet,Mundo Deportivo,47,33,0.702,0.713,11,agreed:9/15 done:21/25 interest:2/4 talks:1/3,False
+outlet,Mundo Deportivo,47,33,0.702,0.713,12,agreed:9/15 done:21/25 interest:2/4 talks:1/3,False
