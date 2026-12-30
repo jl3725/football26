@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { play as beep, setSound, soundOn } from "@/lib/arena/sfx";
 import { mountHolo } from "@/lib/holo";
@@ -27,6 +28,7 @@ import { Coin, Crests, Marks, PCard } from "./ui";
 import type { Got } from "./card";
 import a from "./arena.module.css";
 import ac from "./account.module.css";
+const Engine = dynamic(() => import("./Engine"), { ssr: false });                                     // 시험 모드에서 열 때만 내려받는다
 
 // ARENA — 분석 사이트와 떨어진 메뉴(주소 /arena). 카드는 사이트 OVR 그대로, 결과는 브라우저가 계산하고 이 기기에만 저장한다.
 type Tab = "home" | "tonight" | "form" | "squad" | "packs" | "cards";
@@ -38,7 +40,7 @@ const read = (): Tab => { const h = window.location.hash.slice(1).split("/")[0];
 
 export default function Arena({ login = null }: { login?: Config }) {
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false);
-  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [snd, setSnd] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
+  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [eng, setEng] = useState(false), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [snd, setSnd] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]);
   // 로그인 없는 시험 모드(lib/arena/lab.ts) — 단추를 연 브라우저에서, 아무도 로그인하지 않았을 때만. 로그인하면 계정의 시험용 기록(관리자)이 그대로 맡는다
   const free = acc.state === "off" || acc.state === "out", lab = door && lab0 && free, tester = acct?.slot === "test" || lab, swap = (on: boolean) => { labSet(on); setLab0(on); setNote(""); };
@@ -71,7 +73,7 @@ export default function Arena({ login = null }: { login?: Config }) {
             {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}
             {door && free && <button type="button" className={ac.lab} aria-pressed={lab} onClick={() => swap(!lab)}><b>TEST<i> MODE</i></b><span>{lab ? "켜짐 · 끝내기" : "시험용 기록"}</span></button>}<button type="button" className={a.sound} aria-pressed={snd} aria-label={snd ? "효과음 끄기" : "효과음 켜기"} title={snd ? "효과음 켜짐" : "효과음 꺼짐"} onClick={() => { setSound(!snd); setSnd(!snd); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5Z" />{snd ? <path data-w="1" d="M15.5 9Q17.4 12 15.5 15M18 6.6Q21.4 12 18 17.4" /> : <path data-w="1" d="M16 9.4L21 14.6M21 9.4L16 14.6" />}</svg></button>{save && <Coin n={tester ? Infinity : save.coins} />}</header>
           <main className={a.main}>
-            {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => (lab ? swap(false) : setTest(false))} />}
+            {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => (lab ? swap(false) : setTest(false))} onLab={() => setEng(true)} />}
             {(serr || note) && <p className={a.warn} role="alert">{serr || note}</p>}
             {!ok && <p className={a.warn} role="alert">이 브라우저는 기록을 저장할 수 없음. 비공개 창이거나 저장 공간이 가득 찬 상태</p>}
             {err ? <div className={a.wait}><p>선수 카드를 받지 못한 상태</p><button type="button" className={a.cta} onClick={load}>다시 받기</button></div>
@@ -94,6 +96,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}
           {trio && save && d && <FormPack save={save} d={d} run={run} intro={trio === "new"} onClose={() => setTrio(false)} />}
           {!trio && !pack && !tn && play == null && save?.gift?.length && d ? <Scouted save={save} d={d} run={run} /> : null}
+          {eng && tester && save && d && <Engine d={d} save={save} xi={xi} onClose={() => setEng(false)} />}
           {hist && save && d && <History key={hist} id={hist} save={save} d={d} onClose={() => setHist("")} />}
           {move && d && <Move save={lab ? undefined : save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}

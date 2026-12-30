@@ -5840,6 +5840,13 @@ def arena():
         if body is None:
             import arena_special as sp  # noqa: PLC0415
             rows, h0 = {}, f"{SEASON_START}-08-01"
+            import arena_dna as dn  # noqa: PLC0415
+            try:
+                ppl = dn.People(ds.read_table, ds.available_leagues(), (f"{SEASON_START}_{SEASON_START + 1}", f"{SEASON_START - 1}_{SEASON_START}"))
+            except Exception as e:  # noqa: BLE001 — 성향을 못 재면 전원 같은 자리 평균(화면은 추정으로 적는다)
+                print(f"[arena] 성향 없음 {type(e).__name__}: {e}")
+                ppl = None
+            habit = {}
             for lg in ds.available_leagues():
                 full = _pf(lg)
                 if full is None or "player" not in full.columns:
@@ -5859,9 +5866,11 @@ def arena():
                     e = ap.entry(r, lg, ovr, _positions_of(r), _photo(r), past.get(_arena_pid(r)), abil.get(i)) if ovr >= ap.MIN_OVR else None
                     if e and (e[0] not in rows or rows[e[0]][4] < e[4]):
                         rows[e[0]] = e
+                        habit[e[0]] = (e[5], ppl.of(lg, str(r.get("norm_key") or ""), e[5]) if ppl else {})
             if not rows:
                 raise HTTPException(404, "players not found")
-            pool = sorted(rows.values(), key=lambda e: (-e[4], e[1]))
+            style = dn.score(habit)
+            pool = sorted(([*e, style.get(e[0]) or 0] for e in rows.values()), key=lambda e: (-e[4], e[1]))
             issues = sp.public()
             crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool} | {c[k] for i in issues for c in i["cards"] for k in ("club", "opp")})}
             body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests, "h0": h0, "issues": issues}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

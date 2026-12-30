@@ -7,6 +7,7 @@ import type { Move } from "@/lib/arena/play";
 import type { Foe } from "@/lib/arena/rivals";
 import { play } from "@/lib/arena/sfx";
 import { ROUTES } from "@/lib/arena/tactics";
+import type { Tape } from "@/lib/arena/v3";
 import type { Data } from "@/lib/arena/types";
 import { keepSpeed, mark, SPEEDS, speedOf } from "@/lib/arena/view";
 import { surname } from "@/lib/names";
@@ -18,7 +19,7 @@ import { Crest, PCard, Versus } from "./ui";
 import m from "./match.module.css";
 
 /** 경기 화면이 함께 쓰는 재료 — 두 팀의 이름·색·유니폼·자리. */
-export type Kits = { foe: Foe; club: Ident; lv: number; kits: [Kit, Kit]; colors: [string, string]; names: [string, string]; xy: [[number, number][], [number, number][]]; d: Data };
+export type Kits = { foe: Foe; club: Ident; lv: number; kits: [Kit, Kit]; colors: [string, string]; names: [string, string]; xy: [[number, number][], [number, number][]]; d: Data; /** 이쪽이 실제 구단일 때(ENGINE LAB) 구단 문장 대신 */ crest?: string };
 export const line = (c: Chance) => { const way = c.rec.start === "pen" ? "페널티킥" : c.rec.how === "header" ? "헤더" : c.rec.start === "freekick" ? "프리킥" : "슛"; return c.result === "goal" ? `${way} 득점${c.helper ? ` · 도움 ${surname(c.helper.name)}` : ""}` : c.result === "save" ? `${way} · ${surname(c.keeper)} 선방` : c.result === "post" ? `${way} · 골대` : c.result === "wide" ? `${way} · 빗나감` : `${way} · 수비 차단`; };
 const xgOf = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s).reduce((n, c) => n + c.xg, 0), on = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s && (c.result === "goal" || c.result === "save")).length, all = (cs: Chance[], s: 0 | 1) => cs.filter((c) => c.side === s).length;
 const evN = (cs: Chance[], evs: Ev[], k: Ev["kind"], s: 0 | 1) => evs.filter((e) => e.kind === k && e.side === s).length + (k === "corner" ? cs.filter((c) => c.side === s && c.rec.start === "corner").length : 0);
@@ -58,20 +59,20 @@ function Goal({ c, k, score }: { c: Chance; k: Kits; score: string }) {
 }
 
 /** 중계 한 반 — 시계가 흐르고, 기회가 나면 전개부터 슛까지 이어 보여 준다. only = 골 장면만 잇달아. */
-export default function Play({ k, sides, cs, prev, evs, old, from, to, start, poss, seed, note, only, onDone }: { k: Kits; sides: [Side, Side]; cs: Chance[]; prev: Chance[]; evs: Ev[]; old: Ev[]; from: number; to: number; start: number; poss: number; seed: number; note?: { min: number; tag: string; ko: string }[]; only?: boolean; onDone: () => void }) {
+export default function Play({ k, sides, cs, prev, evs, old, from, to, start, poss, seed, note, only, tape, free, onDone }: { k: Kits; sides: [Side, Side]; cs: Chance[]; prev: Chance[]; evs: Ev[]; old: Ev[]; from: number; to: number; start: number; poss: number; seed: number; note?: { min: number; tag: string; ko: string }[]; only?: boolean; /** 새 엔진의 기록 — 있으면 경기장이 이것만 읽는다 */ tape?: Tape; /** 이어 보기 기록을 남기지 않는 경기 */ free?: boolean; onDone: () => void }) {
   const [min, setMin] = useState(Math.max(from - 1, start)), [n, setN] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [rep, setRep] = useState<Chance | null>(null), [speed, setSpeed] = useState(1), show = useMemo(() => new Set(only ? cs : scenes({ chances: cs, poss, lambda: [0, 0], events: [] })), [cs, poss, only]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false), now = useRef<Move | null>(null), last = useRef(0);
   useEffect(() => { setSpeed(speedOf()); play("whistle"); }, []);
-  const save = (v: number) => { if (!only) mark(seed, v); }, over = () => { if (done.current) return; done.current = true; if (!only) play(to === 90 ? "full" : "whistle"); save(to); setN(cs.length); setAct(null); onDone(); };
+  const save = (v: number) => { if (!only && !free) mark(seed, v); }, over = () => { if (done.current) return; done.current = true; if (!only) play(to === 90 ? "full" : "whistle"); save(to); setN(cs.length); setAct(null); onDone(); };
   const goal = act && hit && act.chance.result === "goal" ? act.chance : null, seen = [...prev, ...cs.slice(0, n), ...(act && hit && !cs.slice(0, n).includes(act.chance) ? [act.chance] : [])], sc = [goals(seen, 0), goals(seen, 1)], past = n >= cs.length && done.current ? evs : evs.filter((e) => e.min <= min), hot = !act && past.length && past[past.length - 1].min >= min - 2 ? past[past.length - 1] : null, side = rep ? rep.side : hot ? hot.side : say?.side ?? 0, C = k.colors[side];
   const min1 = Math.max(from === 1 ? 0 : 45, min);
   return (
     <div className={m.live} data-only={only ? "1" : undefined}>
       <div className={m.box}>
         <div className={m.stage} data-goal={goal && !rep ? goal.side : undefined} data-rep={rep ? "1" : undefined}>
-          <Pitch sides={sides} xy={k.xy} kits={k.kits} colors={k.colors} names={k.names} chances={cs} evs={evs} show={show} poss={poss} from={from} to={to} start={start} seed={seed} speed={speed} only={only} ctl={ctl} bar={bar}
+          <Pitch sides={sides} xy={k.xy} kits={k.kits} colors={k.colors} names={k.names} chances={cs} evs={evs} show={show} poss={poss} from={from} to={to} start={start} seed={seed} speed={speed} only={only} tape={tape} ctl={ctl} bar={bar}
             on={{ onMin: (v) => { setMin(v); last.current = v; save(v); }, onAct: (x) => { now.current = x; setAct(x); setHit(false); if (x) { setMin(x.chance.min); last.current = x.chance.min; } else save(Math.min(to, last.current + 1)); }, onSay: setSay, onHit: () => { setHit(true); const r = now.current?.chance.result; if (r) play(r === "goal" ? "goal" : "miss"); }, onReplay: setRep, onSeen: setN, onDone: over }} />
           <div className={m.bug} data-hot={goal ? goal.side : undefined}>
-            <span><i className={m.mini} aria-hidden="true"><ClubBadge b={k.club.badge} name={k.club.name} lv={k.lv} /></i><b>{k.names[0]}</b></span><strong style={{ "--h": k.colors[0], "--a": k.colors[1] } as CSSProperties}><i>{sc[0]}</i><i>{sc[1]}</i></strong><span><b>{k.names[1]}</b><Crest src={k.foe.crest} name={k.foe.name} color={k.foe.color} size={26} /></span><em>{only ? `${rep?.min ?? act?.chance.min ?? min1}′` : `${min1}′`}</em></div>
+            <span><i className={m.mini} aria-hidden="true">{k.crest ? <Crest src={k.crest} name={k.names[0]} size={26} /> : <ClubBadge b={k.club.badge} name={k.club.name} lv={k.lv} />}</i><b>{k.names[0]}</b></span><strong style={{ "--h": k.colors[0], "--a": k.colors[1] } as CSSProperties}><i>{sc[0]}</i><i>{sc[1]}</i></strong><span><b>{k.names[1]}</b><Crest src={k.foe.crest} name={k.foe.name} color={k.foe.color} size={26} /></span><em>{only ? `${rep?.min ?? act?.chance.min ?? min1}′` : `${min1}′`}</em></div>
           {goal && !rep && <Goal key={goal.rec.id} c={goal} k={k} score={`${sc[0]}–${sc[1]}`} />}
           {rep && <p className={m.rep}><b>REPLAY</b><span>{surname(rep.shooter.name)} · {rep.min}′</span></p>}
         </div>

@@ -40,12 +40,13 @@ export function AccountBox({ acc, local, test, setTest, onClose }: { acc: Accoun
 }
 
 /** 관리자 시험 도구 — 하루 넘기기 · 등급 바로 확정 · 카드 추가 · 처음부터. 코인은 무한. */
-export function TestBar({ run, d, save, onEnd }: { run: Run; d: Data; save: Save | null; onEnd: () => void }) {
+export function TestBar({ run, d, save, onEnd, onLab }: { run: Run; d: Data; save: Save | null; onEnd: () => void; /** 새 경기 엔진 시험 화면 */ onLab?: () => void }) {
   const [msg, setMsg] = useState(""), [g, setG] = useState<Grade | "">(""), [q, setQ] = useState(""), [sure, setSure] = useState(false), sealed = save?.tn?.picks.filter((p) => !p.grade).length ?? 0;
   const hit = useMemo(() => { const k = foldName(q.trim()); return k.length < 2 ? [] : d.cards.filter((x) => foldName(x.name).includes(k)).slice(0, 6); }, [q, d]);
   const go = async (x: Parameters<Run>[0], done: string) => { const o = await run(x); setMsg("err" in o ? o.err : done); return !("err" in o); };
   return (
     <section className={c.bar} aria-label="관리자 시험 도구"><strong>TEST MODE</strong>
+      {onLab && <span><button type="button" data-lab="1" onClick={onLab} disabled={!save}>ENGINE LAB</button></span>}
       <span><button type="button" onClick={() => void go({ t: "adm", do: "day" }, "하루 넘김 · 새 경기와 후보 도착")} disabled={!save}>하루 넘기기</button></span>
       <span><select value={g} onChange={(e) => setG(e.target.value as Grade | "")} aria-label="확정할 등급"><option value="">확률대로</option>{GRADES.map((x) => <option key={x.key} value={x.key}>{x.en}</option>)}</select><button type="button" disabled={!sealed} onClick={() => void go({ t: "adm", do: "grade", grade: g || undefined }, "등급 확정")}>봉인 {sealed}장 확정</button></span>
       <span className={c.find}><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="카드 추가 — 선수 이름" aria-label="추가할 선수" />{hit.length > 0 && <ul>{hit.map((x) => <li key={x.id}><button type="button" onClick={() => void go({ t: "adm", do: "card", id: x.id }, `${x.name} 추가`).then(() => setQ(""))}><b>{x.ovr}</b>{x.name}<i>{x.club}</i></button></li>)}</ul>}</span>

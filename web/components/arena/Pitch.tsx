@@ -10,6 +10,8 @@ import { hash, rng, weighted } from "@/lib/arena/rng";
 import { tacOf } from "@/lib/arena/tactics";
 import { toneOf, TONE, type Tone } from "@/lib/arena/tone";
 import { camera, ease, type Cam } from "@/lib/cam";
+import { KIND } from "@/lib/arena/sim";
+import { moveFrom, placesAt, type Tape } from "@/lib/arena/v3";
 import { surname } from "@/lib/names";
 import { LINE } from "@/lib/xi";
 import { inkOn } from "../player/format";
@@ -22,7 +24,7 @@ import m from "./match.module.css";
 export type Say = { tag: string; ko: string; side: 0 | 1; step: number };
 export type Ctl = { skip: boolean };
 type Cb = { onMin: (m: number) => void; onAct: (m: Move | null) => void; onSay: (s: Say) => void; onHit: (c: Chance) => void; onReplay: (c: Chance | null) => void; onSeen: (n: number) => void; onDone: () => void };
-type Touch = { t: number; side: 0 | 1; i: number; push: number; shot?: Chance; ev?: Ev };
+type Touch = { t: number; side: 0 | 1; i: number; push: number; shot?: Chance; ev?: Ev; /** 그때 공이 있던 자리(엔진 v3 기록) */ p?: XY };
 type Dir = { x: number; y: number; z: number; w: number; el: number; az: number };          // 보는 곳 · 화면 너비에 담기는 거리(m) · 내려다보는 각 · 옆으로 돈 각
 type Frame = { t: number; figs: Fig[]; ball: Scene["ball"] };
 const PACE = 3.3, BEAT = 2.7, cl = (v: number, p: number, q: number) => Math.max(p, Math.min(q, v)), mix = (a: number, b: number, u: number) => a + (b - a) * u, RAD = Math.PI / 180, turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -49,6 +51,17 @@ function touches(sides: [Side, Side], quiet: Chance[], evs: Ev[], poss: number, 
   }
   return out.sort((a, b) => a.t - b.t);
 }
+/** 엔진 v3 — 지어내지 않고 기록에서 고른다: 약 2분마다 그 시각의 실제 패스·돌파, 그리고 탈취·오프사이드·파울과 장면으로 보여 주지 않는 슛은 전부. */
+function taped(t: Tape, cs: Chance[], show: Set<Chance>, evs: Ev[], sides: [Side, Side], from: number): Touch[] {
+  const out: Touch[] = []; let next = 0;
+  t.log.forEach((e, i) => {
+    if (e.who < 0 || e.k === KIND.sub || e.k === KIND.kick) return; const min = Math.max(from - 1, e.t / 60), own = e.side ? PL - e.x : e.x, push = own > 82 ? 5 : own > 66 ? 4 : own > 50 ? 3 : own > 34 ? 2 : 1, p: XY = [e.x, e.y + PW / 2], s = e.k === KIND.shot || e.k === KIND.pen ? t.shots.findIndex((x) => x.ev === i) : -1, c = s >= 0 ? cs.find((x) => x.rec.id === `${e.side}-${Math.round(t.shots[s].t * 10)}`) : undefined;
+    if (c) { if (!show.has(c)) { out.push({ t: min, side: e.side, i: e.who, push: 5, p, shot: c }); next = min + 0.7; } return; }
+    const v = evs.find((x) => x.id === `${from === 1 ? 1 : 2}${e.side}${i}` && x.kind !== "corner"); if (v) { out.push({ t: min, side: v.kind === "foul" ? (e.side ? 0 : 1) : e.side, i: v.kind === "foul" ? Math.max(0, e.to) : e.who, push, p, ev: v }); next = min + 1.4; return; }
+    if (min >= next && (e.k === KIND.pass || e.k === KIND.take || e.k === KIND.carry || e.k === KIND.through || e.k === KIND.throw)) { out.push({ t: min, side: e.side, i: e.who, push, p }); next = min + 1.7; }
+  });
+  return out;
+}
 /** 킥오프 때 두 팀이 선 자리(경기장 m). */
 function seats(xy: [[number, number][], [number, number][]]): XY[][] {
   return ([0, 1] as const).map((s) => { const by = new Map(spread(xy[s].map(([x, y], i) => ({ x, y, i })), 21).map((p) => [p.i, p])); return xy[s].map((_, i) => { const p = by.get(i) ?? { x: 50, y: 50 }, own = 3.7 + (Math.max(0, 87 - p.y) / 70) * 44.6; return toField(s, ((p.x - 50) / 50) * 32, PL - own); }); });
@@ -56,11 +69,11 @@ function seats(xy: [[number, number][], [number, number][]]): XY[][] {
 /** 차는 순간을 앞뒤로 — [−1 뒤로 뺌 → 0 맞음 → 1 뻗음, 섞는 정도]. */
 const swing = (d: number): [number, number] => (d < -0.26 || d > 0.42 ? [0, 0] : d < -0.09 ? [-ease((d + 0.26) / 0.17), ease((d + 0.26) / 0.12)] : d < 0 ? [-ease(-d / 0.09), 1] : d < 0.15 ? [ease(d / 0.15), 1] : [1, 1 - ease((d - 0.15) / 0.27)]);
 
-export type PitchProps = { sides: [Side, Side]; xy: [[number, number][], [number, number][]]; kits: [Kit, Kit]; colors: [string, string]; names: [string, string]; chances: Chance[]; evs: Ev[]; show: Set<Chance>; poss: number; from: number; to: number; /** 이어 볼 분 */ start: number; seed: number; speed: number; /** 장면만 잇달아 */ only?: boolean; ctl: MutableRefObject<Ctl>; bar: MutableRefObject<HTMLElement | null>; on: Cb };
-export default function Pitch({ sides, xy, kits, colors, names, chances, evs, show, poss, from, to, start, seed, speed, only, ctl, bar, on }: PitchProps) {
+export type PitchProps = { sides: [Side, Side]; xy: [[number, number][], [number, number][]]; kits: [Kit, Kit]; colors: [string, string]; names: [string, string]; chances: Chance[]; evs: Ev[]; show: Set<Chance>; poss: number; from: number; to: number; /** 이어 볼 분 */ start: number; seed: number; speed: number; /** 장면만 잇달아 */ only?: boolean; /** 엔진 v3 의 기록 — 있으면 자리와 전개를 전부 여기서 읽는다 */ tape?: Tape; ctl: MutableRefObject<Ctl>; bar: MutableRefObject<HTMLElement | null>; on: Cb };
+export default function Pitch({ sides, xy, kits, colors, names, chances, evs, show, poss, from, to, start, seed, speed, only, tape, ctl, bar, on }: PitchProps) {
   const box = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null), tags = useRef<(HTMLSpanElement | null)[]>([]), map = useRef<HTMLCanvasElement>(null), cb = useRef(on), rate = useRef(1), tones = useRef<Tone[]>([]), begin0 = useRef(start), [size, setSize] = useState<[number, number]>([0, 0]); cb.current = on; rate.current = speed;
-  const n0 = sides[0].xi.length, home = useMemo(() => seats(xy), [xy]), log = useMemo(() => touches(sides, chances.filter((c) => !show.has(c)), evs, poss, from, to, seed), [sides, chances, evs, show, poss, from, to, seed]);
-  type Act = { m: Move; t: number; dates: Map<number, Date_[]>; set: ReturnType<typeof setPlaces> | null; step: number; hit: boolean };
+  const n0 = sides[0].xi.length, home = useMemo(() => seats(xy), [xy]), log = useMemo(() => tape ? taped(tape, chances, show, evs, sides, from) : touches(sides, chances.filter((c) => !show.has(c)), evs, poss, from, to, seed), [sides, chances, evs, show, poss, from, to, seed, tape]);
+  type Act = { m: Move & { t0?: number; rate?: number }; t: number; dates: Map<number, Date_[]>; set: ReturnType<typeof setPlaces> | null; step: number; hit: boolean };
   type Body = { v: number; h: number; ph: number; on: number; x: number; y: number };
   const st = useRef<null | { P: XY[]; B: Body[]; clock: number; min: number; idx: number; k: number; held: number; who: number; ball: XY; z: number; roll: number; fly: null | { a: XY; to: number; p: XY | null; t: number; dur: number; lift: number }; v: XY; act: null | Act; cam: Dir; over: number; trails: Trail[]; since: number; ball4: 0 | 1; off: number; wait: number; kk: { i: number; t: number; to: XY } | null; note: { e: Ev; t: number; p: XY; x: number } | null; film: Frame[]; rep: { t: number; ch: Chance; a: number; b: number; hit: number; side: 0 | 1; eye: number } | null; party: number; led: number; now: number; near: number[]; nearAt: number }>(null);
   useEffect(() => { const el = box.current; if (!el) return; const f = () => setSize((p) => (p[0] === el.clientWidth && p[1] === el.clientHeight ? p : [el.clientWidth, el.clientHeight])), ro = new ResizeObserver(f); f(); ro.observe(el); return () => ro.disconnect(); }, []);
@@ -83,12 +96,13 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
 
     /** 한 선수를 목표로 — 약속이 있으면 그 시각에 정확히, 없으면 대형의 자리로 걸어간다. */
     const walk = (k: number, target: XY, dt: number, top: number) => { const p = s.P[k], dx = target[0] - p[0], dy = target[1] - p[1], d = Math.hypot(dx, dy); if (d < 0.05) return; const v = Math.min(top, d * 2.6), u = Math.min(1, (v * dt) / d); p[0] += dx * u; p[1] += dy * u; };
-    const begin = (ch: Chance) => {
-      const mv = moveOf(ch, sides[ch.side], xy[ch.side], seed), set = mv.set ? setPlaces(mv, sides[ch.side], sides[ch.side ? 0 : 1], xy[ch.side], xy[ch.side ? 0 : 1]) : null, dt_ = tac[ch.side ? 0 : 1];
+    const spot: XY[] = [], begin = (ch: Chance) => {
+      const n3 = tape ? tape.shots.findIndex((x) => ch.rec.id === `${x.side}-${Math.round(x.t * 10)}`) : -1, mv: Act["m"] = tape && n3 >= 0 ? moveFrom(tape, ch, n3, sides, verdict(ch), endOf(ch)) : moveOf(ch, sides[ch.side], xy[ch.side], seed), set = mv.set && mv.t0 == null ? setPlaces(mv, sides[ch.side], sides[ch.side ? 0 : 1], xy[ch.side], xy[ch.side ? 0 : 1]) : null, dt_ = tac[ch.side ? 0 : 1];
       s.act = { m: mv, t: calm ? Math.max(0, mv.hit - 0.01) : 0, dates: datesOf(mv, (by) => lineOf(by, dt_)), set, step: -1, hit: false }; s.fly = null; s.trails = []; s.ball4 = mv.side; s.film = []; s.note = null; s.kk = null;
       const o = mv.side ? n0 : 0, d = mv.side ? 0 : n0, [bx, by] = mv.steps[0].b; s.v = [bx, by];
       if (set) { set.att.forEach((p, i) => { s.P[o + i] = toField(mv.side, ...p); }); set.def.forEach((p, i) => { s.P[d + i] = toField(mv.side, ...p); }); s.ball = toField(mv.side, ...mv.steps[0].b); s.P[o + mv.steps[0].who] = toField(mv.side, bx + (bx > 0 ? 1.4 : -1.4), by + 3); }                              // 멈춘 공은 자리를 잡은 데서 시작
-      let cut = !!set; if (!set) {                                                                                                   // 반대쪽에서 막 넘어온 공 — 대형이 너무 멀면 자리를 잡은 데서 시작한다(하이라이트가 넘어가듯)
+      if (tape && mv.t0 != null) { placesAt(tape, Math.max(tape.from, mv.t0), spot); s.P = spot.map((p) => [...p] as XY); s.ball = toField(mv.side, ...mv.steps[0].b); }                                                                  // 기록된 그 순간의 자리에서
+      let cut = !!set || mv.t0 != null; if (!cut) {                                                                                                   // 반대쪽에서 막 넘어온 공 — 대형이 너무 멀면 자리를 잡은 데서 시작한다(하이라이트가 넘어가듯)
         const goal: XY[] = s.P.map((_, k) => { const z = sideOf(k), i = k - (z ? n0 : 0); return toField(mv.side, ...(z === mv.side ? attacking : defending)(xy[z][i], sides[z].xi[i].role === "GK", bx, by, tac[z])); }), far = goal.map((g, k) => Math.hypot(g[0] - s.P[k][0], g[1] - s.P[k][1])).sort((p, q) => p - q)[Math.floor(goal.length * 0.6)];
         if (far > 7) { s.P = goal; s.P[o + mv.steps[0].who] = toField(mv.side, bx, by); s.ball = toField(mv.side, bx + (bx > 0 ? -7 : 7), by + 5); cut = true; }
       }
@@ -112,14 +126,15 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
       const over = t - mv.hit, res = mv.chance.result, shotOn = t > mv.contact, gx = mv.steps[mv.steps.length - 1].b[0];
       if (over > 0) { s.since = over; s.z = Math.max(0, endZ - 4.9 * over * over); if (res === "save") { const p = toField(side, gx + Math.sign(gx || 1) * over * 3, 0.9 + over * 4.5); s.ball = over < 0.7 ? p : toField(side, gx + Math.sign(gx || 1) * 2.1, 4); } else if (res === "post") s.ball = toField(side, gx - Math.sign(gx) * over * 4, Math.min(13, over * 13)); else if (res === "block") s.ball = toField(side, gx + over * 5, at[1] + over * 5); }
       const bp = s.ball, press = def.map((x, k) => ({ k, z: x.role === "GK" ? 1e9 : Math.hypot(s.P[d + k][0] - bp[0], s.P[d + k][1] - bp[1]) })).sort((p, q_) => p.z - q_.z).slice(0, tac[other][0] === 2 ? 2 : 1).map((x) => x.k), gapTo = [4.6, 3.1, 2.3][tac[other][0]];                // 강한 압박은 둘이, 낮은 압박은 떨어져서
+      const live3 = tape && mv.t0 != null && over < 0; if (live3) { placesAt(tape, Math.max(tape.from, mv.t0! + t * mv.rate!), spot); const e3 = 1 - Math.exp(-dt * slow * 9); s.P.forEach((p, k) => { if (def[k - d]?.role === "GK" && k >= d && k < d + def.length && shotOn) return; p[0] += (spot[k][0] - p[0]) * e3; p[1] += (spot[k][1] - p[1]) * e3; }); }                              // 22명 전부 기록된 자리로
       sides[side].xi.forEach((x, k) => {
-        const l = A.dates.get(k)?.find((g) => g.t > t), p = s.P[o + k];
+        if (live3) return; const l = A.dates.get(k)?.find((g) => g.t > t), p = s.P[o + k];
         if (l) { const g = toField(side, ...l.p), rem = l.t - t, far = Math.hypot(g[0] - p[0], g[1] - p[1]); if (rem < far / 7.4 + 0.3) { const z = Math.min(1, (dt * slow) / Math.max(rem, 0.001)); p[0] += (g[0] - p[0]) * z; p[1] += (g[1] - p[1]) * z; return; } }
         if (over > 0 && res === "goal" && x.role !== "GK") { const cx = Math.sign(rec.shot[0] || 1) * 27, S = s.P[o + mv.shooter], near = Math.hypot(p[0] - S[0], p[1] - S[1]), a = (k * 2.4) % 6.28; walk(o + k, k === mv.shooter ? toField(side, cx, 6) : near < 30 ? [S[0] + Math.cos(a) * 1.7, S[1] + Math.sin(a) * 1.7] : toField(side, ...attacking(xy[side][k], false, 0, 40, tac[side])), dt, k === mv.shooter ? 5.8 : 6.6); return; }
         const fixed = A.set && t < mv.steps[0].dur + 1.6 ? A.set.att.get(k) : null; if (k === mv.shooter && shotOn) return; walk(o + k, toField(side, ...(fixed ?? attacking(xy[side][k], x.role === "GK", s.v[0], s.v[1], tac[side]))), dt, 6.4);
       });
       def.forEach((x, k) => {
-        const p = d + k; if (x.role === "GK") {
+        const p = d + k; if (live3 && !(x.role === "GK" && shotOn)) return; if (x.role === "GK") {
           const at_: XY = shotOn ? (res === "save" ? [gx * 0.72, 0.8] : res === "goal" ? [mv.set === "pen" ? -gx * 0.6 : gx * 0.42, 0.7] : [gx * 0.5, 0.8]) : A.set?.def.get(k) && t < mv.contact ? A.set.def.get(k)! : defending(xy[other][k], true, bx, by), g = toField(side, ...at_), rem = shotOn ? Math.max(0.02, mv.hit - t) : 9; if (shotOn && over < 0) { const z = Math.min(1, (dt * slow) / rem); s.P[p][0] += (g[0] - s.P[p][0]) * z; s.P[p][1] += (g[1] - s.P[p][1]) * z; } else if (over < 0) walk(p, g, dt, 5); return; }
         if (res === "block" && k === press[0] && shotOn) { walk(p, bp, dt, 12); return; }
         const fixed = A.set && t < mv.steps[0].dur + 0.5 ? A.set.def.get(k) : null, base = fixed ?? defending(xy[other][k], false, s.v[0], s.v[1], tac[other]), j = press.indexOf(k), chase = !A.set && j >= 0 && s.who >= 0 && !shotOn; let g = toField(side, ...base); if (chase) { const z = toAttack(side, bp[0], bp[1]); g = toField(side, z[0] * 0.94 + (j ? (z[0] > 0 ? -3.2 : 3.2) : 0), Math.max(2, z[1] - gapTo - j)); } walk(p, g, dt, over > 0 ? 2.2 : rec.start === "break" ? 5.6 : chase ? 6.2 : 5.9);
@@ -133,13 +148,14 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
       const late = near && soon.min - s.clock < 0.25 && s.wait < 1.4 && toAttack(soon.side, ...s.P[gun])[1] > soon.rec.shot[1] + 5; s.wait = late ? s.wait + dt : near ? s.wait : 0; s.clock = Math.min(to, s.clock + (late ? 0 : dt * PACE * (near ? 0.55 : s.note && s.note.t < 1.3 ? 0.5 : 1))); if (only) s.clock = Math.max(s.clock, chances[s.idx]?.min ?? to); const nx = chances[s.idx]; if (nx && show.has(nx) && s.clock >= nx.min) { s.clock = nx.min; s.min = nx.min; cb.current.onMin(nx.min); begin(nx); return; }
       if (nx && !show.has(nx) && s.clock >= Math.min(to, nx.min + 0.6)) { s.idx += 1; cb.current.onSeen(s.idx); }
       if (Math.floor(s.clock) !== s.min) { s.min = Math.floor(s.clock); cb.current.onMin(s.min); }
-      const k = log.findLastIndex((x) => x.t <= s.clock); if (k > s.k && s.clock > s.held) { s.k = k; const x = log[k], to_ = (x.side ? n0 : 0) + x.i; pass(to_); s.who = to_; const y = toAttack(x.side, ...s.P[s.who])[1];
+      const k = log.findLastIndex((x) => x.t <= s.clock); if (k > s.k && s.clock > s.held) { s.k = k; const x = log[k], to_ = (x.side ? n0 : 0) + x.i; pass(to_, x.p ?? null); s.who = to_; const y = x.p ? toAttack(x.side, ...x.p)[1] : toAttack(x.side, ...s.P[s.who])[1];
         if (x.ev) { const e = x.ev, dside = (e.side ? 0 : 1) as 0 | 1, ds = sides[dside].xi.map((p, i) => ({ p, y: toAttack(e.side, ...s.P[(dside ? n0 : 0) + i])[1] })).filter((z) => z.p.role !== "GK").map((z) => z.y).sort((p, q) => p - q); s.note = { e, t: 0, p: [...s.P[s.who]] as XY, x: toField(e.side, 0, ds[0] ?? 20)[0] }; }
         else say({ tag: y > 68 ? "BUILD UP" : y > 36 ? "MIDFIELD" : "FINAL THIRD", ko: surname(man(s.who).name), side: x.side, step: -1 }); }
       if (s.note && (s.note.t += dt) > 2.2) s.note = null;
       const cur = log[Math.max(0, s.k)]; if (cur?.shot && s.who >= 0 && s.clock > cur.shot.min && s.clock < cur.shot.min + 0.7 && !s.fly) { const end = toField(cur.side, ...endOf(cur.shot)); s.kk = { i: s.who, t: 0, to: end }; s.fly = { a: [...s.ball] as XY, to: -1, p: end, t: 0, dur: 0.46, lift: 0 }; s.who = -1; say({ tag: "SHOT", ko: `${surname(cur.shot.shooter.name)} ${cur.shot.rec.how === "header" ? "헤더" : "슛"}`, side: cur.side, step: -1 }); }
       s.z = 0; if (s.fly) { const f = s.fly; f.t += dt; const u = cl(f.t / f.dur, 0, 1), g = f.p ?? s.P[f.to]; s.ball = [f.a[0] + (g[0] - f.a[0]) * u, f.a[1] + (g[1] - f.a[1]) * u]; s.z = f.to < 0 && cur?.shot ? u * Math.min(2.8, cur.shot.rec.end[1]) : f.lift * 4 * u * (1 - u); s.trails = [{ a: f.a, b: g, u, lift: f.lift, tone: f.to < 0 ? "shot" : "now" }]; if (u >= 1) { s.fly = null; if (f.to < 0 && cur?.shot) say({ ...verdict(cur.shot), side: cur.side, step: -1 }); } } else { s.trails = []; if (s.who >= 0) s.ball = [...s.P[s.who]] as XY; }
       const side = cur && s.clock > s.held ? cur.side : s.who >= 0 ? sideOf(s.who) : 0, by = s.clock <= s.held ? 58 : [66, 57, 47, 38, 27, 21][cur?.push ?? 1], bx = toAttack(side, s.ball[0], s.ball[1])[0], e = 1 - Math.exp(-dt * 1.7); if (side !== s.ball4) { s.v = [-s.v[0], PL - s.v[1]]; s.ball4 = side; } s.v = [s.v[0] + (bx - s.v[0]) * e, s.v[1] + (by - s.v[1]) * e];
+      if (tape && s.clock > s.held && s.k >= 0) { placesAt(tape, s.clock * 60, spot); s.P.forEach((_, key) => { if (key !== gun) walk(key, key === s.who && cur?.p && s.clock - cur.t < 0.9 ? cur.p : spot[key], dt, 10.5); else walk(key, toField(soon.side, ...soon.rec.shot), dt, 14); }); if (s.clock >= to && !chances[s.idx]) { s.over += dt; if (s.over > 0.5) { s.over = -99; cb.current.onDone(); } } return; }
       const foe = side ? 0 : n0, chase = s.who >= 0 && s.clock > s.held ? sides[side ? 0 : 1].xi.map((x, j) => ({ j, z: x.role === "GK" ? 1e9 : Math.hypot(s.P[foe + j][0] - s.ball[0], s.P[foe + j][1] - s.ball[1]) })).sort((p, q) => p.z - q.z).slice(0, [0, 1, 2][tac[side ? 0 : 1][0]]).map((x) => x.j) : [];
       ([0, 1] as const).forEach((z) => sides[z].xi.forEach((x, j) => { const key = (z ? n0 : 0) + j, still = s.clock <= s.held && s.held - s.clock > 0.8 && s.k < 0, g = still ? home[z][j] : toField(side, ...(z === side ? attacking : defending)(xy[z][j], x.role === "GK", s.v[0], s.v[1], tac[z])), ph = (hash(x.name) % 628) / 100; if (still && key === s.who) return; if (key === gun) { walk(key, toField(soon.side, ...soon.rec.shot), dt, 14); return; }
         if (z !== side && chase.includes(j)) { const q = toAttack(side, s.ball[0], s.ball[1]); walk(key, toField(side, q[0] * 0.95 + (chase.indexOf(j) ? 3 : 0), Math.max(2, q[1] - 2.6)), dt, 9); return; } walk(key, [g[0] + Math.sin(s.clock * 0.5 + ph) * 1.1, g[1] + Math.cos(s.clock * 0.42 + ph * 2) * 1.2], dt, 10); }));
@@ -214,7 +230,7 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
       radar(now_.figs, now_.ball); raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick); return () => { cancelAnimationFrame(raf); g3?.free(); };
-  }, [size, sides, xy, kits, colors, names, chances, show, home, log, from, to, seed, n0, only, ctl, bar]);
+  }, [size, sides, xy, kits, colors, names, chances, show, home, log, from, to, seed, n0, only, tape, ctl, bar]);
   return (
     <div className={m.pitch} ref={box}>
       <div ref={host} className={m.field} aria-hidden="true" />

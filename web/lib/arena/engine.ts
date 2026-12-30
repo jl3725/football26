@@ -12,7 +12,7 @@ export const MU = 1.34, B = 0.6, SUBS = 3;
 export type Plan = "keep" | "attack" | "defend";
 export const PLAN: Record<Plan, { en: string; ko: string; own: number; opp: number }> = {
   keep: { en: "HOLD", ko: "그대로", own: 1, opp: 1 }, attack: { en: "ATTACK", ko: "공격적으로", own: 1.25, opp: 1.22 }, defend: { en: "DEFEND", ko: "지키기", own: 0.75, opp: 0.74 } };
-export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean; /** 능력 여섯 가지가 OVR 에서 벗어난 정도 */ ab?: number[] };
+export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean; /** 능력 여섯 가지가 OVR 에서 벗어난 정도 */ ab?: number[]; /** 성향(dna.TRAIT · 골키퍼는 KEEPER 순서) — 없으면 같은 자리 평균 */ dna?: number[] };
 export type Side = { name: string; color: string; logo?: string; xi: Man[]; style: Style; bonus: number; /** 다이얼 — 없으면 style 의 기본값(옛 저장본) */ tac?: Tac };
 export type Result = "goal" | "save" | "post" | "wide" | "block";
 export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null; route?: Route };
