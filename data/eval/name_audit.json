@@ -9,16 +9,21 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 580,
+   "total": 581,
    "exact": 516,
    "rule": 14,
    "ambiguous": 0,
-   "orphan": 50,
+   "orphan": 51,
    "orphans": [
     {
      "squad": "Sunderland",
      "name": "Tymur Tutierov",
      "starts": 4
+    },
+    {
+     "squad": "Chelsea",
+     "name": "Chizaram Ezenwata",
+     "starts": 1
     },
     {
      "squad": "Arsenal",
@@ -133,11 +138,6 @@
     {
      "squad": "Newcastle United",
      "name": "Vakho Salia",
-     "starts": 0
-    },
-    {
-     "squad": "Newcastle United",
-     "name": "Kyran Thompson",
      "starts": 0
     }
    ]
@@ -277,8 +277,8 @@
    ]
   },
   "espn_subs": {
-   "total": 444,
-   "exact": 443,
+   "total": 447,
+   "exact": 446,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
@@ -304,8 +304,8 @@
    ]
   },
   "match_events": {
-   "total": 422,
-   "exact": 422,
+   "total": 424,
+   "exact": 424,
    "rule": 0,
    "ambiguous": 0,
    "orphan": 0,
@@ -321,13 +321,13 @@
    "minutes": 2
   },
   "s365_ratings": {
-   "total": 462,
-   "exact": 454,
+   "total": 464,
+   "exact": 456,
    "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 3
+   "minutes": 2
   }
  },
  "LaLiga 2026_2027": {
