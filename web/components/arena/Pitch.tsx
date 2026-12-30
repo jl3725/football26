@@ -63,7 +63,7 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
   type Act = { m: Move; t: number; dates: Map<number, Date_[]>; set: ReturnType<typeof setPlaces> | null; step: number; hit: boolean };
   type Body = { v: number; h: number; ph: number; on: number; x: number; y: number };
   const st = useRef<null | { P: XY[]; B: Body[]; clock: number; min: number; idx: number; k: number; held: number; who: number; ball: XY; z: number; roll: number; fly: null | { a: XY; to: number; p: XY | null; t: number; dur: number; lift: number }; v: XY; act: null | Act; cam: Dir; over: number; trails: Trail[]; since: number; ball4: 0 | 1; off: number; wait: number; kk: { i: number; t: number; to: XY } | null; note: { e: Ev; t: number; p: XY; x: number } | null; film: Frame[]; rep: { t: number; ch: Chance; a: number; b: number; hit: number; side: 0 | 1; eye: number } | null; party: number; led: number; now: number; near: number[]; nearAt: number }>(null);
-  useEffect(() => { const el = box.current; if (!el) return; const f = () => setSize([el.clientWidth, el.clientHeight]), ro = new ResizeObserver(f); f(); ro.observe(el); return () => ro.disconnect(); }, []);
+  useEffect(() => { const el = box.current; if (!el) return; const f = () => setSize((p) => (p[0] === el.clientWidth && p[1] === el.clientHeight ? p : [el.clientWidth, el.clientHeight])), ro = new ResizeObserver(f); f(); ro.observe(el); return () => ro.disconnect(); }, []);
   useEffect(() => { let on_ = true; tones.current = sides.flatMap((s) => s.xi.map(() => TONE)); sides.forEach((s, k) => s.xi.forEach((p, i) => void toneOf(p.photo).then((t) => { if (on_) tones.current[(k ? n0 : 0) + i] = t; }))); return () => { on_ = false; }; }, [sides, n0]);
   useEffect(() => {
     const [W, H] = size, el = host.current, root = box.current; if (!W || !H || !el || !root) return;
@@ -131,7 +131,7 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
     const idle = (dt: number) => {
       const soon = chances[s.idx], near = soon && !show.has(soon) && soon.min > s.clock && soon.min - s.clock < 2.4, gun = near ? (soon.side ? n0 : 0) + sides[soon.side].xi.indexOf(soon.shooter) : -1;
       const late = near && soon.min - s.clock < 0.25 && s.wait < 1.4 && toAttack(soon.side, ...s.P[gun])[1] > soon.rec.shot[1] + 5; s.wait = late ? s.wait + dt : near ? s.wait : 0; s.clock = Math.min(to, s.clock + (late ? 0 : dt * PACE * (near ? 0.55 : s.note && s.note.t < 1.3 ? 0.5 : 1))); if (only) s.clock = Math.max(s.clock, chances[s.idx]?.min ?? to); const nx = chances[s.idx]; if (nx && show.has(nx) && s.clock >= nx.min) { s.clock = nx.min; s.min = nx.min; cb.current.onMin(nx.min); begin(nx); return; }
-      if (nx && !show.has(nx) && s.clock >= nx.min + 0.6) { s.idx += 1; cb.current.onSeen(s.idx); }
+      if (nx && !show.has(nx) && s.clock >= Math.min(to, nx.min + 0.6)) { s.idx += 1; cb.current.onSeen(s.idx); }
       if (Math.floor(s.clock) !== s.min) { s.min = Math.floor(s.clock); cb.current.onMin(s.min); }
       const k = log.findLastIndex((x) => x.t <= s.clock); if (k > s.k && s.clock > s.held) { s.k = k; const x = log[k], to_ = (x.side ? n0 : 0) + x.i; pass(to_); s.who = to_; const y = toAttack(x.side, ...s.P[s.who])[1];
         if (x.ev) { const e = x.ev, dside = (e.side ? 0 : 1) as 0 | 1, ds = sides[dside].xi.map((p, i) => ({ p, y: toAttack(e.side, ...s.P[(dside ? n0 : 0) + i])[1] })).filter((z) => z.p.role !== "GK").map((z) => z.y).sort((p, q) => p - q); s.note = { e, t: 0, p: [...s.P[s.who]] as XY, x: toField(e.side, 0, ds[0] ?? 20)[0] }; }

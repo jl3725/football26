@@ -26,7 +26,7 @@ function Special({ kind, save, d, onSpecial, go }: { kind: Sp["kind"]; save: Sav
         <dl className={p.spec}>
           <div><dt>판매 호</dt><dd>{i ? `${i.tag} · ${period(i)}` : "없음"}</dd></div>
           <div><dt>내용물</dt><dd>{i ? `이 호 ${n}장 가운데 ` : ""}세 장을 펼쳐 한 장 선택 <FormOdds kind={kind} /></dd></div>
-          <div><dt>가격</dt><dd><span className={p.num}><Coin n={s.price} /></span></dd></div>
+          <div><dt>가격</dt><dd>{price ? <span className={p.num}><Coin n={price} /></span> : "무료 개봉권"}</dd></div>
           <div><dt>보유</dt><dd>{i ? <>{have} / {n}<u className={p.meter} role="img" aria-label={`${n}장 중 ${have}장 보유`}>{i.cards.map((c) => <i key={c.id} data-on={save.own[c.id] ? "1" : undefined} />)}</u></> : "–"}</dd></div>
           <div><dt>상태</dt><dd data-s={k}>{state}</dd></div>
         </dl>

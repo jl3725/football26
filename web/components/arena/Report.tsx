@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { goals, type Chance, type Ev, type Half as HalfT, type Rated, type Side } from "@/lib/arena/engine";
 import type { Feat } from "@/lib/arena/feats";
 import { levelOf } from "@/lib/arena/act";
@@ -20,7 +20,7 @@ function Table({ xs, name, colors }: { xs: Rated[]; name: string; colors: [strin
 /** 경기 종료 — 결과와 보상, 골 장면 다시 보기, 최우수 선수, 남은 기록, 두 팀 평점. 끝난 경기를 다시 열어도 같은 화면. */
 export default function Report({ k, sides, halves, rated, gain, xp, feats, seed, onClose, next }: { k: Kits; sides: [[Side, Side], [Side, Side]]; halves: [HalfT, HalfT]; rated: Rated[]; gain: number; /** 이번 경기로 오른 경험치와 오른 뒤의 합 — 다시 볼 때는 없음 */ xp?: { got: number; now: number }; feats: Feat[]; seed: number; onClose: () => void; next?: { name: string; go: () => void } }) {
   const cs: Chance[] = [...halves[0].chances, ...halves[1].chances], evs: Ev[] = [...halves[0].events, ...halves[1].events], gs = cs.filter((c) => c.result === "goal"), gf = goals(cs, 0), ga = goals(cs, 1), r = gf > ga ? "w" : gf === ga ? "d" : "l", poss = Math.round((halves[0].poss + halves[1].poss) / 2), mom = [...rated].sort((p, q) => q.rating - p.rating)[0], card = mom.id ? k.d.byId.get(mom.id) : undefined, [reel, setReel] = useState<0 | 1 | 2>(0), lv = xp ? levelOf(xp.now) : null, up = xp && levelOf(xp.now - xp.got).lv < lv!.lv;
-  const reelOf = (h: 0 | 1) => halves[h].chances.filter((c) => c.result === "goal"), begin = () => setReel(reelOf(0).length ? 1 : 2), by = (s: 0 | 1) => { const x = new Map<string, number[]>(); gs.filter((c) => c.side === s).forEach((c) => x.set(c.shooter.name, [...(x.get(c.shooter.name) ?? []), c.min])); return [...x]; };
+  const reels = useMemo(() => halves.map((h) => h.chances.filter((c) => c.result === "goal")), [halves[0], halves[1]]), reelOf = (h: 0 | 1) => reels[h], begin = () => setReel(reelOf(0).length ? 1 : 2), by = (s: 0 | 1) => { const x = new Map<string, number[]>(); gs.filter((c) => c.side === s).forEach((c) => x.set(c.shooter.name, [...(x.get(c.shooter.name) ?? []), c.min])); return [...x]; };
   if (reel) { const h = (reel - 1) as 0 | 1, end = () => setReel(h === 0 && reelOf(1).length ? 2 : 0); return <div className={m.reel}><p>HIGHLIGHTS <span>골 장면 {gs.length}</span><button type="button" onClick={() => setReel(0)}>경기 결과로</button></p><Play key={reel} only k={k} sides={sides[h]} cs={reelOf(h)} prev={h ? reelOf(0) : []} evs={[]} old={[]} from={h ? 46 : 1} to={h ? 90 : 45} start={h ? 45 : 0} poss={halves[h].poss} seed={seed} onDone={end} /></div>; }
   return (
     <div className={m.ft} data-r={r}>

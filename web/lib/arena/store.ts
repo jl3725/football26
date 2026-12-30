@@ -27,7 +27,7 @@ const owned = (s: Save, d: Data): Card[] => Object.keys(s.own).flatMap((id) => {
 
 /** 날이 바뀌면 — 무료 팩과 오늘의 세 경기. 상대는 그날 처음 들어왔을 때 가진 카드로 정해 두고 하루 동안 안 바꾼다(약한 팀을 세워 쉬운 상대를 고르지 못하게). */
 export function roll(s: Save, d: Data, day = today()): Save {
-  if (s.day === day) return s;
+  if (s.day === day) return s.start?.at ? s : { ...s, start: visit(s, day) };          // 방문을 세기 전의 저장본 — 오늘을 첫날로
   const m = day.slice(0, 7), turn = s.month !== m;
   return { ...s, start: visit(s, day), day, free: false, games: [null, null, null], live: null, rivals: dayRivals(d, owned(s, d), day), month: m, rec: turn ? ZERO : s.rec, past: turn && s.rec.w + s.rec.d + s.rec.l ? [{ month: s.month, rec: s.rec }, ...s.past].slice(0, 24) : s.past };
 }
