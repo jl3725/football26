@@ -1,0 +1,46 @@
+"use client";
+import { useMemo, useState, type CSSProperties } from "react";
+import { goals, type Chance, type Ev, type Half as HalfT, type Rated, type Side } from "@/lib/arena/engine";
+import type { Feat } from "@/lib/arena/feats";
+import { levelOf } from "@/lib/arena/act";
+import { surname } from "@/lib/names";
+import { inkOn } from "../player/format";
+import { Face } from "../v2/kit";
+import ClubBadge from "./Badge";
+import Play, { Flow, Stats, type Kits } from "./Play";
+import { Coin, Crest, PCard, Up } from "./ui";
+import a from "./arena.module.css";
+import m from "./match.module.css";
+
+const WORD = { w: ["VICTORY", "승리"], d: ["DRAW", "무승부"], l: ["DEFEAT", "패배"] } as const;
+const deeds = (x: Rated) => [x.goals ? `득점 ${x.goals}` : "", x.assists ? `도움 ${x.assists}` : ""].filter(Boolean).join(" · ");
+function Table({ xs, name, colors }: { xs: Rated[]; name: string; colors: [string, string] }) {
+  return <section><h3>{name} <span>선수 평점</span></h3><ul className={a.rate}>{[...xs].sort((p, q) => q.rating - p.rating).map((x) => <li key={`${x.name}${x.out ? "o" : ""}`} data-out={x.out ? "1" : undefined}><Face club={x.club} league={x.league} name={x.name} color={colors[x.side]} size={32} /><span><b>{surname(x.name)}</b><small>{[x.role, x.out ? "45′ 교체 아웃" : x.sub ? "46′ 교체 투입" : "", deeds(x)].filter(Boolean).join(" · ")}</small></span><em data-lv={x.rating >= 8 ? "3" : x.rating >= 7 ? "2" : x.rating < 6 ? "0" : "1"}>{x.rating.toFixed(1)}</em></li>)}</ul></section>;
+}
+/** 경기 종료 — 결과와 보상, 골 장면 다시 보기, 최우수 선수, 남은 기록, 두 팀 평점. 끝난 경기를 다시 열어도 같은 화면. */
+export default function Report({ k, sides, halves, rated, gain, xp, feats, seed, onClose, next }: { k: Kits; sides: [[Side, Side], [Side, Side]]; halves: [HalfT, HalfT]; rated: Rated[]; gain: number; /** 이번 경기로 오른 경험치와 오른 뒤의 합 — 다시 볼 때는 없음 */ xp?: { got: number; now: number }; feats: Feat[]; seed: number; onClose: () => void; next?: { name: string; go: () => void } }) {
+  const cs: Chance[] = [...halves[0].chances, ...halves[1].chances], evs: Ev[] = [...halves[0].events, ...halves[1].events], gs = cs.filter((c) => c.result === "goal"), gf = goals(cs, 0), ga = goals(cs, 1), r = gf > ga ? "w" : gf === ga ? "d" : "l", poss = Math.round((halves[0].poss + halves[1].poss) / 2), mom = [...rated].sort((p, q) => q.rating - p.rating)[0], card = mom.id ? k.d.byId.get(mom.id) : undefined, [reel, setReel] = useState<0 | 1 | 2>(0), lv = xp ? levelOf(xp.now) : null, up = xp && levelOf(xp.now - xp.got).lv < lv!.lv;
+  const reels = useMemo(() => halves.map((h) => h.chances.filter((c) => c.result === "goal")), [halves[0], halves[1]]), reelOf = (h: 0 | 1) => reels[h], begin = () => setReel(reelOf(0).length ? 1 : 2), by = (s: 0 | 1) => { const x = new Map<string, number[]>(); gs.filter((c) => c.side === s).forEach((c) => x.set(c.shooter.name, [...(x.get(c.shooter.name) ?? []), c.min])); return [...x]; };
+  if (reel) { const h = (reel - 1) as 0 | 1, end = () => setReel(h === 0 && reelOf(1).length ? 2 : 0); return <div className={m.reel}><p>HIGHLIGHTS <span>골 장면 {gs.length}</span><button type="button" onClick={() => setReel(0)}>경기 결과로</button></p><Play key={reel} only k={k} sides={sides[h]} cs={reelOf(h)} prev={h ? reelOf(0) : []} evs={[]} old={[]} from={h ? 46 : 1} to={h ? 90 : 45} start={h ? 45 : 0} poss={halves[h].poss} seed={seed} onDone={end} /></div>; }
+  return (
+    <div className={m.ft} data-r={r}>
+      <header style={{ "--h": k.colors[0], "--a": k.colors[1] } as CSSProperties}>
+        <div className={m.word}><strong>{WORD[r][0]}</strong><span>{WORD[r][1]}</span></div>
+        <div className={m.final}>
+          <div><span className={m.big} aria-hidden="true"><ClubBadge b={k.club.badge} name={k.club.name} lv={k.lv} /></span><b>{k.names[0]}</b><ul>{by(0).map(([n, t]) => <li key={n}>{surname(n)} <i>{t.map((x) => `${x}′`).join(" ")}</i></li>)}</ul></div>
+          <h2><small>FULL TIME</small><b>{gf}</b><i>–</i><b>{ga}</b></h2>
+          <div><Crest src={k.foe.crest} name={k.foe.name} color={k.foe.color} size={84} /><b>{k.names[1]}</b><ul>{by(1).map(([n, t]) => <li key={n}>{surname(n)} <i>{t.map((x) => `${x}′`).join(" ")}</i></li>)}</ul></div>
+        </div>
+        <div className={m.prize}><p><small>REWARD <span>경기 보상</span></small><b className={m.coins}><Coin n={0} big />+<Up n={gain} /></b></p>
+          {xp && lv && <p className={m.xp}><small>CLUB LEVEL <span>구단 레벨</span></small><b>LV {lv.lv}{up && <em>LEVEL UP</em>}<i>+{xp.got} XP</i></b><span className={m.lvbar}><i style={{ "--w": lv.need ? lv.at / lv.need : 1, "--from": lv.need && !up ? Math.max(0, lv.at - xp.got) / lv.need : 0 } as CSSProperties} /></span></p>}
+          <div>{gs.length > 0 && <button type="button" className={m.watch} onClick={begin}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>골 장면 보기 <i>{gs.length}</i></button>}{next && <button type="button" className={`${a.cta} ${m.nx}`} onClick={next.go}>다음 경기 <i>{next.name}</i></button>}<button type="button" className={next ? a.sub : a.cta} onClick={onClose}>ARENA로</button></div></div>
+      </header>
+      <div className={m.fgrid}>
+        <section className={m.motm} style={{ "--c": k.colors[mom.side], "--ci": inkOn(k.colors[mom.side]) } as CSSProperties}><h3>PLAYER OF THE MATCH</h3><div>{card ? <span><PCard c={card} g={null} /></span> : <Face club={mom.club} league={mom.league} name={mom.name} color={k.colors[mom.side]} size={128} />}<p><em>{mom.rating.toFixed(1)}</em><b>{surname(mom.name)}</b><span>{k.names[mom.side]} · {mom.role}</span>{deeds(mom) && <span>{deeds(mom)}</span>}</p></div>
+          {feats.length > 0 && <><h3>CLUB RECORDS <span>이번 경기로 남은 기록</span></h3><ul className={m.feats}>{feats.map((f) => <li key={f.id}><b>{f.who}</b><span>{f.ko}</span></li>)}</ul></>}</section>
+        <section><h3>MATCH STATS</h3><Stats cs={cs} poss={poss} evs={evs} /><Flow cs={cs} evs={evs} now={90} colors={k.colors} name={k.names[1]} /></section>
+        <Table xs={rated.filter((x) => x.side === 0)} name={k.names[0]} colors={k.colors} /><Table xs={rated.filter((x) => x.side === 1)} name={k.names[1]} colors={k.colors} />
+      </div>
+    </div>
+  );
+}

@@ -51,8 +51,13 @@ export function tally(t: TN): { count: Partial<Record<Grade, number>>; eye: Reco
 function add(x: { count: Partial<Record<Grade, number>>; eye: Record<string, Eye> }, p: Pick) { if (!p.none) x.count[p.grade!] = (x.count[p.grade!] ?? 0) + 1; const b = best3(p), k = ROUNDS[p.round].key, e = x.eye[k] ?? { n: 0, me: 0, ai: 0 }; if (b != null) x.eye[k] = { n: e.n + 1, me: e.me + +(b === p.me), ai: e.ai + +(b === p.ai) }; }
 
 const lineOf = (c?: Card) => (c ? (LINE[c.pos] === "GK" ? "DEF" : LINE[c.pos]) : "");
-/** 같은 라인에서 셋 — 겹치지 않고, 한 경기에서는 많아야 둘. 씨앗이 같으면 같은 세 장. */
+/** 네 힌트에서 나머지 둘에 한 번도 뒤지지 않는 카드가 있나 — 그런 세 장은 고를 것이 없다. */
+export const easy = (t: Seal[]) => t.some((s) => t.every((o) => o === s || s.hint.every((v, k) => v >= o.hint[k])));
+/** 같은 라인에서 셋 — 겹치지 않고, 한 경기에서는 많아야 둘, 답이 뻔한 세 장은 다시. 씨앗이 같으면 같은 세 장. */
 export function trio(xs: Seal[], d: Data, line: string, seed: number, skip: Set<string> = new Set()): Seal[] | null {
+  let first: Seal[] | null = null; for (let k = 0; k < 40; k++) { const t = draw3(xs, d, line, k ? hash(`${seed}|${k}`) : seed, skip); if (!t) return first; if (!easy(t)) return t; first ??= t; } return first;
+}
+function draw3(xs: Seal[], d: Data, line: string, seed: number, skip: Set<string>): Seal[] | null {
   let pool = xs.filter((s) => !skip.has(s.id) && lineOf(d.byId.get(s.id)) === line); const r = rng(seed), out: Seal[] = [];
   while (out.length < 3 && pool.length) {
     const by = new Map<Tier, Seal[]>(); for (const s of pool) { const k = tierOf(d.byId.get(s.id)!.ovr).key; by.set(k, [...(by.get(k) ?? []), s]); }

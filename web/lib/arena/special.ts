@@ -1,6 +1,7 @@
 import { LINE } from "../xi";
 import { pick, type Rng } from "./rng";
 import type { Save } from "./store";
+import { ticket } from "./mission";
 import { pidOf, type Card, type Data, type Issue, type Sp } from "./types";
 
 // HOT FORM(주간)·MONTHLY(월간) 카드 받기 — 팩은 세 장을 펼쳐 보이고 한 장을 고른다. 누가 나오는지는 실제 경기 기록이 정한다(src/arena_special.py).
@@ -20,11 +21,13 @@ export function three(cards: Card[], r: Rng): Card[] {
   }
   return out;
 }
+/** 지금 낼 값 — 무료 개봉권이 있으면 0. */
+export const priceOf = (s: Save, kind: Sp["kind"]) => (ticket(s, kind) ? 0 : SERIES[kind].price);
 /** 팩 열기 — 코인을 먼저 내고 세 장을 저장해 둔다(닫았다 와도 같은 세 장). */
 export function openForm(s: Save, d: Data, key: string, r: Rng): Save | string {
-  if (s.offer) return s; const i = onSale(d, key); if (!i) return "지금 열 수 없는 팩"; const left = i.cards.filter((c) => !s.own[c.id]), { price } = SERIES[i.kind];
+  if (s.offer) return s; const i = onSale(d, key); if (!i) return "지금 열 수 없는 팩"; const left = i.cards.filter((c) => !s.own[c.id]), n = ticket(s, i.kind), price = priceOf(s, i.kind);
   if (!left.length) return "이 호의 카드 전부 보유"; if (s.coins < price) return "코인 부족";
-  return { ...s, coins: s.coins - price, packs: s.packs + 1, offer: { issue: key, ids: three(left, r).map((c) => c.id) } };
+  return { ...s, ...(n ? { start: { ...s.start!, tk: { ...s.start!.tk, [i.kind]: n - 1 } } } : null), coins: s.coins - price, packs: s.packs + 1, offer: { issue: key, ids: three(left, r).map((c) => c.id) } };
 }
 export function takeForm(s: Save, d: Data, i: number): { save: Save; card: Card } | null {
   const c = d.byId.get(s.offer?.ids[i] ?? ""); if (!c) return null; const { offer: _, ...rest } = s;

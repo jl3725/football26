@@ -1,0 +1,90 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from "three";
+// 밤 경기장 — 홈 골문 뒤 관중석에서 본 시점. 층마다 사람을 심고, 조명은 지붕 앞선을 따라, 공기는 광선을 따라가며 적분. 여러 번 흔들어 찍어 평균(초점 흐림·계단 현상 제거)
+const P=new URLSearchParams(location.search), S=+(P.get("s")||1), W=Math.round(1200*S), H=Math.round(560*S), N=+(P.get("n")||24), MODE=+(P.get("m")||0), AP=+(P.get("a")||.62);
+const F=992, YH=122, EYE=19, Z0=45, FOCUS=62;
+const cv=document.getElementById("c"), R=new T.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:true,powerPreference:"high-performance"}); R.setSize(W,H,false); R.setPixelRatio(1); R.outputColorSpace=T.LinearSRGBColorSpace; R.toneMapping=T.NoToneMapping; R.autoClear=false;
+const gl=R.getContext(); window.gpu=gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);
+let seed=11; const rnd=()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+// ── 그릇 모양: 둥근 네모 길. t(미터) → 자리와 바깥 방향
+const HX=34+8.5, HZ=52.5+9, CR=15, ZC=-52.5;
+const segs=[]; { const sx=2*(HX-CR), sz=2*(HZ-CR), q=Math.PI*CR/2; segs.push(["l",-HX+CR,-HZ,1,0,sx],["c",HX-CR,-HZ+CR,-Math.PI/2,q],["l",HX,-HZ+CR,0,1,sz],["c",HX-CR,HZ-CR,0,q],["l",HX-CR,HZ,-1,0,sx],["c",-HX+CR,HZ-CR,Math.PI/2,q],["l",-HX,HZ-CR,0,-1,sz],["c",-HX+CR,-HZ+CR,Math.PI,q]); }
+const LEN=segs.reduce((s,g)=>s+(g[0]==="l"?g[5]:g[4]),0);
+function path(t,d){ t=((t%LEN)+LEN)%LEN; for(const g of segs){ const n=g[0]==="l"?g[5]:g[4]; if(t<=n){ if(g[0]==="l"){ const nx=g[4], nz=-g[3]; return [g[1]+g[3]*t+nx*d, ZC+g[2]+g[4]*t+nz*d, nx, nz]; } const a=g[3]+t/CR; return [g[1]+Math.cos(a)*(CR+d), ZC+g[2]+Math.sin(a)*(CR+d), Math.cos(a), Math.sin(a)]; } t-=n; } }
+// ── 관중석 단면
+const LOW={r:21,d0:1.2,h0:1.5,dd:.82,dh:.42}, UP={r:27,d0:15.6,h0:13.4,dd:.8,dh:.6}, ROOF={d0:11,h0:33.5,d1:42,h1:31.2};
+// ── 조명 — 지붕 앞선을 따라 묶음마다 폭과 간격이 다르다
+const lamps=[]; { let t=0; const gaps=[7.5,9,6.5,11,8,7,10]; let k=0; while(t<LEN){ const [x,z,nx,nz]=path(t,ROOF.d0+.6); if(z<2) lamps.push({t,x,z,y:ROOF.h0-.5,nx,nz,n:5+((k*7)%4)}); t+=gaps[k++%gaps.length]; } }
+const key=[]; for(let i=0;i<lamps.length;i+=3){ const g=lamps.slice(i,i+3), m=(k)=>g.reduce((s,l)=>s+l[k],0)/g.length; key.push({x:m("x"),y:m("y"),z:m("z"),i:g.length/3}); } window.nk=key.length; window.nl=lamps.length;
+const NL=key.length, LP=key.map(l=>new T.Vector3(l.x,l.y,l.z)), LI=key.map(l=>l.i);
+const U={ mode:{value:MODE}, L:{value:LP}, I:{value:LI}, eye:{value:new T.Vector3()}, j:{value:0} };
+const HEAD=`precision highp float; uniform int mode; uniform vec3 L[${NL}]; uniform float I[${NL}]; uniform vec3 eye; uniform float j;
+float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);} float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){ return n2(p)*.5+n2(p*2.1+7.)*.27+n2(p*4.3+3.)*.15+n2(p*9.1)*.08; }
+vec3 pick(vec3 c,float w1,float w2,float lum){ return mode==0? c*(1.-w1-w2) : vec3((mode==1?w1:w2)*lum); }`;
+const mat=(vs,fs,o={})=>new T.ShaderMaterial({uniforms:U,vertexShader:HEAD+vs,fragmentShader:HEAD+fs,side:T.DoubleSide,...o});
+const VS=`varying vec3 w; varying vec2 u; varying vec3 q; attribute vec3 a; void main(){ u=uv; q=a; w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
+const scene=new T.Scene();
+// ── 잔디
+{ const g=new T.PlaneGeometry(150,190); g.rotateX(-Math.PI/2); g.translate(0,0,-52.5); g.setAttribute("a",new T.BufferAttribute(new Float32Array(g.attributes.position.count*3),3));
+  scene.add(new T.Mesh(g,mat(VS,`varying vec3 w; varying vec2 u; varying vec3 q;
+  float ln(float d,float t){ float f=fwidth(d); return 1.-smoothstep(t-f*.5,t+f*.5+.004,abs(d)); }
+  void main(){ vec2 p=vec2(w.x,-w.z); bool in_=abs(p.x)<39.&&p.y>-6.&&p.y<111.; float st=smoothstep(-.06,.06,sin((p.y)*3.14159/5.83)); float nz=fb(p*1.7), fine=n2(p*vec2(26.,11.)), big=fb(p*.11);
+   vec3 c=mix(vec3(.022,.066,.030),vec3(.034,.092,.037),st); c*=.74+.5*nz*.8+.22*(fine-.5)+.28*(big-.5); c+=vec3(.012,.012,0.)*smoothstep(.55,.85,fb(p*.55+9.))*.6; if(!in_) c=vec3(.03,.034,.045)*(.8+.4*nz);
+   float l=0.; if(in_){ float X=abs(p.x), Y=min(p.y,105.-p.y); float t=.075; if(X<34.1&&Y>-.1){ l=max(l,ln(X-34.,t)); l=max(l,ln(Y,t)); l=max(l,ln(p.y-52.5,t)); l=max(l,ln(length(p-vec2(0.,52.5))-9.15,t));
+     if(X<20.2) l=max(l,ln(Y-16.5,t)); if(Y<16.55) l=max(l,ln(X-20.16,t)); if(X<9.2) l=max(l,ln(Y-5.5,t)); if(Y<5.55) l=max(l,ln(X-9.16,t)); vec2 b=vec2(p.x,Y-11.); if(Y>16.5) l=max(l,ln(length(b)-9.15,t)); l=max(l,1.-smoothstep(.12,.17,length(b))); l=max(l,1.-smoothstep(.12,.17,length(p-vec2(0.,52.5)))); } }
+   c=mix(c,vec3(.62,.68,.64),l*.6*(.6+.5*nz));
+   vec3 V=normalize(eye-w), Nn=normalize(vec3((n2(p*7.)-.5)*.22,1.,(n2(p*7.+40.)-.5)*.22)); float dif=0., sp=0.; for(int i=0;i<${NL};i++){ vec3 d=L[i]-w; float r2=dot(d,d); vec3 l_=d/sqrt(r2); dif+=I[i]*max(l_.y,0.)*2600./(r2+500.); vec3 h=normalize(l_+V); float nh=max(dot(Nn,h),0.); sp+=I[i]*pow(nh,44.)*1700./(r2+700.); }
+   float fr=pow(1.-max(V.y,0.),4.); vec3 o=c*dif*.47*(.72+.42*fb(p*.045+5.))+vec3(.62,.80,.74)*sp*(.045+.30*fr)*(.7+.6*nz)*(in_?1.:.5); gl_FragColor=vec4(pick(o,0.,0.,0.),1.); }`))); }
+// ── 띠 만들기(길을 따라 두 높이 사이)
+function band(d0,h0,d1,h1,fs,t0=0,t1=LEN,step=1.2){ const n=Math.ceil((t1-t0)/step), p=[],u=[],a=[],ix=[]; for(let i=0;i<=n;i++){ const t=t0+(t1-t0)*i/n; for(const [d,h,v] of [[d0,h0,0],[d1,h1,1]]){ const [x,z,nx,nz]=path(t,d); p.push(x,h,z); u.push(t,v); a.push(nx,0,nz); } if(i<n){ const k=i*2; ix.push(k,k+1,k+2,k+1,k+3,k+2); } }
+  const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(p,3)); g.setAttribute("uv",new T.Float32BufferAttribute(u,2)); g.setAttribute("a",new T.Float32BufferAttribute(a,3)); g.setIndex(ix); const m=new T.Mesh(g,mat(VS,`varying vec3 w; varying vec2 u; varying vec3 q; `+fs.replace('void main(){','void main(){ if(w.z>2.) discard; '))); m.frustumCulled=false; scene.add(m); return m; }
+const tier=(t)=>[t.d0-.5,t.h0-.3,t.d0+t.r*t.dd,t.h0+t.r*t.dh];
+band(...tier(LOW),`void main(){ float r=fract(u.y*21.); vec3 c=vec3(.035,.04,.055)*(.5+.6*step(.5,r)); gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+band(...tier(UP),`void main(){ float r=fract(u.y*27.); vec3 c=vec3(.028,.032,.045)*(.5+.6*step(.5,r)); gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+// 경기장 둘레 전광판 — 구단 색
+band(-3.2,.0,-3.2,1.05,`void main(){ float k=floor(u.x/9.), f=fract(u.x/9.), a=mod(k,3.)<1.?1.:0.; float e=smoothstep(.0,.012,f)*smoothstep(.0,.012,1.-f)*(.62+.38*smoothstep(.0,.6,u.y)); float t=step(abs(u.y-.5),.13)*step(.22,f)*step(f,.78)*step(.35,h1(vec2(floor(u.x*3.),2.))); gl_FragColor=vec4(pick(vec3(.5)*t+vec3(.01),(1.-a)*e*(1.-t),a*e*(1.-t),.40),1.); }`);
+band(.2,0.,.2,1.4,`void main(){ gl_FragColor=vec4(pick(vec3(.05,.055,.07)*(.6+.4*u.y),0.,0.,0.),1.); }`);
+// 두 층 사이 — 관람실 불빛과 띠 전광판
+{ const d=LOW.d0+LOW.r*LOW.dd, h=LOW.h0+LOW.r*LOW.dh; band(d,h,d,UP.h0-.4,`void main(){ float x=u.x/3.1, k=floor(x), f=fract(x); float on=step(.22,h1(vec2(k,1.))); float win=smoothstep(.06,.1,f)*smoothstep(.06,.1,1.-f)*smoothstep(.16,.22,u.y)*smoothstep(.1,.16,1.-u.y); vec3 warm=mix(vec3(1.,.66,.32),vec3(.9,.88,.8),h1(vec2(k,9.)));
+   float ppl=step(.62,h1(vec2(floor(u.x*2.4),4.)))*step(u.y,.62); vec3 c=vec3(.018,.02,.028)+warm*win*on*(.34+.3*h1(vec2(k,5.)))*(1.-.75*ppl); gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+  band(UP.d0-.7,UP.h0-1.25,UP.d0-.7,UP.h0-.25,`void main(){ float s=smoothstep(.0,.1,u.y)*smoothstep(.0,.1,1.-u.y), a=step(.72,fract(u.x/38.)); gl_FragColor=vec4(pick(vec3(.012),s*a*.9,s*(1.-a)*.9,.30),1.); }`); band(UP.d0-.7,UP.h0-.25,UP.d0-.7,UP.h0+.75,`void main(){ gl_FragColor=vec4(pick(vec3(.05,.06,.08)*(.5+.7*u.y),0.,0.,0.),1.); }`); }
+// 지붕 — 아랫면·앞선·뼈대
+band(ROOF.d0,ROOF.h0,ROOF.d1,ROOF.h1,`void main(){ float rib=smoothstep(.42,.5,abs(fract(u.x/8.4)-.5)), pur=smoothstep(.43,.5,abs(fract(u.y*7.)-.5)); vec3 c=vec3(.030,.038,.058)*(1.25-.75*u.y)*(1.+.25*n2(u*vec2(.4,5.))); c*=1.-.5*max(rib,pur*.6); c+=vec3(.05,.06,.085)*exp(-u.y*9.); gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+band(ROOF.d0,ROOF.h0-.15,ROOF.d0-.1,ROOF.h0+1.5,`void main(){ vec3 c=mix(vec3(.10,.125,.18),vec3(.035,.045,.07),u.y)*(1.-.35*smoothstep(.44,.5,abs(fract(u.x/8.4)-.5))); c+=vec3(.5,.6,.8)*smoothstep(.93,.97,u.y)*.35; gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+band(ROOF.d1,ROOF.h1,ROOF.d1,UP.h0+UP.r*UP.dh-1,`void main(){ vec3 c=vec3(.02,.028,.045)*(1.+1.2*step(.85,fract(u.x/8.4))); gl_FragColor=vec4(pick(c,0.,0.,0.),1.); }`);
+// ── 사람
+{ const pos=[],r4=[],aux=[]; const put=(t,tr,k)=>{ const per=LEN+tr.d0*6.28; for(let s=0;s<per;s+=.52){ const tt=s/per*LEN; if((tt%13.4)<1.15) continue; if(rnd()<.045) continue; const [x,z,nx,nz]=path(tt+(rnd()-.5)*.08,tr.d0+k*tr.dd); if(z>2) continue; pos.push(x,tr.h0+k*tr.dh+(rnd()-.5)*.1,z); r4.push(rnd(),rnd(),rnd(),rnd()); aux.push(tr===LOW?k/LOW.r*.42:.5+k/UP.r*.5, Math.min(1,Math.max(0,.5+.5*Math.sin(tt*.21)*Math.sin(tt*.047+k*.09))), 0); } };
+  for(let k=0;k<LOW.r;k++) put(0,LOW,k); for(let k=0;k<UP.r;k++) put(0,UP,k); window.people=pos.length/3;
+  const g=new T.InstancedBufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0],3)); g.setIndex([0,1,2,0,2,3]); g.setAttribute("ip",new T.InstancedBufferAttribute(new Float32Array(pos),3)); g.setAttribute("ir",new T.InstancedBufferAttribute(new Float32Array(r4),4)); g.setAttribute("ia",new T.InstancedBufferAttribute(new Float32Array(aux),3)); g.instanceCount=pos.length/3;
+  const m=new T.Mesh(g,mat(`attribute vec3 ip; attribute vec4 ir; attribute vec3 ia; varying vec2 u; varying vec4 r; varying vec3 x; varying vec3 w; void main(){ u=position.xy; r=ir; x=ia; vec3 p=ip+vec3(position.x*.74,position.y*(1.02+.22*step(.86,ir.w)),0.); w=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+  `varying vec2 u; varying vec4 r; varying vec3 x; varying vec3 w; void main(){ float up=step(.86,r.w); float H=1.+.22*up; vec2 p=vec2(u.x*.74,u.y*H); float head=length((p-vec2(0.,.84))/vec2(.105,.135)); float body=max(abs(p.x)-.235+.10*smoothstep(.45,.7,p.y),p.y-.70); float arm=up*step(abs(abs(p.x)-.23-.05*(p.y-.6)),.05)*step(.5,p.y)*step(p.y,1.16); if(head>1.&&body>0.&&arm<.5) discard;
+   float club=r.x; float w1=step(club,.34+.20*x.y), w2=(1.-w1)*step(club,.50+.20*x.y); vec3 sh=r.y<.34?vec3(.03,.035,.05):r.y<.55?vec3(.10,.12,.17):r.y<.72?vec3(.34,.35,.37):r.y<.84?vec3(.20,.14,.10):r.y<.93?vec3(.55,.55,.55):vec3(.16,.22,.34); vec3 skin=mix(vec3(.44,.27,.19),vec3(.13,.075,.05),step(.7,r.z)); float hair=step(.90,p.y+.05*r.z); vec3 hd=mix(skin,vec3(.03,.022,.02),hair);
+   float lit=mix(.92,.26,smoothstep(0.,1.,x.x))*(.62+.62*r.y)*(.72+.5*x.y); lit*=.65+.35*smoothstep(.05,.6,p.y); float isH=step(head,1.); if(arm>.5) isH=step(.5,r.z); w1*=1.-isH; w2*=1.-isH; vec3 c=mix(sh,hd,isH)*lit*1.05; gl_FragColor=vec4(pick(c,w1,w2,lit*lit*.20),1.); }`)); m.frustumCulled=false; scene.add(m); }
+// ── 조명 기구
+{ const p=[],u=[],ix=[]; let k=0; const quad=(cx,cy,cz,tx,tz,w,h)=>{ for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ p.push(cx+tx*a*w,cy+b*h,cz+tz*a*w); u.push(a,b);} ix.push(k,k+1,k+2,k,k+2,k+3); k+=4; };
+  for(const l of lamps){ const tx=-l.nz, tz=l.nx; for(let i=0;i<l.n;i++) for(let r=0;r<2;r++){ const o=(i-(l.n-1)/2)*.86; quad(l.x+tx*o-l.nx*.25,l.y-.1+r*.72,l.z+tz*o-l.nz*.25,tx,tz,.27,.27); } }
+  const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(p,3)); g.setAttribute("uv",new T.Float32BufferAttribute(u,2)); g.setAttribute("a",new T.Float32BufferAttribute(new Float32Array(p.length),3)); g.setIndex(ix); const m=new T.Mesh(g,mat(VS,`varying vec2 u; varying vec3 q; varying vec3 w; void main(){ if(length(u)>1.) discard; gl_FragColor=vec4(pick(vec3(26.,29.,34.),0.,0.,0.),1.); }`)); m.frustumCulled=false; scene.add(m); }
+// ── 골대
+{ const box=(x,y,z,a,b,c)=>{ const g=new T.BoxGeometry(a,b,c); g.translate(x,y,z); g.setAttribute("a",new T.BufferAttribute(new Float32Array(g.attributes.position.count*3),3)); scene.add(new T.Mesh(g,mat(VS,`varying vec3 w; varying vec2 u; varying vec3 q; void main(){ gl_FragColor=vec4(pick(vec3(.85),0.,0.,0.),1.); }`))); }; box(-3.66,1.22,-105,.13,2.44,.13); box(3.66,1.22,-105,.13,2.44,.13); box(0,2.44,-105,7.44,.13,.13);
+  const g=new T.PlaneGeometry(7.32,2.44); g.translate(0,1.22,-107); g.setAttribute("a",new T.BufferAttribute(new Float32Array(12),3)); scene.add(new T.Mesh(g,mat(VS,`varying vec3 w; varying vec2 u; varying vec3 q; void main(){ vec2 k=abs(fract(vec2(w.x,w.y)/.24)-.5); if(max(k.x,k.y)<.42) discard; gl_FragColor=vec4(pick(vec3(.38),0.,0.,0.),1.); }`))); }
+// ── 찍기
+const cam=new T.Camera(), near=5, far=900; function shoot(jx,jy,ax,ay){ const s=near/F, l=(-600+jx)*s, r=(600+jx)*s, t=(YH+jy)*s, b=(YH-560+jy)*s, k=near/FOCUS; cam.projectionMatrix.makePerspective(l-ax*k,r-ax*k,t-ay*k,b-ay*k,near,far); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.position.set(ax,EYE+ay,Z0); cam.updateMatrixWorld(true); U.eye.value.copy(cam.position); }
+const RT=(o={})=>new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});
+const a=RT({depthBuffer:true}); a.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType); const acc=RT({type:T.FloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+const fq=new T.Mesh(new T.PlaneGeometry(2,2)), fs=new T.Scene(), fc=new T.OrthographicCamera(-1,1,1,-1,0,1); fs.add(fq); const FV=`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+const Q={...U,col:{value:null},dep:{value:null},inv:{value:new T.Matrix4()},k:{value:1/N}};
+// 하늘과 공기 — 물체까지의 광선을 40칸으로 나눠, 칸마다 조명에서 산란돼 오는 빛을 더한다
+const air=new T.ShaderMaterial({uniforms:Q,depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:FV,fragmentShader:HEAD+`varying vec2 v; uniform sampler2D col,dep; uniform mat4 inv; uniform float k;
+ float n3(vec3 p){ float z=floor(p.z), f=fract(p.z); f=f*f*(3.-2.*f); return mix(n2(p.xy+z*17.3),n2(p.xy+(z+1.)*17.3),f); }
+ void main(){ float d=texture2D(dep,v).x; vec4 q=inv*vec4(v*2.-1.,d*2.-1.,1.); vec3 e=q.xyz/q.w, D=e-eye; float len=length(D); D/=len; vec3 c=texture2D(col,v).rgb; if(d>=1.){ len=420.; float up=clamp((v.y-.72)/.28,0.,1.); float cl=fb(vec2(D.x*7.,D.y*22.)+3.); c=mode==0? mix(vec3(.030,.042,.074),vec3(.007,.011,.024),up)+vec3(.018,.022,.034)*smoothstep(.45,.8,cl)*(1.-.6*up) : vec3(0.); }
+  if(mode==0){ float L_=min(len,300.), st=L_/44., j0=fract(h1(gl_FragCoord.xy*.731+j*13.7)+j*.618); vec3 s=vec3(0.); for(int i=0;i<44;i++){ vec3 p=eye+D*(float(i)+j0)*st; if(p.y>46.) continue; float dens=(.55+.9*n3(p*vec3(.045,.07,.045)+2.))*exp(-max(p.y,0.)*.012); float g=0.; for(int n=0;n<${NL};n++){ vec3 o=p-L[n]; float r2=dot(o,o), r=sqrt(r2); vec3 aim=normalize(vec3(L[n].x*.12,0.,-52.5+(L[n].z+52.5)*.18)-L[n]); float cs=dot(o/r,aim); float cone=smoothstep(.70,.992,cs); g+=I[n]*(cone*1.5+.035)/(r2+20.); } s+=vec3(.78,.88,1.)*g*dens*st; } c=c*exp(-min(len,300.)*.0011)+s*.16; }
+  gl_FragColor=vec4(c*k,1.); }`});
+const enc=new T.ShaderMaterial({uniforms:{t:{value:acc.texture},b:{value:0}},depthTest:false,depthWrite:false,vertexShader:FV,fragmentShader:`precision highp float; varying vec2 v; uniform sampler2D t; uniform int b; void main(){ vec3 x=clamp(log2(1.+texture2D(t,v).rgb*64.)/12.,0.,1.)*65535.; x=floor(x+.5); vec3 hi=floor(x/256.), lo=x-hi*256.; gl_FragColor=vec4((b==1?hi:lo)/255.,1.); }`});
+let i=0; const ha=(k,b)=>{ let f=1,r=0; while(k>0){ f/=b; r+=f*(k%b); k=Math.floor(k/b);} return r; };
+R.setRenderTarget(acc); R.setClearColor(0,0); R.clear();
+function step(){ if(i>=N){ window.done=1; return; } const q=i+1, r=Math.sqrt((i+.5)/N)*AP, th=i*2.399963; shoot(ha(q,2)-.5,ha(q,3)-.5,Math.cos(th)*r,Math.sin(th)*r); U.j.value=i; R.setRenderTarget(a); R.setClearColor(0,1); R.clear(); R.render(scene,cam); Q.col.value=a.texture; Q.dep.value=a.depthTexture; Q.inv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse); fq.material=air; R.setRenderTarget(acc); R.render(fs,fc); gl.finish(); i++; window.at=i; setTimeout(step,0); }
+window.grab=(b)=>{ enc.uniforms.b.value=b; fq.material=enc; R.setRenderTarget(null); R.setClearColor(0,1); R.clear(); R.render(fs,fc); return cv.toDataURL("image/png").split(",")[1]; };
+step();
+</script>

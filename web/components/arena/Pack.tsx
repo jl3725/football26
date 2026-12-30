@@ -1,14 +1,16 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { still } from "@/lib/motion";
 import { DUP, ODDS, PACK, PITY, PRICE } from "@/lib/arena/pack";
 import { better, mean } from "@/lib/arena/squad";
 import type { Drawn, Save } from "@/lib/arena/store";
 import { TIERS, tierOf, type Card, type Data, type Tier } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
+import { play } from "@/lib/arena/sfx";
 import { sweep } from "@/lib/holo";
 import { surname } from "@/lib/names";
 import Info from "../Info";
+import Fx, { FX_IN } from "./Fx";
 import { roman } from "./card";
 import { Back, Coin, Crest, Full, PCard, useCrest } from "./ui";
 import a from "./arena.module.css";
@@ -81,24 +83,24 @@ export function PackOpen({ kind, drawn, save, d, run, onClose, onAgain }: { kind
     setSum({ up: z.gain - b.gain, gain: z.gain, form: z.form, xi: z.xi, ins: new Set(z.xi.filter((id): id is string => !!id && news.has(id))), avg: mean(now, save.form) });
   }, [end, sum, save, d, drawn]);
   const auto = async () => { if (!sum || fit) return; setFit("busy"); const o = await run({ t: "xi", form: sum.form, xi: sum.xi }); setFit("err" in o ? "" : "done"); };
-  const news = drawn.filter((q) => q.isNew).length, back = drawn.reduce((s, q) => s + q.coin, 0), best = drawn[drawn.length - 1], up = !!sum && sum.up >= .05 && sum.gain >= .05;
+  const news = drawn.filter((q) => q.isNew).length, back = drawn.reduce((s, q) => s + q.coin, 0), best = drawn[drawn.length - 1], up = !!sum && sum.up >= .05 && sum.gain >= .05, box = useRef<HTMLSpanElement>(null), fx = tier && tier.key !== "squad" && tier.key !== "regular" ? tier.key : null, at = fx ? FX_IN[fx] : 0;
+  useEffect(() => { if (face && !fx) play("flip"); }, [face, fx, n]);
   return (
     <Full label={`${head} 개봉`} onClose={end ? onClose : undefined} className={a.open}>
       {!end && n >= 0 && <button type="button" className={a.skip} onClick={() => setN(show.length)}>건너뛰기</button>}
       {n < 0 && (
         <div className={`${p.seal} ${p.stage}`} data-kind={kind} data-top={top.key} data-open={tear ? "1" : undefined}>
           <h2>{head} <span>{sub}</span></h2>
-          <button type="button" className={p.hold} data-open={tear ? "1" : undefined} onClick={() => setTear(true)} aria-label={`${head} 뜯기`}><span className={p.aura} aria-hidden="true" /><PackArt kind={kind} open={tear} /></button>
+          <button type="button" className={p.hold} data-open={tear ? "1" : undefined} onClick={() => { if (!tear) play("tear"); setTear(true); }} aria-label={`${head} 뜯기`}><span className={p.aura} aria-hidden="true" /><PackArt kind={kind} open={tear} /></button>
           <p className={p.tip}><span>TAP TO OPEN</span><span>{kind === "starter" ? "눌러서 개봉" : "눌러서 개봉 · 한 장씩 공개"}</span></p>
           <button type="button" className={p.all} onClick={() => setN(show.length)}>한 번에 보기</button>
           {tear && <span className={p.flash} aria-hidden="true" />}
         </div>)}
       {x && tier && (
-        <button type="button" className={p.show} onClick={() => (face ? next() : setFace(true))} data-tier={tier.key} data-face={face ? "1" : undefined} aria-label={face ? `${x.card.name} ${x.card.ovr} — ${n + 1 < show.length ? "다음 카드" : "결과 보기"}` : "카드 뒤집기"}>
-          <span className={p.halo} aria-hidden="true" />{!(walk.length > 0 && step >= 0 && !face) && <span className={p.ring} key={`r${n}${face ? 1 : 0}`} aria-hidden="true" />}{tier.key === "world" && <span className={p.prism} aria-hidden="true" />}
-          {walk.length > 0 && <span className={p.burst} aria-hidden="true" />}
+        <button type="button" className={p.show} onClick={() => (face ? next() : setFace(true))} data-tier={tier.key} data-face={face ? "1" : undefined} style={{ "--in": `${at}ms` } as CSSProperties} aria-label={face ? `${x.card.name} ${x.card.ovr} — ${n + 1 < show.length ? "다음 카드" : "결과 보기"}` : "카드 뒤집기"}>
+          <span className={p.halo} aria-hidden="true" />{!(walk.length > 0 && step >= 0 && !face) && <span className={p.ring} key={`r${n}${face ? 1 : 0}`} aria-hidden="true" />}{face && fx && <Fx key={`f${n}`} kind={fx} card={box} />}
           {walk.length > 0 && step >= 0 && !face ? <Walk key={walk[step]} c={x.card} on={walk[step]} /> : (
-            <span className={p.flip} key={n} ref={(e) => { if (face && e && !e.dataset.lit) { e.dataset.lit = "1"; setTimeout(() => sweep(e.querySelector<HTMLElement>("[data-holo]")), 380); } }}><span><Back glow={tier.key} /></span><span><PCard c={x.card} /></span></span>)}
+            <span className={p.flip} key={n} ref={box} onTransitionEnd={(e) => { const q = e.currentTarget; if (face && !q.dataset.lit) { q.dataset.lit = "1"; sweep(q.querySelector<HTMLElement>("[data-holo]")); } }}><span><Back glow={tier.key} /></span><span><PCard c={x.card} /></span></span>)}
           <span className={p.say} key={`s${n}`} data-on={face ? "1" : undefined}>{face && <><span>{tier.en}</span><span>{x.card.name}</span><span>{x.card.club}{x.isNew ? "" : " · 보유 카드"}</span>{x.isNew ? <span className={p.new}>NEW</span> : <span className={p.dup}><Coin n={x.coin} plus /></span>}</>}</span>
         </button>)}
       {n >= 0 && !end && <div className={p.pips} aria-hidden="true">{show.length > 1 && <ol>{show.map((q, i) => <li key={q.card.id} data-now={i === n ? "1" : undefined} data-done={i < n || (i === n && face) ? tierOf(q.card.ovr).key : undefined} />)}</ol>}<span>{face ? (n + 1 < show.length ? "눌러서 다음 카드" : "눌러서 결과 보기") : "눌러서 바로 공개"}</span></div>}
@@ -121,6 +123,6 @@ export function PackOpen({ kind, drawn, save, d, run, onClose, onAgain }: { kind
 }
 /** 세 장 고르기 앞의 짧은 장면 — 팩이 열리고 사라진다. 누르면 바로 넘어간다. */
 export function PackIntro({ kind, tag, m, onEnd }: { kind: "tonight" | "form" | "month"; tag?: string; m?: number; onEnd: () => void }) {
-  useEffect(() => { const t = setTimeout(onEnd, 1080); return () => clearTimeout(t); }, [onEnd]);
+  useEffect(() => { play("tear"); const t = setTimeout(onEnd, 1080); return () => clearTimeout(t); }, [onEnd]);
   return <button type="button" className={p.pre} data-kind={kind} onClick={onEnd} aria-label="바로 넘어가기"><span><PackArt kind={kind} tag={tag} m={m} open /></span></button>;
 }

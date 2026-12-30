@@ -4,6 +4,7 @@
 import { surname } from "../names";
 import { LINE } from "../xi";
 import type { Chance, Man, Side } from "./engine";
+import type { Tac } from "./tactics";
 import { hash, rng, weighted, type Rng } from "./rng";
 
 export const PL = 105, PW = 68;
@@ -21,7 +22,7 @@ export type Date_ = { t: number; p: XY };
 
 const FOOT: Record<string, string> = { header: "헤더", left: "왼발 슛", right: "오른발 슛", "": "슛" };
 const where = (x: number) => (x < -11 ? "왼쪽" : x > 11 ? "오른쪽" : "중앙");
-const HOLD = 0.34, AFTER = { goal: 2.3, save: 1.35, post: 1.35, wide: 1.25, block: 1.1 };
+const HOLD = 0.34, AFTER = { goal: 2.9, save: 1.35, post: 1.35, wide: 1.25, block: 1.1 };
 
 /** 슛 하나의 전개. xy = 그 팀 11명의 포메이션 자리(x 0~100 왼→오른, y 87 골키퍼 → 17 최전방). */
 export function moveOf(c: Chance, side: Side, xy: [number, number][], seed: number): Move {
@@ -95,18 +96,18 @@ export function datesOf(m: Move, line: (by: number) => number): Map<number, Date
   return out;
 }
 
-/** 수비 줄 — 공이 멀면 올라서고 가까우면 박스 앞까지 내려앉는다. */
-export const lineOf = (by: number) => cl(by - 14, 8, 42);
+/** 수비 줄 — 공이 멀면 올라서고 가까우면 박스 앞까지 내려앉는다. 라인 다이얼 한 칸 = 4.5m(그림에만 — 결과는 engine 이 이미 정했다). */
+export const lineOf = (by: number, t?: Tac) => cl(by - 14 + (t && by > 30 ? (t[1] - 1) * 4.5 : 0), 8, 46);
 const depth = (y: number) => cl(((87 - y) / 70 - 0.15) / 0.8, 0, 1);
-/** 공이 (bx, by) 에 있을 때 공격 팀 선수의 자리. */
-export function attacking(xy: [number, number], gk: boolean, bx: number, by: number): XY {
-  const back = cl(by + 25, 42, 82); if (gk) return [bx * 0.08, cl(back + 22, 66, 99)];
-  const d = depth(xy[1]), front = Math.max(lineOf(by) + 0.6, by - 15); return [cl(((xy[0] - 50) / 50) * 31 * (1 - 0.16 * d * (by < 24 ? 1 : 0)) + bx * 0.12, -32, 32), mix(back, front, d)];
+/** 공이 (bx, by) 에 있을 때 공격 팀 선수의 자리 — 라인이 높으면 뒤도 올라서고, 측면 공격은 벌려 선다. */
+export function attacking(xy: [number, number], gk: boolean, bx: number, by: number, t?: Tac): XY {
+  const back = cl(by + 25 - (t ? (t[1] - 1) * 5 : 0), 40, 84), wide = t ? [0.84, 1, 1.1][t[3]] : 1; if (gk) return [bx * 0.08, cl(back + 22, 66, 99)];
+  const d = depth(xy[1]), front = Math.max(lineOf(by) + 0.6, by - 15); return [cl(((xy[0] - 50) / 50) * 31 * wide * (1 - 0.16 * d * (by < 24 ? 1 : 0)) + bx * 0.12, -32.6, 32.6), mix(back, front, d)];
 }
-/** 막는 팀 선수의 자리(같은 공격 기준 좌표). */
-export function defending(xy: [number, number], gk: boolean, bx: number, by: number): XY {
+/** 막는 팀 선수의 자리(같은 공격 기준 좌표) — 강한 압박은 줄 사이를 좁히고 공 쪽으로 몰린다. */
+export function defending(xy: [number, number], gk: boolean, bx: number, by: number, t?: Tac): XY {
   if (gk) { const y = cl(by * 0.1, 0.9, 5); return [cl(bx * (y / Math.max(8, by)) * 1.6, -3, 3), y]; }
-  const d = depth(xy[1]), span = by > 34 ? 26 : 19; return [cl((-(xy[0] - 50) / 50) * (by < 26 ? 19 : 25) + bx * (by < 26 ? 0.42 : 0.34), -31, 31), lineOf(by) + d * span];
+  const d = depth(xy[1]), p = t ? t[0] - 1 : 0, span = by > 34 ? 26 - p * 3 : 19; return [cl((-(xy[0] - 50) / 50) * (by < 26 ? 19 : 25 - p * 2) + bx * (by < 26 ? 0.42 : 0.34 + p * 0.07), -31, 31), lineOf(by, t) + d * span];
 }
 /** 멈춘 공 — 코너킥·프리킥·페널티의 자리. 공격 [선수 → 자리], 수비 [선수 → 자리]. */
 export function setPlaces(m: Move, att: Side, def: Side, attXy: [number, number][], defXy: [number, number][]): { att: Map<number, XY>; def: Map<number, XY> } {

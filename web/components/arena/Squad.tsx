@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { mySide } from "@/lib/arena/rivals";
 import { autoXI, better, LINK, links, mean, slotOvr } from "@/lib/arena/squad";
-import { AB, profile } from "@/lib/arena/tactics";
+import { lean } from "@/lib/arena/board";
+import { AB, DIALS, profile, tacOf } from "@/lib/arena/tactics";
 import type { Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { pidOf, type Card, type Data } from "@/lib/arena/types";
@@ -25,15 +26,16 @@ export default function Squad({ save, run, d }: { save: Save; run: Run; d: Data 
   const list = useMemo(() => own.map((c) => ({ c, v: role ? slotOvr(c, role) : c.ovr })).sort((p, q) => q.v - p.v || q.c.ovr - p.c.ovr), [own, role]), at = (id: string) => save.xi.indexOf(id);
   const place = (c: Card) => { if (sel == null) { const i = at(c.id); if (i >= 0) setSel(i); return; } const next = [...save.xi], was = save.xi.findIndex((x) => x != null && pidOf(x) === pidOf(c.id)); if (was >= 0) next[was] = next[sel]; next[sel] = c.id; void run({ t: "xi", form: save.form, xi: next }); setSel(null); };
   const full = xi.every(Boolean), prof = useMemo(() => (full ? profile(mySide(xi as Card[], save.form, save.style, save.tac)) : null), [save.xi, save.form, d]), pick = sel != null ? xi[sel] : null;                     // eslint-disable-line react-hooks/exhaustive-deps
-  const shape = (f: string) => { setSel(null); void run({ t: "xi", form: f, xi: autoXI(own, f) }); }, spot = (s: { x: number; y: number }) => ({ left: `${s.x}%`, top: `${rise(s.y)}%` });
+  const shape = (f: string) => { setSel(null); void run({ t: "xi", form: f, xi: autoXI(own, f) }); }, tac = tacOf(save), pos = slots.map((s) => lean(s, tac)), spot = (s: { x: number; y: number }) => ({ left: `${s.x}%`, top: `${rise(s.y)}%` });
   return (
     <div className={a.squad}>
       <section className={a.pitch}>
         <header><h2>SQUAD <span>{save.form} · 평균 {avg.toFixed(1)}{L.bonus ? ` · 호흡 +${L.bonus.toFixed(1)}` : ""}</span></h2><button type="button" className={a.sub} disabled={best.gain < 0.05} onClick={() => { setSel(null); void run({ t: "xi", form: best.form, xi: best.xi }); }}>{best.gain < 0.05 ? "최고 전력 구성" : <>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></>}</button></header>
         <div className={a.grass}>
           <FieldGround f={XITV} />
-          <svg className={a.links} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{L.pairs.filter(([i, j]) => Math.hypot(slots[i].x - slots[j].x, slots[i].y - slots[j].y) < 40).map(([i, j, k]) => <line key={`${i}-${j}`} data-k={k} x1={slots[i].x} y1={rise(slots[i].y)} x2={slots[j].x} y2={rise(slots[j].y)} />)}</svg>
-          {slots.map((s, i) => { const c = xi[i]; return <button key={i} type="button" className={a.slot} style={spot(s)} aria-pressed={sel === i} onClick={() => { setSel(sel === i ? null : i); setMore(24); }} aria-label={`${s.role} ${c ? `${c.name} ${slotOvr(c, s.role)}` : "빈 자리"}`}>{c ? <PCard c={c} v={slotOvr(c, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</button>; })}
+          <svg className={a.links} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{L.pairs.filter(([i, j]) => Math.hypot(slots[i].x - slots[j].x, slots[i].y - slots[j].y) < 40).map(([i, j, k]) => <line key={`${i}-${j}`} data-k={k} x1={pos[i].x} y1={rise(pos[i].y)} x2={pos[j].x} y2={rise(pos[j].y)} />)}</svg>
+          <span className={a.zone} data-n={tac[0]} style={{ height: `${[30, 45, 62][tac[0]]}%` }} aria-hidden="true"><b>압박 {DIALS[0].steps[tac[0]]}</b></span>
+          {slots.map((s, i) => { const c = xi[i]; return <button key={i} type="button" className={a.slot} style={spot(pos[i])} aria-pressed={sel === i} onClick={() => { setSel(sel === i ? null : i); setMore(24); }} aria-label={`${s.role} ${c ? `${c.name} ${slotOvr(c, s.role)}` : "빈 자리"}`}>{c ? <PCard c={c} v={slotOvr(c, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</button>; })}
         </div>
       </section>
       <aside className={a.desk}>

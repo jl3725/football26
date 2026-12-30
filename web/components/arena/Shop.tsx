@@ -1,6 +1,6 @@
 "use client";
 import { PACK, PITY, PRICE } from "@/lib/arena/pack";
-import { SERIES, shelf } from "@/lib/arena/special";
+import { priceOf, SERIES, shelf } from "@/lib/arena/special";
 import type { Save } from "@/lib/arena/store";
 import { emptyTN, left, ROUNDS, type Night } from "@/lib/arena/tonight";
 import type { Data, Issue, Sp } from "@/lib/arena/types";
@@ -16,8 +16,8 @@ const coins = (n: number) => (Number.isFinite(n) ? n.toLocaleString() : "∞");
 function Special({ kind, save, d, onSpecial, go }: { kind: Sp["kind"]; save: Save; d: Data; onSpecial: (key: string) => void; go: () => void }) {
   const s = SERIES[kind], list = shelf(d, kind), got = (x: Issue) => x.cards.filter((c) => save.own[c.id]).length;
   const held = d.issues.find((x) => x.kind === kind && x.key === save.offer?.issue), i = held ?? list.find((x) => got(x) < x.cards.length) ?? list[0];
-  const have = i ? got(i) : 0, n = i?.cards.length ?? 0, full = !!i && !held && have === n, other = !!save.offer && !held, short = s.price - save.coins, can = !!i && (!!held || (!full && !other && short <= 0));
-  const [k, state] = !i ? ["no", "파는 호 없음"] : held ? ["ok", "고르던 팩 있음 · 세 장 선택 대기"] : full ? ["no", "이 호 전부 보유"] : other ? ["no", `먼저 고를 팩 있음 · ${d.issues.find((x) => x.key === save.offer!.issue)?.tag ?? ""}`] : short > 0 ? ["short", `${short.toLocaleString()} 코인 부족`] : ["ok", "개봉 가능"];
+  const have = i ? got(i) : 0, n = i?.cards.length ?? 0, full = !!i && !held && have === n, other = !!save.offer && !held, price = priceOf(save, kind), short = price - save.coins, can = !!i && (!!held || (!full && !other && short <= 0));
+  const [k, state] = !i ? ["no", "파는 호 없음"] : held ? ["ok", "고르던 팩 있음 · 세 장 선택 대기"] : full ? ["no", "이 호 전부 보유"] : other ? ["no", `먼저 고를 팩 있음 · ${d.issues.find((x) => x.key === save.offer!.issue)?.tag ?? ""}`] : short > 0 ? ["short", `${short.toLocaleString()} 코인 부족`] : ["ok", price ? "개봉 가능" : "무료 개봉권 1장"];
   return (
     <li className={p.bay} data-kind={kind} data-off={!i || full ? "1" : undefined}>
       <span className={p.plinth}><PackArt kind={kind} tag={i?.tag} m={i ? +i.to.slice(5, 7) : undefined} /></span>
@@ -26,18 +26,18 @@ function Special({ kind, save, d, onSpecial, go }: { kind: Sp["kind"]; save: Sav
         <dl className={p.spec}>
           <div><dt>판매 호</dt><dd>{i ? `${i.tag} · ${period(i)}` : "없음"}</dd></div>
           <div><dt>내용물</dt><dd>{i ? `이 호 ${n}장 가운데 ` : ""}세 장을 펼쳐 한 장 선택 <FormOdds kind={kind} /></dd></div>
-          <div><dt>가격</dt><dd><span className={p.num}><Coin n={s.price} /></span></dd></div>
+          <div><dt>가격</dt><dd>{price ? <span className={p.num}><Coin n={price} /></span> : "무료 개봉권"}</dd></div>
           <div><dt>보유</dt><dd>{i ? <>{have} / {n}<u className={p.meter} role="img" aria-label={`${n}장 중 ${have}장 보유`}>{i.cards.map((c) => <i key={c.id} data-on={save.own[c.id] ? "1" : undefined} />)}</u></> : "–"}</dd></div>
           <div><dt>상태</dt><dd data-s={k}>{state}</dd></div>
         </dl>
-        <p className={p.buy}>{full ? <span className={p.done}>COMPLETE</span> : i ? <><button type="button" className={a.cta} disabled={!can} onClick={() => onSpecial(i.key)}>{held ? "이어서 고르기" : <><Coin n={s.price} /> 개봉</>}</button><small>보유 {coins(save.coins)} 코인</small></> : null}
+        <p className={p.buy}>{full ? <span className={p.done}>COMPLETE</span> : i ? <><button type="button" className={a.cta} disabled={!can} onClick={() => onSpecial(i.key)}>{held ? "이어서 고르기" : price ? <><Coin n={price} /> 개봉</> : "무료 개봉권으로 개봉"}</button><small>보유 {coins(save.coins)} 코인</small></> : null}
           <button type="button" className={a.link} onClick={go}>베스트 11 보기 ›</button></p>
       </div>
     </li>
   );
 }
 /** PACKS 탭 — 팩 다섯 가지를 선반에. 다섯 장을 여는 팩(DAILY·STAR)과 세 장에서 한 장을 고르는 팩(TONIGHT·HOT FORM·MONTHLY XI). */
-export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: Save; d: Data; night: { n: Night | null; onPlay: () => void; onResult: () => void }; onPack: (premium: boolean) => void; onSpecial: (key: string) => void; go: (t: "tonight" | "form") => void }) {
+export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: Save; d: Data; night: { n: Night | null; onPlay: () => void; onResult: () => void }; onPack: (premium: boolean) => void; onSpecial: (key: string) => void; go: (t: "tonight" | "form", k?: Sp["kind"]) => void }) {
   const tn = save.tn ?? emptyTN, todo = left(tn).length, news = unseen(tn).length, wait = tn.picks.filter((x) => !x.grade).length, star = PITY - save.miss;
   return (
     <div className={p.shop}>
@@ -77,7 +77,7 @@ export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: 
             </div>
           </li>
           <Special kind="form" save={save} d={d} onSpecial={onSpecial} go={() => go("form")} />
-          <Special kind="month" save={save} d={d} onSpecial={onSpecial} go={() => go("form")} />
+          <Special kind="month" save={save} d={d} onSpecial={onSpecial} go={() => go("form", "month")} />
         </ul>
       </section>
     </div>
