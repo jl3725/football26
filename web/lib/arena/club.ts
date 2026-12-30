@@ -14,6 +14,8 @@ export const SHAPES = [
   { en: "DIAMOND", ko: "마름모", d: "M50 2L95 50L50 98L5 50Z", cy: 50 },
   { en: "PENNANT", ko: "깃발", d: "M13 5H87V68L50 96L13 68Z", cy: 42 },
   { en: "BLOCK", ko: "사각", d: "M20 7H80Q93 7 93 20V80Q93 93 80 93H20Q7 93 7 80V20Q7 7 20 7Z", cy: 50 },
+  { en: "HERALD", ko: "문장 방패", d: "M9 6Q22 12 34 6Q42 2 50 8Q58 2 66 6Q78 12 91 6Q85 20 90 34V52C90 76 70 89 50 98C30 89 10 76 10 52V34Q15 20 9 6Z", cy: 48 },
+  { en: "OCTAGON", ko: "팔각", d: "M31 4H69L96 31V69L69 96H31L4 69V31Z", cy: 50 },
 ] as const;
 /** 무늬 — 바탕색 위에 무늬색으로 칠하는 자리(모양 안쪽만 보인다). */
 export const PATTERNS = [
@@ -33,10 +35,10 @@ const star = (x: number, y: number, R: number) => `M${Array.from({ length: 10 },
 const ring = (R: number) => `M0 ${-R}A${R} ${R} 0 1 1 -0.01 ${-R}Z`;
 const five = (r: number) => Array.from({ length: 5 }, (_, i) => { const t = ((Math.PI * 2) / 5) * i - Math.PI / 2; return [r * Math.cos(t), r * Math.sin(t)] as const; });
 const leaf = (t0: number, sx: 1 | -1, R = 17) => { const rad = Math.PI / 180, t1 = t0 + 24, m = (t0 + t1) / 2, at = (t: number, r: number) => P(sx * r * Math.cos(t * rad), r * Math.sin(t * rad)); return `M${at(t0, R)}Q${at(m, R + 8)} ${at(t1, R)}Q${at(m, R - 2)} ${at(t0, R)}Z`; };
-/** 표식 — 가운데 그림. fill = 칠하는 선, line = 긋는 선. lv = 이 레벨부터 고를 수 있다. text = 구단 이름 앞 글자. */
-export const MARKS: readonly { en: string; ko: string; lv: number; fill?: string; line?: string; text?: true }[] = [
+/** 표식 — 가운데 그림. fill = 칠하는 선, line = 긋는 선. lv = 이 레벨부터 고를 수 있다. text = 구단 이름 앞 글자(2 = 겹쳐 엮은 두 글자), beast = 동물·상징(그림은 beasts.ts). 저장본에는 번호가 남으므로 새 표식은 끝에만 붙인다. */
+export const MARKS: readonly { en: string; ko: string; lv: number; fill?: string; line?: string; text?: 1 | 2; beast?: string }[] = [
   { en: "NONE", ko: "없음", lv: 1 },
-  { en: "INITIAL", ko: "이름 앞 글자", lv: 1, text: true },
+  { en: "INITIAL", ko: "이름 앞 글자", lv: 1, text: 1 },
   { en: "STAR", ko: "별", lv: 1, fill: star(0, 1, 19) },
   { en: "BALL", ko: "공", lv: 1, fill: `M${five(6.5).map(([x, y]) => P(x, y)).join("L")}Z`, line: `${ring(16)}${five(6.5).map(([x, y]) => `M${P(x, y)}L${P((x / 6.5) * 16, (y / 6.5) * 16)}`).join("")}` },
   { en: "BOLT", ko: "번개", lv: 1, fill: "M5 -20L-13 3H-2L-6 20L13 -4H2Z" },
@@ -45,6 +47,9 @@ export const MARKS: readonly { en: string; ko: string; lv: number; fill?: string
   { en: "CROWN", ko: "왕관", lv: 5, fill: "M-19 11L-21 -12L-9 -1L0 -18L9 -1L21 -12L19 11ZM-19 15H19V20H-19Z" },
   { en: "THREE STARS", ko: "세 별", lv: 10, fill: `${star(-15, 6, 8)}${star(0, -7, 10.5)}${star(15, 6, 8)}` },
   { en: "LAUREL", ko: "월계관", lv: 20, fill: `${[100, 128, 156, 184, 212].map((t) => leaf(t, 1) + leaf(t, -1)).join("")}${star(0, 1, 8)}` },
+  { en: "MONOGRAM", ko: "엮은 두 글자", lv: 1, text: 2 },
+  { en: "LION", ko: "사자", lv: 1, beast: "lion" }, { en: "EAGLE", ko: "독수리", lv: 1, beast: "eagle" }, { en: "WOLF", ko: "늑대", lv: 1, beast: "wolf" }, { en: "HORSE", ko: "말", lv: 1, beast: "horse" }, { en: "STAG", ko: "사슴", lv: 1, beast: "stag" }, { en: "ROOSTER", ko: "수탉", lv: 1, beast: "rooster" }, { en: "RAVEN", ko: "까마귀", lv: 1, beast: "raven" }, { en: "ANCHOR", ko: "닻", lv: 1, beast: "anchor" },
+  { en: "BEAR", ko: "곰", lv: 5, beast: "bear" }, { en: "TIGER", ko: "호랑이", lv: 5, beast: "tiger" }, { en: "HELMET", ko: "투구", lv: 10, beast: "helmet" }, { en: "DRAGON", ko: "용", lv: 15, beast: "dragon" }, { en: "GRIFFIN", ko: "그리핀", lv: 20, beast: "griffin" },
 ];
 export const COLORS = [["RED", "#d7263d"], ["MAROON", "#7b1e3a"], ["ORANGE", "#f28c28"], ["GOLD", "#f2c14e"], ["GREEN", "#1f9d55"], ["TEAL", "#12a4a4"], ["SKY", "#5bb8f5"], ["BLUE", "#1f5fd1"], ["NAVY", "#16264d"], ["PURPLE", "#6f3cc3"], ["WHITE", "#f1f3f6"], ["BLACK", "#15181e"]] as const;
 
@@ -56,5 +61,8 @@ export function badgeOf(key: string): Badge {
   const h = hash(`badge|${key}`), a = h % COLORS.length, b = (a + 1 + ((h >>> 4) % (COLORS.length - 1))) % COLORS.length, open = MARKS.flatMap((m, i) => (m.lv <= 1 && !m.text && i ? [i] : []));
   return { s: (h >>> 8) % SHAPES.length, p: (h >>> 12) % PATTERNS.length, m: open[(h >>> 16) % open.length], a, b };
 }
+/** 문장의 격 — 평판(LV 5 · 10 · 20 · 35)마다 테두리 금속이 바뀌고 별이 하나씩, 대륙부터 월계수, 세계는 왕관. */
+export const RANKS = [{ lv: 1, rim: ["#f3c7a2", "#8a5230", "#dba377", "#5c341d"], stars: 0 }, { lv: 5, rim: ["#ffffff", "#8b97a8", "#e6ecf4", "#566172"], stars: 1 }, { lv: 10, rim: ["#fff4cc", "#b98a2f", "#ffe18d", "#76500f"], stars: 2 }, { lv: 20, rim: ["#fff4cc", "#b98a2f", "#ffe18d", "#76500f"], stars: 3, laurel: true }, { lv: 35, rim: ["#ffffff", "#93c4f2", "#fff0c4", "#7d74c9"], stars: 3, laurel: true, crown: true }] as const;
+export const rankOf = (lv: number) => [...RANKS].reverse().find((r) => lv >= r.lv) ?? RANKS[0];
 /** 문장에 넣는 이름 앞 글자 — 낱말이 둘 이상이면 낱말마다 한 글자씩 둘, 아니면 앞 한 글자. */
 export const initials = (name: string) => { const w = name.trim().split(/\s+/).filter(Boolean).map((x) => Array.from(x)[0]); return (w.length > 1 ? w.slice(0, 2).join("") : w[0] ?? "").toUpperCase(); };

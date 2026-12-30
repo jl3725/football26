@@ -1,14 +1,17 @@
 "use client";
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { goals, lambdas, MU, PLAN, playHalf, ratings, reply, rethink, scenes, shares, SUBS, units, type Chance, type Ev, type Man, type Plan, type Rated, type Side } from "@/lib/arena/engine";
 import { DIALS, manage, styleOf, tacOf, tiredOf, type Read, type Tac } from "@/lib/arena/tactics";
 import { foeOf, mySide, swap, type Foe, type Rival } from "@/lib/arena/rivals";
+import { play } from "@/lib/arena/sfx";
 import { slotOvr } from "@/lib/arena/squad";
-import type { Act } from "@/lib/arena/act";
+import { clubOf, levelOf, xpOf, type Act } from "@/lib/arena/act";
+import type { Ident } from "@/lib/arena/club";
 import { REWARD, seedOf, type Live, type Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { pidOf, STYLE, type Card, type Data } from "@/lib/arena/types";
 import { surname } from "@/lib/names";
+import type { Phase } from "@/lib/arena/board";
 import type { Move } from "@/lib/arena/play";
 import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
@@ -16,6 +19,8 @@ import { clubBg, inkOn } from "../player/format";
 import GoalScene from "../schedule/GoalScene";
 import { Face } from "../v2/kit";
 import Pitch, { type Ctl, type Say } from "./Pitch";
+import ClubBadge from "./Badge";
+import Board from "./Board";
 import { Dials, Scout, TacticPad, TACTIC_RULES } from "./Tactics";
 import { Coin, Crest, Full, Up, Versus } from "./ui";
 import a from "./arena.module.css";
@@ -38,11 +43,12 @@ function Stats({ cs, poss, evs = [] }: { cs: Chance[]; poss: number; evs?: Ev[] 
 /** 슛이 아닌 사건 한 줄 — 높은 라인에 걸린 오프사이드, 전방 압박 탈취, 파울, 코너킥. */
 const EV: Record<Ev["kind"], { tag: string; ko: (who: string) => string }> = { offside: { tag: "OFFSIDE", ko: (w) => `${w} 오프사이드 · 수비 라인에 걸림` }, regain: { tag: "PRESS WON", ko: (w) => `${w} 전방 압박으로 공 탈취` }, foul: { tag: "FOUL", ko: (w) => `${w} 파울 · 프리킥 허용` }, corner: { tag: "CORNER", ko: (w) => `코너킥 · 키커 ${w}` } };
 const tacName = (s: Side) => { const x = styleOf(tacOf(s)); return { en: STYLE[x.style].en, ko: x.exact ? STYLE[x.style].ko : `${STYLE[x.style].ko} 바탕` }; };
-const Team = ({ s, foe, right }: { s: Side; foe?: Foe; right?: boolean }) => <div className={a.team} data-right={right ? "1" : undefined}>{foe ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={54} /> : <span className={a.mine} aria-hidden="true">XI</span>}<b>{s.name}</b></div>;
+const Team = ({ s, foe, right, club, lv }: { s: Side; foe?: Foe; right?: boolean; club?: Ident; lv?: number }) => <div className={a.team} data-right={right ? "1" : undefined}>{foe ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={54} /> : <span className={a.own} aria-hidden="true"><ClubBadge b={club!.badge} name={club!.name} lv={lv} /></span>}<b>{foe ? s.name : club?.name || s.name}</b></div>;
 
 /** 경기 전 — 두 팀의 라인별 전력과 예상 결과(같은 계산을 400번). */
 function Pre({ me, foe, opp, reads, i, mine, save, run, onGo, onSquad }: { me: Side; foe: Foe; opp: Side; reads: Read[]; i: number; mine: string; save: Save; run: Run; onGo: () => void; onSquad: () => void }) {
   const x = units(me), y = units(opp), odds = useMemo(() => { let w = 0, d = 0; const N = 400; for (let k = 0; k < N; k++) { const s = k * 131 + 7, h1 = playHalf(1, me, opp, s).chances, g1 = [goals(h1, 0), goals(h1, 1)], h2 = playHalf(2, me, rethink(opp, me, i, s), s, ["keep", reply(g1[1], g1[0])]).chances, p = g1[0] + goals(h2, 0), q = g1[1] + goals(h2, 1); if (p > q) w++; else if (p === q) d++; } return shares([w, d, N - w - d]); }, [me, opp, i]);
+  const club = clubOf(save), [view, setView] = useState<Phase>("attack"), first = useRef(odds[0]), gap = odds[0] - first.current;
   const best = [...foe.side.xi].sort((p, q) => q.ovr - p.ovr)[0], top = (s: Side) => [...s.xi].sort((p, q) => q.ovr - p.ovr).slice(0, 3);
   const L = 60, bar = (n: string, l: number, r: number) => <div className={a.unit} data-lead={Math.abs(l - r) < 0.5 ? "" : l > r ? "l" : "r"}><b>{l.toFixed(0)}</b><span><i style={{ width: `${Math.max(4, ((l - L) / 35) * 100)}%` }} /></span><em>{n}</em><span><i style={{ width: `${Math.max(4, ((r - L) / 35) * 100)}%` }} /></span><b>{r.toFixed(0)}</b></div>;
   return (
@@ -50,27 +56,31 @@ function Pre({ me, foe, opp, reads, i, mine, save, run, onGo, onSquad }: { me: S
       <div className={a.bill}>
         {[me, opp].map((s, k) => <div key={k} className={a.half} data-right={k ? "1" : undefined}>
           <div className={a.trio}>{top(s).map((m, j) => <Face key={m.name} club={m.club} league={m.league} name={m.name} color={k ? clubBg(foe.color) : mine} size={j ? 84 : 118} />)}</div>
-          <div className={a.who}>{k ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={46} /> : null}<h2>{s.name}</h2></div>
+          <div className={a.who}>{k ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={46} /> : <span className={a.own} aria-hidden="true"><ClubBadge b={club.badge} name={club.name} lv={levelOf(xpOf(save)).lv} /></span>}<h2>{k ? s.name : club.name || s.name}</h2></div>
           <p><b>{units(s).all.toFixed(1)}</b><span>{tacName(s).en} <i>{tacName(s).ko}</i></span></p></div>)}
         <strong aria-hidden="true">VS</strong>
       </div>
       <div className={a.board}>
         <div>{bar("공격", x.att, y.att)}{bar("중원", x.mid, y.mid)}{bar("수비", x.def, y.def)}{bar("골키퍼", x.gk, y.gk)}</div>
-        <div className={a.odds}><h3>EXPECTED RESULT <span>지금 전술로 400경기</span>{RULES}</h3>
-          <div role="img" aria-label={`승 ${odds[0]}%, 무 ${odds[1]}%, 패 ${odds[2]}%`}><i data-k="w" style={{ flexGrow: odds[0] }}><b>승 {odds[0]}%</b></i><i data-k="d" style={{ flexGrow: odds[1] }}><b>무 {odds[1]}%</b></i><i data-k="l" style={{ flexGrow: odds[2] }}><b>패 {odds[2]}%</b></i></div>
-          <ul><li><small>상대 전술</small><b>{tacName(opp).ko}</b></li><li><small>상대 핵심</small><b>{surname(best.name)} {best.ovr}</b></li><li><small>승리 보상</small><b><Coin n={REWARD[i].w} /></b></li></ul></div>
+        <ul className={a.facts}><li><small>상대 전술</small><b>{tacName(opp).ko}</b></li><li><small>상대 핵심</small><b>{surname(best.name)} {best.ovr}</b></li><li><small>승리 보상</small><b><Coin n={REWARD[i].w} /></b></li></ul>
       </div>
+      <section className={a.gplan}><h3>GAME PLAN <span>이 경기 전술 · 고치는 대로 전술판과 예상 결과에 반영</span>{TACTIC_RULES}</h3>
+        <div className={a.gp}><Board me={me} opp={opp} form={save.form} foe={foe} mine={mine} view={view} onView={setView} /><TacticPad style={save.style} tac={save.tac} onStyle={(s) => void run({ t: "style", style: s })} onTac={(t) => { const was = tacOf(save), k = t.findIndex((v, j) => v !== was[j]); if (k >= 0) setView(k < 2 ? "defend" : "attack"); void run({ t: "tac", tac: t }); }} /></div></section>
       <Scout me={me} foe={foe} opp={opp} reads={reads} level={i} />
-      <section className={a.gplan}><h3>GAME PLAN <span>이 경기 전술 · 고치는 대로 예상 결과 반영</span></h3><TacticPad style={save.style} tac={save.tac} onStyle={(s) => void run({ t: "style", style: s })} onTac={(t) => void run({ t: "tac", tac: t })} /></section>
+      <div className={a.fix}>
+        <div className={a.odds}><h3>EXPECTED RESULT <span>예상 결과{gap ? "" : " · 지금 전술로 400경기"}</span>{gap !== 0 && <em data-tone={gap > 0 ? "up" : "down"}>승 {gap > 0 ? "+" : "−"}{Math.abs(gap)}%p</em>}{RULES}</h3>
+          <div role="img" aria-label={`승 ${odds[0]}%, 무 ${odds[1]}%, 패 ${odds[2]}%`}><i data-k="w" style={{ flexGrow: odds[0] }}><b>승 {odds[0]}%</b></i><i data-k="d" style={{ flexGrow: odds[1] }}><b>무 {odds[1]}%</b></i><i data-k="l" style={{ flexGrow: odds[2] }}><b>패 {odds[2]}%</b></i></div></div>
       <p className={a.acts}><button type="button" className={a.cta} onClick={onGo}>KICK OFF</button><button type="button" className={a.sub} onClick={onSquad}>스쿼드 변경</button></p>
+      </div>
     </div>
   );
 }
 
 /** 중계 한 반 — 2D 경기장에서 시계가 흐르고, 기회가 나면 전개부터 슛까지 이어 보여 준다. 골은 골문 앞에서 한 번 더. */
 function Play({ sides, foe, xy, colors, cs, prev, evs, old, from, to, poss, seed, onDone }: { sides: [Side, Side]; foe: Foe; xy: [[number, number][], [number, number][]]; colors: [string, string]; cs: Chance[]; prev: Chance[]; evs: Ev[]; old: Ev[]; from: number; to: number; poss: number; seed: number; onDone: () => void }) {
-  const [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [again, setAgain] = useState<Chance | null>(null), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0], events: [] })), [cs, poss]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false);
-  const over = () => { if (done.current) return; done.current = true; setK(cs.length); setAct(null); onDone(); };
+  const [min, setMin] = useState(from - 1), [k, setK] = useState(0), [act, setAct] = useState<Move | null>(null), [hit, setHit] = useState(false), [say, setSay] = useState<Say | null>(null), [again, setAgain] = useState<Chance | null>(null), [fast, setFast] = useState(false), show = useMemo(() => new Set(scenes({ chances: cs, poss, lambda: [0, 0], events: [] })), [cs, poss]), ctl = useRef<Ctl>({ skip: false }), bar = useRef<HTMLElement | null>(null), done = useRef(false), now = useRef<Move | null>(null);
+  const over = () => { if (done.current) return; done.current = true; play(to === 90 ? "full" : "whistle"); setK(cs.length); setAct(null); onDone(); };
+  useEffect(() => play("whistle"), []);
   const wing = (c: Chance) => { const s = sides[c.side].xi.indexOf(c.helper as Man), p = s >= 0 ? xy[c.side][s] : null; return p ? Math.max(-1, Math.min(1, (p[0] - 50) / 38)) : 0; };
   const goal = act && hit && act.chance.result === "goal" ? act.chance : null, seen = [...prev, ...cs.slice(0, k), ...(act && hit && !cs.slice(0, k).includes(act.chance) ? [act.chance] : [])], sc = [goals(seen, 0), goals(seen, 1)], club = (s: 0 | 1) => (s ? { team: foe.name, league: foe.kind === "club" ? foe.league : null, color: colors[1] } : { team: "MY XI", league: null, color: colors[0] });
   const skip = () => { if (again) setAgain(null); else ctl.current.skip = true; }, past = k >= cs.length ? evs : evs.filter((e) => e.min <= min), note = !act && !again && past.length && past[past.length - 1].min >= min - 1 ? past[past.length - 1] : null;
@@ -78,7 +88,7 @@ function Play({ sides, foe, xy, colors, cs, prev, evs, old, from, to, poss, seed
     <div className={a.live}>
       <div className={a.box}><div className={a.stage} data-goal={goal ? goal.side : undefined}>
         <Pitch sides={sides} xy={xy} colors={colors} chances={cs} show={show} poss={poss} from={from} to={to} seed={seed} fast={fast} paused={!!again} ctl={ctl} bar={bar}
-          on={{ onMin: setMin, onAct: (m) => { setAct(m); setHit(false); if (m) setMin(m.chance.min); }, onSay: setSay, onHit: () => setHit(true), onSeen: setK, onLeave: (c) => { if (c.result === "goal") setAgain(c); }, onDone: over }} />
+          on={{ onMin: setMin, onAct: (m) => { now.current = m; setAct(m); setHit(false); if (m) setMin(m.chance.min); }, onSay: setSay, onHit: () => { setHit(true); const r = now.current?.chance.result; if (r) play(r === "goal" ? "goal" : "miss"); }, onSeen: setK, onLeave: (c) => { if (c.result === "goal") setAgain(c); }, onDone: over }} />
         {again && <GoalScene key={again.rec.id} rec={again.rec} wing={wing(again)} att={club(again.side)} def={club(again.side ? 0 : 1)} keeper={again.keeper} paused={false} men={{ s: again.shooter, a: again.helper ?? undefined, k: sides[again.side ? 0 : 1].xi.find((m) => m.role === "GK") }} onGoal={() => undefined} onEnd={() => setAgain(null)} />}
         {again && <b className={a.again}>REPLAY <i>골문 앞 다시 보기</i></b>}
         {goal && <div className={a.gcard} style={{ "--c": colors[goal.side] } as CSSProperties}><strong>GOAL</strong><em>{goal.min}′</em><p>{surname(goal.shooter.name)} 득점{goal.helper ? <span>{surname(goal.helper.name)} 도움</span> : null}</p></div>}
@@ -139,7 +149,7 @@ export default function Match({ save, run: act, d, i, xi, onClose, onSquad }: { 
   const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => pidOf(m.id ?? "") === pidOf(id)) ? [c] : []; }), poss = Math.round(h1.poss * 0.5 + h2.poss * 0.5);
   return (
     <Full label={`${foe.name} 경기`} onClose={phase === "pre" || phase === "ft" ? onClose : undefined} className={a.match} style={{ "--h": colors[0], "--ho": inkOn(colors[0]), "--a": colors[1] } as CSSProperties}>
-      <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined}><Team s={me} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
+      <div className={a.mhead} data-x={phase === "pre" || phase === "ft" ? "1" : undefined}><Team s={me} club={clubOf(save)} lv={levelOf(xpOf(save)).lv} /><span>{REWARD[i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{(phase === "pre" || phase === "ft") && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
       {msg && <p className={a.warn} role="alert">{msg}{run?.plan && phase === "h2" ? <button type="button" className={a.sub} onClick={full}>다시 저장</button> : null}</p>}
       {phase === "pre" && <Pre me={pre} foe={foe} opp={plan0?.side ?? foe.side} reads={plan0?.reads ?? []} i={i} mine={colors[0]} save={save} run={act} onGo={go} onSquad={onSquad} />}
       {phase === "h1" && <Play key="1" sides={sides1} foe={foe} xy={xy} colors={colors} cs={h1.chances} prev={[]} evs={h1.events} old={[]} from={1} to={45} poss={h1.poss} seed={seed} onDone={() => setPhase("ht")} />}

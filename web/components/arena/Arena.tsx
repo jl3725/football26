@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { play as beep, setSound, soundOn } from "@/lib/arena/sfx";
 import { mountHolo } from "@/lib/holo";
 import type { Act } from "@/lib/arena/act";
 import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
@@ -37,13 +38,13 @@ const read = (): Tab => { const h = window.location.hash.slice(1).split("/")[0];
 
 export default function Arena({ login = null }: { login?: Config }) {
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false);
-  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
+  const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [snd, setSnd] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]);
   // 로그인 없는 시험 모드(lib/arena/lab.ts) — 단추를 연 브라우저에서, 아무도 로그인하지 않았을 때만. 로그인하면 계정의 시험용 기록(관리자)이 그대로 맡는다
   const free = acc.state === "off" || acc.state === "out", lab = door && lab0 && free, tester = acct?.slot === "test" || lab, swap = (on: boolean) => { labSet(on); setLab0(on); setNote(""); };
   const { save, put, run, ok, err: serr } = useSave(d, night, acct, lab);
   const load = useCallback(() => { setErr(false); fetch("/api/arena").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setD(parse(x))).catch(() => setErr(true)); }, []);
-  useEffect(() => { load(); setTab(read()); setKind(series()); setDoor(labDoor(window.location.search)); setLab0(labOn()); tidy(); const f = () => { setTab(read()); setKind(series()); }; window.addEventListener("hashchange", f); const off = mountHolo(); return () => { window.removeEventListener("hashchange", f); off(); }; }, [load]);
+  useEffect(() => { load(); setTab(read()); setKind(series()); setDoor(labDoor(window.location.search)); setLab0(labOn()); tidy(); const f = () => { setTab(read()); setKind(series()); }; window.addEventListener("hashchange", f); const off = mountHolo(), tap = (e: MouseEvent) => { if ((e.target as Element | null)?.closest?.("[role=radio],[role=tab],nav button,[aria-pressed]")) beep("tap"); }; setSnd(soundOn()); document.addEventListener("click", tap); return () => { window.removeEventListener("hashchange", f); document.removeEventListener("click", tap); off(); }; }, [load]);
   // TONIGHT PACK — 경기 정보를 받으면 끝난 경기의 등급부터 확정하고 오늘의 세 라운드를 나눈다. 10분 넘게 떠났다 오면 다시 받는다
   useEffect(() => {
     if (!d) return; let at = 0, on = true; const get = () => { if (Date.now() - at < 6e5) return; at = Date.now(); fetch("/api/tonight").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) { setNight(parseNight(x)); setNerr(false); } }).catch(() => { at = 0; if (on) setNerr(true); }); };
@@ -68,7 +69,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           <header className={a.head}><a className={a.home} href="/" aria-label="SCOUT.AI로 돌아가기">‹ <span>SCOUT.AI</span></a><strong>ARENA</strong>
             {save && <nav aria-label="ARENA 메뉴">{TABS.map(([k, en, ko, icon]) => <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={20} color="currentColor" /><b>{en === "ARENA" ? "HOME" : en}</b><span>{ko}</span>{k === "packs" && !save.free && <i aria-label="무료 팩 도착" />}{k === "tonight" && unseen(save.tn).length > 0 && <i aria-label="등급 확정" />}</button>)}</nav>}
             {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}
-            {door && free && <button type="button" className={ac.lab} aria-pressed={lab} onClick={() => swap(!lab)}><b>TEST<i> MODE</i></b><span>{lab ? "켜짐 · 끝내기" : "시험용 기록"}</span></button>}{save && <Coin n={tester ? Infinity : save.coins} />}</header>
+            {door && free && <button type="button" className={ac.lab} aria-pressed={lab} onClick={() => swap(!lab)}><b>TEST<i> MODE</i></b><span>{lab ? "켜짐 · 끝내기" : "시험용 기록"}</span></button>}<button type="button" className={a.sound} aria-pressed={snd} aria-label={snd ? "효과음 끄기" : "효과음 켜기"} title={snd ? "효과음 켜짐" : "효과음 꺼짐"} onClick={() => { setSound(!snd); setSnd(!snd); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5Z" />{snd ? <path data-w="1" d="M15.5 9Q17.4 12 15.5 15M18 6.6Q21.4 12 18 17.4" /> : <path data-w="1" d="M16 9.4L21 14.6M21 9.4L16 14.6" />}</svg></button>{save && <Coin n={tester ? Infinity : save.coins} />}</header>
           <main className={a.main}>
             {tester && d && <TestBar run={run} d={d} save={save ?? null} onEnd={() => (lab ? swap(false) : setTest(false))} />}
             {(serr || note) && <p className={a.warn} role="alert">{serr || note}</p>}

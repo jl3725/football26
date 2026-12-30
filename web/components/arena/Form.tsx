@@ -11,6 +11,7 @@ import { surname } from "@/lib/names";
 import Info from "../Info";
 import { FieldGround, XITV } from "../v2/field";
 import { deed } from "./card";
+import Fx, { FX_IN } from "./Fx";
 import { PackArt, PackIntro } from "./Pack";
 import { Back, Coin, Crest, Full, PCard, useCrest } from "./ui";
 import a from "./arena.module.css";
@@ -78,16 +79,17 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
 export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data; run: Run; /** 방금 산 팩 — 팩이 열리는 장면부터. 이어서 여는 팩은 세 장이 바로 보인다 */ intro?: boolean; onClose: () => void }) {
   const [offer] = useState(save.offer), cs = useMemo(() => (offer?.ids ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [offer, d]), [own] = useState(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; })), [xi] = useState(() => save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)));
   const gain = useMemo(() => { const b = better(own, xi, save.form).gain; return cs.map((c) => better([...own, c], xi, save.form).gain - b); }, [cs, own, xi, save.form]), calm = still(), [pre, setPre] = useState(!!intro && !calm), [n, setN] = useState(calm || !intro ? 3 : 0), [me, setMe] = useState<number | null>(null), [got, setGot] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false), i = d.issues.find((x) => x.key === offer?.issue);
-  const shut = useCallback(() => setPre(false), []);
+  const shut = useCallback(() => setPre(false), []), box = useRef<HTMLSpanElement>(null);
   useEffect(() => { if (pre || n >= cs.length) return; const t = setTimeout(() => setN(n + 1), n ? 460 : 560); return () => clearTimeout(t); }, [pre, n, cs.length]);
   const take = async () => { if (me == null || busy) return; setBusy(true); const o = await run({ t: "take", i: me }); setBusy(false); if ("err" in o) setErr(o.err); else setGot(true); };
-  if (!i) return null; const c = me != null ? cs[me] : null;
+  if (!i) return null; const c = me != null ? cs[me] : null, win = got && !!c, fx = i.kind === "form" ? "hot" as const : "world" as const;
   return (
     <Full label={`${SERIES[i.kind].en} 팩`} onClose={onClose} className={f.pack} style={{ "--glow": i.kind === "form" ? "255 32 56" : "255 214 130" } as CSSProperties}>
       {pre && <PackIntro kind={i.kind} tag={i.tag} m={+i.to.slice(5, 7)} onEnd={shut} />}
       <h2>{SERIES[i.kind].en} PACK <span>{i.tag} · {got ? "내 카드로 추가" : "한 장 선택"}</span></h2>
-      <div className={f.focus} aria-hidden="true">{c ? <span key={c.id}><PCard c={c} /></span> : n >= cs.length ? "눌러서 크게 보기" : ""}</div>
-      {!pre && <ul data-got={got ? "1" : undefined} data-n={cs.length}>{cs.map((x, k) => <li key={x.id} data-me={me === k ? "1" : undefined} data-out={me != null && me !== k ? "1" : undefined}><button type="button" disabled={k >= n || got} aria-pressed={me === k} onClick={() => setMe(k)} aria-label={k < n ? `${x.name} ${x.ovr}` : "뒤집는 중"}>
+      {win && c && <><div className={f.mine} data-kind={i.kind} style={{ "--in": `${calm ? 0 : FX_IN[fx]}ms` } as CSSProperties}><span ref={box}><PCard c={c} /></span><p><b>{c.name}</b><span>{why(c.sp!).join(" · ")}</span>{gain[me!] >= .05 && <em>선발 평균 +{gain[me!].toFixed(1)}</em>}</p></div><Fx kind={fx} card={box} /></>}
+      {!win && <div className={f.focus} aria-hidden="true">{c ? <span key={c.id}><PCard c={c} /></span> : n >= cs.length ? "눌러서 크게 보기" : ""}</div>}
+      {!pre && !win && <ul data-n={cs.length}>{cs.map((x, k) => <li key={x.id} data-me={me === k ? "1" : undefined} data-out={me != null && me !== k ? "1" : undefined}><button type="button" disabled={k >= n || got} aria-pressed={me === k} onClick={() => setMe(k)} aria-label={k < n ? `${x.name} ${x.ovr}` : "뒤집는 중"}>
         <span className={f.turn} data-on={k < n ? "1" : undefined} ref={(e) => { if (k < n && e && !e.dataset.lit) { e.dataset.lit = "1"; setTimeout(() => sweep(e.querySelector<HTMLElement>("[data-holo]")), 420); } }}><span><Back glow={tierOf(x.ovr).key} kind={i.kind} /></span><span>{k < n && <PCard c={x} />}</span></span></button>
         <p data-on={k < n ? "1" : undefined}><b>{surname(x.name)}</b><span>{why(x.sp!)[0]}</span><em data-up={gain[k] >= .05 ? "1" : undefined}>{gain[k] >= .05 ? `선발 평균 +${gain[k].toFixed(1)}` : "벤치 전력"}</em></p></li>)}</ul>}
       <footer>{err && <p role="alert">{err}</p>}{got ? <button type="button" className={a.cta} onClick={onClose}>확인</button> : <><button type="button" className={a.cta} disabled={me == null || busy} onClick={() => void take()}>{c ? `${surname(c.name)} 카드 받기` : "카드 선택"}</button><button type="button" className={a.link} onClick={onClose}>나중에 고르기</button></>}</footer>

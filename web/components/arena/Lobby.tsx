@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { clubName, clubOf, levelOf, NAME, REP, tidyName, XP, xpOf } from "@/lib/arena/act";
-import { COLORS, initials, MARKS, PATTERNS, SHAPES, type Badge } from "@/lib/arena/club";
+import { COLORS, MARKS, PATTERNS, SHAPES, type Badge } from "@/lib/arena/club";
 import { units } from "@/lib/arena/engine";
 import { PRICE } from "@/lib/arena/pack";
 import { mySide } from "@/lib/arena/rivals";
@@ -13,6 +13,7 @@ import { STYLE, TIERS, type Card, type Data } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
 import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
+import ClubBadge from "./Badge";
 import { unseen } from "./Tonight";
 import { Full, PCard } from "./ui";
 import a from "./arena.module.css";
@@ -21,22 +22,8 @@ import l from "./lobby.module.css";
 // 로비 — ARENA 첫 화면의 맨 위. 구단 정체성(이름·문장·레벨), 지금 할 일 하나, 밤 경기장에 포메이션대로 선 MY XI.
 // 경기장은 직접 만든 3D 장면이고 문장은 lib/arena/club.ts 의 모양·무늬·색 조합이다(실제 구단 그림 없음).
 
-/** 내 구단 문장 — 모양 안에 바탕색·무늬색·표식. 폭은 바깥에서 정한다. */
-export function ClubBadge({ b, name = "", size, className = "" }: { b: Badge; name?: string; size?: number; className?: string }) {
-  const id = useId().replace(/:/g, ""), s = SHAPES[b.s], pat = PATTERNS[b.p], m = MARKS[b.m], t = m.text ? initials(name) : "";
-  return (
-    <svg className={`${l.badge} ${className}`} viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false">
-      <defs><clipPath id={`${id}c`}><path d={s.d} /></clipPath><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".3" /></linearGradient></defs>
-      <g clipPath={`url(#${id}c)`}><rect width="100" height="100" fill={COLORS[b.a][1]} />{pat.d && <path d={pat.d} fill={COLORS[b.b][1]} />}<rect width="100" height="100" fill={`url(#${id}g)`} /><path d={s.d} fill="none" stroke="#06080c" strokeOpacity=".46" strokeWidth="9" /></g>
-      <path d={s.d} fill="none" stroke="#f4f6fa" strokeOpacity=".92" strokeWidth="2.4" strokeLinejoin="round" />
-      {(m.fill || m.line || t) && <g transform={`translate(50 ${s.cy})`}>
-        {m.line && <><path d={m.line} fill="none" stroke="#06080c" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round" /><path d={m.line} fill="none" stroke="#f6f7fa" strokeWidth="3" strokeLinecap="round" /></>}
-        {m.fill && <path d={m.fill} fill="#f6f7fa" stroke="#06080c" strokeOpacity=".66" strokeWidth="2.6" strokeLinejoin="round" paintOrder="stroke" />}
-        {t && <text className={l.ini} data-n={Array.from(t).length} y="1" textAnchor="middle" dominantBaseline="central" fill="#f6f7fa" stroke="#06080c" strokeOpacity=".66" strokeWidth="2.6" paintOrder="stroke">{t}</text>}
-      </g>}
-    </svg>
-  );
-}
+/** 창단 연도 — 첫 카드를 받은 해. */
+export const since = (s: Save) => +(Object.values(s.own).reduce((x, o) => (o.at && o.at < x ? o.at : x), `${new Date().getFullYear()}`)).slice(0, 4);
 
 /** 관중석에서 터지는 카메라 플래시 — 자리(%)와 시작 시각. */
 const FLASH = [[9, 31, 0], [19, 42, 1.7], [31, 21, 3.1], [42, 37, .8], [55, 18, 2.4], [63, 36, 4.2], [74, 22, 3.6], [83, 40, 1.2], [92, 30, 4.8]];
@@ -48,12 +35,13 @@ const XpInfo = () => (
     <li>경기 — {REWARD.map((r, i) => `${r.key} 승 ${XP.game[i].w} · 무 ${XP.game[i].d} · 패 ${XP.game[i].l}`).join(" / ")}</li>
     <li>새 카드 — {[...TIERS].reverse().map((t) => `${t.en} ${XP.card[t.key]}`).join(" · ")}. 이미 가진 카드는 제외</li>
     <li>평판 — {[...REP].reverse().map((r) => `LV ${r.lv} ${r.en}`).join(" · ")}</li>
-    <li>레벨 보상 — 문장 표식 해금({MARKS.filter((m) => m.lv > 1).map((m) => `LV ${m.lv} ${m.en}`).join(" · ")}). 코인·카드 지급 없음</li></ul></Info>
+    <li>레벨 보상 — 문장 표식 해금({MARKS.filter((m) => m.lv > 1).map((m) => `LV ${m.lv} ${m.en}`).join(" · ")}). 코인·카드 지급 없음</li>
+    <li>문장의 격 — 평판이 오를 때마다 테두리 금속(동 · 은 · 금 · 백금)과 별, CONTINENTAL부터 월계수, WORLDWIDE는 왕관</li></ul></Info>
 );
 
 /** 구단 이름·문장 정하기 — 처음 한 번, 그 뒤로는 언제든 다시. 저장은 act.ts 의 club 한 길. */
 function ClubEdit({ save, run, onClose }: { save: Save; run: Run; onClose: () => void }) {
-  const now = useMemo(() => clubOf(save), [save]), lv = levelOf(xpOf(save)).lv, [name, setName] = useState(now.name), [b, setB] = useState<Badge>(now.badge), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), n = Array.from(tidyName(name)).length, ok = clubName(name) !== null;
+  const now = useMemo(() => clubOf(save), [save]), lv = levelOf(xpOf(save)).lv, year = since(save), [name, setName] = useState(now.name), [b, setB] = useState<Badge>(now.badge), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), n = Array.from(tidyName(name)).length, ok = clubName(name) !== null;
   const set = (k: keyof Badge, v: number) => setB((x) => ({ ...x, [k]: v }));
   const dice = () => { const r = (k: number) => Math.floor(Math.random() * k), open = MARKS.flatMap((m, i) => (m.lv <= lv ? [i] : [])), c = r(COLORS.length); setB({ s: r(SHAPES.length), p: r(PATTERNS.length), m: open[r(open.length)], a: c, b: (c + 1 + r(COLORS.length - 1)) % COLORS.length }); };
   const done = async (e: FormEvent) => { e.preventDefault(); if (!ok || busy) return; setBusy(true); setMsg(""); const o = await run({ t: "club", name, badge: b }); setBusy(false); if ("err" in o) setMsg(o.err); else onClose(); };
@@ -61,10 +49,10 @@ function ClubEdit({ save, run, onClose }: { save: Save; run: Run; onClose: () =>
     <Full label="구단 이름·문장" onClose={onClose} className={`${a.modal} ${l.sheet}`}><div className={l.edit}>
       <header><h2>{save.club ? "CLUB IDENTITY" : "FOUND YOUR CLUB"} <span>구단 이름·문장</span></h2><button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button></header>
       <form onSubmit={done}>
-        <div className={l.preview} style={{ "--c1": COLORS[b.a][1] } as CSSProperties}><ClubBadge b={b} name={name} /><div><label>CLUB NAME<input value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME.max * 2} autoComplete="off" spellCheck={false} placeholder={`${NAME.min}~${NAME.max}자`} /></label><small data-bad={name && !ok ? "1" : undefined}>{n} / {NAME.max}자 · 언제든 변경 가능</small></div></div>
-        <fieldset className={l.set}><legend>SHAPE <span>모양</span></legend><div className={l.opts}>{SHAPES.map((x, i) => <button key={x.en} type="button" aria-pressed={b.s === i} aria-label={x.ko} title={x.ko} onClick={() => set("s", i)}><ClubBadge b={{ ...b, s: i }} name={name} /></button>)}</div></fieldset>
-        <fieldset className={l.set}><legend>PATTERN <span>무늬</span></legend><div className={l.opts}>{PATTERNS.map((x, i) => <button key={x.en} type="button" aria-pressed={b.p === i} aria-label={x.ko} title={x.ko} onClick={() => set("p", i)}><ClubBadge b={{ ...b, p: i, m: 0 }} /></button>)}</div></fieldset>
-        <fieldset className={l.set}><legend>MARK <span>표식</span></legend><div className={l.opts}>{MARKS.map((x, i) => <button key={x.en} type="button" aria-pressed={b.m === i} aria-label={x.lv > lv ? `${x.ko} — LV ${x.lv}부터` : x.ko} title={x.ko} disabled={x.lv > lv} onClick={() => set("m", i)}><ClubBadge b={{ ...b, m: i }} name={name || "FC"} />{x.lv > lv && <i>LV {x.lv}</i>}</button>)}</div></fieldset>
+        <div className={l.preview} style={{ "--c1": COLORS[b.a][1] } as CSSProperties}><ClubBadge b={b} name={name} lv={lv} year={year} rich /><div><label>CLUB NAME<input value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME.max * 2} autoComplete="off" spellCheck={false} placeholder={`${NAME.min}~${NAME.max}자`} /></label><small data-bad={name && !ok ? "1" : undefined}>{n} / {NAME.max}자 · 언제든 변경 가능</small></div></div>
+        <fieldset className={l.set}><legend>SHAPE <span>모양</span></legend><div className={l.opts}>{SHAPES.map((x, i) => <button key={x.en} type="button" aria-pressed={b.s === i} aria-label={x.ko} title={x.ko} onClick={() => set("s", i)}><ClubBadge b={{ ...b, s: i }} name={name} lv={lv} /></button>)}</div></fieldset>
+        <fieldset className={l.set}><legend>PATTERN <span>무늬</span></legend><div className={l.opts}>{PATTERNS.map((x, i) => <button key={x.en} type="button" aria-pressed={b.p === i} aria-label={x.ko} title={x.ko} onClick={() => set("p", i)}><ClubBadge b={{ ...b, p: i, m: 0 }} lv={lv} /></button>)}</div></fieldset>
+        <fieldset className={l.set}><legend>MARK <span>표식</span><Info label="표식 그림 출처"><p>동물·투구·닻·용·그리핀 그림 — game-icons.net 의 Lorc · Delapouite, CC BY 3.0. 색과 자수 결은 SCOUT.AI가 입힘</p></Info></legend><div className={l.opts}>{MARKS.map((x, i) => <button key={x.en} type="button" aria-pressed={b.m === i} aria-label={x.lv > lv ? `${x.ko} — LV ${x.lv}부터` : x.ko} title={x.ko} disabled={x.lv > lv} onClick={() => set("m", i)}><ClubBadge b={{ ...b, m: i }} name={name || "FC"} lv={lv} />{x.lv > lv && <i>LV {x.lv}</i>}</button>)}</div></fieldset>
         {([["a", "BASE", "바탕색"], ["b", "TRIM", "무늬색"]] as const).map(([k, en, ko]) => <fieldset key={k} className={l.set}><legend>{en} <span>{ko}</span></legend><div className={`${l.opts} ${l.hues}`}>{COLORS.map(([nm, hex], i) => <button key={nm} type="button" aria-pressed={b[k] === i} aria-label={nm} title={nm} style={{ "--h": hex } as CSSProperties} onClick={() => set(k, i)} />)}</div></fieldset>)}
         <p className={l.acts}><button type="button" className={a.sub} onClick={dice}>무작위</button><button type="submit" className={a.cta} disabled={!ok || busy}>{busy ? "저장 중" : "저장"}</button></p>
         {msg && <p role="status" className={l.msg}>{msg}</p>}
@@ -98,7 +86,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night }: {
     <>
       <section className={l.lobby} aria-label="구단 로비" style={{ "--c1": COLORS[club.badge.a][1], "--c2": COLORS[club.badge.b][1] } as CSSProperties}>
         <div className={l.club}>
-          <button type="button" className={l.crest} onClick={() => setEdit(true)} aria-label="구단 이름·문장 편집"><ClubBadge b={club.badge} name={club.name} /></button>
+          <button type="button" className={l.crest} onClick={() => setEdit(true)} aria-label="구단 이름·문장 편집"><ClubBadge b={club.badge} name={club.name} lv={L.lv} year={since(save)} rich /></button>
           <div className={l.id}>
             <h1><span>{club.name || "MY CLUB"}</span><button type="button" onClick={() => setEdit(true)} data-new={club.name ? undefined : "1"}>{club.name ? "편집" : "이름·문장 정하기"}</button></h1>
             <p className={l.lvl}><b data-up={gain?.up ? "1" : undefined}>LV {L.lv}</b><em>{L.rep.en}</em><span>{L.rep.ko} 구단</span><XpInfo /></p>

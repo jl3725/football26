@@ -5,6 +5,7 @@ import type { Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { fresh } from "@/lib/arena/rng";
 import { TIERS, type Card, type Data } from "@/lib/arena/types";
+import { play } from "@/lib/arena/sfx";
 import { sweep } from "@/lib/holo";
 import { getGoalScenes, type GoalRec } from "@/lib/goalScene";
 import { surname } from "@/lib/names";
@@ -15,6 +16,7 @@ import { clubBg } from "../player/format";
 import GoalScene from "../schedule/GoalScene";
 import { SCENE_NOTE } from "../schedule/GoalReel";
 import gs from "../schedule/goalScene.module.css";
+import Fx, { FX_IN } from "./Fx";
 import { PackIntro } from "./Pack";
 import { Coin, Crest, Full, PCard, useCrest } from "./ui";
 import a from "./arena.module.css";
@@ -55,7 +57,7 @@ function Board({ d, v, sel, onSel }: { d: Data; v: Show; sel: number | null; onS
 export function NightPlay({ save, run, d, onClose }: { save: Save; run: Run; d: Data; onClose: () => void }) {
   const tn = save.tn ?? emptyTN, todo = left(tn), [i, setI] = useState(todo[0] ?? 0), [sel, setSel] = useState<number | null>(null), [end, setEnd] = useState(false), [msg, setMsg] = useState(""), [pre, setPre] = useState(() => !still() && todo.length > 0), shut = useCallback(() => setPre(false), []);
   const pick = tn.picks.find((p) => p.day === tn.day && p.round === i), trio = pick?.trio ?? tn.offers[i], r = ROUNDS[i], next = todo.find((x) => x !== i), mine = tn.picks.filter((p) => p.day === tn.day);
-  const take = async () => { if (sel == null) return; setMsg(""); const o = await run({ t: "choose", round: i, me: sel }); if ("err" in o) { setSel(null); setMsg(o.err); } };
+  const take = async () => { if (sel == null) return; setMsg(""); const o = await run({ t: "choose", round: i, me: sel }); if ("err" in o) { setSel(null); setMsg(o.err); } else play("seal"); };
   if (end || !trio) return (
     <Full label="오늘의 선택" onClose={onClose} className={`${a.open} ${t.night}`}><div className={t.done}><h2>SEALED <span>오늘의 카드 {mine.length}장 봉인</span></h2>
       <ul>{mine.map((p) => <Slot key={p.round} p={p} d={d} big />)}</ul><p>경기가 끝나고 평점이 모이면 등급 공개. 보통 다음 날 아침</p><button type="button" className={a.cta} onClick={onClose}>확인</button></div></Full>);
@@ -105,16 +107,17 @@ function Match({ r }: { r: Res }) { const [h] = useCrest(r.h), [w] = useCrest(r.
 /** 결과 공개 — 봉인 카드 → 경기 점수 → 기록 → 등급. 한 장씩, 등급까지 본 카드만 기록(LOG)에 남긴다. */
 export function NightResult({ picks, d, onSeen, onClose }: { picks: Pick[]; d: Data; onSeen: () => void; onClose: () => void }) {
   const [xs] = useState(picks), [i, setI] = useState(0), [step, setStep] = useState(still() ? 3 : 0), [goal, setGoal] = useState(false), p = xs[i], c = p && d.byId.get(p.trio[p.me].id), r = p?.res?.[p.me] ?? null, last = i >= xs.length - 1;
-  const told = useRef(-1); useEffect(() => { if (step >= 3 && told.current !== i) { told.current = i; onSeen(); } }, [step, i, onSeen]);
+  const box = useRef<HTMLDivElement>(null), told = useRef(-1); useEffect(() => { if (step >= 3 && told.current !== i) { told.current = i; onSeen(); if (p?.grade === "base") play("flip"); } }, [step, i, onSeen]);                     // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (step >= 3) return; const k = setTimeout(() => setStep(step + 1), [700, 900, 1250][step]); return () => clearTimeout(k); }, [step, i]);
   const next = useCallback(() => { if (last) onClose(); else { setGoal(false); setStep(still() ? 3 : 0); setI(i + 1); } }, [i, last, onClose]);
   if (!p || !c) return null;
-  const g = gradeInfo(p.grade!), rd = ROUNDS[p.round];
+  const g = gradeInfo(p.grade!), rd = ROUNDS[p.round], fx = g.key === "base" ? null : g.key, at = fx && !still() ? FX_IN[fx] : 0;
   return (
     <Full label="경기 결과 공개" onClose={onClose} className={`${a.open} ${t.night}`}>
       <button type="button" className={a.skip} onClick={() => (step < 3 ? setStep(3) : onClose())}>{step < 3 ? "건너뛰기" : "닫기"}</button>
-      <div className={t.reveal} data-step={step} data-g={step >= 3 ? g.key : undefined} key={i}>
-        <div className={t.rc}>{step >= 3 && g.key !== "base" && <span className={t.rayon} aria-hidden="true"><span className={a.rays} /></span>}<span className={t.turn} data-on={step >= 3 ? "1" : undefined}><span><PCard c={c} g="sealed" /></span><span ref={(e) => { if (step >= 3 && e && !e.dataset.lit) { e.dataset.lit = "1"; setTimeout(() => sweep(e.querySelector<HTMLElement>("[data-holo]")), 520); } }}><PCard c={c} g={p.grade} r={r?.r} /></span></span></div>
+      <div className={t.reveal} data-step={step} data-g={step >= 3 ? g.key : undefined} style={{ "--in": `${at}ms` } as CSSProperties} key={i}>
+        <div className={t.rc} ref={box}><span className={t.turn} data-on={step >= 3 ? "1" : undefined}><span><PCard c={c} g="sealed" /></span><span ref={(e) => { if (step >= 3 && e && !e.dataset.lit) { e.dataset.lit = "1"; setTimeout(() => sweep(e.querySelector<HTMLElement>("[data-holo]")), 520 + at); } }}><PCard c={c} g={p.grade} r={r?.r} /></span></span></div>
+        {step >= 3 && fx && <Fx kind={fx} card={box} />}
         <div className={t.rt}>
           <small>{rd.en} · {kick(p.trio[p.me].ko).d} 선택{xs.length > 1 ? ` · ${i + 1}/${xs.length}` : ""}</small><h2>{c.name}</h2>
           {r ? <Match r={r} /> : <span className={t.match}>열흘 동안 출전 기록 없음</span>}

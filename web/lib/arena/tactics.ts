@@ -123,12 +123,12 @@ export function manage(foe: Side, me: Side, level: number, seed: number): { side
   return { side: reads.length ? { ...foe, tac: t } : foe, reads };
 }
 
-/** 경기 전 분석 한 줄 — pct = 기대 득점이 바뀌는 비율(통하는 점: 이쪽 득점 + 또는 상대 득점 −). src: rule = 전술 보정(게임 규칙), data = 능력 차(카드 세부 기록). */
+/** 경기 전 분석 한 줄 — pct = 기대 득점이 바뀌는 비율(통하는 점: 이쪽 득점 + 또는 상대 득점 −). 공격 한쪽의 배수를 두 팀 평균으로 나누므로(rates) 배수가 v 만큼 커지면 기대 득점은 그 절반만큼 바뀐다. src: rule = 전술 보정(게임 규칙), data = 능력 차(카드 세부 기록). */
 export type Point = { key: string; /** 누구의 기대 득점인가 */ mine: boolean; pct: number; title: string; note: string; src: "rule" | "data" };
 const LANE: Record<Route, [string, string]> = { central: ["중앙 전개", "중앙 수비"], wide: ["측면 공격", "측면 수비"], break: ["전환 속도", "뒷공간 수비"], set: ["세트피스 공중전", "세트피스 수비"] };
 /** 이 경기에서 통하는 점 · 위험한 점 — 경기 계산(clash)에 실제로 들어간 항만, 큰 순서로. */
 export function explain(me: Side, opp: Side, b = 0.6, top = 3): { works: Point[]; risks: Point[] } {
-  const c = clash(me, opp), tm = tacOf(me), to = tacOf(opp), works: Point[] = [], risks: Point[] = [], pct = (v: number) => Math.round((Math.exp((b * v) / 10) - 1) * 100), lv = (d: number, v: number) => `${DIALS[d].ko} ${DIALS[d].steps[v]}`;
+  const c = clash(me, opp), tm = tacOf(me), to = tacOf(opp), works: Point[] = [], risks: Point[] = [], pct = (v: number) => Math.round((Math.exp((b * v) / 20) - 1) * 100), lv = (d: number, v: number) => `${DIALS[d].ko} ${DIALS[d].steps[v]}`;
   const say = (k: Why["k"], v: number, mine: boolean): [string, string] => {
     const a = mine ? tm : to, d = mine ? to : tm, A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽";
     switch (k) {
@@ -143,7 +143,7 @@ export function explain(me: Side, opp: Side, b = 0.6, top = 3): { works: Point[]
     }
   };
   ([[c.mine, true], [c.theirs, false]] as const).forEach(([at, mine]) => {
-    const A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽", lvl = mine ? c.x.all - c.y.all : c.y.all - c.x.all, put = (p: Point, good: boolean) => { if (Math.abs(p.pct) >= 3) (good ? works : risks).push(p); };
+    const A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽", lvl = mine ? c.x.all - c.y.all : c.y.all - c.x.all, put = (p: Point, good: boolean) => { if (Math.abs(p.pct) >= 2) (good ? works : risks).push(p); };
     for (const w of at.why) { const [title, note] = say(w.k, w.v, mine); put({ key: `${mine ? "m" : "o"}-${w.k}`, mine, pct: pct(w.v), title, note, src: "rule" }, mine === w.v > 0); }
     if (at.why.some((w) => w.k === "gaps") && tacOf(mine ? opp : me)[3] !== 1) { const d = tacOf(mine ? opp : me)[3], v = K.ww * (d - 1), ce = at.share.central * v, wi = -at.share.wide * v, [bt, bn] = say("gaps", -1, mine); put({ key: `${mine ? "m" : "o"}-gaps-`, mine, pct: pct(Math.min(ce, wi)), title: bt, note: bn, src: "rule" }, !mine); }
     for (const r of Object.keys(at.share) as Route[]) { const raw = at.raw[r], rel = raw - lvl; if (Math.abs(rel) < 1) continue; const same = raw > 0 === rel > 0, n = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;   // 우위·열세는 실제 능력 차의 부호가 같을 때만 — 아니면 팀 전력 차에 견준 말로
