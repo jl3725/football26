@@ -4,7 +4,7 @@
   경기 점수 = 평점 + 상대 수준(위 14명 평균 OVR 10 차이 = 0.22) · 출전 시간 가중(75분이면 1)
   선수 점수 = (경기 점수 − 같은 자리 시즌 평균)의 가중 평균(적게 뛴 선수는 0 쪽으로) + 시즌 평균보다 오른 만큼 × 0.15
   자리 = GK 1 · LB 1 · CB 2 · RB 1 · 미드필더 3 · LW 1 · ST 1 · RW 1, 벤치 GK 1 · 수비 2 · 미드필더 2 · 공격 2. 한 구단은 주간 3명, 월간 2명까지
-한 번 나온 카드는 고치지 않는다 — 그때 OVR·소속·기록을 그대로 담아 둔다. 주간은 화~월, 경기가 적은 주(후보 MIN_POOL 미만)는 다음 주와 합친다.
+한 번 나온 카드는 고치지 않는다 — 그때 OVR·소속·기록을 그대로 담아 둔다. 주간은 화~월. 겨울 휴식기에도 프리미어리그가 한 라운드를 치르면 내고, 큰 리그가 다 쉬는 대표팀 기간(후보 MIN_POOL 미만)만 다음 주와 합친다.
 
     python src/arena_special.py                       # 나올 때가 됐으면 발행(매일 Match Refresh 가 부른다)
     python src/arena_special.py --from 2026-12-15 --to 2026-12-21 [--kind form] [--out 파일]     # 정한 기간으로(시험·처음 채우기)
@@ -26,7 +26,7 @@ from leagues import LEAGUES, data_path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FILE, PHOTOS = ROOT / "data/arena/special.json", ROOT / "data/arena/special_photos.json"
-MIN_POOL, MIN_MIN, DONE, FORCE_H = 500, 20, .9, 48          # 후보가 이만큼은 있어야 발행 · 출전 20분 이상 · 평점이 이만큼 모이면 · 모자라도 이 시간이 지나면
+MIN_POOL, MIN_MIN, DONE, FORCE_H = 180, 20, .9, 48          # 후보가 이만큼은 있어야 발행(26/27: 보통 주 890~1,054명 · 12월 마지막 주 328명 · 대표팀 기간 3~27명) · 출전 20분 이상 · 평점이 이만큼 모이면 · 모자라도 이 시간이 지나면
 OPP, RISE = .22, .15
 KIND = {"form": dict(k=.6, games=1, cap=3, up=(2, 1)), "month": dict(k=2.5, games=3, cap=2, up=(3, 2))}
 XI = [("GK", ("GK",), 1), ("LB", ("LB",), 1), ("CB", ("CB",), 2), ("RB", ("RB",), 1), ("MID", ("DM", "CM", "AM"), 3), ("LW", ("LW",), 1), ("ST", ("ST",), 1), ("RW", ("RW",), 1)]

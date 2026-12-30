@@ -41,6 +41,13 @@ def test_build_fills_eighteen_and_keeps_then():
     assert json.loads(json.dumps(x)) == x
 
 
+def test_winter_week_is_issued_but_international_break_is_not():
+    """12월 마지막 주(후보 328명 — 226명이 프리미어리그)는 내고, 대표팀 기간(3~27명)은 합친다."""
+    assert 27 < sp.MIN_POOL <= 226
+    x = next(i for i in sp.load() if i["key"] == "f2026-12-28")
+    assert (x["tag"], x["from"], x["of"]) == ("DEC W4", "2026-12-22", 328) and sum(c["lg"] == "EPL" for c in x["cards"]) >= 9
+
+
 def test_ready_counts_team_matches():
     _, r, _ = make(4)
     s = pd.DataFrame([{"squad": f"C{i}", "date": "2026-12-17", "status": "completed"} for i in range(4)] + [{"squad": "C0", "date": "2026-12-20", "status": "completed"}, {"squad": "Z", "date": "2026-12-16", "status": "completed"}])

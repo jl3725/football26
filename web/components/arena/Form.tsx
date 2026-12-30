@@ -22,7 +22,7 @@ export const period = (i: { from: string; to: string }) => `${day(i.from)}~${day
 /** 자리 — 선발 11명을 4-3-3 그림 위에. 센터백 둘과 미드필더 셋은 뽑힌 순서대로. */
 const SPOT: Record<string, [number, number][]> = { GK: [[50, 89]], LB: [[13, 63.5]], CB: [[37, 67], [63, 67]], RB: [[87, 63.5]], MID: [[50, 43.5], [23, 40], [77, 40]], LW: [[18, 16]], ST: [[50, 13]], RW: [[82, 16]] };
 export function spots(cards: Card[]): { c: Card; x: number; y: number }[] { const n: Record<string, number> = {}; return cards.filter((c) => c.sp!.first).map((c) => { const r = c.sp!.role, i = (n[r] = (n[r] ?? -1) + 1), [x, y] = SPOT[r][i]; return { c, x, y }; }); }
-/** 다음 주간 호가 나올 때가 지났는지 — 쉬는 주는 다음 주와 합쳐 낸다(src/arena_special.py MIN_POOL). 발행은 그 주 월요일 이틀 안. */
+/** 다음 주간 호가 나올 때가 지났는지 — 대표팀 기간은 다음 주와 합쳐 낸다(src/arena_special.py MIN_POOL). 발행은 그 주 월요일 이틀 안. */
 const late = (i: Issue) => i.kind === "form" && Date.now() - Date.parse(`${i.to}T00:00:00Z`) > 9 * 864e5;
 /** 뽑힌 이유 — 저장된 기록만으로. */
 export function why(s: Sp): string[] {
@@ -56,7 +56,7 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
     <div className={f.form} data-kind={kind}>
       <header className={f.top}><h2>{SERIES[kind].en} <span>{SERIES[kind].ko} 11 + 7</span><Rules /></h2>{kinds.length > 1 && <div className={a.chips}>{kinds.map((k) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => onKind(k)}>{k === "form" ? "WEEKLY" : "MONTHLY"}</button>)}</div>}
         <nav aria-label="호 이동"><button type="button" onClick={() => { setN(n + 1); setSel(""); }} disabled={n >= list.length - 1} aria-label="이전 호">‹</button><p><b>{i.tag}</b><span>{period(i)}</span></p><button type="button" onClick={() => { setN(n - 1); setSel(""); }} disabled={n <= 0} aria-label="다음 호">›</button></nav></header>
-      {n === 0 && late(i) && <p className={f.gap}>다음 호 준비 중 · 뛴 선수가 적은 주는 다음 주와 합본</p>}
+      {n === 0 && late(i) && <p className={f.gap}>다음 호 준비 중 · 대표팀 기간은 다음 주와 합본</p>}
       <div className={f.cols}>
         <section className={f.board}>
           <div className={f.grass}><FieldGround f={XITV} />{spots(i.cards).map(({ c, x, y }) => <span key={c.id} style={{ left: `${x}%`, top: `${y}%` }}>{one(c)}</span>)}</div>
