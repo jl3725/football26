@@ -1,7 +1,7 @@
 {
  "EPL 2026_2027": {
   "wiki_squads": {
-   "total": 746,
+   "total": 745,
    "exact": 548,
    "rule": 5,
    "ambiguous": 0,
@@ -1608,7 +1608,7 @@
  "LigaPortugal 2026_2027": {
   "wiki_squads": {
    "total": 596,
-   "exact": 498,
+   "exact": 497,
    "rule": 16,
    "ambiguous": 2,
    "orphan": 0,
@@ -1616,10 +1616,10 @@
   },
   "espn_lineups": {
    "total": 585,
-   "exact": 507,
+   "exact": 506,
    "rule": 26,
    "ambiguous": 2,
-   "orphan": 52,
+   "orphan": 53,
    "orphans": [
     {
      "squad": "Nacional",
@@ -1674,6 +1674,11 @@
     {
      "squad": "Porto",
      "name": "João Afonso",
+     "starts": 0
+    },
+    {
+     "squad": "Alverca",
+     "name": "Ikker Julian",
      "starts": 0
     },
     {
@@ -1739,11 +1744,6 @@
     {
      "squad": "Santa Clara",
      "name": "Frederico Silva",
-     "starts": 0
-    },
-    {
-     "squad": "Porto",
-     "name": "Tiago Silva",
      "starts": 0
     }
    ]
@@ -1852,8 +1852,8 @@
    "minutes": 3
   },
   "s365_ratings": {
-   "total": 455,
-   "exact": 450,
+   "total": 456,
+   "exact": 451,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -2362,9 +2362,9 @@
    "minutes": 5
   },
   "s365_ratings": {
-   "total": 445,
+   "total": 447,
    "exact": 394,
-   "rule": 2,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2373,8 +2373,8 @@
  },
  "Championship 2026_2027": {
   "wiki_squads": {
-   "total": 905,
-   "exact": 669,
+   "total": 906,
+   "exact": 670,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -2685,8 +2685,8 @@
  },
  "SuperLig 2026_2027": {
   "wiki_squads": {
-   "total": 637,
-   "exact": 509,
+   "total": 636,
+   "exact": 508,
    "rule": 9,
    "ambiguous": 1,
    "orphan": 0,
@@ -3483,7 +3483,7 @@
  },
  "MLS 2026_2027": {
   "wiki_squads": {
-   "total": 921,
+   "total": 920,
    "exact": 849,
    "rule": 23,
    "ambiguous": 0,
@@ -3658,13 +3658,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 859,
+   "total": 863,
    "exact": 806,
-   "rule": 21,
+   "rule": 25,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   }
  },
  "EPL 2025_2026": {
