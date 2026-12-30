@@ -7,7 +7,7 @@ import type { Night } from "./tonight";
 import type { Card, Data } from "./types";
 
 // 저장본을 화면에 잇는다 — 로그인하지 않으면 이 브라우저(localStorage), 로그인하면 서버. 바꾸는 규칙은 둘 다 lib/arena/act.ts.
-// 브라우저 열쇠는 둘(lib/arena/lab.ts) — 실제 기록 arena:v1, 운영이 아닌 빌드의 시험 모드는 arena:test:v1.
+// 브라우저 열쇠는 둘(lib/arena/lab.ts) — 실제 기록 arena:v1, 시험 모드는 arena:test:v1.
 /** 로그인한 사람의 저장본 — slot 이 test 면 관리자의 시험용. */
 export type Acct = { id: string; slot: "main" | "test"; act: (a: Act) => Promise<(Out | No) & { extra?: Card[] }> };
 export type Run = (a: Act) => Promise<Out | No>;
