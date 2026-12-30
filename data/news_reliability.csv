@@ -1,13 +1,13 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,368,304,0.826,0.826,3745,agreed:90/104 denied:7/10 done:114/122 interest:53/77 talks:40/55,False
+all,ALL,368,304,0.826,0.826,3769,agreed:90/104 denied:7/10 done:114/122 interest:53/77 talks:40/55,False
 journalist,Charles Erb,1,1,1.0,0.861,0,done:1/1,True
 journalist,Fabrizio Romano,1,1,1.0,0.861,0,done:1/1,True
 journalist,Jack Patmore,1,1,1.0,0.861,0,agreed:1/1,True
 journalist,The Athletic,1,0,0.0,0.661,0,interest:0/1,True
 outlet,Pasión Fútbol,6,6,1.0,0.93,32,agreed:1/1 done:1/1 interest:4/4,False
-outlet,Tu Futbolero,6,6,1.0,0.93,62,agreed:1/1 done:4/4 interest:1/1,False
+outlet,Tu Futbolero,6,6,1.0,0.93,65,agreed:1/1 done:4/4 interest:1/1,False
 outlet,MLSsoccer.com,5,5,1.0,0.923,5,done:4/4 talks:1/1,False
-outlet,懂球帝,3,3,1.0,0.901,350,done:2/2 talks:1/1,False
+outlet,懂球帝,3,3,1.0,0.901,354,done:2/2 talks:1/1,False
 outlet,Marca,33,30,0.909,0.9,0,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
 outlet,ESPN,54,48,0.889,0.885,15,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
 outlet,Sky.de,2,2,1.0,0.884,2,done:2/2,True
@@ -16,7 +16,7 @@ outlet,BVM Sports,1,1,1.0,0.861,1,done:1/1,True
 outlet,Betsuites,1,1,1.0,0.861,0,done:1/1,True
 outlet,Bulinews,1,1,1.0,0.861,27,done:1/1,True
 outlet,Burgundy Wave,1,1,1.0,0.861,0,done:1/1,True
-outlet,Dosya Haber,1,1,1.0,0.861,2,done:1/1,True
+outlet,Dosya Haber,1,1,1.0,0.861,3,done:1/1,True
 outlet,Foot Mercato,1,1,1.0,0.861,2,interest:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.861,4,done:1/1,True
 outlet,Get German Football News,1,1,1.0,0.861,3,done:1/1,True
