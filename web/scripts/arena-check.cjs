@@ -2,7 +2,7 @@
 // 진짜 선수표 대신 같은 분포의 가짜 카드 1,365장을 쓴다(API 없이 CI 에서 돈다). 난수는 씨앗 고정이라 결과가 늘 같다.
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "arena-")), web = path.join(__dirname, "..");
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "tactics", "pack", "squad", "rivals", "play", "tonight", "act", "special", "lab", "stand"].map((f) => path.join(web, "lib/arena", `${f}.ts`)), path.join(web, "lib/account/types.ts")], { stdio: "inherit" });
+execFileSync(process.execPath, [require.resolve("typescript/bin/tsc", { paths: [web] }), "--outDir", out, "--module", "commonjs", "--target", "es2022", "--moduleResolution", "node", "--skipLibCheck", "--esModuleInterop", ...["engine", "tactics", "pack", "squad", "rivals", "play", "tonight", "act", "special", "lab", "stand", "board"].map((f) => path.join(web, "lib/arena", `${f}.ts`)), path.join(web, "lib/account/types.ts")], { stdio: "inherit" });
 const at = (f) => require(path.join(out, "arena", f)), E = at("engine"), P = at("pack"), S = at("squad"), R = at("rng"), T = at("types"), V = at("rivals"), Y = at("play"), N = at("tonight"), G = at("act"), C = at("tactics"), X = require(path.join(out, "xi"));
 let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log(`${pass ? "통과" : "실패"}  ${name} — ${got}`); }, pc = (x) => `${(x * 100).toFixed(1)}%`;
 
@@ -130,6 +130,11 @@ ok("등급 경계", [[6.99, 0], [7, 0], [7.99, 0], [8, 0], [8.99, 0], [9, 0], [9
     for (const p of P) { if (p.x - p.w / 2 < 0 || p.x + p.w / 2 > 100 || p.y + h(p) > 92 || p.y < 0 || p.w < big * .45) out_.push(`${f} 밖`); for (const q of P) if (q.y < p.y && Math.abs(p.x - q.x) < (p.w + q.w) * .45 && q.y + h(q) > p.y + h(p) * .05) out_.push(`${f} 가림`); } }
   ok("로비 카드 — 여섯 포메이션 모두 칸 안·이름 안 가림", !out_.length, [...new Set(out_)].join(" · ") || `${Object.keys(xi_.FORMATIONS).length}가지 × 두 화면`); }
 { const bad = []; for (let w = 0; w <= 400; w += 7) for (let d = 0; w + d <= 400; d += 11) { const s = E.shares([w, d, 400 - w - d]); if (s.reduce((a, b) => a + b, 0) !== 100 || s.some((x) => x < 0)) bad.push([w, d]); } ok("예상 결과 — 반올림해도 합 100%", !bad.length && E.shares([0, 0, 0]).join() === "0,0,0", E.shares([165, 101, 134]).join(" · ")); }
+
+// 2-6c) 전술판 — 라인을 올리면 수비수가, 압박을 올리면 공격수가 앞으로. 문장 — 저장본에 남은 옛 번호의 뜻이 그대로
+{ const Bd = at("board"), bad = []; for (const f of Object.keys(X.FORMATIONS)) for (const ph of ["attack", "defend"]) for (let q = 0; q < 81; q++) { const t = [q % 3, Math.floor(q / 3) % 3, Math.floor(q / 9) % 3, Math.floor(q / 27)], ps = Bd.shape(X.FORMATIONS[f], t, ph); if (ps.some((p) => p.l < .02 || p.l > .97 || p.t < .04 || p.t > .96)) bad.push(`${f} ${ph} ${t}`); }
+  const S0 = X.FORMATIONS["4-3-3"], cb = (l) => Bd.shape(S0, [1, l, 1, 1], "defend")[2].l, st = (p) => Bd.shape(S0, [p, 1, 1, 1], "defend")[9].l; ok("전술판 — 모든 조합이 경기장 안, 다이얼대로 전진", !bad.length && cb(0) < cb(1) && cb(1) < cb(2) && st(0) < st(1) && st(1) < st(2), bad[0] ?? `센터백 ${cb(0)} → ${cb(2)} · 최전방 ${st(0)} → ${st(2)}`); }
+{ const L = at("club"), old = "NONE INITIAL STAR BALL BOLT TOWER GEM CROWN THREE STARS LAUREL", sh = "ROUND SHIELD CREST HEX DIAMOND PENNANT BLOCK"; ok("구단 문장 — 옛 번호 그대로, 새 그림은 끝에", L.MARKS.slice(0, 10).map((m) => m.en).join(" ") === old && L.SHAPES.slice(0, 7).map((m) => m.en).join(" ") === sh && L.isBadge(L.badgeOf("x")), `표식 ${L.MARKS.length} · 모양 ${L.SHAPES.length}`); }
 
 // 2-7) 로그인 없는 시험 모드(lib/arena/lab.ts) — 실제 기록과 다른 열쇠. 운영은 /arena?test 로 연 브라우저에서만 켜지고, 열지 않았으면 켜 둔 표시가 남아 있어도 실제 기록만 읽는다
 { const mem = new Map(), f = path.join(out, "arena", "lab.js"), lab = (v) => { process.env.ARENA_TEST = v; delete require.cache[require.resolve(f)]; return require(f); }; global.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => void mem.set(k, String(v)), removeItem: (k) => void mem.delete(k) };

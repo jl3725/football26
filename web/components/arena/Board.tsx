@@ -49,7 +49,7 @@ export default function Board({ me, opp, form, foe, mine, view, onView }: { me: 
           <g className={b.ways} data-opp={at ? undefined : "1"}>{ways.map((w, i) => <path key={i} d={w.d} data-r={w.r} data-short={short && w.r === "central" ? "1" : undefined} strokeWidth={w.w} markerEnd={`url(#tb-${w.r})`} />)}</g>
         </svg>
         <span className={b.tag} data-k="line" data-side={tall ? "l" : undefined} style={pct(at ? F.at(tall ? back + .05 : back, tall ? 0 : .98) : F.at(tall ? line - .05 : line, tall ? 0 : .98))}>{at ? "상대 " : ""}수비 라인 <b>{DIALS[1].steps[(at ? to : tm)[1]]}</b></span>
-        <span className={b.tag} data-k="press" data-side={tall ? "r" : undefined} style={pct(F.at(tall ? edge + (at ? .045 : -.045) : edge, tall ? 1 : -.075))}>{at ? "상대 " : ""}압박 <b>{DIALS[0].steps[level]}</b></span>
+        <span className={b.tag} data-k="press" data-side={tall ? "r" : undefined} style={pct(F.at(tall ? edge + (at ? .045 : -.045) : edge, tall ? 1 : -.17))}>{at ? "상대 " : ""}압박 <b>{DIALS[0].steps[level]}</b></span>
         <ul className={b.men}>{oy.map((_, i) => <li key={`o${i}`} data-o="1" style={pct(oy[i])} title={opp.xi[i]?.name}><i>{opp.xi[i]?.role}</i></li>)}
           {mx.map((p, i) => <li key={`m${i}`} style={pct(F.at(p.l, p.t))} title={me.xi[i].name}><Face club={me.xi[i].club} league={me.xi[i].league} name={me.xi[i].name} color={mine} size={tall ? 28 : 34} /><b>{surname(me.xi[i].name)}</b></li>)}</ul>
       </div>
