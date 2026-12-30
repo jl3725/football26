@@ -4,7 +4,7 @@ import { still } from "@/lib/motion";
 import { sweep } from "@/lib/holo";
 import { better } from "@/lib/arena/squad";
 import type { Save } from "@/lib/arena/store";
-import { GAP, onSale, SERIES, SHELF } from "@/lib/arena/special";
+import { GAP, onSale, priceOf, SERIES, SHELF } from "@/lib/arena/special";
 import { pidOf, tierOf, type Card, type Data, type Issue, type Sp } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
 import { surname } from "@/lib/names";
@@ -49,7 +49,7 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
   const kinds = (["form", "month"] as const).filter((k) => d.issues.some((i) => i.kind === k)), kind = kinds.includes(ask) ? ask : "form", list = useMemo(() => d.issues.filter((i) => i.kind === kind), [d, kind]), [n, setN] = useState(0), i = list[Math.min(n, list.length - 1)] as Issue | undefined, [sel, setSel] = useState(""), side = useRef<HTMLElement>(null);
   useEffect(() => { setN(0); setSel(""); }, [kind]);
   if (!i) return <p className={a.none}>첫 HOT FORM 발행 준비 중</p>;
-  const on = i.cards.find((c) => c.id === sel) ?? [...i.cards].filter((c) => save.own[c.id]).sort((p, q) => q.ovr - p.ovr)[0] ?? [...i.cards].sort((p, q) => q.ovr - p.ovr)[0], have = i.cards.filter((c) => save.own[c.id]).length, sale = onSale(d, i.key), price = SERIES[kind].price, open = save.offer?.issue === i.key, other = save.offer && !open;
+  const on = i.cards.find((c) => c.id === sel) ?? [...i.cards].filter((c) => save.own[c.id]).sort((p, q) => q.ovr - p.ovr)[0] ?? [...i.cards].sort((p, q) => q.ovr - p.ovr)[0], have = i.cards.filter((c) => save.own[c.id]).length, sale = onSale(d, i.key), price = priceOf(save, kind), open = save.offer?.issue === i.key, other = save.offer && !open;
   const tap = (c: Card) => { setSel(c.id); if (window.matchMedia("(max-width: 900px)").matches) setTimeout(() => side.current?.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "nearest" }), 30); };
   const one = (c: Card) => <button type="button" onClick={() => tap(c)} aria-pressed={on.id === c.id} aria-label={`${c.name} ${c.ovr}${save.own[c.id] ? " 보유" : " 미보유"}`}><PCard c={c} off={save.own[c.id] ? undefined : "soft"} quiet />{save.own[c.id] && <i className={f.ok} aria-hidden="true" />}</button>;
   return (
@@ -68,7 +68,7 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
           <div className={f.buy}>
             <header><h3>COLLECTION <span>{have} / {i.cards.length}</span></h3>{have === i.cards.length && <em>COMPLETE</em>}</header>
             <u role="img" aria-label={`${i.cards.length}장 중 ${have}장 보유`}>{i.cards.map((c) => <i key={c.id} data-on={save.own[c.id] ? "1" : undefined} />)}</u>
-            {!sale ? <p className={f.off}>팩 판매가 끝난 호</p> : have === i.cards.length ? null : <div className={f.deal}><span><PackArt kind={kind} tag={i.tag} m={+i.to.slice(5, 7)} /></span><div><p>세 장을 펼쳐 한 장 선택 <FormOdds kind={kind} /></p><button type="button" className={a.cta} disabled={!open && (!!other || save.coins < price)} onClick={() => onPack(i.key)}>{open ? "이어서 고르기" : <><Coin n={price} /> {SERIES[kind].en} PACK</>}</button><small>{open ? "" : other ? `먼저 고를 팩 있음 · ${d.issues.find((x) => x.key === save.offer!.issue)?.tag ?? ""}` : save.coins < price ? `${(price - save.coins).toLocaleString()} 코인 부족` : `보유 ${Number.isFinite(save.coins) ? save.coins.toLocaleString() : "∞"} 코인`}</small></div></div>}
+            {!sale ? <p className={f.off}>팩 판매가 끝난 호</p> : have === i.cards.length ? null : <div className={f.deal}><span><PackArt kind={kind} tag={i.tag} m={+i.to.slice(5, 7)} /></span><div><p>세 장을 펼쳐 한 장 선택 <FormOdds kind={kind} /></p><button type="button" className={a.cta} disabled={!open && (!!other || save.coins < price)} onClick={() => onPack(i.key)}>{open ? "이어서 고르기" : <>{price ? <Coin n={price} /> : "무료 개봉권"} {SERIES[kind].en} PACK</>}</button><small>{open ? "" : other ? `먼저 고를 팩 있음 · ${d.issues.find((x) => x.key === save.offer!.issue)?.tag ?? ""}` : save.coins < price ? `${(price - save.coins).toLocaleString()} 코인 부족` : `보유 ${Number.isFinite(save.coins) ? save.coins.toLocaleString() : "∞"} 코인`}</small></div></div>}
           </div>
         </aside>
       </div>

@@ -92,15 +92,16 @@ export function scenes(h: Half, max = 2): Chance[] {
   const near = h.chances.filter((c) => c.result !== "goal" && c.result !== "block").sort((a, b) => b.xg - a.xg).filter((c) => c.xg >= 0.2 || c.result === "post").slice(0, max);
   return h.chances.filter((c) => c.result === "goal" || near.includes(c));
 }
-export type Rated = Man & { side: 0 | 1; rating: number; goals: number; assists: number };
-export function ratings(a: Side, b: Side, chances: Chance[], seed: number): Rated[] {
-  const r = rng(seed + 31), gs = [goals(chances, 0), goals(chances, 1)];
-  return ([a, b] as const).flatMap((s, k) => s.xi.map((m): Rated => {
-    const side = k as 0 | 1, mine = chances.filter((c) => c.side === side), g = mine.filter((c) => c.result === "goal" && c.shooter.name === m.name).length, as = mine.filter((c) => c.result === "goal" && c.helper?.name === m.name).length;
+export type Rated = Man & { side: 0 | 1; rating: number; goals: number; assists: number; /** 하프타임에 나간 선수 */ out?: boolean };
+/** 평점 — off = 하프타임에 나간 내 선수. 전반만 뛰었으니 전반의 골과 실점으로만 매긴다. */
+export function ratings(a: Side, b: Side, chances: Chance[], seed: number, off: Man[] = []): Rated[] {
+  const one = (m: Man, side: 0 | 1, chances: Chance[], r: Rng): Rated => {
+    const gs = [goals(chances, 0), goals(chances, 1)], mine = chances.filter((c) => c.side === side), g = mine.filter((c) => c.result === "goal" && c.shooter.name === m.name).length, as = mine.filter((c) => c.result === "goal" && c.helper?.name === m.name).length;
     const miss = mine.filter((c) => c.result !== "goal" && c.xg > 0.3 && c.shooter.name === m.name).length, keep = m.role === "GK" ? chances.filter((c) => c.side !== side && c.result === "save").length * 0.22 : 0, let_ = gs[1 - side], back = m.role === "GK" || LINE[m.role] === "DEF";
     const v = 6.55 + (m.ovr - 80) * 0.02 + (gs[side] - let_) * 0.14 + g * 1.05 + as * 0.7 - miss * 0.2 + keep + (back ? (let_ === 0 ? 0.55 : -0.12 * let_) : 0) + between(-0.4, 0.4, r);
     return { ...m, side, goals: g, assists: as, rating: Math.round(Math.max(4.5, Math.min(10, v)) * 10) / 10 };
-  }));
+  }, r = rng(seed + 31), q = rng(seed + 977), h1 = chances.filter((c) => c.min <= 45);
+  return [...([a, b] as const).flatMap((s, k) => s.xi.map((m) => one(m, k as 0 | 1, chances, r))), ...off.map((m) => ({ ...one(m, 0, h1, q), out: true }))];
 }
 /** 횟수 → 백분율 정수. 반올림해도 합이 늘 100 — 버린 나머지가 큰 쪽부터 1씩 더한다. */
 export function shares(xs: number[]): number[] {

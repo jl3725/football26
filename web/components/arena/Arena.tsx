@@ -88,7 +88,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           </main>
           {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
           {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
-          {play != null && save && d && (full || save.live) && <Match key={`${save.day}-${play}`} save={save} run={run} d={d} i={play} xi={xi as Card[]} onClose={() => setPlay(null)} onSquad={() => { setPlay(null); go("squad"); }} />}
+          {play != null && save && d && (full || save.live || save.games[play]?.rep) && <Match key={`${save.day}-${play}`} save={save} run={run} d={d} i={play} xi={xi as Card[]} onClose={() => setPlay(null)} onSquad={() => { setPlay(null); go("squad"); }} onNext={setPlay} />}
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}

@@ -4,7 +4,9 @@ import { clubName, clubOf, levelOf, NAME, REP, tidyName, XP, xpOf } from "@/lib/
 import { COLORS, MARKS, PATTERNS, SHAPES, type Badge } from "@/lib/arena/club";
 import { units } from "@/lib/arena/engine";
 import { PRICE } from "@/lib/arena/pack";
+import { ready as rewards } from "@/lib/arena/mission";
 import { mySide } from "@/lib/arena/rivals";
+import { SERIES } from "@/lib/arena/special";
 import { better, slotOvr } from "@/lib/arena/squad";
 import { stand } from "@/lib/arena/stand";
 import { REWARD, type Save } from "@/lib/arena/store";
@@ -63,19 +65,23 @@ function ClubEdit({ save, run, onClose }: { save: Save; run: Run; onClose: () =>
 
 type Tab = "tonight" | "form" | "squad" | "packs" | "cards";
 type Next = { en: string; ko: string; cta: string; run: () => void; quiet?: boolean };
-export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night }: { save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: Tab, k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void } }) {
+export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edit: ask = 0 }: { /** 밖에서 구단 편집을 열라고 누른 횟수 */ edit?: number; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: Tab, k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void } }) {
   const ready = xi.length === 11 && xi.every(Boolean), holes = xi.filter((c) => !c).length, side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]);
   const club = useMemo(() => clubOf(save), [save]), xp = xpOf(save), L = levelOf(xp), [edit, setEdit] = useState(false), power = side ? units(side).all.toFixed(1) : "";
   const spots = useMemo(() => { const wide = stand(save.form, 1200 / 540, 9.8, 83, 3.2), tall = stand(save.form, 0.9, 19.4, 87, 2.6, .76); return FORMATIONS[save.form].map((s, i) => ({ s, i, css: { "--x": `${wide[i].x}%`, "--y": `${wide[i].y}%`, "--w": `${wide[i].w}%`, "--xt": `${tall[i].x}%`, "--yt": `${tall[i].y}%`, "--wt": `${tall[i].w}%`, zIndex: Math.round(s.y) } as CSSProperties })); }, [save.form]);
+  useEffect(() => { if (ask) setEdit(true); }, [ask]);
   // 방금 오른 경험치 — 로비에 있는 동안 오른 만큼만 잠깐 보여 준다(다른 기록으로 바뀐 때는 아님)
   const was = useRef({ key: save.key, xp }), [gain, setGain] = useState<{ n: number; up: boolean } | null>(null);
   useEffect(() => { const w = was.current; was.current = { key: save.key, xp }; if (w.key !== save.key || xp <= w.xp) return; setGain({ n: xp - w.xp, up: levelOf(xp).lv > levelOf(w.xp).lv }); const t = setTimeout(() => setGain(null), 7000); return () => clearTimeout(t); }, [xp, save.key]);
 
   const tn = save.tn ?? emptyTN, news = unseen(tn).length, todo = night.n ? left(tn).length : 0, played = save.games.filter(Boolean).length, nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]), fresh = !save.club && !save.packs && !played && !save.past.length && save.rec.w + save.rec.d + save.rec.l === 0;
+  const can = rewards(save);
   // 지금 할 일 하나 — 위에서부터 먼저 걸리는 것
   const next: Next = save.live ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
     : news ? { en: "MORNING REPORT", ko: `봉인 카드 ${news}장 등급 확정`, cta: "등급 확인", run: night.onResult }
     : fresh ? { en: "FOUND YOUR CLUB", ko: "구단 이름·문장 결정", cta: "구단 창단", run: () => setEdit(true) }
+    : can.goals.length ? { en: "OBJECTIVE COMPLETE", ko: `${can.goals[0].ko} · 보상 ${can.goals[0].coin} 코인`, cta: "받기", run: () => void run({ t: "claim", id: can.goals[0].id }) }
+    : can.visits.length ? { en: "VISIT REWARD", ko: `방문 ${can.visits[0].day}일째 · ${SERIES[can.visits[0].kind].en} 무료 개봉권`, cta: "받기", run: () => void run({ t: "claim", id: can.visits[0].id }) }
     : !save.free ? { en: "DAILY PACK", ko: "오늘의 무료 팩 · 선수 카드 5장", cta: "개봉", run: () => onPack(false) }
     : !ready ? { en: "STARTING XI", ko: `선발 빈 자리 ${holes}`, cta: "선발 채우기", run: () => go("squad") }
     : nextI >= 0 ? { en: `${REWARD[nextI].key} FIXTURE`, ko: `${save.rivals[nextI].name} · 오늘 ${played + 1}번째 경기`, cta: "경기 시작", run: () => onPlay(nextI) }

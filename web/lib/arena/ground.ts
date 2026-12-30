@@ -1,4 +1,4 @@
-// 2D 경기의 잔디 — 높은 자리에서 비스듬히 내려다보는 카메라(lib/cam)로 선·골대·패스 길을 그린다. 선수(얼굴 바둑알)와 공은 이 위에 DOM 으로 얹는다.
+// WebGL2 가 없는 브라우저에서 쓰는 평면 경기장 — 높은 자리에서 비스듬히 내려다보는 카메라(lib/cam)로 선·골대·패스 길을 그린다. 선수는 유니폼 색의 점.
 import { camera, trace, type Cam, type Shot, type V3 } from "../cam";
 import { PL, PW, type XY } from "./play";
 
@@ -40,4 +40,8 @@ export function paint(c: CanvasRenderingContext2D, cam: Cam, tall: boolean, r: n
   if (ring) for (const d of [0, 0.22, 0.44]) { const u = (ring.t - d) / 1.1; if (u <= 0 || u >= 1) continue; c.globalAlpha = (1 - u) * 0.9; path(arc(ring.p[0], ring.p[1], 0.8 + u * 9, 0, 2 * Math.PI, 36).map(([X, Y]) => v(X, Y, 0.05)), 2.4, ring.c); c.globalAlpha = 1; }
   const edge = c.createRadialGradient(W / 2, H * 0.52, Math.min(W, H) * 0.46, W / 2, H * 0.52, Math.max(W, H) * 0.68); edge.addColorStop(0, "rgb(3 9 9 / 0)"); edge.addColorStop(1, "rgb(3 9 9 / .62)"); c.fillStyle = edge; c.fillRect(0, 0, W, H);
 }
-
+/** 평면 그림 한 장 — 경기장 위에 두 팀의 점과 공. */
+export function flat(c: CanvasRenderingContext2D, cam: Cam, tall: boolean, r: number, colors: [string, string], trails: Trail[], men: { x: number; y: number; side: 0 | 1; on: number }[], ball: { x: number; y: number; z: number }) {
+  paint(c, cam, tall, r, colors, trails, null); const dot = (x: number, y: number, z: number, R: number, fill: string, line: string, w: number) => { const [a, b] = cam.at(...world(tall, x, y), z); c.beginPath(); c.arc(a, b, R, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = w; c.strokeStyle = line; c.stroke(); };
+  for (const m of men) dot(m.x, m.y, 0, m.on > 0.4 ? 10 : 8, colors[m.side], m.on > 0.4 ? "#fff" : "rgb(0 0 0 / .6)", m.on > 0.4 ? 2.5 : 1.5); dot(ball.x, ball.y, ball.z, 5, "#fff", "#10151c", 1.5);
+}

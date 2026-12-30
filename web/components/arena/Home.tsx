@@ -11,6 +11,7 @@ import { Face } from "../v2/kit";
 import { Foil } from "./Pack";
 import { FormBand } from "./Form";
 import Lobby from "./Lobby";
+import Mission from "./Mission";
 import { NightBand } from "./Tonight";
 import type { Night } from "@/lib/arena/tonight";
 import { Coin, Crest, Full } from "./ui";
@@ -34,19 +35,21 @@ export function Move({ save, put, onClose }: { save?: Save; put?: (s: Save) => v
 export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMove }: { onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards", k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
   const ready = xi.every(Boolean), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
   // 로비(구단·지금 할 일·MY XI) → 오늘의 경기 → 특별판 → 무료로 받는 팩 둘. 유료 팩과 확률은 PACKS 탭, 시즌 기록은 경기 제목 줄에
+  const [edit, setEdit] = useState(0), nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]);
   return (
     <>
-      <Lobby save={save} run={run} d={d} xi={xi} go={go} onPack={onPack} onPlay={onPlay} night={night} />
+      <Lobby save={save} run={run} d={d} xi={xi} go={go} onPack={onPack} onPlay={onPlay} night={night} edit={edit} />
+      <Mission save={save} run={run} d={d} go={(t) => (t === "club" ? setEdit((n) => n + 1) : t === "match" ? (save.live ? onPlay(save.live.i) : ready && nextI >= 0 ? onPlay(nextI) : document.getElementById("arena-fixtures")?.scrollIntoView({ behavior: "smooth" })) : t === "form" || t === "month" ? go("form", t) : go(t))} />
       <section className={a.day} id="arena-fixtures">
         <header><h2>TODAY'S FIXTURES <span>{left ? `남은 경기 ${left}` : "오늘 경기 완료"}</span></h2>
           <p className={a.rec}><small>SEASON {save.month.replace("-", ".")}</small><b>{r.w}승 {r.d}무 {r.l}패</b><span>승점 {points(r)}</span><Info label="시즌 기록"><p>한 달이 한 시즌. 이번 달 {n}경기 · 득점 {r.gf} · 실점 {r.ga}</p>{save.past.length > 0 && <ul>{save.past.slice(0, 6).map((p) => <li key={p.month}>{p.month.replace("-", ".")} — 승점 {points(p.rec)} · {p.rec.w}승 {p.rec.d}무 {p.rec.l}패</li>)}</ul>}</Info></p></header>
           <ul>{foes.map((f, i) => { const g = save.games[i], live = save.live?.i === i; if (!f) return null; const win = g ? (g.gf > g.ga ? "w" : g.gf === g.ga ? "d" : "l") : ""; return (
-          <li key={i}><button type="button" onClick={() => onPlay(i)} disabled={!!g || (!ready && !live) || (!!save.live && !live)} data-r={win} style={{ "--c": clubBg(f.color) } as CSSProperties}>
+          <li key={i}><button type="button" onClick={() => onPlay(i)} disabled={g ? !g.rep : (!ready && !live) || (!!save.live && !live)} data-r={win} style={{ "--c": clubBg(f.color) } as CSSProperties}>
             {f.crest && <img className={a.ghost} src={f.crest} alt="" aria-hidden="true" />}
             <span className={a.lv} data-lv={i}>{REWARD[i].key}</span><Crest src={f.crest} name={f.name} color={f.color} size={58} /><b>{f.name}</b><small>{f.kind === "club" ? leagueName(f.league) : f.note}</small>
             <span className={a.meta}><i>OVR <b>{f.ovr.toFixed(1)}</b></i><i>{STYLE[f.style].ko}</i></span>
             <span className={a.stars}>{[...f.side.xi].sort((p, q) => q.ovr - p.ovr).slice(0, 3).map((m, j) => <Face key={m.name} club={m.club} league={m.league} name={m.name} color={clubBg(f.color)} size={j ? 62 : 82} />)}</span>
-            {g ? <span className={a.res}><b>{g.gf}–{g.ga}</b><Coin n={g.coin} plus /></span> : <span className={a.res}><em>{live ? "이어서 보기" : ready ? "경기 시작" : "선발 빈 자리"}</em><Coin n={REWARD[i].w} plus /></span>}
+            {g ? <span className={a.res}><b>{g.gf}–{g.ga}</b>{g.rep && <em>경기 결과</em>}<Coin n={g.coin} plus /></span> : <span className={a.res}><em>{live ? "이어서 보기" : ready ? "경기 시작" : "선발 빈 자리"}</em><Coin n={REWARD[i].w} plus /></span>}
           </button></li>); })}</ul>
       </section>
       <div className={a.specials}><FormBand kind="form" save={save} d={d} go={() => go("form", "form")} /><FormBand kind="month" save={save} d={d} go={() => go("form", "month")} /></div>
