@@ -1,13 +1,13 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,388,324,0.835,0.835,3853,agreed:95/109 denied:7/10 done:119/127 interest:59/83 talks:44/59,False
+all,ALL,388,324,0.835,0.835,3868,agreed:95/109 denied:7/10 done:119/127 interest:59/83 talks:44/59,False
 journalist,Fabrizio Romano,2,2,1.0,0.89,0,agreed:1/1 done:1/1,True
 journalist,Rafa Cala,2,2,1.0,0.89,0,agreed:1/1 talks:1/1,True
 journalist,Charles Erb,1,1,1.0,0.868,0,done:1/1,True
 journalist,Jack Patmore,1,1,1.0,0.868,0,agreed:1/1,True
 journalist,The Athletic,1,0,0.0,0.668,0,interest:0/1,True
 outlet,Pasión Fútbol,7,7,1.0,0.94,33,agreed:1/1 done:1/1 interest:5/5,False
-outlet,Tu Futbolero,6,6,1.0,0.934,71,agreed:1/1 done:4/4 interest:1/1,False
-outlet,懂球帝,6,6,1.0,0.934,360,done:3/3 interest:1/1 talks:2/2,False
+outlet,Tu Futbolero,6,6,1.0,0.934,74,agreed:1/1 done:4/4 interest:1/1,False
+outlet,懂球帝,6,6,1.0,0.934,361,done:3/3 interest:1/1 talks:2/2,False
 outlet,MLSsoccer.com,5,5,1.0,0.927,5,done:4/4 talks:1/1,False
 outlet,Tribuna.com,3,3,1.0,0.906,109,done:2/2 interest:1/1,False
 outlet,jadwallive.com,3,3,1.0,0.906,11,interest:1/1 talks:2/2,False
@@ -24,7 +24,7 @@ outlet,Bulinews,1,1,1.0,0.868,29,done:1/1,True
 outlet,Burgundy Wave,1,1,1.0,0.868,0,done:1/1,True
 outlet,Dailysports,1,1,1.0,0.868,12,agreed:1/1,True
 outlet,Dosya Haber,1,1,1.0,0.868,3,done:1/1,True
-outlet,Foot Mercato,1,1,1.0,0.868,2,interest:1/1,True
+outlet,Foot Mercato,1,1,1.0,0.868,3,interest:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.868,5,done:1/1,True
 outlet,Get German Football News,1,1,1.0,0.868,4,done:1/1,True
 outlet,Head Topics,1,1,1.0,0.868,30,done:1/1,True
