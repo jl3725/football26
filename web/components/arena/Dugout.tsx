@@ -6,6 +6,7 @@ import { condOf, wearOff } from "@/lib/arena/v3";
 import { surname } from "@/lib/names";
 import Info from "../Info";
 import { Face } from "../v2/kit";
+import { Traits } from "./Traits";
 import a from "./arena.module.css";
 import g from "./dugout.module.css";
 
@@ -29,8 +30,8 @@ export function Dugout({ xi, wear, bench, left, picks, onPicks, color, wait }: {
     <div className={g.dug} style={{ "--c": color } as CSSProperties}>
       <div><p className={g.hint}>나갈 선수 선택 · % 는 컨디션, 숫자는 지친 만큼 뺀 지금 능력</p>
         <ul className={a.eleven}>{xi.map((x, i) => { const p = picks.find((q) => q[0] === i), b = p ? by.get(p[1]) : undefined, c = condOf(wait?.has(i) ? 0 : wear?.[i] ?? 0); return <li key={i}><button type="button" aria-pressed={out === i} data-in={b ? "1" : undefined} disabled={!b && end} onClick={() => { setOut(out === i ? null : i); if (out !== i) setTimeout(() => box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }}><Face club={(b?.m ?? x).club} league={(b?.m ?? x).league} name={(b?.m ?? x).name} color={color} size={34} /><span><b>{surname((b?.m ?? x).name)}</b><small>{x.role} · {b ? `${surname(x.name)} 대신` : wait?.has(i) ? "투입 대기" : `${c}%`}</small>{!b && <i className={g.bar} data-k={tone(c)}><u style={{ width: `${c}%` }} /></i>}</span><em>{b ? b.v[x.role] : now(i)}</em></button></li>; })}</ul></div>
-      <div className={`${a.bench} ${g.seats}`} ref={box}><p>{out != null ? `${surname(xi[out].name)} 자리(${role}) 교체 선수` : left > 0 ? `벤치 ${bench.length}명 · 남은 교체 ${Math.max(0, left - picks.length)}명` : "교체 5명 사용 완료"}</p>{out != null && picks.some((p) => p[0] === out) && <button type="button" onClick={() => { onPicks(picks.filter((p) => p[0] !== out)); setOut(null); }}>교체 취소</button>}
-        <ul>{list.map(({ b, v }) => <li key={b.m.id}><button type="button" disabled={out == null} onClick={() => { if (out == null) return; onPicks([...picks.filter((p) => p[0] !== out), [out, b.m.id ?? ""]]); setOut(null); }}><Face club={b.m.club} league={b.m.league} name={b.m.name} color="#5b6a80" size={34} /><span><b>{surname(b.m.name)}</b><small>{b.m.role}{b.m.st ? ` · 체력 ${b.m.st}` : ""}</small></span><em data-up={out != null && v > now(out) ? "1" : undefined}>{v}</em></button></li>)}</ul></div>
+      <div className={`${a.bench} ${g.seats}`} ref={box}><p>{out != null ? `${surname(xi[out].name)} 자리(${role}) 교체 선수` : left > 0 ? `벤치 ${bench.length}명 · 남은 교체 ${Math.max(0, left - picks.length)}명` : "교체 5명 사용 완료"}{out != null && <Traits id={xi[out].id} />}</p>{out != null && picks.some((p) => p[0] === out) && <button type="button" onClick={() => { onPicks(picks.filter((p) => p[0] !== out)); setOut(null); }}>교체 취소</button>}
+        <ul>{list.map(({ b, v }) => <li key={b.m.id}><button type="button" disabled={out == null} onClick={() => { if (out == null) return; onPicks([...picks.filter((p) => p[0] !== out), [out, b.m.id ?? ""]]); setOut(null); }}><Face club={b.m.club} league={b.m.league} name={b.m.name} color="#5b6a80" size={34} /><span><b>{surname(b.m.name)}</b><small>{b.m.role}{b.m.st ? ` · 체력 ${b.m.st}` : ""}</small><Traits id={b.m.id} n={1} /></span><em data-up={out != null && v > now(out) ? "1" : undefined}>{v}</em></button></li>)}</ul></div>
     </div>
   );
 }

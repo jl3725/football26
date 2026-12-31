@@ -26,6 +26,7 @@ import Squad from "./Squad";
 import { NightPlay, NightPractice, NightResult, NightTab, unseen } from "./Tonight";
 import { Coin, Crests, Marks, PCard } from "./ui";
 import type { Got } from "./card";
+import { Deck } from "./Traits";
 import a from "./arena.module.css";
 import ac from "./account.module.css";
 const Engine = dynamic(() => import("./Engine"), { ssr: false });                                     // 시험 모드에서 열 때만 내려받는다
@@ -64,7 +65,7 @@ export default function Arena({ login = null }: { login?: Config }) {
   const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards.map((card) => ({ card, isNew: true, coin: 0 }))); };
   const full = xi.length === 11 && xi.every(Boolean);
   return (
-    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}>
+    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}><Deck.Provider value={d}>
       <PeekProvider onOpenPlayer={(club, lg, p) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club, tab: "player", player: p })}`; }} onOpenTeam={(club, lg) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club })}`; }}>
         <div className={a.arena}>
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
@@ -102,6 +103,6 @@ export default function Arena({ login = null }: { login?: Config }) {
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}
         </div>
       </PeekProvider>
-    </Marks.Provider></Crests.Provider>
+    </Deck.Provider></Marks.Provider></Crests.Provider>
   );
 }

@@ -7,6 +7,7 @@ import { pidOf, type Card, type Data } from "@/lib/arena/types";
 import { usePeek } from "../PlayerPeek";
 import { period, why } from "./Form";
 import { Legs, LEGS_RULES } from "./Legs";
+import { PlayerStyle } from "./Traits";
 import { Full, PCard } from "./ui";
 import a from "./arena.module.css";
 import f from "./form.module.css";
@@ -50,6 +51,7 @@ export default function History({ id, save, d, onClose }: { /** 누른 카드 �
           <section><h3>{v.en} <span>{sp ? `${sp.tag} · ${period(sp)}` : v.key === "open" ? "기록 시작 때의 OVR" : "사이트 OVR과 함께 변동"}</span></h3>
             <p className={f.note}>{sp ? why(sp).concat(`${v.c.pos} ${sp.rank}위`).join(" · ") : v.key === "open" ? `${v.c.ovr} → 지금 ${live?.ovr ?? "–"}` : o ? `처음 받은 OVR ${o.ovr}${up ? ` → 지금 ${live!.ovr}` : ""}` : "미보유"}{rec?.via === "tn" && <em>SCOUTED</em>}</p>
             {rec && v.key !== "open" && <p className={f.own}><span>받은 날 <b>{dot(rec.at)}</b></span>{rec.p ? <><span>출전 <b>{rec.p[0]}</b></span><span>골 <b>{rec.p[1]}</b></span><span>도움 <b>{rec.p[2]}</b></span></> : <span>이 카드 출전 <b>0</b></span>}</p>}</section>
+          <PlayerStyle c={v.key === "open" && live ? live : v.c} d={d} />
           <section><h3>STAMINA <span>체력 · 같은 포지션 평균 50</span>{LEGS_RULES}</h3><Legs c={live ?? v.c} bare /></section>
           <section><h3>MY CLUB <span>이 구단에서의 기록</span></h3><dl className={f.club}><div><dt>출전</dt><dd>{sum[0]}</dd></div><div><dt>골</dt><dd>{sum[1]}</dd></div><div><dt>도움</dt><dd>{sum[2]}</dd></div><div><dt>최고 평점</dt><dd>{sum[3] ? sum[3].toFixed(1) : "–"}</dd></div><div><dt>첫 영입</dt><dd>{first ? dot(first.at).slice(2) : "–"}</dd></div><div><dt>TONIGHT</dt><dd>{best ? gradeInfo(best.g).en : "–"}</dd></div></dl></section>
         </div>

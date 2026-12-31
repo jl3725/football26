@@ -15,8 +15,10 @@ import Info from "../Info";
 import Ground, { type At } from "./Ground";
 import { Legs, LEGS_RULES } from "./Legs";
 import { TacticPad, TACTIC_RULES } from "./Tactics";
+import { Traits, traitText } from "./Traits";
 import { PCard } from "./ui";
 import a from "./arena.module.css";
+import t from "./traits.module.css";
 
 const PROF: [Exclude<keyof ReturnType<typeof profile>, "all">, string][] = [["build", "후방 빌드업"], ["press", "압박"], ["ctrl", "중원 장악"], ["centA", "중앙 공격"], ["wideA", "측면 공격"], ["runA", "전환 속도"], ["airA", "공중전"], ["centD", "중앙 수비"], ["wideD", "측면 수비"], ["runD", "뒷공간 수비"]];
 /** 11명과 벤치 — 카드를 끌어 아무 데나 놓거나 맞바꾼다. 자리를 누르면 그 자리에 설 수 있는 카드가 그 자리 OVR 순으로. */
@@ -61,8 +63,9 @@ export default function Squad({ save, run, d }: { save: Save; run: Run; d: Data 
           <ul className={a.prof} data-legs="1">{legs.map((x) => <li key={x.c.id}><small>{x.r} {surname(x.c.name)}</small><span><i style={{ width: `${x.v}%` }} /></span><b data-est={x.est ? "1" : undefined}>{x.est ? "≈" : ""}{x.v}</b></li>)}</ul></section>}
         <section className={a.pool} data-pick={sel != null ? "1" : undefined}><h3>{role ? `${role} 자리` : off != null ? `벤치 ${off + 1}` : "MY CARDS"} <span>{pick ? `지금 ${surname(pick.name)} ${role ? slotOvr(pick, role) : pick.ovr}` : sel ? "빈 자리" : `보유 ${own.length}명`}</span>{sel != null && <button type="button" onClick={() => setSel(null)}>닫기</button>}</h3>
           {pick && role && <ul className={a.abil} aria-label={`${pick.name} 능력`}>{AB.map((x, k) => { const dv = (pick.ab || [])[k] ?? 0; return <li key={x.k} data-d={dv >= 2 ? "up" : dv <= -2 ? "down" : undefined}><small>{x.ko}</small><b>{slotOvr(pick, role) + dv}</b></li>; })}</ul>}
+          {pick && <p className={t.line}><b>STYLE</b><Traits id={pick.id} pct /></p>}
           {pick && <Legs c={pick} />}
-          <ul>{list.slice(0, more).map(({ c, v }) => { const w = where(c); return <li key={c.id}><button type="button" onClick={() => place(c)} aria-pressed={!!w && w !== "벤치"} aria-label={`${c.name} ${v}${w ? ` ${w === "벤치" ? w : "선발"}` : ""}`}><PCard c={c} v={role ? v : undefined} role={role ?? undefined} quiet tag={w || undefined} /></button></li>; })}</ul>
+          <ul>{list.slice(0, more).map(({ c, v }) => { const w = where(c); return <li key={c.id}><button type="button" onClick={() => place(c)} aria-pressed={!!w && w !== "벤치"} aria-label={`${c.name} ${v}${w ? ` ${w === "벤치" ? w : "선발"}` : ""} ${traitText(c, d)}`}><PCard c={c} v={role ? v : undefined} role={role ?? undefined} quiet tag={w || undefined} /><span className={t.under}><Traits id={c.id} n={1} /></span></button></li>; })}</ul>
           {list.length > more && <button type="button" className={a.sub} onClick={() => setMore((n) => n + 36)}>더 보기 {list.length - more}</button>}</section>
       </aside>
     </div>
