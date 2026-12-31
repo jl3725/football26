@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,409,345,0.844,0.844,4028,agreed:100/114 denied:7/10 done:125/133 interest:65/89 talks:48/63,False
+all,ALL,409,345,0.844,0.844,4035,agreed:100/114 denied:7/10 done:125/133 interest:65/89 talks:48/63,False
 journalist,Fabrizio Romano,3,3,1.0,0.911,0,agreed:2/2 done:1/1,False
 journalist,Rafa Cala,2,2,1.0,0.896,0,agreed:1/1 talks:1/1,True
 journalist,Alessandro Di Gioia,1,1,1.0,0.875,0,agreed:1/1,True
@@ -17,7 +17,7 @@ outlet,MLSsoccer.com,5,5,1.0,0.93,7,done:4/4 talks:1/1,False
 outlet,Tribuna.com,4,4,1.0,0.922,109,done:2/2 interest:1/1 talks:1/1,False
 outlet,TuttoMercatoWeb,4,4,1.0,0.922,69,interest:1/1 talks:3/3,False
 outlet,jadwallive.com,3,3,1.0,0.911,12,interest:1/1 talks:2/2,False
-outlet,Marca,33,30,0.909,0.902,0,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
+outlet,Marca,33,30,0.909,0.902,1,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
 outlet,Calciomercato.com,2,2,1.0,0.896,94,agreed:1/1 interest:1/1,True
 outlet,Estadio Deportivo,2,2,1.0,0.896,18,agreed:1/1 talks:1/1,True
 outlet,Football Italia,2,2,1.0,0.896,98,done:1/1 talks:1/1,True
@@ -62,5 +62,5 @@ outlet,dorsal16,1,1,1.0,0.875,2,interest:1/1,True
 outlet,roundtable.io,1,1,1.0,0.875,55,agreed:1/1,True
 outlet,Sport,8,7,0.875,0.865,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC Sport,102,84,0.824,0.824,9,agreed:27/29 denied:2/2 done:16/16 interest:18/28 talks:21/27,False
-outlet,The Guardian,78,56,0.718,0.724,5,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
+outlet,The Guardian,78,56,0.718,0.724,6,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
 outlet,Mundo Deportivo,47,33,0.702,0.713,13,agreed:9/15 done:21/25 interest:2/4 talks:1/3,False
