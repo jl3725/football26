@@ -1,6 +1,6 @@
 import type { Chance } from "./engine";
 import { toAttack, type Move, type XY } from "./play";
-import { holder, index, logged, RATE, shown, span, type Beat, type Index } from "./reel";
+import { holder, index, logged, RATE, shown, span, type Beat, type Cut, type Index } from "./reel";
 import { KIND } from "./sim";
 import type { Tape } from "./v3";
 
@@ -70,7 +70,7 @@ export function flowOf(t: Tape, cs: Chance[], a: number, b: number, lead = 0, ti
     Q[i] = A; add(h, sb[i], A, va); own.push([h, sb[i], sb[i] + T]); if (T < 0.2) continue;
     // 다음 동작 — 끌고 나가며. 슛 · 태클 · 파울 · 돌파는 기록된 자리에서
     const E = go ? sa[i + 1] ?? dur : sb[i] + T; if (hard && go) { const u = unit(go.q[0] - go.p[0], go.q[1] - go.p[1]), v = go.k === KIND.take ? 3.2 : go.chance ? 2.6 : 1.6; if (go.who === h && i + 1 < K) add(h, E, P[i + 1], [u[0] * v, u[1] * v]); else add(h, E, [...e.q] as XY, [u[0] * v, u[1] * v]); }
-    else { const z = go ?? { ...e, k: KIND.carry, p: e.q, q: [e.q[0] + (h < N ? 12 : -12), e.q[1]] as XY }, held = e.k === KIND.claim, u: XY = held ? unit(h < N ? 1 : -1, (34 - e.q[1]) * 0.04) : way(e, h, z, near, va), gk = h % N ? 1 : held ? 1 : 0.55, open = near[0]?.d ?? 8, v = held ? 2.3 : (2.5 + 0.4 * Math.min(5, open)) * gk, r_ = held ? Math.min(4.5, v * T * 0.9) : cl(v * T * 0.74, 0.6, 3.7) * (go ? 1 : 1.2), B = inside([e.q[0] + u[0] * r_, e.q[1] + u[1] * r_]), w = go?.k === KIND.carry ? 4.6 : Math.max(1.6, v * 0.95); if (go && go.who === h && i + 1 < K) P[i + 1] = B; add(h, E, B, [u[0] * w, u[1] * w]); }
+    else { const z = go ?? { ...e, k: KIND.carry, p: e.q, q: [e.q[0] + (h < N ? 12 : -12), e.q[1]] as XY }, held = e.k === KIND.claim, u: XY = held ? unit(h < N ? 1 : -1, (34 - e.q[1]) * 0.04) : way(e, h, z, near, va), gk = h % N ? 1 : held ? 1 : 0.55, open = near[0]?.d ?? 8, v = held ? 2.3 : (2.5 + 0.4 * Math.min(5, open)) * gk, r_ = held ? Math.min(4.5, v * T * 0.9) : j === j1 ? cl(v * T * 0.85, 0.6, 9) : cl(v * T * 0.74, 0.6, 3.7) * (go ? 1 : 1.2), B = inside([e.q[0] + u[0] * r_, e.q[1] + u[1] * r_]), w = go?.k === KIND.carry ? 4.6 : Math.max(1.6, v * 0.95); if (go && go.who === h && i + 1 < K) P[i + 1] = B; add(h, E, B, [u[0] * w, u[1] * w]); }
   }
 
   // 3) 둥글리기 — 0.75초 폭으로 두 번. 저마다 조금씩 이르거나 늦게
@@ -101,6 +101,8 @@ export function flowOf(t: Tape, cs: Chance[], a: number, b: number, lead = 0, ti
   }
   return { a, b, dur, lead, j0, j1, sa, sb, P, Q, n, pos, g0: G0, still, outs: sa.map((_, i) => outTo(l, j0 + i)), own, x };
 }
+/** 화면이 여는 그대로의 대목 — 끝난 뒤의 여운까지(그동안 새로 나가는 패스는 없다). 재는 스크립트도 이것을 읽는다. */
+export function viewOf(t: Tape, cs: Chance[], c: Cut): Flow { const x = index(t, cs); return flowOf(t, cs, c.a, c.ch ? c.b + 2 : logged(x, shown(x, c.b) + Math.max(1.4, c.rest) + 0.6), c.lead, c.ch ? c.b + 2 : c.b); }
 /** 화면의 그 순간 한 선수의 자리. */
 export function seatAt(f: Flow, tv: number, k: number, out: XY) { const u = cl(tv * HZ, 0, f.n - 1), i = Math.min(f.n - 2, Math.floor(u)), w = u - i, o = Math.max(0, i) * 44 + k * 2, q = f.pos; if (f.n < 2) { out[0] = q[k * 2]; out[1] = q[k * 2 + 1]; return; } out[0] = q[o] + (q[o + 44] - q[o]) * w; out[1] = q[o + 1] + (q[o + 45] - q[o + 1]) * w; }
 /** 화면의 그 순간 진행 중인 사건(대목 안의 차례) · 기록의 몇 초. */
