@@ -1,14 +1,15 @@
-import { goals, PLAN, playHalf, ratings, reply, rethink, SUBS, type Plan } from "./engine";
-import { foeOf, mySide, swap } from "./rivals";
+import type { Plan } from "./engine";
+import { during, filmOf, mine, rally, ready, theirs } from "./bout";
+import { foeOf } from "./rivals";
 import { fresh, today } from "./rng";
-import { begin, buy, finish, report, roll, seedOf, type Drawn, type Line, type Live, type Save } from "./store";
+import { begin, buy, finish, fresh3, report, roll, seedOf, type Drawn, type Line, type Live, type Save } from "./store";
 import { best3, choose, deal, emptyTN, GRADES, settle, slim, type Grade, type Night, type Res } from "./tonight";
 import { claim, GOALS, startOf, ticket, VISITS } from "./mission";
 import { openForm, scouted, takeForm } from "./special";
-import { benchOf, BENCH } from "./bench";
+import { BENCH } from "./bench";
 import { formOf, okXY, same, whyNot, type XY } from "./shape";
 import { FORMATIONS } from "../xi";
-import { manage, okTac, PRESET, styleOf, type Tac } from "./tactics";
+import { okTac, PRESET, styleOf, type Tac } from "./tactics";
 import { pidOf, STYLE, tierOf, type Card, type Data, type Style, type Tier } from "./types";
 import { badgeOf, isBadge, MARKS, type Badge, type Ident } from "./club";
 
@@ -16,7 +17,7 @@ import { badgeOf, isBadge, MARKS, type Badge, type Ident } from "./club";
 // 로그인하지 않으면 브라우저가, 로그인하면 서버(app/account/[op])가 같은 함수를 돌린다. 그래서 코인·카드·전적을 화면에서 고쳐 보낼 수 없다.
 export type Adm = { do: "day" } | { do: "grade"; grade?: Grade } | { do: "card"; id: string } | { do: "reset" };
 export type Act = { t: "begin" } | { t: "sync" } | { t: "pack"; premium: boolean } | { t: "xi"; form: string; xi: (string | null)[]; /** 직접 놓은 자리 — 없으면 포메이션 그대로 */ xy?: XY[]; /** 벤치도 함께 바꿀 때(선발과 벤치를 맞바꿈) */ bench?: (string | null)[] } | { t: "bench"; /** null = 자동 */ bench: (string | null)[] | null } | { t: "style"; style: Style } | { t: "tac"; tac: Tac }
-  | { t: "start"; i: number } | { t: "second"; plan: Plan; subs: [number, string][]; tac?: Tac } | { t: "full" } | { t: "choose"; round: number; me: number } | { t: "seen"; /** 오래된 것부터 이만큼만 — 없으면 전부 */ n?: number } | { t: "form"; issue: string } | { t: "take"; i: number } | { t: "gift" } | { t: "claim"; /** 창단 목표·방문 보상의 이름 */ id: string } | { t: "club"; name: string; badge: Badge } | ({ t: "adm" } & Adm);
+  | { t: "start"; i: number; /** 교체를 벤치에 맡김 */ auto?: boolean } | { t: "sub"; /** 경기 시각(초) — 그 뒤 공이 멈출 때 */ at: number; subs: [number, string][] } | { t: "second"; plan: Plan; subs: [number, string][]; tac?: Tac } | { t: "full" } | { t: "choose"; round: number; me: number } | { t: "seen"; /** 오래된 것부터 이만큼만 — 없으면 전부 */ n?: number } | { t: "form"; issue: string } | { t: "take"; i: number } | { t: "gift" } | { t: "claim"; /** 창단 목표·방문 보상의 이름 */ id: string } | { t: "club"; name: string; badge: Badge } | ({ t: "adm" } & Adm);
 export type Env = { now: number; night: Night | null; test?: boolean };            // test = 관리자의 시험용 저장본(코인 무한, 날짜 넘기기)
 export type Out = { save: Save; drawn?: Drawn[]; cards?: Card[]; coin?: number; xp?: number };      // xp = 이번 행동으로 오른 구단 경험치
 export type No = { err: string; save?: Save };                                    // save = 거절했지만 저장본은 새것(킥오프가 지나 후보가 바뀐 때)
@@ -87,18 +88,16 @@ function one(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
     case "style": return Object.hasOwn(STYLE, a.style) ? { save: { ...s, style: a.style, tac: [...PRESET[a.style]] as Tac } } : { err: "없는 전술" };            // 기본 전술 = 다이얼 묶음
     case "tac": return okTac(a.tac) ? { save: { ...s, tac: [...a.tac] as Tac, style: styleOf(a.tac).style } } : { err: "없는 전술" };            // 이름표 = 가장 가까운 기본 전술
     case "start": {
-      if (!int(a.i, 0, 2) || s.games[a.i] || !s.rivals[a.i]) return { err: "오늘 치를 수 없는 경기" }; if (s.live) return s.live.i === a.i ? { save: s } : { err: "진행 중인 다른 경기 있음" };
+      if (!int(a.i, 0, 2) || s.games[a.i] || !s.rivals[a.i]) return { err: "오늘 치를 수 없는 경기" }; if (fresh3(s.live)) return s.live.i === a.i ? { save: s } : { err: "진행 중인 다른 경기 있음" };
       const xi = s.xi.map((x) => (own(x) ? d.byId.get(x)! : null)), foe = foeOf(d, s.rivals[a.i]); if (xi.length !== 11 || xi.some((c) => !c) || !foe) return { err: "선발 11명 부족" };
-      const seed = seedOf(s, a.i), me = mySide(xi as Card[], formOf(s), s.style, s.tac), bench = benchOf(Object.keys(s.own).flatMap((id) => (own(id) ? [d.byId.get(id)!] : [])), s.xi, s.bench).flatMap((c) => (c ? [c.id] : []));
-      return { save: { ...s, live: { i: a.i, seed, form: s.form, ...(s.xy && okXY(s.xy) ? { xy: s.xy } : null), bench, me, opp: manage(foe.side, me, a.i, seed).side } } }; }                              // 상대 감독은 내 선발을 보고 난이도만큼 다이얼을 옮긴다
+      const seed = seedOf(s, a.i), me = mine(xi as Card[], formOf(s), s, Object.keys(s.own).flatMap((id) => (own(id) ? [d.byId.get(id)!] : [])), s.bench, d);
+      return { save: { ...s, live: { v: 3, i: a.i, seed, form: s.form, ...(s.xy && okXY(s.xy) ? { xy: s.xy } : null), ...(a.auto === true ? { auto: true as const } : null), me, opp: ready(me, theirs(foe, d), a.i, seed).side } } }; }                              // 상대 감독은 내 선발을 보고 난이도만큼 다이얼을 옮긴다
+    case "sub": { const l = s.live; if (!fresh3(l)) return { err: "진행 중인 경기 없음" }; const r = during(l, a.at, a.subs); return typeof r === "string" ? { err: r } : { save: { ...s, live: r } }; }
     case "second": {
-      const l = s.live; if (!l) return { err: "진행 중인 경기 없음" }; if (l.plan) return { save: s };
-      if (!Object.hasOwn(PLAN, a.plan) || !Array.isArray(a.subs) || a.subs.length > SUBS) return { err: "교체 인원 초과" }; if (a.tac !== undefined && !okTac(a.tac)) return { err: "없는 전술" };
-      const on = new Set(l.me.xi.map((m) => pidOf(m.id ?? ""))), ins = a.subs.map((x) => x?.[1]), outs = a.subs.map((x) => x?.[0]);
-      if (!ins.every((x) => own(x) && !on.has(pidOf(x))) || !outs.every((x) => int(x, 0, 10)) || new Set(ins.map(pidOf)).size !== ins.length || new Set(outs).size !== outs.length) return { err: "교체할 수 없는 선수" }; if (l.bench && !ins.every((x) => l.bench!.includes(x))) return { err: "벤치에 없는 선수" };
-      return { save: { ...s, live: { ...l, plan: a.plan, subs: a.subs, after: { ...swap(l.me, a.subs, d), ...(a.tac ? { tac: [...a.tac] as Tac } : null) } } } }; }
+      const l = s.live; if (!fresh3(l)) return { err: "진행 중인 경기 없음" }; if (l.plan) return { save: s };
+      const r = rally(l, a.plan, a.subs, a.tac); return typeof r === "string" ? { err: r } : { save: { ...s, live: r } }; }
     case "full": {
-      const l = s.live; if (!l?.plan) return { err: "끝나지 않은 경기" }; const m = played(l, d), foe = s.rivals[l.i];
+      const l = s.live; if (!fresh3(l) || !l.plan) return { err: "끝나지 않은 경기" }; const m = played(l), foe = s.rivals[l.i];
       const r = finish(s, l.i, { opp: foe?.name ?? l.opp.name, crest: l.opp.logo ?? "", gf: m.gf, ga: m.ga, mom: m.mom.name, rating: m.mom.rating, rep: report(l) }, m.men); return { save: r.save, coin: r.coin }; }
     case "choose": {
       if (!int(a.round, 0, 2) || !int(a.me, 0, 2) || !e.night) return { err: "고를 수 없는 카드" };
@@ -124,13 +123,9 @@ function benched(v: unknown, xi: (string | null)[], own: (id: unknown) => id is 
 }
 /** 끝난 경기의 등급 확정 + 그 경기로 베스트에 뽑힌 카드 + 오늘의 세 라운드. */
 function night(s0: Save, d: Data, e: Env): Save { if (!e.night) return scouted(s0, d); const x = scouted(settle(s0, e.night, e.now), d), y = deal(x.tn ?? emptyTN, e.night, d, x.key, x.day, e.now); return y === x.tn ? x : { ...x, tn: y }; }
-/** 하프타임에 나간 선수. */
-export const offOf = (l: Pick<Live, "me" | "subs">) => l.me.xi.filter((_, k) => l.subs?.some((x) => x[0] === k));
-/** 저장된 씨앗과 두 팀으로 경기를 다시 계산 — 화면이 보낸 점수는 쓰지 않는다. */
-export function played(l: Live, d: Data) {
-  const h1 = playHalf(1, l.me, l.opp, l.seed), g1 = [goals(h1.chances, 0), goals(h1.chances, 1)], after = l.after ?? swap(l.me, l.subs ?? [], d), h2 = playHalf(2, after, rethink(l.opp, l.me, l.i, l.seed), l.seed, [l.plan ?? "keep", reply(g1[1], g1[0])]);
-  const cs = [...h1.chances, ...h2.chances], rated = ratings(after, l.opp, cs, l.seed, offOf(l)), mine = cs.filter((c) => c.side === 0 && c.result === "goal");
-  const men: Line[] = [...new Set([...l.me.xi, ...after.xi].flatMap((m) => (m.id ? [m.id] : [])))].map((id) => ({ id, g: mine.filter((c) => c.shooter.id === id).length, a: mine.filter((c) => c.helper?.id === id).length, r: rated.find((x) => x.side === 0 && x.id === id)?.rating ?? 0 })); return { men, gf: goals(cs, 0), ga: goals(cs, 1), mom: [...rated].sort((p, q) => q.rating - p.rating)[0] };
+/** 저장된 씨앗 · 두 팀 · 지시로 경기를 다시 계산 — 화면이 보낸 점수는 쓰지 않는다. */
+export function played(l: Live) {
+  const f = filmOf(l), men: Line[] = f.rated.flatMap((x) => (x.side === 0 && x.id ? [{ id: x.id, g: x.goals, a: x.assists, r: x.rating }] : [])); return { men, gf: f.score[0], ga: f.score[1], mom: [...f.rated].sort((p, q) => q.rating - p.rating)[0] };
 }
 /** 시험 도구 — 하루 넘기기 · 봉인 카드 등급 바로 확정(가짜 경기 기록) · 카드 추가 · 처음부터. */
 function adm(s: Save, d: Data, a: Adm, e: Env): Out | No {

@@ -1,4 +1,6 @@
-import type { Plan, Side } from "./engine";
+import type { Plan } from "./engine";
+import type { Cmd } from "./bout";
+import type { Team } from "./sim";
 import { openPack, DUP, PRICE, starter } from "./pack";
 import { fresh, hash, today } from "./rng";
 import { dayRivals, type Rival } from "./rivals";
@@ -15,7 +17,9 @@ import { STYLE, tierOf, type Card, type Data, type Style } from "./types";
 // 저장 — 로그인 없이 이 브라우저에만(localStorage 'arena:v1'). 아이폰 사파리는 7일 동안 안 들어오면 지울 수 있어 '기록 옮기기' 코드(코드로 내보내기·불러오기)를 같이 둔다.
 export type Own = { n: number; at: string; ovr: number; via?: "tn"; p?: [number, number, number, number] };                                                  // n = 뽑힌 횟수 · at = 처음 뽑은 날 · ovr = 그때 OVR · via = TONIGHT 선정으로 받음 · p = 이 구단에서 [출전, 골, 도움, 최고 평점]
 export type Game = { opp: string; crest: string; gf: number; ga: number; coin: number; mom: string; rating: number; /** 오늘 끝난 경기를 다시 열어 볼 재료 */ rep?: Live };
-export type Live = { i: number; seed: number; form: string; /** 직접 놓은 자리 */ xy?: XY[]; /** 킥오프 때의 벤치(카드 번호) — 없으면 벤치가 생기기 전에 시작한 경기 */ bench?: string[]; me: Side; opp: Side; plan?: Plan; subs?: [number, string][]; after?: Side };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
+export type Live = { /** 경기 계산의 판 — 3 이 아니면 옛 엔진으로 시작한 경기(킥오프부터 다시) */ v?: 3; i: number; seed: number; form: string; /** 직접 놓은 자리 */ xy?: XY[]; /** 킥오프 때의 두 팀 — 선발 · 자리 · 벤치 · 성향 · 체력까지 그때 그대로 */ me: Team; opp: Team; /** 교체를 벤치에 맡긴 경기 */ auto?: true; /** 이쪽 지시(bout.ts) — 시각 순서 */ cmd?: Cmd[]; /** 하프타임 지시 — 있으면 후반이 시작된 경기 */ plan?: Plan; /** 상대 감독의 하프타임 대응 */ ai?: { plan: Plan; tac: Tac } };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
+/** 새 엔진으로 치른 경기인가 — 그 전에 시작한 경기는 이어 보거나 다시 열지 않고 킥오프부터. */
+export const fresh3 = (l: Live | null | undefined): l is Live => l?.v === 3;
 export type Rec = { w: number; d: number; l: number; gf: number; ga: number };
 export type Save = { v: 1; key: string; coins: number; own: Record<string, Own>; fresh: string[]; form: string; /** 직접 놓은 열한 자리(shape.ts) — 없으면 포메이션 그대로 */ xy?: XY[]; xi: (string | null)[]; /** 정해 둔 벤치 — 없으면 자동(bench.ts) */ bench?: (string | null)[]; style: Style; /** 다이얼 — 없으면 style 의 기본값(전술 v2 전의 저장본) */ tac?: Tac; miss: number; packs: number;
   day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[]; tn?: TN; off?: number; offer?: Offer; gift?: string[]; club?: Ident; xp?: number; start?: Start };      // tn = TONIGHT PACK(고른 카드·등급·AI 전적) · off = 관리자 시험용으로 넘긴 날 수 · offer = 열어 둔 특별판 팩의 세 장 · gift = 받았다고 아직 안 알린 특별판 · club = 정해 둔 구단 이름·문장 · xp = 구단 경험치(없으면 가진 카드·전적으로 센다 — 규칙은 act.ts) · start = 창단 목표와 방문 보상(mission.ts)
@@ -46,7 +50,7 @@ export function buy(s: Save, d: Data, premium: boolean): { save: Save; drawn: Dr
 }
 export const seedOf = (s: Save, i: number) => hash(`${s.key}|${s.day}|${i}`);
 /** 끝난 경기의 재료 — 같은 씨앗과 두 팀이면 같은 경기가 다시 나온다. 사진 주소는 빼고 담는다(화면은 이름과 구단으로 찾는다). */
-export const report = (l: Live): Live => { const bare = (s: Side): Side => ({ ...s, xi: s.xi.map((m) => ({ ...m, photo: "" })) }); return { ...l, me: bare(l.me), opp: bare(l.opp), ...(l.after ? { after: bare(l.after) } : null) }; };
+export const report = (l: Live): Live => { const off = <T extends { photo: string }>(m: T): T => ({ ...m, photo: "" }), bare = (s: Team): Team => ({ ...s, xi: s.xi.map(off), ...(s.bench ? { bench: s.bench.map((b) => ({ ...b, m: off(b.m) })) } : null) }); return { ...l, me: bare(l.me), opp: bare(l.opp) }; };
 export type Line = { id: string; g: number; a: number; r: number };
 /** 경기 끝 — 코인·전적과, 뛴 카드마다 이 구단에서의 기록. */
 export function finish(s: Save, i: number, g: Omit<Game, "coin">, men: Line[] = []): { save: Save; coin: number } {

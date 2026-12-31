@@ -23,6 +23,7 @@ import { clubBg, inkOn } from "../player/format";
 import { Face } from "../v2/kit";
 import { COND_RULES, Dugout } from "./Dugout";
 import Play, { Feed, Flow, type Kits, type Squad } from "./Play";
+import { Sheet, Ways } from "./Sheet";
 import { TacticPad } from "./Tactics";
 import { Crest, Full, Versus } from "./ui";
 import a from "./arena.module.css";
@@ -51,13 +52,6 @@ function Pick({ v, on, d, mine, label }: { v: string; on: (v: string) => void; d
   return <select value={v} onChange={(x) => on(x.target.value)} aria-label={label}>{mine && <option value="">내 선발 11명</option>}{by.map(([lg, xs]) => <optgroup key={lg} label={lg}>{[...xs].sort().map((t) => <option key={t} value={`${lg}|${t}`}>{t}</option>)}</optgroup>)}</select>;
 }
 
-/** 새 엔진의 경기 기록 — 화면의 숫자는 전부 경기 중에 실제로 일어난 사건의 수. */
-function Sheet({ s }: { s: [Stat, Stat] }) {
-  const v = (k: keyof Stat) => [s[0][k] as number, s[1][k] as number] as const, p = (x: keyof Stat, y: keyof Stat) => s.map((t) => (100 * (t[x] as number)) / Math.max(1, t[y] as number)) as [number, number], ball = (100 * s[0].ball) / Math.max(1, s[0].ball + s[1].ball), R = (label: string, x: readonly [number, number], fix = 0, unit = "", max?: number) => <Versus label={label} l={x[0]} r={x[1]} fix={fix} unit={unit} max={max} />;
-  return <div className={e.sheet}><div>{R("기대 득점", v("xg"), 2)}{R("슛", v("shots"))}{R("유효 슛", v("sot"))}{R("점유율", [ball, 100 - ball], 0, "%", 100)}{R("패스", v("pass"))}{R("패스 성공률", p("passOk", "pass"), 0, "%", 100)}{R("파이널 서드", v("f3"))}</div><div>{R("침투 성공", v("throughOk"))}{R("크로스 성공", v("crossOk"))}{R("1대1 돌파", v("takeOk"))}{R("전방 탈취", v("high"))}{R("태클", v("tackle"))}{R("공중 경합 승", v("airWon"))}{R("뛴 거리(km)", s.map((t) => t.dist / 1000) as [number, number], 1)}</div></div>;
-}
-const Ways = ({ q, colors }: { q: [Nums, Nums]; colors: [string, string] }) => { const m = Math.max(0.01, ...ROUTES.flatMap((r) => [q[0][r.k] ?? 0, q[1][r.k] ?? 0])); return <ul className={e.ways}>{ROUTES.map((r) => <li key={r.k}><b>{(q[0][r.k] ?? 0).toFixed(2)}</b><i><u style={{ width: `${(100 * (q[0][r.k] ?? 0)) / m}%`, background: colors[0] }} /></i><span>{r.ko}</span><i><u style={{ width: `${(100 * (q[1][r.k] ?? 0)) / m}%`, background: colors[1] }} /></i><b>{(q[1][r.k] ?? 0).toFixed(2)}</b></li>)}</ul>; };
-
 type Pair = { A: Team; B: Team; k: Kits; names: [string, string]; tacs: [Tac, Tac]; set: (i: 0 | 1, t: Tac) => void };
 /** 경기 보기 — 사건 하나하나를 계산한 경기를 그 기록과 좌표 그대로. */
 function Watch({ A, B, k, names, tacs, set, onLive }: Pair & { /** 경기가 시작되면 팀 고르기 줄을 접는다 */ onLive: (on: boolean) => void }) {
@@ -72,7 +66,7 @@ function Watch({ A, B, k, names, tacs, set, onLive }: Pair & { /** 경기가 시
   if (at === "set" || !f) return (
     <div className={e.set}>
       <div className={e.pads}>{([0, 1] as const).map((i) => <section key={i} style={{ "--c": k.colors[i] } as CSSProperties}><h3>{names[i]} <span>{i ? "상대 전술" : "이쪽 전술"}</span></h3><TacticPad lite style="balanced" tac={tacs[i]} onStyle={(s) => set(i, PRESET[s])} onTac={(t) => set(i, t)} /><div className={`${a.dials} ${e.seat}`}><div><p><b>BENCH</b><span>{i ? "상대 교체" : "이쪽 교체"}</span></p>{i ? <p className={e.note}>하프타임 · 58′ · 68′ · 78′ 자동, 지친 자리부터</p> : <span role="radiogroup" aria-label="교체 방식">{([[false, "직접"], [true, "자동"]] as const).map(([v, n]) => <button key={n} type="button" role="radio" aria-checked={auto === v} onClick={() => setAuto(v)}>{n}</button>)}</span>}</div></div></section>)}</div>
-      <div className={e.fix}><div><Odds z={odds.n} label="NEW ENGINE" ko="새 엔진 240경기 · 양 팀 자동 교체" /><Odds z={odds.o} label="CURRENT" ko="지금 엔진 400경기" /></div><button type="button" className={a.cta} onClick={go}>KICK OFF</button></div>
+      <div className={e.fix}><div><Odds z={odds.n} label="NEW ENGINE" ko="새 엔진 240경기 · 양 팀 자동 교체" /><Odds z={odds.o} label="PREVIOUS" ko="이전 엔진 400경기" /></div><button type="button" className={a.cta} onClick={go}>KICK OFF</button></div>
     </div>);
   const [h1, h2] = f.halves, all = [...h1.chances, ...h2.chances], evs = [...h1.events, ...h2.events], sc = [goals(all, 0), goals(all, 1)], ht = [goals(h1.chances, 0), goals(h1.chances, 1)], key = `${seed}-${at}`;
   if (at === "h1" || at === "h2") { const h = at === "h1" ? h1 : h2, two = at === "h2"; return <Play key={key} k={k} sides={sides} cs={h.chances} prev={two ? h1.chances : []} evs={h.events} old={two ? h1.events : []} from={two ? 46 : 1} to={two ? 90 : 45} start={two ? 45 : 0} poss={h.poss} seed={seed} tape={h.tape} free squad={squad} onDone={() => setAt(two ? "ft" : "ht")} />; }
@@ -93,7 +87,7 @@ function Watch({ A, B, k, names, tacs, set, onLive }: Pair & { /** 경기가 시
     </div>);
 }
 
-/** 지금 엔진 ↔ 새 엔진 ↔ 실제 리그. */
+/** 이전 엔진 ↔ 새 엔진 ↔ 실제 리그. */
 function Compare({ d }: { d: Data }) {
   const [z, setZ] = useState<{ n: Sum | null; o: Sum | null }>({ n: null, o: null }), [mx, setMx] = useState<{ n: (Sum | null)[]; o: (Sum | null)[] }>({ n: [], o: [] }), [p, setP] = useState<number | null>(null), stop = useRef(false), N = 600, M = 240;
   useEffect(() => { stop.current = false; return () => { stop.current = true; }; }, []);
@@ -112,8 +106,8 @@ function Compare({ d }: { d: Data }) {
       <header><h3>ENGINE CHECK <span>실제 경기와의 거리</span><Info label="비교 기준" wide><p>같은 리그 구단끼리 {N}경기씩 두 엔진으로 치른 한 팀 평균. 실제 값은 8개 리그 두 시즌 2,384팀 경기의 평균</p><p>지금 엔진은 패스 · 크로스 · 1대1을 계산하지 않아 빈칸. 새 엔진의 상수는 이 실제 값에 맞춰 정한 것이므로 비슷한 값은 검증이 아니라 보정의 결과</p></Info></h3><button type="button" className={a.cta} onClick={() => void go()} disabled={p != null}>{p != null ? `계산 중 ${Math.round(p * 100)}%` : z.n ? "다시 계산" : `${(N * 2 + M * 12).toLocaleString()}경기 계산`}</button></header>
       {p != null && <i className={e.bar}><u style={{ width: `${p * 100}%` }} /></i>}
       <div className={e.cols}>
-        <table className={e.real}><thead><tr><th scope="col">한 팀 · 경기당</th><th scope="col">실제</th><th scope="col">새 엔진</th><th scope="col">지금 엔진</th></tr></thead><tbody>{ROWS.map(([k, ko, fx, u]) => { const n = z.n ? val(z.n, k) : null, o = z.o ? val(z.o, k) : null, T = (v: number | null) => (v == null ? "–" : `${v.toFixed(fx)}${u ?? ""}`); return <tr key={k}><th scope="row">{ko}</th><td>{T(REAL[k])}</td><td data-g={near(k, n)}>{T(n)}</td><td data-g={near(k, o)}>{T(o)}</td></tr>; })}</tbody></table>
-        <div className={e.side}><h3>TACTIC MATCH-UPS <span>전력이 같은 두 팀 · 승률 − 패율(%p)</span></h3><Grid xs={mx.n} title="NEW ENGINE" ko="새 엔진" /><Grid xs={mx.o} title="CURRENT" ko="지금 엔진" /><p className={e.note}>가로줄 전술이 세로줄 전술을 상대한 결과{z.n && z.o ? ` · 경기당 계산 시간 새 엔진 ${(z.n.ms / z.n.n).toFixed(1)}ms, 지금 엔진 ${(z.o.ms / z.o.n).toFixed(1)}ms(이 기기)` : ""}</p></div>
+        <table className={e.real}><thead><tr><th scope="col">한 팀 · 경기당</th><th scope="col">실제</th><th scope="col">새 엔진</th><th scope="col">이전 엔진</th></tr></thead><tbody>{ROWS.map(([k, ko, fx, u]) => { const n = z.n ? val(z.n, k) : null, o = z.o ? val(z.o, k) : null, T = (v: number | null) => (v == null ? "–" : `${v.toFixed(fx)}${u ?? ""}`); return <tr key={k}><th scope="row">{ko}</th><td>{T(REAL[k])}</td><td data-g={near(k, n)}>{T(n)}</td><td data-g={near(k, o)}>{T(o)}</td></tr>; })}</tbody></table>
+        <div className={e.side}><h3>TACTIC MATCH-UPS <span>전력이 같은 두 팀 · 승률 − 패율(%p)</span></h3><Grid xs={mx.n} title="NEW ENGINE" ko="새 엔진" /><Grid xs={mx.o} title="PREVIOUS" ko="이전 엔진" /><p className={e.note}>가로줄 전술이 세로줄 전술을 상대한 결과{z.n && z.o ? ` · 경기당 계산 시간 새 엔진 ${(z.n.ms / z.n.n).toFixed(1)}ms, 지금 엔진 ${(z.o.ms / z.o.n).toFixed(1)}ms(이 기기)` : ""}</p></div>
       </div>
       <section className={e.rolebox}><h3>BY POSITION <span>포지션별 90분 기록 · 위 새 엔진, 아래 실제</span></h3><div><table className={e.roles}><thead><tr><th scope="col">포지션</th>{ROLES.map(([k, ko]) => <th key={k} scope="col">{ko}</th>)}</tr></thead><tbody>{KIT_SPOT.map((r) => { const o = z.n?.ro[r]; return <tr key={r}><th scope="row">{r}</th>{ROLES.map(([k, , fx, u]) => { const real = REAL_ROLE[r][k], v = o ? (k === "passP" ? (100 * o.passOk) / Math.max(1, o.pass) : (o[k] ?? 0) / o.n) : null, g = v == null ? undefined : Math.abs(v - real) <= Math.max(0.25 * real, k === "goals" ? 0.05 : 0.3) ? "2" : Math.abs(v - real) <= Math.max(0.6 * real, 0.6) ? "1" : "0"; return <td key={k} data-g={g}><b>{v == null ? "–" : `${v.toFixed(fx)}${u ?? ""}`}</b><small>{real.toFixed(fx)}{u}</small></td>; })}</tr>; })}</tbody></table></div></section>
     </div>);

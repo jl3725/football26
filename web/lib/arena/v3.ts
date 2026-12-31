@@ -19,6 +19,8 @@ export const dress = (s: Side, xy: [number, number][] | undefined, byId: Map<str
 export const condOf = (wear: number) => Math.round(Math.max(0, Math.min(1, 1 - wear * 1.6)) * 100);
 /** 지쳐서 깎인 능력(OVR 점수) — 새로 들어온 선수와 견주는 값. 엔진은 여기서 그 시각의 보통 선수 몫을 똑같이 뺀다. */
 export const wearOff = (wear: number, gk = false) => 10 * (wear + (gk ? 0 : TUNE.heavy * Math.max(0, wear - TUNE.worn)));
+/** t 초에 들어온 선수가 남은 시간 동안 갖는 이득(OVR 점수) — 그 시각까지 뛴 보통 선수와 견준 새 다리의 값. */
+export function restGain(t: number): number { const w = (s: number) => (TUNE.usual * s) / 5400, f = (s: number) => w(s) + TUNE.heavy * Math.max(0, w(s) - TUNE.worn); let n = 0; for (let i = 0; i < 9; i++) { const s = t + ((i + 0.5) * (5400 - t)) / 9; n += f(s) - f(s - t); } return (10 * n) / 9; }
 /** 구단의 벤치 — 선발에 없는 그 구단 카드에서. */
 export const squadOf = (cards: Card[], club: string, league: string) => cards.filter((c) => c.club === club && c.lg === league);
 const nm = (s: Side, i: number) => surname(s.xi[i]?.name ?? ""), copy = (s: Stat): Stat => ({ ...s, route: { ...s.route }, rGoals: { ...s.rGoals } });
@@ -32,12 +34,12 @@ function chanceOf(s: Shot, n: number, sides: [Side, Side]): Chance {
 }
 const WON = new Set<number>([KIND.tackle, KIND.cut]), evOf = (e: Play, n: number, sides: [Side, Side], i: number): Ev | null => {
   const base = n === 1 ? 1 : 46, min = Math.min(base + 44, Math.max(base, Math.floor(e.t / 60) + 1)), who = sides[e.side].xi[e.who]?.name ?? "", own = e.side ? 105 - e.x : e.x, id = `${n}${e.side}${i}`;
-  return e.k === KIND.offside ? { id, min, side: e.side, kind: "offside", who } : e.k === KIND.foul ? { id, min, side: e.side, kind: "foul", who } : e.k === KIND.corner ? { id, min, side: e.side, kind: "corner", who } : WON.has(e.k) && own > 70 ? { id, min, side: e.side, kind: "regain", who } : null; };
+  return e.k === KIND.offside ? { id, min, side: e.side, kind: "offside", who } : e.k === KIND.foul ? { id, min, side: e.side, kind: "foul", who, ...(e.p ? { card: true } : null) } : e.k === KIND.corner ? { id, min, side: e.side, kind: "corner", who } : WON.has(e.k) && own > 70 ? { id, min, side: e.side, kind: "regain", who } : null; };
 
-/** 평점 — 실제로 한 일에서. 가운데 6.6, 골 +1.0 · 도움 +0.65, 나머지는 패스 · 돌파 · 뺏기 · 잃기 · 선방 · 실점. */
+/** 평점 — 실제로 한 일에서(분포는 실제 경기 평점에 맞춤: 평균 7.1, 이긴 팀 7.5 · 진 팀 6.6). 수비 몫은 기록에 덜 남는 일의 값. 가운데 6.6, 골 +1.0 · 도움 +0.65, 나머지는 패스 · 돌파 · 뺏기 · 잃기 · 선방 · 실점. */
 function rate(m: Man, x: Line, side: 0 | 1, score: [number, number], out = false): Rated {
   const back = m.role === "GK" || LINE[m.role] === "DEF", let_ = score[1 - side], diff = score[side] - let_;
-  const v = 6.42 + x.goals * 1.0 + x.assists * 0.65 + (x.key - x.assists) * 0.09 + x.takeOk * 0.07 - (x.take - x.takeOk) * 0.04 + x.win * 0.045 - x.lost * 0.018 + (x.passOk - 0.8 * x.pass) * 0.03 + x.airWon * 0.02 + x.saves * 0.2 + (x.shots - x.goals) * 0.02 - Math.max(0, x.xg - x.goals) * 0.25 + (back ? (let_ === 0 ? 0.5 : -0.16 * let_) : 0) + cap(diff * 0.12, 0.4);
+  const v = 6.36 + x.goals * 1.0 + x.assists * 0.65 + (x.key - x.assists) * 0.09 + x.takeOk * 0.07 - (x.take - x.takeOk) * 0.04 + x.win * 0.045 - x.lost * 0.018 + (x.passOk - 0.8 * x.pass) * 0.03 + x.airWon * 0.02 + x.saves * 0.2 + (x.shots - x.goals) * 0.02 - Math.max(0, x.xg - x.goals) * 0.25 + (back ? (let_ === 0 ? 0.5 : -0.16 * let_) : 0) + (m.role === "CB" ? 0.32 : m.role === "LB" || m.role === "RB" ? 0.15 : 0) + cap(diff * 0.09, 0.27);
   return { ...m, side, goals: x.goals, assists: x.assists, rating: Math.round(cap(v - 7, 3) * 10 + 70) / 10, ...(out ? { out: true } : null) };
 }
 const cap = (v: number, k: number) => Math.max(-k, Math.min(k, v));

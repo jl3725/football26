@@ -110,21 +110,21 @@ export function defending(xy: [number, number], gk: boolean, bx: number, by: num
   const d = depth(xy[1]), p = t ? t[0] - 1 : 0, span = by > 34 ? 26 - p * 3 : 19; return [cl((-(xy[0] - 50) / 50) * (by < 26 ? 19 : 25 - p * 2) + bx * (by < 26 ? 0.42 : 0.34 + p * 0.07), -31, 31), lineOf(by, t) + d * span];
 }
 /** 멈춘 공 — 코너킥·프리킥·페널티의 자리. 공격 [선수 → 자리], 수비 [선수 → 자리]. */
-export function setPlaces(m: Move, att: Side, def: Side, attXy: [number, number][], defXy: [number, number][]): { att: Map<number, XY>; def: Map<number, XY> } {
+export function setPlaces(m: Move, att: Side, def: Side, attXy: [number, number][], defXy: [number, number][]): { att: Map<number, XY>; def: Map<number, XY>; wall: number[] } {
   const A = new Map<number, XY>(), D = new Map<number, XY>(), s0 = m.steps[0], o = s0.b, side = Math.sign(o[0]) || 1, lift = m.set === "cross" ? 5 : 0, order = (s: Side, xy: [number, number][], skip: number[]) => s.xi.map((_, i) => i).filter((i) => s.xi[i].role !== "GK" && !skip.includes(i)).sort((a, b) => depth(xy[b][1]) - depth(xy[a][1]));
   const ak = att.xi.findIndex((x) => x.role === "GK"), dk = def.xi.findIndex((x) => x.role === "GK"); if (ak >= 0) A.set(ak, [0, 88]); if (dk >= 0) D.set(dk, [m.set === "freekick" ? cl(-o[0] * 0.12, -1.6, 1.6) : 0, 0.9]);
   if (m.set === "pen" || m.set === "freekick") {
     const wall = m.set === "freekick" ? 4 : 0, dist = Math.hypot(o[0], o[1]) || 1, ux = -o[0] / dist, uy = -o[1] / dist, near: XY = [o[0] + ux * 9.15 + side * 1.1, o[1] + uy * 9.15], ds = order(def, defXy, []), as = order(att, attXy, [s0.who]);
     const ring: XY[] = m.set === "pen" ? [[-9, 18], [9, 18], [-14, 19.5], [14, 19.5], [-4.5, 21.5], [4.5, 21.5], [-19, 24], [19, 24], [0, 25], [-9, 34], [9, 34]] : [[-7, 11], [8, 11.5], [13, 14], [-13, 14], [2.5, 12.5], [-3, 17], [17, 21], [-18, 24], [6, 34]].map(([x, y]): XY => [x * (o[0] > 0 ? -1 : 1), y]);
-    ds.slice(0, wall).forEach((i, k) => D.set(i, [near[0] + (k - (wall - 1) / 2) * -uy * 2.1, near[1] + (k - (wall - 1) / 2) * ux * 2.1]));
+    ds.slice(0, wall).forEach((i, k) => D.set(i, [near[0] + (k - (wall - 1) / 2) * -uy * 0.86, near[1] + (k - (wall - 1) / 2) * ux * 0.86]));
     ds.slice(wall).forEach((i, k) => { const p = ring[m.set === "pen" ? (k * 2) % ring.length : k % ring.length]; D.set(i, m.set === "pen" ? p : [p[0] * 0.92, p[1] - 1.8]); });
     as.forEach((i, k) => { const p = ring[m.set === "pen" ? (k * 2 + 1) % ring.length : k % ring.length]; A.set(i, k > 6 ? [p[0], p[1] + 24] : [p[0] + (m.set === "pen" ? 1.3 : 0), p[1]]); });
-    return { att: A, def: D };
+    return { att: A, def: D, wall: ds.slice(0, wall) };
   }
   const box: XY[] = [[-side * 1.5, 6.5], [-side * 6, 8.5], [side * 3.4, 6], [-side * 0.5, 11.5], [side * 6.5, 10.5]], edge: XY[] = [[side * 2, 19.5], [-side * 13, 18]], rest: XY[] = [[-9, 47], [10, 48], [0, 55]];
   const big = order(att, attXy, [s0.who]).sort((a, b) => head(att.xi[b]) - head(att.xi[a])); big.forEach((i, k) => { const p = k < 5 ? box[k] : k < 7 ? edge[k - 5] : rest[(k - 7) % 3]; A.set(i, k < 5 ? [p[0], p[1] + lift] : p); });
   const guard: XY[] = [...box.map(([x, y]): XY => [x + side * 1.4, y - 2.3 + lift]), [side * 3.5, 1.4], [side * 7.5, 4.8 + lift], [-side * 3, 3.6 + lift], [side * 1, 16.5 + lift * 0.5], [-side * 9, 42]];
   order(def, defXy, []).reverse().forEach((i, k) => D.set(i, guard[k % guard.length]));
-  return { att: A, def: D };
+  return { att: A, def: D, wall: [] };
 }
 const head = (m: Man) => (m.role === "CB" ? 3 : m.role === "ST" ? 2.5 : LINE[m.role] === "MID" ? 1 : m.role === "LB" || m.role === "RB" ? 0 : 1.2);

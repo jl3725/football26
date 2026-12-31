@@ -54,12 +54,14 @@ export const TUNE = {
   safe: 1.82, gain: 4.36,                                          // 고르기: 안전을 따지는 정도 · 앞으로 가려는 정도
   take: 0.0161, carry: 0.345, shot: 0.135, shotG: 1.51, cross: 8.19, through: 0.003, clear: 0.577, long: 4.94,   // 고르기의 바탕 무게
   hold: 4.18,                                                      // 받아서 다음 동작까지(초)
-  mark: 0.941, room0: 0.0387, room: 0.12, roomW: 0.165, duel: 0.0642, foul: 0.4,
+  mark: 0.941, room0: 0.0387, room: 0.12, roomW: 0.165, duel: 0.0642, foul: 0.5, play: 0.68,
   lineK: 0.501, line0: 4.55, lineU: 1.8, lineL: 1.89, len: 47.3, reach: 59.6, reachL: 4, reachU: 4, tSafe: 0.09, tGain: 0.102, tHold: 0.0799,   // 다이얼 한 칸의 크기: 수비 줄(m) · 누르기 시작하는 곳(m) · 템포
   out: 2.11, brk: 0.08, brkRun: 4.4, own: 1.55, third: -0.164, xg0: -0.05, xgD: 0.142, airL: 0.29, sprint: 5.29, tire: 0.0228, lazy: 5.33, outlet: 37.6, race: 51.1, crs: 0.138, sot: 0.553, beat: 5, airC: 0.444, airH: 0.0963, back: 1.61, fwd: -0.586, front: 0.663, loft: 4.4, late: 0.712, midbox: 0.363, stq: 0.565, pen: 0.075, reb: 0.358, home: 1.13, calm: 1.62, rear: 20.5,
   nTake: 0.2, nCross: 0.15, nLong: 0.35, nBox: 0.04,                // 성향의 득실 맞추기: 자주 하는 일은 상대도 알아차린다 — 성향은 길을 바꿀 뿐 그 자체로 이득이 되지 않게
   // 자리마다 다른 기본 습관(로그) — 공을 받는 빈도 · 슛 · 1대1. 8개 리그 포지션별 90분 기록에 맞췄고, 선수의 성향(dna)은 여기서 벗어난 정도다
   touch: { GK: 2.8, LB: 0.95, CB: 1.44, RB: 1.01, DM: 0.34, CM: -0.1, AM: -1.06, LW: -1.13, RW: -1.18, ST: -3.08 } as Record<Role, number>, shoot: { GK: 0, LB: 3, CB: 3, RB: 3, DM: 3, CM: 1.84, AM: 0.93, LW: 0.39, RW: 0.96, ST: -1.58 } as Record<Role, number>, dare: { GK: 0, LB: 2.49, CB: 2.05, RB: 2.15, DM: 1.55, CM: 0.77, AM: 0.46, LW: 1.15, RW: 1.17, ST: -1.46 } as Record<Role, number>,
+  // 벤치 지시 — 공격적으로(a): 빨리 풀고 뒷줄까지 올라가고 늦게 돌아온다 · 지키기(d): 공을 오래 돌리고 촘촘히 서고 서둘러 돌아온다. 얻는 만큼 내주게 맞춘 값(scripts/arena-fit.cjs 가 잰다)
+  aBack: 9, aWing: 0.35, aUp: 0, aLine: -1, aLen: 9, aSlow: 0.8, aRisk: -0.04, aHold: 0.8, dBack: 2, dWing: 0.1, dUp: 0.1, dLine: 0, dLen: 14, dFast: 1.4, dRisk: 0, dHold: 1.28, dBox: 44,
   legs: 0.008, heavy: 4, worn: 0.11, usual: 0.239,                 // 체력 1점이 지치는 빠르기에 주는 크기 · 늦은 시간의 차이 · 그 차이가 시작되는 지친 정도 · 보통 선수가 90분에 지치는 정도
   pLazy: 1.83, body: 0.469, crowd: 0.323, blk: 0.203, pRun: 0.87, pTop: -6, cov: 0.288, cov0: 7.5 };
 /** 슛 하나의 기대 득점(보통 슈터 · 보통 골키퍼) — 거리, 각도, 눌린 정도, 머리로 맞혔나, 골문까지 사이에 선 수비수 수. */
@@ -84,6 +86,7 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
   const gone = [0, 0], sc: [number, number] = [0, 0], ADV = [0, 0];
   // 자기 쪽 좌표 — 0 자기 골문 → 105 상대 골문, 오른쪽이 +
   const ox = (k: number, v: number) => (k ? LX - v : v), oy = (k: number, v: number) => (k ? -v : v);
+  const booked = new Uint8Array(2 * N);
   const put = (k: Kind, w: number, to: number, x: number, y: number, x2: number, y2: number, ok: boolean, p: number, dt: number, sd: 0 | 1 = s) => { if (!trace) return; log.push({ t, dt, k, side: sd, who: w < 0 ? -1 : w % N, to: to < 0 ? -1 : to % N, x, y, x2, y2, ok, p }); const f = new Float32Array(44); for (let i = 0; i < 22; i++) { f[i * 2] = X[i]; f[i * 2 + 1] = Y[i]; } snap.push(f); };
 
   /** 상대 수비 줄(내 쪽 좌표) — 골키퍼를 뺀 가장 깊은 상대. 이보다 앞서면 오프사이드. */
@@ -96,11 +99,11 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
       const o = k * N, [p, l, , w] = TAC[k], x = ox(k, bx), y = oy(k, by), pl = PLN[k], has = k === s;
       if (has) {
         // 공을 가졌을 때 — 뒷줄은 공보다 약 30m 뒤, 앞줄은 상대 수비 줄에 걸친다. 상대 진영 깊이 들어가면 박스를 채운다
-        ADV[k] = Math.min(ADV[k] + dt * 2.6, 64); const z = Math.max(x, Math.min(ADV[k], x + 26)), back = cl(z - T.rear + 4 * (l - 1) + 4 * pl, 11, 57), front = cl(lineOf(k) - 0.8, 34, 101), deep = x > 64, far = Math.abs(y) > 13;
+        ADV[k] = Math.min(ADV[k] + dt * 2.6, 64); const z = Math.max(x, Math.min(ADV[k], x + 26)), back = cl(z - T.rear + 4 * (l - 1) + (pl > 0 ? T.aBack : pl < 0 ? -T.dBack : 0), 11, 57), front = cl(lineOf(k) - 0.8, 34, 101), deep = x > 64, far = Math.abs(y) > 13;
         for (let i = o; i < o + N; i++) {
           if (!G[i]) { TX[i] = cl(x * 0.17, 3, 17); TY[i] = y * 0.1; V[i] = 5; continue; }
-          let d = SX[i] + 0.035 * D[HIGH][i]; const sy = SY[i], wide = Math.abs(sy) > 15; if (G[i] === 1 && wide) d += (x > 45 ? 0.2 : 0.08) + 0.05 * (w - 1) + (sy * y > 0 ? 0.08 : 0);
-          if (G[i] === 3) d = 0.84 + 0.18 * d; else if (G[i] === 2) d = 0.06 + d * 0.98; if (G[i] !== 1) d += 0.05 * pl; let tx = back + (front - back) * cl(d, 0, 1.02), ty = sy * (wide ? 1.32 : 1.12) * (1 + 0.08 * (w - 1)) * (1 + 0.07 * D[WIDE][i]) + y * 0.13;
+          let d = SX[i] + 0.035 * D[HIGH][i]; const sy = SY[i], wide = Math.abs(sy) > 15; if (G[i] === 1 && wide) d += (x > 45 ? 0.2 : 0.08) + 0.05 * (w - 1) + (sy * y > 0 ? 0.08 : 0) + (pl > 0 ? T.aWing : pl < 0 ? -T.dWing : 0);
+          if (G[i] === 3) d = 0.84 + 0.18 * d; else if (G[i] === 2) d = 0.06 + d * 0.98; if (G[i] !== 1) d += pl > 0 ? T.aUp : pl < 0 ? -T.dUp : 0; let tx = back + (front - back) * cl(d, 0, 1.02), ty = sy * (wide ? 1.32 : 1.12) * (1 + 0.08 * (w - 1)) * (1 + 0.07 * D[WIDE][i]) + y * 0.13;
           if (G[i] === 3 && !wide) tx -= Math.max(0, D[TOUCH][i]) * 2.2 * (x < 70 ? 1 : 0.4);                                                 // 관여가 많은 공격수는 내려와 받는다
           if (G[i] === 3 && wide && w === 0) ty *= 0.8;
           if (deep && (G[i] === 3 || i === late[k] || (SX[i] > 0.4 && !wide)) && !(sy * y > 0 && wide && i !== late[k])) { const q = ((i === late[k] ? T.late : G[i] === 3 ? T.stq : SX[i] > 0.6 ? 0.4 : T.midbox) + T.nBox * D[BOX][i]) * cl((x - 58) / 16, 0, 1); tx += (cl(93 + 1.2 * D[BOX][i], 88, 98) - tx) * cl(q, 0, 0.9); ty += ((far ? -Math.sign(y) * 2.5 : 0) + sy * 0.26 - ty) * cl(q, 0, 0.9); }
@@ -108,17 +111,17 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
         }
       } else {
         // 공이 없을 때 — 수비 줄은 공과의 거리로 오르내린다(라인 다이얼 한 칸 약 5m). 압박 다이얼은 어디서부터, 몇 명이 누르는지
-        const line = cl(x * T.lineK - T.line0 + (l === 2 ? T.lineU : l ? 0 : -T.lineL) - 3 * (pl < 0 ? 1 : 0) + 3 * (pl > 0 ? 1 : 0), 5.5, 57), len = T.len, top = p === 2 ? Math.max(line + len, x - T.pTop) : line + len;
+        const line = cl(x * T.lineK - T.line0 + (l === 2 ? T.lineU : l ? 0 : -T.lineL) + (pl > 0 ? T.aLine : pl < 0 ? -T.dLine : 0), 5.5, 57), len = T.len + (pl > 0 ? T.aLen : pl < 0 ? -T.dLen : 0), top = p === 2 ? Math.max(line + len, x - T.pTop) : line + len;
         for (let i = o; i < o + N; i++) {
           if (!G[i]) { TX[i] = cl(line * 0.24 + 0.5 * D[SWEEP][i], 2, 14); TY[i] = y * 0.13; V[i] = 5.5; continue; }
           const d = SX[i]; TX[i] = line + (top - line) * d; TY[i] = SY[i] * (x < 35 ? 0.56 : 0.66) + y * 0.4; V[i] = x < 45 ? 6.9 : 5.8; E[i] = 1;
-          const past = ox(k, X[i]) - x; if (past > 5) V[i] = G[i] === 3 ? T.lazy - T.pLazy * (p - 1) : G[i] === 2 ? T.lazy + 1 - T.pLazy * 0.85 * (p - 1) : 6.9;                          // 공보다 앞에 남은 선수 — 압박하러 올라갔을수록 늦게 돌아온다
+          const past = ox(k, X[i]) - x; if (past > 5) V[i] = G[i] === 3 ? T.lazy - T.pLazy * (p - 1) : G[i] === 2 ? T.lazy + 1 - T.pLazy * 0.85 * (p - 1) : 6.9;                          if (past > 5 && pl) V[i] -= pl > 0 ? T.aSlow : -T.dFast;      // 공보다 앞에 남은 선수 — 압박하러 올라갔을수록 늦게 돌아온다. 공격 지시면 더 늦고, 지키기면 서둘러 내려온다
           if (p < 2 && G[i] === 3 && x < 60 && (p === 0 || Math.abs(SY[i]) < 12)) TX[i] = Math.max(TX[i], T.outlet - 10 * p - (Math.abs(SY[i]) < 12 ? 0 : 8));                       // 역습의 출구 — 낮게 압박하는 팀은 공격수를 앞에 남긴다
         }
         // 마크 — 수비수와 수비형 미드필더는 자기 구역에 들어온 가장 위험한 상대를 골문 쪽에서 잡는다(끌려 나가면 그 자리가 빈다)
         if (!set) for (let i = o; i < o + N; i++) { if (G[i] !== 1 && !(G[i] === 2 && SX[i] < 0.45)) continue; let bj = -1, bd = 105; for (let j = (1 - k) * N; j < (1 - k) * N + N; j++) { if (G[j] < 2) continue; const ex = ox(k, X[j]), ey = oy(k, Y[j]), dx = ex - TX[i], dy = ey - TY[i], q = dx * dx + dy * dy; if (q < bd && ex < 62) { bd = q; bj = j; } } if (bj >= 0) { const ex = ox(k, X[bj]), ey = oy(k, Y[bj]), g = Math.sqrt(ex * ex + ey * ey) + 0.1; const bd2 = Math.sqrt((ex - x) ** 2 + (ey - y) ** 2), f = T.mark * cl(1.25 - bd2 / 34, 0.2, 1) * (Math.abs(ey) > 17 ? 0.72 : 1); TX[i] += (ex - (ex / g) * 1.8 - TX[i]) * f; TY[i] += (ey - (ey / g) * 1.8 - TY[i]) * f; } }
         // 누르기 — 압박을 시작하는 높이까지 온 공에 가장 가까운 선수부터
-        const reach = [T.reach - T.reachL, T.reach, T.reach + T.reachU][p], n = x < 30 ? 2 : x < reach ? 1 : 0;
+        const reach = [T.reach - T.reachL, T.reach, T.reach + T.reachU][p], n = x < (pl < 0 ? T.dBox : 30) ? 2 : x < reach ? 1 : 0;
         for (let q = 0, a0 = -1; q < n; q++) { let bi = -1, bd = 1e9; for (let i = o; i < o + N; i++) { if (!G[i] || i === a0 || OUT[i] > t) continue; const dx = X[i] - bx, dy = Y[i] - by, e = (dx * dx + dy * dy) * (1 - 0.12 * D[PRESS][i]) * (G[i] === 1 && SX[i] < 0.12 ? 1.6 : 1); if (e < bd) { bd = e; bi = i; } } if (bi < 0) break; a0 = bi; if (q && bd > 200) break; TX[bi] = x - (q ? 2.5 : 0.8); TY[bi] = y * (q ? 0.9 : 0.98); V[bi] = 6.4; E[bi] = T.sprint * (1 + T.pRun * (p - 1)); }
       }
     }
@@ -199,8 +202,9 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
   }
   /** 반칙 — 박스 안이면 페널티킥, 골문이 가까우면 직접 슛이나 올리기, 멀면 다시 이어 가기. */
   function foul(by1: number, on: number) {
-    const k = s, o: 0 | 1 = k ? 0 : 1, x = ox(k, bx), y = oy(k, by); st[o].foul++; if (r() < 0.155 * (1 + 0.25 * D[BITE][by1])) st[o].yellow++; put(KIND.foul, by1, on, bx, by, bx, by, true, 0, 0, o);
-    if (x > LX - 16.5 && Math.abs(y) < 20.2) { if (r() < T.pen) { let p = -1, bw = -9; for (let i = k * N; i < k * N + N; i++) if (G[i] && FIN[i] > bw) { bw = FIN[i]; p = i; } t += 62; own(p, k ? 11 : LX - 11, 0); last = -1; press = 0; shoot(p, false, "pen", true); return; } }
+    const k = s, o: 0 | 1 = k ? 0 : 1, x = ox(k, bx), y = oy(k, by), box = x > LX - 16.5 && Math.abs(y) < 20.2; if (box && r() >= T.pen) { if (r() < T.play) { move(0.5, on); return; } st[o].tackle++; turn(by1, bx, by, KIND.tackle, on); move(1.1, by1); return; }                 // 페널티 구역 안에서 불면 페널티킥, 아니면 그대로 이어 가거나 깨끗하게 뺏은 것 — 구역 안 프리킥은 없다
+    st[o].foul++; const card = r() < 0.155 * (1 + 0.25 * D[BITE][by1]) && !booked[by1]; if (card) { st[o].yellow++; booked[by1] = 1; } put(KIND.foul, by1, on, bx, by, bx, by, true, card ? 1 : 0, 0, o);                       // 이미 경고를 받은 선수에게는 두 번째 카드를 주지 않는다(퇴장은 아직 없다)
+    if (box) { let p = -1, bw = -9; for (let i = k * N; i < k * N + N; i++) if (G[i] && FIN[i] > bw) { bw = FIN[i]; p = i; } t += 62; own(p, k ? 11 : LX - 11, 0); last = -1; press = 0; shoot(p, false, "pen", true); return; }
     if (x > 70) { let c = k * N, bw = -9; for (let i = k * N; i < k * N + N; i++) if (G[i]) { const w = CRE[i] + 0.5 * FIN[i] + 0.3 * D[CROSS][i]; if (w > bw) { bw = w; c = i; } }
       const d = Math.hypot(LX - x, y); s = k; move(9); t += 22; own(c, bx, by); route0 = "setpiece"; last = -1; press = 0; const shoot1 = d < 29 && Math.abs(y) < 15 && r() < 0.62, high = !shoot1 && r() < 0.72; if (high) { const hx = X[c], hy = Y[c]; pack(k); X[c] = hx; Y[c] = hy; } put(KIND.free, c, -1, bx, by, bx, by, true, 0, 31);
       if (shoot1) { route0 = "freekick"; shoot(c, false, "freekick"); if (s === o) route0 = "open"; return; } if (high) { delivery(c, "setpiece"); if (s === o) route0 = "open"; return; } route0 = "open"; return; }
@@ -215,7 +219,7 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
     if (press > 0.35) st[o].press++;
     // 눌린 채로 버티기 — 뺏기거나 반칙을 얻는다
     if (!gk && near >= 0 && press > 0.3) { const q = T.duel * press * Math.exp(0.55 * T.skill * 1.6 * (DEF[near] - F[near] - DRI[i] + fr)) * (1 + 0.18 * D[BITE][near]) * [1.12, 1, 0.86][tm]; if (r() < q) { if (r() < T.foul * (1 + 0.15 * D[BITE][near])) { foul(near, i); return; } st[o].tackle++; const n = near; if (r() < 0.2) { put(KIND.tackle, n, i, bx, by, bx, by, true, 0, 0.5, o); restart(k, bx, by); return; } turn(n, bx, by, KIND.tackle, i); move(1.1, n); return; } }
-    const A = T.safe * (x < 40 ? 1 : 1 - T.tSafe * (tm - 1)) * (1 - 0.1 * pl) * (x < 24 ? T.calm : x < 35 ? 1.15 : 1), B = T.gain * (1 + T.tGain * (tm - 1)) * (1 + 0.1 * pl) * (brk ? 1 + T.brk * tm : 1); let sum = 0;
+    const A = T.safe * (x < 40 ? 1 : 1 - T.tSafe * (tm - 1)) * (1 - (pl > 0 ? T.aRisk : -T.dRisk) * +!!pl) * (x < 24 ? T.calm : x < 35 ? 1.15 : 1), B = T.gain * (1 + T.tGain * (tm - 1)) * (1 + (pl > 0 ? T.aRisk : -T.dRisk) * +!!pl) * (brk ? 1 + T.brk * tm : 1); let sum = 0;
     // 1) 패스 — 동료 열 명 각각: 거리, 길목의 상대, 받는 선수가 얼마나 비었나
     const b0 = o * N; for (let q = 0; q < N; q++) { RX[q] = OUT[b0 + q] > t ? 1e4 : X[b0 + q] - bx; RY[q] = Y[b0 + q] - by; }
     const skl = T.skill * (PAS[i] - fr) + T.pass0 - T.passP * press + (x < 24 ? T.own + T.home : x < 34 ? T.own : x < 52 ? T.own * 0.5 : x > 72 ? T.third : 0) + (gk ? 0.12 * D[FEET][i] : 0), far = T.long * [0.45, 1, 1.7][tm] * Math.exp((gk ? D[KLONG][i] : D[LONG][i]) * 0.34), kill = Math.exp(0.22 * D[KEY][i]), wing = [0.62, 1, 1.5][wd], mid = [1.2, 1, 0.84][wd];
@@ -240,7 +244,7 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
     const gd = Math.hypot(LX - x, y); let xg = 0; if (!gk && x > 66 && gd < 34) { xg = xgOf(x, y, press, false, bodies(k, x, y)); W[15] = T.shot * SHT[i] * Math.exp(T.shotG * (Math.log(xg) - Math.max(now, -3.6)) + (gd > 18 ? 0.4 * D[RANGE][i] : -0.1 * D[RANGE][i])) * (gd < 17 ? 1 : 0.8); } else W[15] = 0;
     W[16] = x < 34 && press > 0.4 ? T.clear * press * [0.6, 1, 1.4][tm] * (x < 18 ? 2 : 1) * sum * 0.12 : 0; sum += W[12] + W[13] + W[14] + W[15] + W[16];
     let u = r() * sum, c = 0; for (; c < 16; c++) { u -= W[c]; if (u < 0) break; } if (!(sum > 0)) c = 16;
-    const hold = T.hold * (1 - T.tHold * (tm - 1)) * (0.75 + 0.5 * r()) * (brk ? 0.72 : 1) * (1 - 0.25 * press);
+    const hold = T.hold * (pl > 0 ? T.aHold : pl < 0 ? T.dHold : 1) * (1 - T.tHold * (tm - 1)) * (0.75 + 0.5 * r()) * (brk ? 0.72 : 1) * (1 - 0.25 * press);
 
     if (c < N) {
       const m = k * N + c, d = Math.hypot(X[m] - bx, Y[m] - by), long = d > 31, z = ZP[c] + (long ? T.nLong * D[LONG][i] : 0), h = r(), f = h < 0.5 ? 0.45 + 0.4 * r() : 1, q0 = LK[c] >= 0 ? LK[c] : nearest(o, X[m], Y[m]), ex = bx + (X[m] - bx) * f, ey = by + (Y[m] - by) * f, astray = Math.abs(oy(k, ey)) > 22, hit = r() < sg(z), fl = d / 15.5 + 0.25, ok = hit || (!astray && Math.hypot(X[q0] - ex, Y[q0] - ey) > 2.5 + 6.5 * fl), x0 = bx, y0 = by; me.pass++; lines[i].pass++; if (long) me.long++;
@@ -254,7 +258,8 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
     }
     if (c === 11 && run >= 0) {
       me.through++; me.pass++; lines[i].pass++; const off = r() < 0.17 * Math.exp(0.3 * D[RUN][run]) * (0.65 + 0.35 * TAC[o][1]) , tx = Math.min(line + 5 + r() * 9, 97), ty = oy(k, Y[run]) * (0.55 + 0.25 * r()), x2 = k ? LX - tx : tx, y2 = k ? -ty : ty, d = Math.hypot(x2 - bx, y2 - by), fl = d / 14 + 0.2;
-      if (off) { me.offside++; put(KIND.offside, run, i, bx, by, X[run], Y[run], false, 0, fl); const q = nearest(o, X[run], Y[run], -1, true); rest(o, q, X[run], Y[run], KIND.free, 16); return; }
+      if (off) { const at = Math.min(99, Math.max(line, LX / 2) + 0.8 + r()), go = Math.min(101, at + 5.4 * fl); X[run] = k ? LX - at : at; me.offside++; put(KIND.offside, run, i, bx, by, k ? LX - go : go, Y[run], false, 0, fl); X[run] = k ? LX - go : go;                      // 찰 때 이미 수비 라인 뒤
+        const q = nearest(o, X[run], Y[run], -1, true); rest(o, q, X[run], Y[run], KIND.free, 16); return; }
       if (r() < sg(rz)) { me.throughOk++; me.passOk++; lines[i].passOk++; if (tx > 70) me.f3++; put(KIND.through, i, run, bx, by, x2, y2, true, sg(rz), fl); bx = x2; by = y2; move(fl, run); own(run, x2, y2); last = i; via = "through"; chase(run, nearest(o, x2, y2)); return; }
       const g = gkOf[o], q = r() < 0.3 + 0.12 * D[SWEEP][g] ? g : nearest(o, x2, y2); put(KIND.through, i, run, bx, by, x2, y2, false, sg(rz), fl); bx = x2; by = y2; move(Math.max(fl, Math.hypot(X[q] - x2, Y[q] - y2) / 7), q); if (q !== g) st[o].cut++; turn(q, x2, y2, q === g ? KIND.claim : KIND.cut, i); move(1.6, q); return;
     }
@@ -272,7 +277,7 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
   const order = (x: Order) => { queue.push(x); queue.sort((p, q) => p.t - q.t); };
   const apply = (now = false) => { for (let q = 0; q < queue.length && queue[q].t <= t;) { const x = queue[q]; if (x.sub && !now && !dead && t - x.t < 120) { q++; continue; } queue.splice(q, 1); if (x.tac) TAC[x.side] = x.tac; if (x.plan) PLN[x.side] = x.plan === "attack" ? 1 : x.plan === "defend" ? -1 : 0; if (x.sub) enter(x.side, x.sub[0], x.sub[1]); } };
   /** 교체 한 번 — 다섯 명을 넘거나, 이미 뛰었거나 뛰고 있는 선수면 하지 않는다. */
-  function enter(k: 0 | 1, slot: number, m: Man) { const i = k * N + slot; if (made[k] >= SUBS || been[k].has(pid(m)) || !men[i]) return; made[k]++; been[k].add(pid(m)); gone[k] += DIST[i]; lines[i].dist = DIST[i]; swaps.push({ t, side: k, slot, out: men[i], in: m, line: lines[i] }); lines[i] = blank(); if (last === i) last = -1; sit(i, m, side[k].bonus); put(KIND.sub, i, -1, X[i], Y[i], X[i], Y[i], true, 0, 0, k); }
+  function enter(k: 0 | 1, slot: number, m: Man) { const i = k * N + slot; if (made[k] >= SUBS || been[k].has(pid(m)) || !men[i]) return; made[k]++; been[k].add(pid(m)); gone[k] += DIST[i]; lines[i].dist = DIST[i]; swaps.push({ t, side: k, slot, out: men[i], in: m, line: lines[i] }); lines[i] = blank(); booked[i] = 0; if (last === i) last = -1; sit(i, m, side[k].bonus); put(KIND.sub, i, -1, X[i], Y[i], X[i], Y[i], true, 0, 0, k); }
   /** 벤치를 규칙대로 — 지금 몸 상태의 OVR 보다 벤치 선수가 나은 자리부터 두 명까지. 지고 있으면 공격, 이기고 있으면 수비 쪽을 조금 먼저. 난수는 쓰지 않는다. */
   function mind(k: 0 | 1) {
     const B = side[k].bench, gap = t > WINDOWS[0] ? Math.sign(sc[k] - sc[1 - k]) : 0, fresh = 10 * T.heavy * usual(); if (!B?.length) return;

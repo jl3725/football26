@@ -17,7 +17,7 @@ export type Side = { name: string; color: string; logo?: string; xi: Man[]; styl
 export type Result = "goal" | "save" | "post" | "wide" | "block";
 export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null; route?: Route; /** 슛한 선수의 차례 — 새 엔진(교체로 사람이 바뀌어도 자리는 그대로) */ slot?: number };
 /** 슛이 아닌 사건 — 국면 계산에서 나온다(높은 라인 → 오프사이드, 강한 압박 → 탈취·파울, 측면·내려선 상대 → 코너킥). */
-export type Ev = { id: string; min: number; side: 0 | 1; kind: "offside" | "regain" | "foul" | "corner"; who: string };
+export type Ev = { id: string; min: number; side: 0 | 1; kind: "offside" | "regain" | "foul" | "corner"; who: string; /** 경고를 받은 파울 */ card?: boolean };
 export type Half = { chances: Chance[]; poss: number; lambda: [number, number]; events: Ev[] };
 
 const avg = (xs: number[], none: number) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : none);

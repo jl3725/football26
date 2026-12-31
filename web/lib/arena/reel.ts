@@ -2,6 +2,7 @@ import type { Chance, Ev } from "./engine";
 import type { Act } from "./motion";
 import { endOf, toField, type Move, type XY } from "./play";
 import { KIND, type Kind } from "./sim";
+import { LAST } from "./refs";
 import type { Tape } from "./v3";
 
 // 기록(v3 의 Tape)을 화면이 읽기 좋게 — 새로 정하는 것은 없다. 공이 언제 누구 발에 있고 언제 날아가나(beats), 그 순간 누가 무엇을 하나(actsAt), 장면과 장면 사이에 실제 속도로 보여 줄 대목(reel).
@@ -64,7 +65,7 @@ export function actsAt(l: Beat[], sec: number, foot: boolean[], out: Act[], unti
   }
   return out;
 }
-/** 기록이 없는 전개(지금 엔진) — 토막에서 바로. o = 그 팀 첫 선수의 번호. */
+/** 기록이 없는 전개(이전 엔진) — 토막에서 바로. o = 그 팀 첫 선수의 번호. */
 export function stepActs(m: Move, t: number, o: number, foot: boolean[], out: Act[]): Act[] {
   out.length = 0; m.steps.forEach((s, j) => {
     const a = t - s.at, b = a - s.dur, to = toField(m.side, ...s.b), from = toField(m.side, ...s.a), i = o + s.who, head = m.chance.rec.how === "header"; if (a < -0.9 || b > 2) return;
@@ -75,16 +76,24 @@ export function stepActs(m: Move, t: number, o: number, foot: boolean[], out: Ac
   return out;
 }
 
-export type Cut = { a: number; b: number; i: number };
-/** 장면 사이에 보여 줄 대목 — 빨리 감지 않고 실제 속도로 몇 번. 7분 남짓마다 가장 볼 만한 순간(막힌 슛 · 전방 탈취 · 침투 · 돌파)을 앞뒤로 잘라 온다. 공이 많이 움직인 대목일수록 먼저. 장면이 있는 때와는 겹치지 않는다. */
+export type Cut = { a: number; b: number; i: number; /** 경기가 멈춘 뒤 심판을 더 보여 주는 화면 시간(초) */ rest?: number };
+/** 장면 사이에 보여 줄 대목 — 빨리 감지 않고 실제 속도로 몇 번. 7분 남짓마다 가장 볼 만한 순간(막힌 슛 · 전방 탈취 · 침투 · 돌파)을 앞뒤로 잘라 온다. 공이 많이 움직인 대목일수록 먼저. 장면이 있는 때와는 겹치지 않는다. 휘슬이 울린 대목(파울 · 오프사이드)은 반마다 하나씩 꼭 넣는다 — 경고가 나온 파울, 상대 골문에 가까운 파울 먼저. */
 export function reel(t: Tape, cs: Chance[], show: Set<Chance>, evs: Ev[], from: number): Cut[] {
   const l = beatsOf(t, cs), half = from === 1 ? 1 : 2, high = new Set(evs.filter((e) => e.kind === "regain").map((e) => e.id)), busy = l.filter((e) => e.chance && show.has(e.chance)).map((e) => [e.a - 17, e.b + 5] as const), out: Cut[] = [], SEG = 6, wide = (t.to - t.from) / SEG, first = l[0];
   const kick = Math.min(t.from + 4.2, span(t, t.from + 0.1)[1]); if (first && kick > t.from + 2.8 && !busy.some(([a]) => a < kick)) out.push({ a: t.from, b: kick, i: first.i });
+  const called = evs.filter((e) => e.kind === "foul" || e.kind === "offside"), byId = new Map(called.map((e) => [e.id, e])), free = (a: number, b: number) => !busy.some(([p, q]) => a < q && b > p) && !out.some((c) => a < c.b + 8 && b > c.a - 8);
+  for (const kind of ["foul", "offside"] as const) {
+    let best = -1, pick: Cut | null = null; for (const e of l) {
+      const v = byId.get(`${half}${e.side}${e.i}`); if (!v || v.kind !== kind) continue; const [x, y] = span(t, e.a), a = Math.max(x, e.a - (kind === "foul" ? 2.8 : 2.4)), b = Math.min(y, e.b + 1.4); if (e.a - a < 1 || b - a < 2.2 || !free(a, b)) continue;
+      const up = kind === "foul" ? (e.side ? e.p[0] : 105 - e.p[0]) / 105 : 0, w = (v.card ? 3 : 0) + up * 1.4 + Math.min(1, (e.a - a) / 2.4) + ((e.i * 7919) % 100) / 160; if (w <= best) continue; best = w; pick = { a, b, i: e.i, rest: (v.card ? LAST.card : LAST[kind]) - (b - e.a) / RATE + 0.2 };
+    }
+    if (pick) out.push(pick);
+  }
   for (let s = 0; s < SEG; s++) {
-    const lo = t.from + s * wide + (s ? 0 : 200), hi = t.from + (s + 1) * wide, shown = busy.filter(([, b]) => b - 5 >= lo && b - 5 < hi).length; if (shown && out.length >= 2 + s / 3) continue; let best = 0, pick: Cut | null = null;
+    const lo = t.from + s * wide + (s ? 0 : 200), hi = t.from + (s + 1) * wide, shown = busy.filter(([, b]) => b - 5 >= lo && b - 5 < hi).length; if (out.some((c) => c.rest && c.a >= lo && c.a < hi) || (shown && out.length >= 3 + s / 3)) continue; let best = 0, pick: Cut | null = null;
     for (const e of l) {
-      if (e.a < lo || e.a >= hi || (e.chance && show.has(e.chance))) continue; const far = Math.hypot(e.q[0] - e.p[0], e.q[1] - e.p[1]), v = e.chance ? 3 : (e.k === KIND.tackle || e.k === KIND.cut) && high.has(`${half}${e.side}${e.i}`) ? 2.2 : e.k === KIND.take && e.ok ? 2 : e.k === KIND.through ? 1.9 : e.k === KIND.cross ? 1.7 : e.k === KIND.foul ? 1.2 : e.k === KIND.offside ? 1.3 : e.k === KIND.pass && far > 30 ? 1 : 0; if (!v) continue;
-      const [x, y] = span(t, e.a), a = Math.max(x, e.a - (e.chance ? 3 : 2.2)), b = Math.min(y, e.b + (e.chance ? 1.5 : e.k === KIND.foul ? 2 : 1.9)); if (b - a < 3 || busy.some(([p, q]) => a < q && b > p) || out.some((c) => Math.abs(c.a - a) < 70)) continue; let run = 0; for (const z of l) if (z.a >= a && z.b <= b && !z.chance) run += Math.hypot(z.q[0] - z.p[0], z.q[1] - z.p[1]); const w = v + Math.min(2.4, run / 22) + ((e.i * 7919) % 100) / 140; if (w <= best) continue; best = w; pick = { a, b: Math.min(b, a + 5.6), i: e.i };
+      if (e.a < lo || e.a >= hi || (e.chance && show.has(e.chance))) continue; const far = Math.hypot(e.q[0] - e.p[0], e.q[1] - e.p[1]), v = e.chance ? 3 : (e.k === KIND.tackle || e.k === KIND.cut) && high.has(`${half}${e.side}${e.i}`) ? 2.2 : e.k === KIND.take && e.ok ? 2 : e.k === KIND.through ? 1.9 : e.k === KIND.cross ? 1.7 : e.k === KIND.pass && far > 30 ? 1 : 0; if (!v) continue;
+      const [x, y] = span(t, e.a), a = Math.max(x, e.a - (e.chance ? 3 : 2.2)), b = Math.min(y, e.b + (e.chance ? 1.5 : 1.9)); if (b - a < 3 || busy.some(([p, q]) => a < q && b > p) || out.some((c) => Math.abs(c.a - a) < 70)) continue; let run = 0; for (const z of l) if (z.a >= a && z.b <= b && !z.chance) run += Math.hypot(z.q[0] - z.p[0], z.q[1] - z.p[1]); const w = v + Math.min(2.4, run / 22) + ((e.i * 7919) % 100) / 140; if (w <= best) continue; best = w; pick = { a, b: Math.min(b, a + 5.6), i: e.i };
     }
     if (pick) out.push(pick);
   }

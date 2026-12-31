@@ -21,3 +21,8 @@ export function kits(b: Badge, foe: string): { kit: [Kit, Kit]; color: [string, 
   const gk = () => { const c = [...KEEP].sort((p, q) => Math.min(...used.map((u) => apart(q, u)), apart(q, TURF)) - Math.min(...used.map((u) => apart(p, u)), apart(p, TURF)))[0]; used.push(c); return { ...wear(c, "#1b2230", 0), sock: light(c) }; };
   return { kit: [{ ...wear(a, s, b.p), gk: gk() }, { ...wear(o, o === foe ? (lum(o) > 0.62 ? "#1b2230" : "#f2f4f7") : onDark(foe), 0), gk: gk() }], color: [onDark(a), onDark(o)] };
 }
+/** 심판 옷 — 두 팀과 골키퍼 네 벌에서 가장 먼 색. */
+export function whistle(ks: [Kit, Kit]): Wear {
+  const used = ks.flatMap((k) => [k.shirt, k.gk.shirt]).map((v) => hex(v.map((x) => x ** (1 / 2.2)) as V3)), far = (c: string) => Math.min(...used.slice(0, 1).concat(used.slice(2, 3)).map((u) => apart(c, u)), ...used.map((u) => apart(c, u) + 0.12)), c = ["#14171d", "#e9e13c", "#3cc3d9", "#e2574a"].sort((p, q) => far(q) - far(p))[0], dark = lum(c) < 0.3;
+  return { shirt: light(c), second: light(c), shorts: light("#14171d"), sock: light(dark ? "#14171d" : "#1b2028"), trim: light(dark ? "#d8dde5" : "#14171d"), boot: light("#0d0f13"), glow: rgb("#ffffff"), pat: 0 };
+}

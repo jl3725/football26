@@ -10,7 +10,7 @@ import { formOf, shownOf, slotsOf } from "@/lib/arena/shape";
 import { SERIES } from "@/lib/arena/special";
 import { better, slotOvr } from "@/lib/arena/squad";
 import { stand } from "@/lib/arena/stand";
-import { REWARD, type Save } from "@/lib/arena/store";
+import { fresh3, REWARD, type Save } from "@/lib/arena/store";
 import { emptyTN, left, type Night } from "@/lib/arena/tonight";
 import { STYLE, TIERS, type Card, type Data } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
@@ -78,7 +78,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edi
   const tn = save.tn ?? emptyTN, news = unseen(tn).length, todo = night.n ? left(tn).length : 0, played = save.games.filter(Boolean).length, nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]), fresh = !save.club && !save.packs && !played && !save.past.length && save.rec.w + save.rec.d + save.rec.l === 0;
   const can = rewards(save);
   // 지금 할 일 하나 — 위에서부터 먼저 걸리는 것
-  const next: Next = save.live ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
+  const next: Next = fresh3(save.live) ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
     : news ? { en: "MORNING REPORT", ko: `봉인 카드 ${news}장 등급 확정`, cta: "등급 확인", run: night.onResult }
     : fresh ? { en: "FOUND YOUR CLUB", ko: "구단 이름·문장 결정", cta: "구단 창단", run: () => setEdit(true) }
     : can.goals.length ? { en: "OBJECTIVE COMPLETE", ko: `${can.goals[0].ko} · 보상 ${can.goals[0].coin} 코인`, cta: "받기", run: () => void run({ t: "claim", id: can.goals[0].id }) }

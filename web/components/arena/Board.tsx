@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { lineOf, pressFrom, shape, spots, type Phase, type Pt } from "@/lib/arena/board";
-import type { Side } from "@/lib/arena/engine";
 import type { Foe } from "@/lib/arena/rivals";
-import { clash, DIALS, ROUTES, tacOf, type Route } from "@/lib/arena/tactics";
+import { forecast, lanes } from "@/lib/arena/odds";
+import type { Team } from "@/lib/arena/sim";
+import { DIALS, ROUTES, tacOf, type Route } from "@/lib/arena/tactics";
 import { surname } from "@/lib/names";
 import { slotsOf, type Form } from "@/lib/arena/shape";
 import Info from "../Info";
@@ -12,12 +13,12 @@ import { Face } from "../v2/kit";
 import { FieldGround, MIDTV, TV } from "../v2/field";
 import b from "./board.module.css";
 
-// 전술판 — 다이얼을 돌리면 압박 구역·수비 라인·공격 길·상대 약점이 잔디 위에서 바로 움직인다. 값은 경기 계산(tactics.clash)이 쓰는 것 그대로.
+// 전술판 — 다이얼을 돌리면 압박 구역·수비 라인·공격 길·상대 약점이 잔디 위에서 바로 움직인다. 길의 비중과 우위는 새 엔진으로 맞춘 예상(odds.forecast).
 const word = (d: number) => (d >= 4 ? "뚜렷한 우위" : d >= 1.5 ? "우위" : d > -1.5 ? "비슷" : d > -4 ? "열세" : "뚜렷한 열세");
 const useTall = () => { const [t, set] = useState(false); useEffect(() => { const m = matchMedia("(max-width: 760px)"), f = () => set(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []); return t; };
 
-export default function Board({ me, opp, form, foe, mine, theirs, view, onView }: { me: Side; opp: Side; form: Form; foe: Foe; mine: string; /** 상대 유니폼 색 — 이쪽과 겹치면 원정색 */ theirs?: string; view: Phase; onView: (v: Phase) => void }) {
-  const tall = useTall(), F = tall ? MIDTV : TV, at = view === "attack", tm = tacOf(me), to = tacOf(opp), c = useMemo(() => clash(me, opp), [me, opp]), A = at ? c.mine : c.theirs, who = at ? tm : to, col = theirs ?? clubBg(foe.color);
+export default function Board({ me, opp, form, foe, mine, theirs, view, onView }: { me: Team; opp: Team; form: Form; foe: Foe; mine: string; /** 상대 유니폼 색 — 이쪽과 겹치면 원정색 */ theirs?: string; view: Phase; onView: (v: Phase) => void }) {
+  const tall = useTall(), F = tall ? MIDTV : TV, at = view === "attack", tm = tacOf(me), to = tacOf(opp), c = useMemo(() => forecast(me, opp), [me, opp]), A = useMemo(() => lanes(c, at ? 0 : 1), [c, at]), who = at ? tm : to, col = theirs ?? clubBg(foe.color);
   const mx = useMemo(() => shape(slotsOf(form), tm, view), [form, tm, view]), ox = useMemo(() => shape(foe.xy.map(([x, y], i) => ({ role: opp.xi[i]?.role ?? "CM", x, y })), to, at ? "defend" : "attack").map((p) => ({ l: 1 - p.l, t: 1 - p.t })), [foe.xy, opp.xi, to, at]);
   // 두 팀 선수가 같은 자리에 겹치면 상대 표식을 옆으로 비킨다(화면 거리로)
   const oy = useMemo(() => { const m = mx.map((p) => F.at(p.l, p.t)), out: [number, number][] = [], gap = tall ? 58 : 46; for (const p of ox) { let [x, y] = F.at(p.l, p.t); for (let n = 0; n < 6; n++) { const hit = [...m, ...out].find(([a, c]) => Math.hypot(a - x, (c - 12 - y) * 1.1) < gap); if (!hit) break; const dx = x - hit[0] || .01, dy = y - (hit[1] - 12), len = Math.hypot(dx, dy) || 1, k = gap + 2 - len; if (tall) { x += (Math.abs(dx) < 4 ? (n % 2 ? -1 : 1) : dx / len) * k; y += (dy / len) * k * .5; } else { x += (dx / len) * k * .7; y += (Math.abs(dy) < 4 ? (n % 2 ? -1 : 1) : dy / len) * k; } } out.push([x, y]); } return out; }, [mx, ox, F, tall]);
@@ -34,7 +35,7 @@ export default function Board({ me, opp, form, foe, mine, theirs, view, onView }
   return (
     <div className={b.wrap} data-view={view}>
       <div className={b.bar} role="tablist" aria-label="전술판 보기">{(["attack", "defend"] as Phase[]).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}><b>{v === "attack" ? "IN POSSESSION" : "OUT OF POSSESSION"}</b><span>{v === "attack" ? "공격할 때" : "수비할 때"}</span></button>)}
-        <Info label="전술판 기준"><p>붉게 달아오른 곳 = 공격하는 쪽이 능력과 전술을 합쳐 앞서는 길. 화살표 굵기 = 그 길로 가는 공격의 비중. 둘 다 경기 계산에 쓰는 값 그대로</p><p>선수 자리와 구역은 다이얼의 뜻을 보여 주는 그림</p></Info></div>
+        <Info label="전술판 기준"><p>붉게 달아오른 곳 = 능력과 전술을 합쳐, 전력이 같은 두 팀일 때보다 기회가 많이 나는 길. 화살표 굵기 = 그 길에서 나는 기회의 비중. 같은 엔진으로 미리 치른 경기에서 뽑은 예상값</p><p>선수 자리와 구역은 다이얼의 뜻을 보여 주는 그림</p></Info></div>
       <div className={b.field} style={{ aspectRatio: `${F.W} / ${F.H}`, "--m": mine, "--o": col } as CSSProperties}>
         <FieldGround f={F} />
         <svg viewBox={`0 0 ${F.W} ${F.H}`} aria-hidden="true">
