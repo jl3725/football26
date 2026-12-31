@@ -1,5 +1,5 @@
 /* ARENA — 야간 경기장. 글자·모서리·글자색은 app/globals.css 토큰만, 카드 재질은 app/holo.css 그대로. */
-.arena { --accent: #ff4d5e; --gold: #ffd666; --g-base: #8fa0b5; --g-prime: #dfe9ff; --g-hot: #ff7a3c; --g-phenom: #b48cff; --g-historic: #ffd35e; --night: #9db6ff; --line2: rgb(255 255 255 / .1); position: relative; isolation: isolate; min-height: 100vh; padding: 0 clamp(16px, 3vw, 44px) 60px; }
+.arena { --accent: #ff4d5e; --gold: #ffd666; --g-base: #8fa0b5; --g-prime: #7fe8c2; --g-hot: #ff7a3c; --g-phenom: #b48cff; --g-historic: #ffd35e; --night: #9db6ff; --line2: rgb(255 255 255 / .1); position: relative; isolation: isolate; min-height: 100vh; padding: 0 clamp(16px, 3vw, 44px) 60px; }
 .arena button { font-family: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(46vw 60vh at 12% -10%, rgb(255 255 255 / .13), transparent 70%), radial-gradient(46vw 60vh at 88% -10%, rgb(255 255 255 / .13), transparent 70%), radial-gradient(70vw 50vh at 50% 108%, rgb(32 120 74 / .32), transparent 70%), linear-gradient(#080b12, #06080c); }
