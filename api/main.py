@@ -5877,8 +5877,16 @@ def arena():
                         legs[e[0]] = (e[5], runs.of(lg, str(r.get("norm_key") or ""), r.get("tm_id")) if runs else [])
             if not rows:
                 raise HTTPException(404, "players not found")
-            style = dn.score(habit)
-            legs = stm.score(legs, runs.load) if runs else {}
+            try:
+                style = dn.score(habit)
+            except Exception as e:  # noqa: BLE001 — 위와 같은 까닭: 게임 자료 자체는 늘 내려간다
+                print(f"[arena] 성향 채점 실패 {type(e).__name__}: {e}")
+                style = {}
+            try:
+                legs = stm.score(legs, runs.load) if runs else {}
+            except Exception as e:  # noqa: BLE001
+                print(f"[arena] 체력 채점 실패 {type(e).__name__}: {e}")
+                legs = {}
             pool = sorted(([*e, style.get(e[0]) or 0, legs.get(e[0]) or 0] for e in rows.values()), key=lambda e: (-e[4], e[1]))
             issues = sp.public()
             crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool} | {c[k] for i in issues for c in i["cards"] for k in ("club", "opp")})}
