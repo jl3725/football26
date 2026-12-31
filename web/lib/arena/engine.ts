@@ -77,7 +77,7 @@ function events(n: 1 | 2, sides: [Side, Side], at: Attack[], r: Rng): Ev[] {
   return out.sort((x, y) => x.min - y.min || x.side - y.side);
 }
 /** 상대 감독의 하프타임 대응 — 전반에 본 내 다이얼을 상대로, 다이얼 하나를 한 칸 옮겼을 때 후반 기대 득점 차가 가장 좋아지는 수. 난이도만큼만(EASY 는 그대로). */
-export const RETHINK = [0, 0.55, 0.9];
+export const RETHINK = [0, 0.55, 0.9, 0.9];
 export function rethink(opp: Side, me: Side, level: number, seed: number): Side {
   const p = RETHINK[Math.max(0, Math.min(2, level))] ?? 0; if (!p || rng(seed ^ 0x4a1f)() >= p) return opp;
   const t0 = tacOf(opp), gap = (t: Tac) => { const [x, y] = lambdas(me, { ...opp, tac: t }, ["keep", "keep"], true); return y - x; }; let best = t0, top = gap(t0) + 0.04;
