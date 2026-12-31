@@ -368,6 +368,23 @@ def sync_data(get=requests.get, notify: bool = True) -> int:
     return len(parts)
 
 
+def released(name: str, get=requests.get) -> tuple | None:
+    """지금 배포본(data-live)에 실린 캐시 하나 → (내용, 만든 시각). 새로 못 만든 것을 지난 배포본에서 이어 싣는다(scripts/precompute_team_units.py) —
+    클라우드는 매번 빈 폴더에서 시작해 지난번 것이 없다. 못 받거나 지문이 다르면 None."""
+    import pickle  # noqa: PLC0415
+    rel = f"data/runtime_cache/{name}"
+    try:
+        at = head(get=get) or DATA_BRANCH
+        man, body = get(_raw("manifest.json", at), timeout=30).json(), get(_raw(rel, at), timeout=60).content
+        if hashlib.sha256(body).hexdigest() != (man.get("files") or {}).get(rel):
+            return None
+        obj = pickle.loads(body)
+        return obj["data"], obj.get("at") or man["built_at"]
+    except Exception as e:  # noqa: BLE001 — 못 받으면 이번 배포본엔 없는 채로(예전과 같다)
+        print(f"[live-sync] 지난 배포본의 {name} 못 받음 {type(e).__name__}: {str(e)[:80]}", flush=True)
+        return None
+
+
 def _small_paths() -> list[str]:
     runs = sorted(f"data/ops/runs/{p.name}" for p in (DATA / "ops" / "runs").glob("*.jsonl"))
     return SMALL + runs

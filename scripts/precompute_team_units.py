@@ -23,6 +23,32 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 
+def _arena(M, P) -> None:
+    """ARENA(게임) 카드·상대 구단 — 구단별 선발까지라 서버에서 만들면 느리다. 못 만들면 지난번 것을 그때 날짜와 함께 그대로 싣는다: 게임 재료 때문에
+    데이터 배포가 멈추면 안 되고, 빠진 채로 보내면 운영 서버가 0.1 CPU 로 같은 계산을 하다 또 실패했다(2026-12-31). 결과는 실행 원장에
+    남아 DATA STATUS 와 매일 점검(watchdog arena_data)이 읽는다."""
+    import arena_pool as ap  # noqa: PLC0415
+    import live_sync  # noqa: PLC0415
+    import run_ledger  # noqa: PLC0415
+    t0, old, why = time.time(), P.disk_old(M._ARENA_CACHE), ""
+    (P.RUNTIME_CACHE / M._ARENA_CACHE).unlink(missing_ok=True)                # 지난번 것을 읽지 않고 새로 만들게
+    try:
+        body = M.arena().body
+        if not ap.readable(body):
+            raise ValueError("화면이 읽을 수 없는 모양")
+        P.disk_put(M._ARENA_CACHE, body)
+    except Exception as e:  # noqa: BLE001
+        why = f"{type(e).__name__}: {str(getattr(e, 'detail', '') or e)[:120]}"
+        fit = lambda x: x if x and ap.readable(x[0]) else None                # noqa: E731 — 지금 화면이 못 읽는 것은 잇지 않는다
+        old = fit(old) or fit(live_sync.released(M._ARENA_CACHE))
+        if old:
+            P.disk_put(M._ARENA_CACHE, old[0], at=old[1])
+            M._ARENA_BODY.update(key=M._db_mtime(), body=old[0])             # TONIGHT PACK 은 이 카드로 만든다
+        print(f"::warning title=ARENA 재료 실패::{why} — {f'{old[1][:10]} 것을 그대로 싣는다' if old else '지난번 것도 없음'}")
+    if os.getenv("GITHUB_ACTIONS"):
+        run_ledger.record(run_ledger.runner_name(), "arena_live", 1 if why else 0, time.time() - t0, note=why)
+
+
 def main() -> int:
     t0 = time.time()
     import api.main as M  # noqa: PLC0415
@@ -45,11 +71,11 @@ def main() -> int:
             if f is not None:
                 P.disk_put(M._stat_frame_cache_name(lg, "blend", comps), f)
     P.disk_put(M._DATABASE_CACHE, M.database().body)
+    _arena(M, P)
     try:
-        P.disk_put(M._ARENA_CACHE, M.arena().body)                   # ARENA(게임) 카드·상대 구단 — 구단별 선발까지라 서버에서 만들면 느리다
         P.disk_put(M._TONIGHT_CACHE, M.tonight().body)               # TONIGHT PACK — 앞으로 사흘 경기와 끝난 경기 결과
     except Exception as e:  # noqa: BLE001 — 게임 재료 때문에 데이터 배포가 멈추면 안 된다
-        print(f"::warning title=ARENA 재료 없음::{type(e).__name__}: {str(e)[:120]}")
+        print(f"::warning title=TONIGHT 재료 없음::{type(e).__name__}: {str(e)[:120]}")
     P.disk_put(M._PREV_PAIRS_CACHE, M._prev_lineup_pairs())          # NETWORK 전 소속 동료(지난 시즌 라인업 전부)
     print(f"[runtime_cache] 세부 지표 표·선수 DB 저장 ({time.time() - t0:.1f}s)")
     # 2) 리그별 팀 라인 전력

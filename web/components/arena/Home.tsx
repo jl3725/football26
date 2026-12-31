@@ -58,7 +58,7 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, night, onMo
           <Foil kind="daily" /><span><small>DAILY PACK</small><b>{save.free ? "내일 다시 도착" : "오늘의 무료 팩"}</b><i>{save.free ? "매일 자정에 하나" : "선수 카드 5장"}</i>{!save.free && <em>개봉</em>}</span></button>
         <NightBand save={save} d={d} go={() => go("tonight")} {...night} />
       </section>
-      <footer className={a.foot}><button type="button" onClick={onMove}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
+      <footer className={a.foot}><button type="button" onClick={onMove}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신{d.old && ` · 지금은 ${d.old.slice(5).replace("-", ".")} 값`}</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
     </>
   );
 }
