@@ -1,6 +1,7 @@
 import type { Role } from "../xi";
 
 // PLAYER DNA — 선수가 '무엇을 자주 하나'(성향). 얼마나 잘하는지는 능력(tactics.AB)과 OVR 이 말한다.
+// 성향은 공짜가 아니다: 알맞은 상대에게는 이득, 안 맞는 상대에게는 손해(style.SUIT 가 화면의 말, 엔진의 상수는 sim.TUNE 의 d… · n…).
 // 값 = 같은 자리 카드 선수끼리 견준 표준점수 × 10(−25~25), 순서는 서버 src/arena_dna.TRAITS · KEEPER 와 같다.
 // 기록이 없는 선수(라이트 리그·출전 부족)는 전부 0 = 같은 자리 평균이고, 화면에는 '추정'으로 적는다.
 export const TRAIT = [

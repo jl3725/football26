@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
-import { abilities, abilMean, habits, known, liveOf, peers, PHASES, plain, poolOf, signature, type Habit } from "@/lib/arena/style";
+import { abilities, abilMean, habits, known, liveOf, peers, PHASES, plain, poolOf, signature, suitOf, type Habit } from "@/lib/arena/style";
 import { AB } from "@/lib/arena/tactics";
 import type { Card, Data } from "@/lib/arena/types";
 import Info from "../Info";
@@ -56,11 +56,11 @@ export function PlayerStyle({ c, d }: { c: Card; d: Data }) {
         <p><b>기준</b> — 이번 · 지난 시즌 실제 경기 기록. 기록이 있는 {who}과의 비교{gk ? "" : ". 뒷공간 침투는 오프사이드 횟수, 적극적 태클은 태클과 파울 횟수, 먼 거리 슛은 슛 하나의 기대 득점, 위치와 박스 활동은 활동 지도로 어림한 값"}</p>
         <p><b>상위 · 하위 %</b> — 그 성향이 이 선수만큼 또는 그보다 뚜렷한 선수의 비율. 하위는 적게 하는 쪽이며 좋고 나쁨이 아님</p>
         <p><b>막대</b> — 경기 계산에 쓰는 값. 가운데 선이 포지션 평균이고, 가운데 절반이거나 차이가 작으면 평균으로 표기. 출전이 적거나 시즌마다 크게 달라지는 기록은 평균 쪽으로 당겨져 짧게 표시</p>
-        <p><b>게임 규칙</b> — 성향은 무엇을 자주 시도하고 어디에 서는지를 정함{gk ? "" : "(오프사이드가 적으면 침투 시도도 적음)"}. 얼마나 잘하는지는 OVR과 능력의 몫{gk ? ". 골키퍼의 발밑 전개 · 뒷공간 처리 · 크로스 처리는 그 상황의 결과에도 조금 반영" : ""}</p>
+        <p><b>게임 규칙</b> — 성향은 무엇을 자주 시도하고 어디에 서는지를 정함{gk ? "" : "(오프사이드가 적으면 침투 시도도 적음)"}. 전술과 상대에 따라 득이 되거나 손해가 되고, 그 차이가 뚜렷한 성향에는 유리 · 불리를 함께 표시. 모든 경기를 통틀면 득실이 비슷하며 기본 실력은 OVR과 능력의 몫</p>
         <p>속도 · 전력 질주는 모든 리그를 덮는 기록이 없어 제외</p>
       </Info></h3>
       {!known(me) ? <div className={t.none}><svg className={t.glyph} viewBox="0 0 96 72" aria-hidden="true">{TURF.all}<circle data-e="aim" cx="48" cy="36" r="10" /><circle data-e="foe" cx="48" cy="36" r="4.6" /></svg><p><b>기록 부족</b><span>포지션 평균으로 계산</span><small>세부 기록이 없는 리그 또는 출전 부족</small></p></div>
-        : <>{top.length ? <ul className={t.top} data-n={top.length}>{top.map((h) => <li key={h.k}><Glyph h={h} gk={gk} /><p><small>{h.en}</small><b>{h.ko}</b><em>{h.pct}</em></p></li>)}</ul> : <p className={t.even}><b>고른 성향</b><span>크게 두드러지는 성향 없음 · 포지션 평균에 가까움</span></p>}
+        : <>{top.length ? <ul className={t.top} data-n={top.length}>{top.map((h) => <li key={h.k}><Glyph h={h} gk={gk} /><p><small>{h.en}</small><b>{h.ko}</b><em>{h.pct}</em></p>{(() => { const w = suitOf(h, me.pos); return w && <dl><div><dt>유리</dt><dd>{w[0]}</dd></div><div data-bad="1"><dt>불리</dt><dd>{w[1]}</dd></div></dl>; })()}</li>)}</ul> : <p className={t.even}><b>고른 성향</b><span>크게 두드러지는 성향 없음 · 포지션 평균에 가까움</span></p>}
           <div className={t.rest}>{PHASES.map((p) => { const l = rest.filter((h) => h.ph === p.k); return l.length ? <div key={p.k}><h4>{p.en} <span>{p.ko}</span></h4><ul>{l.map((h) => <li key={h.k} data-clear={h.clear ? "1" : undefined}><span>{h.ko}</span><i aria-hidden="true"><u data-left={h.v < 0 ? "1" : undefined} data-less={h.v < 0 && !h.own ? "1" : undefined} style={{ width: `${Math.min(50, Math.abs(h.v) * 2)}%` }} /></i><em>{h.clear ? h.pct : "평균"}</em></li>)}</ul></div> : null; })}</div></>}
     </section>
     <section className={t.style} data-trait="ability"><h3>ATTRIBUTES <span>능력 · 세로선은 포지션 평균</span><Info label="능력 기준"><p><b>계산</b> — OVR에 두 가지를 더한 값. 하나는 포지션 사이의 차이로, 모든 필드 선수를 한 줄로 세워 그 능력을 가장 잘하는 포지션이 기준(공격수의 수비와 센터백의 창조는 낮음). 배급 · 창조 · 운반 · 결정력은 기록이 좋은 선수일수록 덜 낮춤</p><p>다른 하나는 같은 포지션 안에서 이 선수의 강점과 약점. 모두 이번 시즌 세부 기록으로, 출전이 적은 동안은 지난 시즌 일부 포함</p><p><b>막대</b> — 파란색은 OVR에 가깝거나 그보다 높은 능력, 세로선은 같은 포지션 카드의 평균</p><p><b>경기</b> — 그 자리 OVR과 이 선수의 강점 · 약점으로 계산. 포지션 사이의 차이는 화면보다 작게 반영</p></Info></h3>

@@ -3,7 +3,7 @@ import { during, filmOf, mine, rally, ready, theirs } from "./bout";
 import { open, rivalOf, scheme, target, teamOf, weekOf } from "./nemesis";
 import { foeOf, NM } from "./rivals";
 import { fresh, today } from "./rng";
-import { begin, buy, finish, fresh3, lastOf, report, rivalAt, roll, seedOf, type Drawn, type Line, type Live, type Save } from "./store";
+import { begin, buy, ENGINE, finish, fresh3, lastOf, report, rivalAt, roll, seedOf, type Drawn, type Line, type Live, type Save } from "./store";
 import { choose, deal, emptyTN, GRADES, hit, rehearse, settle, slim, type Grade, type Night } from "./tonight";
 import { claim, GOALS, startOf, ticket, VISITS } from "./mission";
 import { openForm, scouted, takeForm } from "./special";
@@ -97,7 +97,7 @@ function one(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
       const rv = int(a.i, 0, NM) ? rivalAt(s, a.i) : undefined; if (!rv || (a.i === NM ? !open(s.nm, s.day) : s.games[a.i])) return { err: a.i === NM ? "이번 주 도전 완료" : "오늘 치를 수 없는 경기" }; if (fresh3(s.live)) return s.live.i === a.i ? { save: s } : { err: "진행 중인 다른 경기 있음" };
       const xi = s.xi.map((x) => (own(x) ? d.byId.get(x)! : null)), foe = foeOf(d, rv); if (xi.length !== 11 || xi.some((c) => !c) || !foe) return { err: "선발 11명 부족" };
       const seed = seedOf(s, a.i), me = mine(xi as Card[], formOf(s), s, Object.keys(s.own).flatMap((id) => (own(id) ? [d.byId.get(id)!] : [])), s.bench, d);
-      return { save: { ...s, live: { v: 3, i: a.i, seed, form: s.form, ...(s.xy && okXY(s.xy) ? { xy: s.xy } : null), ...(a.auto === true ? { auto: true as const } : null), me, opp: ready(me, theirs(foe, d), a.i, seed).side } } }; }                              // 상대 감독은 내 선발을 보고 난이도만큼 다이얼을 옮긴다
+      return { save: { ...s, live: { v: ENGINE, i: a.i, seed, form: s.form, ...(s.xy && okXY(s.xy) ? { xy: s.xy } : null), ...(a.auto === true ? { auto: true as const } : null), me, opp: ready(me, theirs(foe, d), a.i, seed).side } } }; }                              // 상대 감독은 내 선발을 보고 난이도만큼 다이얼을 옮긴다
     case "sub": { const l = s.live; if (!fresh3(l)) return { err: "진행 중인 경기 없음" }; const r = during(l, a.at, a.subs); return typeof r === "string" ? { err: r } : { save: { ...s, live: r } }; }
     case "second": {
       const l = s.live; if (!fresh3(l)) return { err: "진행 중인 경기 없음" }; if (l.plan) return { save: s };

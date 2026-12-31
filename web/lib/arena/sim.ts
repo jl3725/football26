@@ -17,7 +17,7 @@ import { pidOf } from "./types";
 //     같은 침투 패스를 자주 넣으면 수비가 읽는다(read) — 한 길만 파는 팀이 끝없이 이득을 보지 않는다.
 //     네 기본 전술은 돌고 돈다: 전방 압박 > 점유 > 역습 > 전방 압박, 균형은 크게 이기지도 지지도 않는다. scripts/arena-check.cjs 가 지킨다.
 //   OVR·능력은 겨루는 두 사람 사이에서 한 번만 쓴다: 패스 = 배급 ↔ 끊는 선수의 수비, 1대1 = 운반 ↔ 수비, 공중 = 경합 ↔ 경합, 슛 = 결정력 ↔ 골키퍼.
-//   성향(dna)은 무엇을 고르고 어디 서는지만 바꾸고 성공률에는 넣지 않는다.
+//   성향(dna)은 무엇을 고르고 어디 서는지를 바꾸고, 그 일이 통하는 상황에서는 이득 · 안 통하는 상황에서는 손해가 된다(d… · n… 상수). 모든 전술을 통틀면 거의 비긴다 — 기본 실력은 OVR 과 능력이다.
 //   체력: 뛴 거리만큼 지치고(누르러 달리면 더), 지친 만큼 능력과 속도가 떨어진다. 체력값(st)은 지치는 빠르기만 바꾼다(50 = 같은 자리 평균).
 //     한 시간쯤부터는 '그 시각의 보통 선수보다 얼마나 더 지쳤나'가 크게 갈린다(heavy) — 견준 값이라 두 팀이 똑같이 지치면 경기는 그대로고, 새로 들어온 다리와 지친 다리가 만날 때만 차이가 난다.
 //   교체: 다음에 공이 멈출 때. 한 팀 다섯 명까지, 나간 선수는 못 돌아온다. 새로 들어온 선수는 지치지 않은 몸.
@@ -195,7 +195,7 @@ export function match(a: Team, b: Team, seed: number, trace = false, coach: read
     const k = s, x = ox(k, bx), y = oy(k, by), far = 91 - x; if (far < 2) return; const free = r() < Math.exp((-far / T.race) * Math.exp(-T.skill * (DRI[i] - F[i] - DEF[d] + F[d]) - (G[d] === 1 ? T.dTurn * D[AIR][d] : 0))), go = free ? far * (0.85 + 0.15 * r()) : far * (0.2 + 0.4 * r()), x0 = bx, y0 = by, nx = x + go, ny = y * (free ? 0.45 : 0.8);
     if (free) for (let j = (1 - k) * N; j < (1 - k) * N + N; j++) if (G[j] && ox(k, X[j]) < nx - 1) OUT[j] = Math.max(OUT[j], t + go / 7.6 + 1.2); st[k].carry++; put(KIND.carry, i, -1, x0, y0, k ? LX - nx : nx, k ? -ny : ny, true, 0, go / 7.6); own(i, k ? LX - nx : nx, k ? -ny : ny); move(go / 7.6, i); if (!free) { X[d] = bx + (k ? -1.2 : 1.2); Y[d] = by + 0.8; }
   }
-  /** 공중 경합 — 이긴 쪽 선수. 자주 뜨는 선수가 공을 노린다(성향), 이기는 것은 경합 능력. */
+  /** 공중 경합 — 이긴 쪽 선수. 자주 뜨는 선수가 공을 노리고 조금 더 이긴다(성향). 바탕은 경합 능력. */
   function air(i: number, j: number, home = 0): boolean { const a1 = i < N ? 0 : 1; st[a1].air++; st[1 - a1].air++; lines[i].air++; lines[j].air++; const w = r() < sg(home + T.skill * (PHY[i] - F[i] - PHY[j] + F[j]) + T.dAir * (D[AIR][i] - D[AIR][j])); st[w ? a1 : 1 - a1].airWon++; lines[w ? i : j].airWon++; return w; }
   /** 박스로 올린 공 — 문전의 한 명과 그를 잡는 수비가 겨룬다. 이기면 슛(또는 떨궈 준 공), 지면 걷어내기 · 골키퍼 · 코너킥. */
   function delivery(i: number, from: "open" | "break" | "corner" | "setpiece") {

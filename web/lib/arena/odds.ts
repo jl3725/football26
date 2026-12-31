@@ -34,6 +34,8 @@ const hot = (v: number) => [v === 0 ? 1 : 0, v === 2 ? 1 : 0], cross = (p: numbe
 export function row(a: Team, b: Team): number[] {
   const avg = (s: Side) => mean(s.xi.map((m) => m.ovr)) + s.bonus, L = (avg(a) + avg(b)) / 2, x = team(a, L), y = team(b, L), t = tacOf(a), u = tacOf(b), p = AXES.map((i) => hot(t[i])), q = AXES.map((i) => hot(u[i])), out = [1, ...x, ...y, ...p.flat(), ...q.flat()];
   for (const i of AXES) for (const j of AXES) { if (j > i) out.push(...cross(p[i], p[j]), ...cross(q[i], q[j])); out.push(...cross(p[i], q[j])); }
+  // 세 겹 — 내려서거나 압박을 풀고 빠르게 치는 역습은 상대가 올라와 있을 때만 산다. 둘씩만 보면 역습 쪽 승률을 실제보다 5~8%p 낮게 본다(12/31 실제 구단 대진으로 확인)
+  for (const [own, foe] of [[p, q], [q, p]]) for (const i of [0, 1]) for (const j of [0, 1]) out.push(...cross(cross(own[i], own[2]), foe[j]));
   // 다이얼과 선수의 맞물림 — 빠른 앞줄, 배급 좋은 뒷줄, 막는 쪽 뒷줄의 수비
   const suit = (z: number[], own: number[][], foe: number[][]) => SUITS.forEach(([, , a, b], n) => { const v = z[H0 + AT[n]]; for (const i of a) out.push(v * own[i][0], v * own[i][1]); for (const i of b) out.push(v * foe[i][0], v * foe[i][1]); });
   suit(x, p, q); suit(y, q, p);
