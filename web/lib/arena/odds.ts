@@ -27,7 +27,9 @@ export function row(a: Team, b: Team): number[] {
   const avg = (s: Side) => mean(s.xi.map((m) => m.ovr)) + s.bonus, L = (avg(a) + avg(b)) / 2, x = team(a, L), y = team(b, L), t = tacOf(a), u = tacOf(b), p = AXES.map((i) => hot(t[i])), q = AXES.map((i) => hot(u[i])), out = [1, ...x, ...y, ...p.flat(), ...q.flat()];
   for (const i of AXES) for (const j of AXES) { if (j > i) out.push(...cross(p[i], p[j]), ...cross(q[i], q[j])); out.push(...cross(p[i], q[j])); }
   // 다이얼과 선수의 맞물림 — 빠른 앞줄, 배급 좋은 뒷줄, 막는 쪽 뒷줄의 수비
-  const mix = [x[3] - x[1], x[4], x[12], y[1] - y[3], y[5], y[4]]; for (const i of AXES) for (const v of [t[i] - 1, u[i] - 1]) for (const m of mix) out.push(v * m); return out;
+  const mix = [x[3] - x[1], x[4], x[12], y[1] - y[3], y[5], y[4]]; for (const i of AXES) for (const v of [t[i] - 1, u[i] - 1]) for (const m of mix) out.push(v * m);
+  // 전력 차 · 대형과 다이얼의 맞물림 — 같은 전술도 강한 팀이 쓸 때와 약한 팀이 쓸 때, 백3이 쓸 때와 백5가 쓸 때 값이 다르다(빠뜨리면 전력이 벌어진 경기의 예상이 어긋난다)
+  const gap = (x[1] + x[2] + x[3] - y[1] - y[2] - y[3]) / 6, P = p.flat(); out.push(gap * gap, ...P.map((v) => v * gap), ...q.flat().map((v) => v * gap)); for (const s of [x[16], x[17], x[18], y[16]]) out.push(...P.map((v) => v * s)); return out;
 }
 const dot = (w: readonly number[], x: number[]) => { let n = 0; for (let i = 0; i < x.length; i++) n += w[i] * x[i]; return n; };
 /** 예상 — goals = 90분 기대 득점, ways = 공격 길마다의 기대 득점(중앙 · 측면 · 전환 · 세트피스). */
