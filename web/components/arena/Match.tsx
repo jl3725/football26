@@ -36,8 +36,6 @@ export const RULES = (
     <p>전술은 어디에 서고 언제 압박하고 얼마나 빨리 앞으로 보내는지를 바꿈. 같은 구단 · 같은 나라 호흡은 게임 규칙이며 실제 데이터로 확인한 효과가 아님</p>
     <p>예상 결과는 같은 엔진으로 미리 치른 {FIT.games.toLocaleString()}경기에서 뽑은 값. 실제 승률과 평균 3~4%p 차이</p><p>상대 구단은 이번 시즌 가장 자주 쓴 선발. 결과는 시작할 때와 지시를 낼 때 정해지며 새로고침해도 같은 경기</p></Info>
 );
-/** 앞 경기 결과 — 경기 전 화면을 내려 본 채 킥오프해도 보이게 맨 위로. 자정을 넘긴 경기는 오늘의 칸에 안 남아 결과를 알리는 곳이 여기뿐 */
-const toTop = (e: HTMLElement | null) => e?.scrollIntoView({ block: "center" });
 const tacName = (s: Side) => { const x = styleOf(tacOf(s)); return { en: STYLE[x.style].en, ko: x.exact ? STYLE[x.style].ko : `${STYLE[x.style].ko} 바탕` }; };
 const Team = ({ s, foe, right, club, lv }: { s: Side; foe?: Foe; right?: boolean; club?: Ident; lv?: number }) => <div className={a.team} data-right={right ? "1" : undefined}>{foe ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={54} /> : <span className={a.own} aria-hidden="true"><ClubBadge b={club!.badge} name={club!.name} lv={lv} /></span>}<b>{foe ? s.name : club?.name || s.name}</b></div>;
 
@@ -87,6 +85,8 @@ export default function Match({ save, run: act, d, i, look, xi, onClose, onSquad
   const send = async (x: Act, ok: (s: Save, coin: number, xp: number, end?: End) => void) => { if (asked.current === x.t) return; asked.current = x.t; setMsg(""); setLost(false); const o = await act(x); if (asked.current === x.t) asked.current = ""; if ("err" in o) { setMsg(o.err); setLost(x.t === "full"); } else { base.current = o.save; ok(o.save, o.coin ?? 0, o.xp ?? 0, o.end); } };
   // 벤치 — 킥오프 때 앉은 일곱 명 가운데 아직 안 쓴 선수. 경기 중 교체는 저장부터 하고 이어 간다
   const squad = useMemo<Squad | undefined>(() => { if (!f || !run) return undefined; const cond = f.halves[0].tape.cond, gone = new Set(used(run).map((x) => x[1])); return { cast: f.cast, swaps: f.swaps, wear: (min) => cond[Math.max(0, Math.min(cond.length - 1, Math.round(min)))], bench: (run.me.bench ?? []).filter((b) => !gone.has(b.m.id ?? "")), left: SUBS - used(run).length, ...(run.auto || old ? null : { onSub: (t, subs) => send({ t: "sub", at: t, subs }, (s) => setRun(s.live)) }) }; }, [f, run, old]);          // eslint-disable-line react-hooks/exhaustive-deps
+  // 단계가 바뀌면 맨 위부터 — 경기 전 화면을 내린 채 KICK OFF 를 누르면 경기장이 화면 밖에 있었다(12/31). 자정을 넘긴 앞 경기 결과도 여기 맨 위에만 나온다
+  useEffect(() => { document.querySelector(`.${a.full}.${a.match}`)?.scrollTo(0, 0); }, [phase]);
   if (!foe || !k) return null;
   const go = () => void send({ t: "start", i, auto }, (s, _, __, e) => { if (s.live) mark(s.live.seed, 0); setEnd(e); setRun(s.live); setPhase("h1"); });
   const second = (p: Plan, subs: [number, string][], tac?: Tac) => void send({ t: "second", plan: p, subs, ...(tac ? { tac } : null) }, (s) => { setRun(s.live); setPhase("h2"); });
@@ -98,7 +98,7 @@ export default function Match({ save, run: act, d, i, look, xi, onClose, onSquad
     <Full label={`${foe.name} 경기`} onClose={close ? onClose : undefined} className={a.match} style={{ "--h": k.colors[0], "--ho": inkOn(k.colors[0]), "--a": k.colors[1] } as CSSProperties}>
       <div className={a.mhead} data-x={close ? "1" : undefined} data-live={phase === "h1" || phase === "h2" ? "1" : undefined}><Team s={me} club={club} lv={k.lv} /><span>{REWARD[run?.i ?? i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{close && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
       {msg && <p className={a.warn} role="alert">{msg}{lost ? <button type="button" className={a.sub} onClick={full}>다시 저장</button> : null}</p>}
-      {end && phase === "h1" && <p ref={toTop} className={a.carry} role="status">앞 경기 종료 · {end.opp} {end.gf}–{end.ga} <Coin n={end.coin} plus /></p>}
+      {end && phase === "h1" && <p className={a.carry} role="status">앞 경기 종료 · {end.opp} {end.gf}–{end.ga} <Coin n={end.coin} plus /></p>}
       {phase === "pre" && <Pre me={pre} foe={foe} opp={opp} reads={plan0?.reads ?? []} i={i} mine={k.colors[0]} theirs={k.colors[1]} save={save} run={act} auto={auto} onAuto={(v) => { setAuto(v); keepAuto(v); }} onGo={go} onSquad={onSquad} />}
       {phase === "h1" && h1 && <Play key="1" k={k} sides={sides} cs={h1.chances} prev={[]} evs={h1.events} old={[]} from={1} to={45} start={Math.min(45, at)} poss={h1.poss} seed={seed} tape={h1.tape} squad={squad} onDone={() => setPhase("ht")} />}
       {phase === "ht" && run && f && h1 && squad && foeHt && <Half run={run} f={f} ai={foeHt} squad={squad} k={k} form={form} onGo={second} />}

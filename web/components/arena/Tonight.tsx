@@ -33,7 +33,7 @@ export const NightInfo = () => (
     <p>포지션마다 평점이 나오는 폭이 달라 기준도 따로(HISTORIC / PHENOMENAL / ON FIRE)</p>
     <ul>{(["ATT", "MID", "DEF", "GK"] as const).map((l) => <li key={l}>{LINES[l]} — {CUTS[l].slice(0, 3).map((x) => x.toFixed(1)).join(" / ")}</li>)}</ul>
     <p>등급은 카드 겉모습과 코인에만 반영, OVR은 분석 화면 값 그대로. 클럽 경기만 집계, 대표팀 경기 제외. 결장이나 {MIN_PLAY}분 미만 출전이면 다음 경기까지 봉인 유지, 열흘 동안 출전이 없으면 BASE(휴식기·평점 집계 지연은 제외). AI 카드보다 평점이 높거나 AI 카드가 결장이면 {WIN}코인 추가</p>
-    <p>확률은 26/27 시즌 경기를 되돌려 무작위로 골랐을 때의 값(결장 포함). 평점은 365Scores·Sofascore 등 여러 출처의 평균, 소수 한 자리로 비교. AI 선택은 시즌 평점·홈·전력 차로 계산한 예상 평점 1위. 후보 구성은 {TIERS.map((x) => `${x.ko} ${NIGHT_ODDS[x.key]}%`).join(" · ")}</p></Info>
+    <p>확률은 이미 끝난 실제 경기를 되돌려 무작위로 골랐을 때의 값(결장 포함). 평점은 365Scores·Sofascore 등 여러 출처의 평균, 소수 한 자리로 비교. AI 선택은 시즌 평점·홈·전력 차로 계산한 예상 평점 1위. 후보 구성은 {TIERS.map((x) => `${x.ko} ${NIGHT_ODDS[x.key]}%`).join(" · ")}</p></Info>
 );
 /** 메뉴의 말 — 오늘 밤 경기가 있으면 TONIGHT, 아니면 MATCHDAY 와 그 날짜. */
 export function NightWord({ tn, n }: { tn?: TN; n: Night | null }) { const s = stage(tn, n, useNow()); return <><b>{s.pack.split(" ")[0]}</b><span>{s.k === "news" ? "등급 도착" : s.w?.sm ?? "다음 경기"}</span></>; }
