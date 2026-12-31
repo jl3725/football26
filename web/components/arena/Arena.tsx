@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { play as beep, setSound, soundOn } from "@/lib/arena/sfx";
 import { mountHolo } from "@/lib/holo";
 import type { Act } from "@/lib/arena/act";
+import { prints } from "@/lib/arena/copies";
 import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
@@ -24,7 +25,7 @@ import { Foil, PackOpen } from "./Pack";
 import Shop from "./Shop";
 import Squad from "./Squad";
 import { NightPlay, NightPractice, NightResult, NightTab, unseen } from "./Tonight";
-import { Coin, Crests, Marks, PCard } from "./ui";
+import { Coin, Crests, Marks, PCard, Prints } from "./ui";
 import type { Got } from "./card";
 import a from "./arena.module.css";
 import ac from "./account.module.css";
@@ -55,7 +56,7 @@ export default function Arena({ login = null }: { login?: Config }) {
   // 처음 로그인하면 닉네임·동의 창부터
   useEffect(() => { if (acc.state === "join") setWho(true); if (acc.state !== "in") setTest(false); }, [acc.state]);
   const marks = useMemo(() => { const m = new Map<string, Got>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed", at: p.trio[p.me].ko }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r, at: b.at }); return m; }, [save?.tn]);
-  const seen = useCallback(() => void run({ t: "seen", n: 1 }), [run]);
+  const fins = useMemo(() => prints(save?.own ?? {}), [save?.own]), seen = useCallback(() => void run({ t: "seen", n: 1 }), [run]);
   const nt = { n: night, err: nerr, onPlay: () => setTn("play"), onResult: () => setTn("result"), onPractice: () => setTn("practice") };
   const go = useCallback((t: Tab, k: Sp["kind"] = "form") => { const h = t === "home" ? "" : t === "form" && k === "month" ? "form/month" : t; if (h !== window.location.hash.slice(1)) window.location.hash = h; setTab(t); setKind(k); window.scrollTo({ top: 0 }); }, []);
   const xi = useMemo(() => (save && d ? save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)) : []), [save, d]);
@@ -64,7 +65,7 @@ export default function Arena({ login = null }: { login?: Config }) {
   const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards.map((card) => ({ card, isNew: true, coin: 0 }))); };
   const full = xi.length === 11 && xi.every(Boolean);
   return (
-    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}>
+    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}><Prints.Provider value={fins}>
       <PeekProvider onOpenPlayer={(club, lg, p) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club, tab: "player", player: p })}`; }} onOpenTeam={(club, lg) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club })}`; }}>
         <div className={a.arena}>
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
@@ -102,6 +103,6 @@ export default function Arena({ login = null }: { login?: Config }) {
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}
         </div>
       </PeekProvider>
-    </Marks.Provider></Crests.Provider>
+    </Prints.Provider></Marks.Provider></Crests.Provider>
   );
 }

@@ -1,4 +1,5 @@
 import { LINE } from "../xi";
+import { stack } from "./copies";
 import { pick, type Rng } from "./rng";
 import type { Save } from "./store";
 import { ticket } from "./mission";
@@ -31,13 +32,14 @@ export function openForm(s: Save, d: Data, key: string, r: Rng): Save | string {
 }
 export function takeForm(s: Save, d: Data, i: number): { save: Save; card: Card } | null {
   const c = d.byId.get(s.offer?.ids[i] ?? ""); if (!c) return null; const { offer: _, ...rest } = s;
-  return { card: c, save: { ...rest, own: { ...s.own, [c.id]: s.own[c.id] ?? { n: 1, at: s.day, ovr: c.ovr } }, fresh: [c.id, ...s.fresh].slice(0, 80) } };
+  const own = { ...s.own }, x = s.own[c.id] ? null : stack(own, c, () => ({ n: 1, at: s.day, ovr: c.ovr }));            // 특별판도 그 선수의 한 장 — FINISH 가 오르면 보상도 같이
+  return { card: c, save: { ...rest, coins: s.coins + (x?.coin ?? 0), own, fresh: [c.id, ...s.fresh].slice(0, 80) } };
 }
 /** TONIGHT 에서 고른 선수가 바로 그 경기로 베스트에 뽑히면 특별판을 그냥 준다(SCOUTED). 한 번 고른 카드로 한 번만. */
 export function scouted(s: Save, d: Data): Save {
-  const t = s.tn; if (!t || !d.issues.length) return s; let own = s.own, coins = s.coins; const got: string[] = [];
+  const t = s.tn; if (!t || !d.issues.length) return s; const own = { ...s.own }; let coins = s.coins; const got: string[] = [];
   const picks = t.picks.map((p) => {
     const m = p.res?.[p.me]; if (p.sp || !m) return p; const day = m.ko.slice(0, 10), id = p.trio[p.me].id, i = d.issues.find((x) => x.from <= day && day <= x.to && x.kind === "form" && x.cards.some((c) => pidOf(c.id) === id)); if (!i) return p;
-    const c = i.cards.find((x) => pidOf(x.id) === id)!; if (own[c.id]) { if (!got.includes(c.id)) coins += AGAIN; } else { own = { ...own, [c.id]: { n: 1, at: s.day, ovr: c.ovr, via: "tn" } }; got.push(c.id); } return { ...p, sp: c.id }; });
+    const c = i.cards.find((x) => pidOf(x.id) === id)!; if (got.includes(c.id)) return { ...p, sp: c.id }; const x = stack(own, c, () => ({ n: 1, at: s.day, ovr: c.ovr, via: "tn" as const })); coins += x.had ? AGAIN : x.coin; if (!x.had) got.push(c.id); return { ...p, sp: c.id }; });
   return picks.some((p, i) => p !== t.picks[i]) ? { ...s, own, coins, gift: [...(s.gift ?? []), ...got], fresh: [...got, ...s.fresh].slice(0, 80), tn: { ...t, picks } } : s;
 }
