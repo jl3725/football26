@@ -2,7 +2,7 @@ import type { OvrPart, PlayerDetail } from "./api";
 
 // OVR 구성 — 시장가치 기준점에서 지금 OVR 까지의 단계. 전부 /api/player ovr_parts 에서 계산(말로 된 결론은 만들지 않는다).
 export const STEP_KO: Record<string, string> = {
-  base: "시장가치", base_fallback: "출전", jump: "가치 급등", pos: "포지션", perf: "경기력", gk_base: "골키퍼", gk_perf: "선방", vet: "베테랑 보정", age: "나이", vet_pe: "베테랑 폼",
+  base: "시장가치", base_fallback: "출전", jump: "가치 급등", pos: "포지션", perf: "경기력", gk_base: "골키퍼", gk_perf: "선방", gk_stage: "큰 무대", vet: "베테랑 보정", age: "나이", vet_pe: "베테랑 폼",
   big: "큰 경기", youth: "잠재력", gate: "표본 부족", underperf: "평점 저조", slump: "시즌 부진", rise: "시즌 상승", rise_cap: "상승 상한", team: "팀 성적", cap: "상위권 압축", league: "리그 수준", youth_cap: "나이 상한", position: "자리 적합", hold: "값 유지", rest: "반올림",
 };
 export type Step = { key: string; en: string; ko: string; full: string; v: number; from: number; to: number };

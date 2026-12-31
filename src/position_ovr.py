@@ -180,6 +180,17 @@ def hold(before, raw: float) -> int:
     return b if abs(raw - b) < 0.5 + HOLD else r
 
 
+def limit(res: dict, common: float, top) -> dict:
+    """시즌 상승 상한(rv3.rise_top)에 걸린 선수 — 자리 지표 몫까지 더한 값도 상한(이미 그 위면 공통 OVR)을 넘지 않게. 다른 자리는 같은 폭으로.
+    반 헤케: 상승 몫은 막혔는데 자리 지표 +0.5~0.7 로 86.5 를 넘나들며 86 ↔ 87 이 됐다(2026-12-31)."""
+    if top is None or top != top or res["raw"] <= max(common, top):
+        return res
+    raw = float(max(common, top))
+    d = res["raw"] - raw
+    vals = {r: v - d for r, v in res["vals"].items()}
+    return {**res, "raw": raw, "ovr": int(round(raw)), "vals": vals, "by_role": {r: min(int(round(raw)), int(round(v))) for r, v in vals.items()}}
+
+
 def held(res: dict, before, lift: bool = True) -> dict:
     """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게).
     lift=False 면 버티기로 계산값보다 높게 두지 않는다 — 시즌 상승 상한에 걸린 선수(반 헤케 86.3 이 옛 87 에 머물던 것)."""

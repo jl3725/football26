@@ -91,7 +91,8 @@ def value_ovr(v) -> float | None:
 # v3.7(2026-10-19): ATT 0 → −1 — 시장은 같은 경기력이면 공격수에 돈을 더 쳐준다. €75~80M 공격수(Cunha·Mbeumo·Semenyo)
 # 가 일괄 88 이던 것(사용자 지적 '그 정도까진 아니다'), 탐색: golden 위반 0 · 스카우트 평균 이탈 0.168→0.137
 _POS_ADJ = {"DEF": 0.5, "MID": -0.5, "ATT": -1.0}
-_GK_BASE = 2.0
+# 2026-12-31 2.0 → 1.5: 선방률 몫을 줄이고 큰 무대 몫(_GK_STAGE_MAX)을 넣으며 키퍼 전체 높이를 필드 선수와 맞춤(주전 중 87+ 4.1% → 2.5%, 공격·미드 2.1~2.4%)
+_GK_BASE = 1.5
 _SS_MID = {"GK": 6.85, "DEF": 6.95, "MID": 7.05, "ATT": 6.95}  # 포지션별 '평범한 주전' 평점
 
 
@@ -309,16 +310,28 @@ def _class_parts(ss_rating, minutes, prev_ss_rating, prev_minutes, ln, league_le
 # 골키퍼 선방률·클린시트 — 이번 시즌 + 직전 시즌 + 평균(67%·27%)을 1,200분어치 섞는다.
 # 예전엔 이번 시즌 몇 경기 값만 써서 6경기 선방률 75%·CS 67% 인 Verbruggen 이 보정 상한(+7)을 채워 90,
 # 지난 시즌 CS 51%(골든글러브)인 Raya 는 89 였다(2026-10-15 사용자 지적).
-_GK_SAVE_MID, _GK_CS_MID, _GK_PRIOR_MIN = 67.0, 27.0, 1200.0
+# 2026-12-31 사용자 '스빌라르(로마) 88': 1,200분만 섞어 두 시즌 선방률을 78% 믿었는데, 섞기 전 원본으로 재니 25/26 → 26/27 같은 키퍼
+# 87명의 선방률 상관이 0.03(95% −0.16~0.22) — 거의 이어지지 않는다. 95% 상한을 쳐줘도 섞을 표본이 10,000분, 클린시트(0.33)는 4,000분
+_GK_SAVE_MID, _GK_CS_MID, _GK_SAVE_PRIOR_MIN, _GK_CS_PRIOR_MIN = 67.0, 27.0, 10000.0, 4000.0
+# 큰 무대 — 유럽대항전·컵·A매치에서 맡은 골문(두 시즌 출전 분 × 상대 수준). 주전 키퍼 몸값을 나이·리그·선방률·클린시트와 함께 회귀하면
+# 선방률 t=0.8 · 클린시트 2.7 · 큰 무대 10.8 — 시장과 감독이 키퍼를 고르는 근거는 선방률보다 이쪽이다. 나이로 몸값이 깎인
+# 쿠르투아·알리송이 반 시즌 선방률이 좋은 키퍼보다 낮아지지 않게 한다. 1,800분(약 20경기)이면 다 인정
+_GK_STAGE_MAX, _GK_STAGE_FULL_MIN, _GK_STAGE_LV_LO, _GK_STAGE_LV_HI = 2.5, 1800.0, 75.0, 95.0
 
 
-def _gk_blend(cur, mn, prev, pmn, mid) -> float | None:
+def _gk_stage(samples) -> float:
+    """큰 무대 0~1 — [(분, 상대 수준)] 을 수준 75(0) ~ 95(1) 로 무게 줘 더하고 _GK_STAGE_FULL_MIN 으로 나눈다. 수준을 모르면 90."""
+    t = sum(_num(m) * _clamp((_num(lv, 90.0) - _GK_STAGE_LV_LO) / (_GK_STAGE_LV_HI - _GK_STAGE_LV_LO), 0.0, 1.0) for m, lv in samples)
+    return _clamp(t / _GK_STAGE_FULL_MIN, 0.0, 1.0)
+
+
+def _gk_blend(cur, mn, prev, pmn, mid, prior: float) -> float | None:
     c, p_ = _num(cur), _num(prev)
     w_c = _num(mn) if c > 0 or (cur is not None and cur == cur and _num(mn) > 0) else 0.0
     w_p = _num(pmn) if (prev is not None and prev == prev and _num(pmn) > 0) else 0.0
     if w_c + w_p <= 0:
         return None
-    return (c * w_c + p_ * w_p + mid * _GK_PRIOR_MIN) / (w_c + w_p + _GK_PRIOR_MIN)
+    return (c * w_c + p_ * w_p + mid * prior) / (w_c + w_p + prior)
 
 
 # 시장가치가 없을 때(TM 매칭 실패 — 리그마다 3~17명) 기준점: 직전 시즌 시장가치 → 같은 출전 시간대 중앙값
@@ -343,8 +356,8 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
                  nt_ss_rating=None, nt_minutes=None, nt_level=None,
                  prev_nt_ss_rating=None, prev_nt_minutes=None, prev_nt_level=None,
                  team_resid=None, team_games=None, moved: bool = False, _parts: list | None = None,
-                 exact: bool = False):
-    """_parts 에 리스트를 주면 단계별 기여(키, 값)를 채운다 — 화면 'OVR 구성'(ovr_parts_of_row).
+                 exact: bool = False, _info: dict | None = None):
+    """_info 를 주면 화면에 안 나가는 값(rise_top — 시즌 상승 상한)을 담는다. _parts 에 리스트를 주면 단계별 기여(키, 값)를 채운다 — 화면 'OVR 구성'(ovr_parts_of_row).
     exact=True 면 반올림 전 값(float) — 포지션 OVR·표시값 버티기(src/position_ovr.py)가 쓴다."""
     ln = line_of(pos_group)
     a = _num(age)
@@ -390,8 +403,8 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
     if ln == "GK":
         # GK 는 시장가·ss 로 변별 불가(값 압축) → 선방%/CS% 를 성능축으로(직전 시즌·평균과 섞어 소표본 완화).
         # Sofascore GK 평점은 슈팅을 많이 받는 약팀 GK 에 유리해 성능축에 넣지 않는다.
-        save = _gk_blend(gk_save_pct, minutes, prev_gk_save_pct, prev_minutes, _GK_SAVE_MID)
-        cs = _gk_blend(gk_cs_pct, minutes, prev_gk_cs_pct, prev_minutes, _GK_CS_MID)
+        save = _gk_blend(gk_save_pct, minutes, prev_gk_save_pct, prev_minutes, _GK_SAVE_MID, _GK_SAVE_PRIOR_MIN)
+        cs = _gk_blend(gk_cs_pct, minutes, prev_gk_cs_pct, prev_minutes, _GK_CS_MID, _GK_CS_PRIOR_MIN)
         if save is not None:
             perf = (_clamp((save - 67.0) * 0.6, -4.0, 4.0)
                     + _clamp(((cs if cs is not None else 27.0) - 27.0) * 0.09, -1.2, 3.0) - lg_off)
@@ -404,9 +417,11 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
             age_adj = max(_GK_AGE_LO, _GK_AGE_SLOPE * (a - _GK_AGE_PIVOT))
         else:
             age_adj = _interp(a, _GK_VET_AGES, _GK_VET_ADJ) * proven
-        raw = base + _GK_BASE + perf + age_adj
+        stage = _GK_STAGE_MAX * _gk_stage([(x_minutes, x_level), (prev_x_minutes, prev_x_level), (nt_minutes, nt_level), (prev_nt_minutes, prev_nt_level)])
+        raw = base + _GK_BASE + perf + stage + age_adj
         rec("gk_base", _GK_BASE)
         rec("gk_perf", perf)
+        rec("gk_stage", stage)
         rec("age", age_adj)
     else:
         # 리그 보정은 상한 밖에서 — 약한 리그 최상위가 상한(+3.5)에 걸려 보정이 사라지지 않게
@@ -467,9 +482,11 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
                     top = max(RISE_ELITE, last_season() + RISE_GROWTH)
                     kept = _clamp(_uncap(top + lg_cut) - raw, 0.0, up)
                     rec("rise_cap", kept - up)
+                    if _info is not None and up - kept >= 0.05:
+                        _info["rise_top"] = top
                     up = kept
                 raw += up
-    bm = _big_match_bonus(ucl_starts, uel_starts, conf_starts, cup_starts)
+    bm = _big_match_bonus(ucl_starts, uel_starts, conf_starts, cup_starts) if ln != "GK" else 0.0   # GK 는 큰 무대 몫(gk_stage)이 대신
     raw += bm
     rec("big", bm)
     tf = team_form_adj(team_resid, minutes, team_games)
@@ -717,10 +734,10 @@ def _moved(row) -> bool:
     return p not in ("", "nan", "None") and p != str(row.get("squad") or "").strip()
 
 
-def ovr_of_row(row, exact: bool = False):
+def ovr_of_row(row, exact: bool = False, info: dict | None = None):
     """선수 행 → 절대 OVR (API _player_ovr 와 같은 입력). player_frame 이 리그 표에 `_ovr` 로 미리 붙인다.
     exact=True 면 반올림 전 값(float)."""
-    return absolute_ovr(exact=exact,
+    return absolute_ovr(exact=exact, _info=info,
         value=row.get("market_value_eur"), ss_rating=row.get("ss_rating"),
         minutes=row.get("minutes"), age=row.get("age"), pos_group=line_of_row(row),
         gk_save_pct=row.get("gk_save_pct"), gk_cs_pct=row.get("gk_cs_pct"),
@@ -740,7 +757,8 @@ PART_LABELS = {
     "base": ("VALUE", "시장가치 기준점"), "base_fallback": ("VALUE", "시장가치 없음 → 출전 시간대 기준점"),
     "jump": ("VALUE JUMP", "몸값 급등 감쇠(새 몸값의 절반만 · 이적 직후 오른 몫은 인정 안 함)"), "pos": ("POSITION", "포지션 보정"),
     "perf": ("PERFORMANCE", "경기력 — 세 곳 평균 평점(이번·지난 시즌 · 리그+유럽·컵+대표팀)"),
-    "gk_base": ("GK", "골키퍼 기준"), "gk_perf": ("PERFORMANCE", "선방률·클린시트(리그 보정)"),
+    "gk_base": ("GK", "골키퍼 기준"), "gk_perf": ("PERFORMANCE", "선방률·클린시트 — 해마다 흔들리는 기록이라 두 시즌을 평균 쪽으로 크게 당겨 반영(리그 보정)"),
+    "gk_stage": ("BIG STAGE", "큰 무대 — 유럽대항전·컵·A매치에서 지킨 골문(두 시즌 출전·상대 수준 비례, 최대 +2.5)"),
     "vet": ("VETERAN", "베테랑 — 나이로 깎인 몸값 일부 되돌림"), "age": ("AGE", "나이 보정"),
     "vet_pe": ("VETERAN FORM", "베테랑 — '평점이 말하는 수준' 쪽으로"), "big": ("BIG MATCH", "유럽대항전·컵 선발"),
     "youth": ("POTENTIAL", "어린 선수 몸값의 잠재력 몫 빼기"), "gate": ("UNPROVEN", "출전 부족 — 검증 전 기준점 쪽으로"),
@@ -793,9 +811,12 @@ def ovr_parts_of_row(row) -> dict:
     return {"ovr": ovr, "parts": [part(k, v) for k, v in parts] + position_parts(row)}
 
 
-def rise_capped(row) -> bool:
-    """시즌 상승 몫이 상한(RISE_ELITE · 지난 시즌 수준 + RISE_GROWTH)에 걸렸나 — 걸린 선수는 표시값 버티기로 점수를 떠받치지 않는다."""
-    return any(p["key"] == "rise_cap" for p in ovr_parts_of_row(row)["parts"])
+def rise_top(row) -> float | None:
+    """시즌 상승 상한에 걸린 선수의 상한 값(max(RISE_ELITE, 지난 시즌 수준 + RISE_GROWTH)), 안 걸렸으면 None — 이번 시즌 활약에서 나온
+    나머지 몫(자리 지표)과 표시값 버티기도 이 선 위로 올리지 않는다(src/position_ovr.limit)."""
+    info: dict = {}
+    ovr_of_row(row, exact=True, info=info)
+    return info.get("rise_top")
 
 
 def player_line(row) -> dict:

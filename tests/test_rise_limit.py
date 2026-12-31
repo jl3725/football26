@@ -74,6 +74,24 @@ def test_hold_does_not_prop_up_a_limited_player() -> None:
     assert po.held({**res, "ovr": 87, "raw": 86.6, "by_role": {"CB": 87}}, 86, lift=False)["ovr"] == 86   # 낮은 쪽 버티기는 그대로
 
 
+def test_position_metrics_cannot_pass_the_limit_either() -> None:
+    # 상승 몫은 막혔는데 자리 지표 +0.7 이 86.5 를 넘겨 다시 87 이 되던 것
+    res = {"main": "CB", "ovr": 87, "raw": 86.51, "by_role": {"CB": 87, "RB": 82}, "fam": {}, "vals": {"CB": 86.51, "RB": 82.4}}
+    got = po.limit(res, 85.81, 86.02)
+    assert got["ovr"] == 86 and got["by_role"]["CB"] == 86 and got["by_role"]["RB"] == 82 and res["ovr"] == 87
+    assert po.limit(res, 86.44, 86.0)["raw"] == 86.44                       # 가산점 없이도 상한 위 — 공통 OVR 은 지킨다
+    assert po.limit(res, 85.81, None) is res and po.limit(res, 85.81, float("nan")) is res and po.limit(res, 85.81, 88.0) is res
+
+
+def test_rise_top_is_reported_only_when_limited() -> None:
+    info: dict = {}
+    rv3.absolute_ovr(exact=True, _info=info, **HECKE)
+    assert info["rise_top"] >= rv3.RISE_ELITE
+    info = {}
+    rv3.absolute_ovr(exact=True, _info=info, **dict(HECKE, value=18e6, prev_value=16e6, moved=False))
+    assert info == {}
+
+
 def test_uncap_is_inverse_of_soft_cap() -> None:
     for v in (80.0, 88.0, 90.5, 95.0):
         assert abs(rv3._uncap(rv3._soft_cap(v)) - v) < 1e-9
