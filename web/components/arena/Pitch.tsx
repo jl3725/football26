@@ -123,7 +123,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
       cb.current.onAct(mv);
     };
     const leave = () => { const A = s.act; if (!A) return; s.shot = null; s.land = null; s.still = false; const ch = A.m.chance; if (!A.hit) { A.hit = true; cb.current.onHit(ch); } if (s.rep) cb.current.onReplay(null); s.rep = null; s.film = []; s.act = null; s.trails = []; s.idx += 1; s.party = 0; led(-1); root.dataset.cut = ""; const other = (ch.side ? 0 : 1) as 0 | 1;
-      if (tape) { s.clock = Math.max(s.clock, clockAt(when.get(ch) ?? ch.min * 60)); if (s.cut && ch.result !== "goal") s.tv = Math.max(s.tv, s.cut.len); else { s.f = null; s.cut = s.cut ?? null; } }
+      if (tape) { s.clock = Math.max(s.clock, clockAt(when.get(ch) ?? ch.min * 60)); if (s.cut && ch.result !== "goal") { s.tv = Math.max(s.tv, s.cut.len); if (s.f) s.beat = s.f.j0 + turnAt(s.f, s.tv); } else { s.f = null; s.cut = s.cut ?? null; } }
       if (ch.result === "goal") { kick(other); s.cam = { ...wide }; flash(); } else if (!tape) { const g = sides[other].xi.findIndex((p) => p.role === "GK"); s.who = -1; s.held = s.clock + 1.6; pass((other ? n0 : 0) + Math.max(0, g)); s.who = (other ? n0 : 0) + Math.max(0, g); }
       s.k = log.findLastIndex((x) => x.t <= s.clock); cb.current.onAct(null); cb.current.onSeen(s.idx); };
 
@@ -158,7 +158,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
         const fixed = A.set && t < mv.steps[0].dur + 0.5 ? A.set.def.get(k) : null, base = fixed ?? defending(xy[other][k], false, s.v[0], s.v[1], tac[other]), j = press.indexOf(k), chase = !A.set && j >= 0 && s.who >= 0 && !shotOn; let g = toField(side, ...base); if (chase) { const z = toAttack(side, bp[0], bp[1]); g = toField(side, z[0] * 0.94 + (j ? (z[0] > 0 ? -3.2 : 3.2) : 0), Math.max(2, z[1] - gapTo - j)); } walk(p, g, dt, over > 0 ? 2.2 : rec.start === "break" ? 5.6 : chase ? 6.2 : 5.9);
       });
       if (!live3) run(); if (over > 0 && res === "goal") s.who = -1; if (bar.current) bar.current.style.setProperty("--p", String(cl(t / mv.hit, 0, 1)));
-      if (t >= mv.total) { if (res === "goal" && !calm && g3 && s.film.length > 20) { const h = hash(rec.id); s.rep = { t: Math.max(s.film[0].t, mv.contact - 1.7), ch: mv.chance, a: Math.max(s.film[0].t, mv.contact - 1.7), b: mv.hit + 0.75, hit: mv.hit, side, eye: mv.set === "pen" ? 0 : h % 2 }; root.dataset.cut = ""; void root.offsetWidth; root.dataset.cut = "1"; cb.current.onReplay(mv.chance); } else leave(); }
+      if (t >= mv.total) { if (res === "goal" && !calm && g3 && s.film.length > 20) { const h = hash(rec.id); s.rep = { t: Math.max(s.film[0].t, mv.contact - 1.25), ch: mv.chance, a: Math.max(s.film[0].t, mv.contact - 1.25), b: mv.hit + 0.75, hit: mv.hit, side, eye: mv.set === "pen" ? 0 : h % 2 }; root.dataset.cut = ""; void root.offsetWidth; root.dataset.cut = "1"; cb.current.onReplay(mv.chance); } else leave(); }
     };
     const clockAt = (sec: number) => cl(sec / 60 + 1, from - 1, to), logAt = () => (s.f && !s.roll ? s.sec : (s.clock - 1) * 60), tick_ = () => cb.current.onMin(s.min, logAt());
     /** 시계 — 분이 바뀌면 알리고, 지나간 슛을 본 것으로 적는다(장면으로 보여 줄 슛은 장면이 적는다). */

@@ -15,6 +15,8 @@ export const TOUCH = 0.62;
 const N = 11, HEAD = 1.95, FLY = new Set<number>([KIND.pass, KIND.through, KIND.cross, KIND.clear, KIND.offside, KIND.shot, KIND.pen]), OTHER = new Set<number>([KIND.tackle, KIND.cut, KIND.foul, KIND.take, KIND.claim, KIND.loose]), cl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** gt·ga·gb = 같은 순간에 적힌 기록의 묶음(시각 · 첫 줄 · 끝 줄). sa·sb = 그 일이 시작하고 끝나는 화면의 초(반 전체를 이어 잰 값). */
 export type Index = { gt: Float64Array; ga: Int32Array; gb: Int32Array; beats: Beat[]; sa: Float64Array; sb: Float64Array };
+/** 걷어내기 몇 개(경기당 두 번쯤)는 기록에 팀이 거꾸로 적혀 있다 — 그 자리에 서 있던 쪽으로 바로잡는다. 그대로 두면 엉뚱한 선수가 수십 미터를 날아와 찬다. */
+const mend = (t: Tape, i: number) => { const e = t.log[i]; if (e.k !== KIND.clear || e.who < 0) return e; const s = t.snap[i], far = (side: number) => Math.hypot(s[(side * N + e.who) * 2] - e.x, s[(side * N + e.who) * 2 + 1] - e.y); return far(1 - e.side) < far(e.side) - 1 ? { ...e, side: (1 - e.side) as 0 | 1 } : e; };
 const kept = new WeakMap<Tape, Index & { n: number }>();
 
 export function index(t: Tape, cs: Chance[]): Index {
@@ -23,7 +25,7 @@ export function index(t: Tape, cs: Chance[]): Index {
   gt.forEach((t0, g) => {
     const room = Math.max(0.05, (gt[g + 1] ?? t0 + 3) - t0), mine: Beat[] = []; let at = 0;
     for (let i = ga[g]; i <= gb[g]; i++) {
-      const e = L[i]; if (e.k === KIND.sub || e.who < 0) continue; const shot = e.k === KIND.shot || e.k === KIND.pen ? t.shots.find((x) => x.ev === i) : undefined, c = shot ? cs.find((x) => x.rec.id === `${e.side}-${Math.round(shot.t * 10)}`) ?? null : null, o = e.side * N, far = Math.hypot(e.x2 - e.x, e.y2 - e.y), p: XY = [e.x, e.y + 34], q: XY = c ? toField(e.side, ...endOf(c)) : [e.x2, e.y2 + 34], prev = L[i - 1];
+      const e = mend(t, i); if (e.k === KIND.sub || e.who < 0) continue; const shot = e.k === KIND.shot || e.k === KIND.pen ? t.shots.find((x) => x.ev === i) : undefined, c = shot ? cs.find((x) => x.rec.id === `${e.side}-${Math.round(shot.t * 10)}`) ?? null : null, o = e.side * N, far = Math.hypot(e.x2 - e.x, e.y2 - e.y), p: XY = [e.x, e.y + 34], q: XY = c ? toField(e.side, ...endOf(c)) : [e.x2, e.y2 + 34], prev = L[i - 1];
       const by = shot?.head || (e.k === KIND.clear && prev?.k === KIND.cross) ? "head" : prev?.k === KIND.throw && e.k === KIND.pass ? "hand" : "foot", dur = shot ? Math.max(0.32, Math.hypot(q[0] - p[0], q[1] - p[1]) / (shot.head ? 21 : 27)) : FLY.has(e.k) || e.k === KIND.carry ? e.dt : e.k === KIND.take ? (e.ok ? e.dt : 0.45) : 0;
       const nb: Beat = { a: at, b: at + dur, i, k: e.k, side: e.side, who: o + e.who, to: e.to < 0 ? -1 : (OTHER.has(e.k) ? N - o : o) + e.to, p, q, ok: e.ok, fly: FLY.has(e.k), lift: e.k === KIND.cross ? 3.1 : e.k === KIND.clear ? 4.4 : shot ? (shot.ez > 1.4 ? 1.4 : 0.3) : by === "hand" ? 1 : far > 24 && e.k !== KIND.through ? far * 0.062 : 0, z0: by === "head" ? HEAD : by === "hand" ? 2.15 : 0, z1: shot ? (shot.result === "block" ? 0.4 : shot.ez) : 0, by, foe: -1, chance: c };
       const last = mine[mine.length - 1] ?? beats[beats.length - 1]; if (by === "head" && last?.fly) last.z1 = HEAD; if (e.k === KIND.claim && last?.fly && last.lift > 1) last.z1 = 2.1; if (by === "head" || shot?.result === "block") { const s = t.snap[i]; let d = 3.6; for (let k = N - o; k < N - o + N; k++) { const z = Math.hypot(s[k * 2] - e.x, s[k * 2 + 1] - e.y); if (z < d && k !== last?.to) { d = z; nb.foe = k; } } }
@@ -82,7 +84,7 @@ export const SHIFT = 1, DIP = 0.3, NEXT = 66, /** 끝을 알리는 휘슬 */ WHI
 const LEAD: Partial<Record<number, number>> = { [KIND.kick]: 1.5, [KIND.corner]: 1.7, [KIND.free]: 1.7, [KIND.goalkick]: 1.5, [KIND.throw]: 1.4, [KIND.pen]: 1.9 }, WIN = new Set<number>([KIND.tackle, KIND.cut, KIND.loose, KIND.claim]);
 const AFTER = { goal: 2.9, save: 1.35, post: 1.35, wide: 1.25, block: 1.1 } as const;
 /** 장면이 끝난 뒤 걸리는 화면 시간 — 슛 순간의 느린 화면, 결과, 골이면 다시 보기까지. */
-export const afterOf = (c: Chance, fly: number): number => AFTER[c.result] + 0.29 + (c.result === "goal" ? 2.55 + (0.22 + fly) / 0.26 + 1.3 : 0);
+export const afterOf = (c: Chance, fly: number): number => AFTER[c.result] + 0.29 + (c.result === "goal" ? 1.82 + (0.22 + fly) / 0.26 + 1.3 : 0);
 type Mark = { j: number; t: number; lead: number; v: number };
 type Stop = { j: number; t: number; rest: number; end: End; v: number; ch: Chance | null };
 
