@@ -3,7 +3,7 @@
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 /** 경기 하나의 화면을 잰다 — L = 컴파일한 모듈들. arena-check 도 이것으로 목표를 지킨다. */
 function measure(L, f) {
-  const { reel: Q, flow: F, engine: E, sim: S, refs: Z } = L, r = { score: f.score, wall: 0, cuts: [], leap: 0, open: 0, still: 0, slow: 0, touch: [], top: 0, fast: 0, seen: 0, off: 0, hard: 0, worst: 0, frames: 0, ends: {}, miss: 0 }, base = [0, 0], o = [0, 0], o2 = [0, 0];
+  const { reel: Q, flow: F, engine: E, sim: S, refs: Z } = L, r = { score: f.score, wall: 0, cuts: [], leap: 0, open: 0, still: 0, slow: 0, touch: [], top: 0, fast: 0, seen: 0, off: 0, hard: 0, worst: 0, far: 0, evs: 0, frames: 0, ends: {}, miss: 0 }, base = [0, 0], o = [0, 0], o2 = [0, 0];
   f.halves.forEach((h, k) => {
     const show = L.shown(h), x = Q.index(h.tape, h.chances), cuts = Q.reel(h.tape, h.chances, show, h.events, k ? 46 : 1, base); r.wall += Q.lengthOf(cuts); let at = h.tape.from; r.miss += show.size - new Set(cuts.map((c) => c.ch).filter(Boolean)).size;
     for (const c of cuts) {
@@ -11,7 +11,7 @@ function measure(L, f) {
       for (let i = 0; i < w.n; i++) for (let p = 0; p < 22; p++) { const X = w.pos[i * 44 + p * 2], Y = w.pos[i * 44 + p * 2 + 1]; if (i) { const v = Math.hypot(X - prev[p * 2], Y - prev[p * 2 + 1]) * F.HZ; r.seen++; if (v > 9.2) r.fast++; r.top = Math.max(r.top, v); } prev[p * 2] = X; prev[p * 2 + 1] = Y; }
       for (let tv = c.lead; tv < end; tv += 1 / 30) { const own = w.own.find(([, a, b]) => tv >= a && tv < b); r.open++; if (!own) continue; F.seatAt(w, tv - 0.05, own[0], o); F.seatAt(w, tv + 0.05, own[0], o2); const v = Math.hypot(o2[0] - o[0], o2[1] - o[1]) * 10; if (v < 1.2) r.still++; if (v < 0.5) r.slow++; }
       for (const [, a, b] of w.own) if (b < end - 0.01 && b - a > 0.01) r.touch.push(b - a);
-      for (let j = w.j0; j <= w.j1; j++) { const e = x.beats[j], i = j - w.j0, n = Q.holder(e) >= 0 ? null : e; F.seatAt(w, w.sa[i], e.who, o); if (e.k !== S.KIND.offside && w.sa[i] >= c.lead - 1e-6 && w.sa[i] < end - 0.05) { const d = Math.hypot(o[0] - e.p[0], o[1] - e.p[1]); r.worst = Math.max(r.worst, d); if (e.chance || e.k === S.KIND.tackle || e.k === S.KIND.foul) { r.hard = Math.max(r.hard, d); r.off++; } } void n; }
+      for (let j = w.j0; j <= w.j1; j++) { const e = x.beats[j], i = j - w.j0, n = Q.holder(e) >= 0 ? null : e; F.seatAt(w, w.sa[i], e.who, o); if (e.k !== S.KIND.offside && w.sa[i] >= c.lead - 1e-6 && w.sa[i] < end - 0.05) { const d = Math.hypot(o[0] - e.p[0], o[1] - e.p[1]); r.worst = Math.max(r.worst, d); r.evs++; if (d > 5) r.far++; if (e.chance || e.k === S.KIND.tackle || e.k === S.KIND.foul) { r.hard = Math.max(r.hard, d); r.off++; } } void n; }
     }
     r.leap = Math.max(r.leap, h.tape.to - at); h.chances.forEach((c) => { if (c.result === "goal") base[c.side]++; });
   }); return r;

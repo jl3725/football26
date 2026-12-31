@@ -44,7 +44,7 @@ export const beatsOf = (t: Tape, cs: Chance[]) => index(t, cs).beats;
 export function beatAt(l: Beat[], sec: number): number { let lo = 0, hi = l.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (l[m].a <= sec) lo = m; else hi = m - 1; } return lo; }
 
 /** 경기가 멈추지 않고 이어지는 토막의 앞뒤 끝. */
-export function span(t: Tape, sec: number, gap = 7): [number, number] { const { gt } = kept.get(t)!, n = gt.length; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (gt[m] <= sec) a = m; else b = m - 1; } let l = a, h = a; while (l > 0 && gt[l] - gt[l - 1] < gap) l--; while (h + 1 < n && gt[h + 1] - gt[h] < gap) h++; return [gt[l], Math.min(gt[h] + 1.6, gt[h + 1] ?? t.to)]; }
+export function span(t: Tape, sec: number, gap = 6.6): [number, number] { const l = kept.get(t)!.beats, a = beatAt(l, sec); let i = a, j = a; while (i > 0 && l[i].a - l[i - 1].b < gap) i--; while (j + 1 < l.length && l[j + 1].a - l[j].b < gap) j++; return [l[i].a, Math.min(l[j].b + 1.6, l[j + 1]?.a ?? t.to)]; }
 
 /** 지금 몸으로 하고 있는 일 전부 — 앞 0.8초부터 뒤 3.6초까지. tv = 대목의 화면 시각, foot[k] = 왼발잡이인가, until = 여기까지만(슛 뒤의 일은 장면이 따로 그린다). */
 export function actsAt(f: Flow, tv: number, foot: boolean[], out: Act[], until = f.j1): Act[] {
@@ -98,7 +98,7 @@ function starts(x: Index): Mark[] {
 function stops(x: Index, show: Set<Chance>, evs: Map<string, Ev>, half: number): Stop[] {
   const l = x.beats, out: Stop[] = [], till = (j: number, sec: number) => { const n = l[j + 1]; return Math.min(logged(x, x.sb[j] + sec), n ? n.a - 0.02 : 1e9); }; l.forEach((e, j) => {
     const n = l[j + 1], far = n ? n.a - e.b > 6.6 : true, x0 = e.side ? 105 - e.q[0] : e.q[0];
-    if (e.chance) { const big = show.has(e.chance); out.push({ j, t: big ? e.b : e.b + 0.05, rest: big ? afterOf(e.chance, (e.b - e.a) / RATE) : 1.5, end: big ? "scene" : "shot", v: big ? 1000 : 1.5 + 5 * Math.min(0.3, e.chance.xg) + (e.chance.result === "save" || e.chance.result === "post" ? 0.7 : 0), ch: big ? e.chance : null }); return; }
+    if (e.chance) { const big = show.has(e.chance); out.push({ j, t: big ? e.b : e.b - 0.01, rest: big ? afterOf(e.chance, (e.b - e.a) / RATE) : 1.5, end: big ? "scene" : "shot", v: big ? 1000 : 1.5 + 5 * Math.min(0.3, e.chance.xg) + (e.chance.result === "save" || e.chance.result === "post" ? 0.7 : 0), ch: big ? e.chance : null }); return; }
     if (e.k === KIND.foul || e.k === KIND.offside) { const v = evs.get(`${half}${e.side}${e.i}`), kind = e.k === KIND.foul ? "foul" : "offside"; if (v) out.push({ j, t: e.b + 0.05, rest: (v.card ? LAST.card : LAST[kind]) - (x.sb[j] - x.sa[j]), end: kind, v: v.card ? 1.6 : n?.k === KIND.pen || n?.chance?.rec.start === "pen" ? 5 : kind === "offside" ? 0.9 : 0.35, ch: null }); return; }
     if (!n) return; const lost = !e.ok || e.k === KIND.clear || e.k === KIND.tackle;
     if (far) { if (lost && n.k === KIND.throw) out.push({ j, t: e.b + 0.05, rest: 1.15, end: "out", v: 0.15, ch: null }); else if (n.k === KIND.corner) out.push({ j, t: e.b + 0.05, rest: 1.25, end: "corner", v: 0.7, ch: null }); return; }
@@ -125,7 +125,7 @@ export function reel(t: Tape, cs: Chance[], show: Set<Chance>, evs: Ev[], from: 
   }
   if (!all.length) return []; for (const k of ["foul", "offside"] as const) { let m: (typeof all)[number] | null = null; for (const c of all) if (c.end === k && (!m || c.v > m.v)) m = c; if (m) { const b_ = m.b; for (const c of all) if (c.end === k && c.b === b_) c.v += 2.4; } }                       // 휘슬이 울린 대목은 반마다 가장 볼 만한 것 하나씩
   all.sort((q, r) => q.a - r.a || q.b - r.b); const n = all.length, best = new Float64Array(n), back = new Int32Array(n), T = GOAL_T(goals.length, big.length - goals.length), kick0 = Math.min(...all.map((c) => c.a));
-  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? (c.ch ? -3 : -0.5) : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 0.5;
+  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? (c.ch ? (c.ch.rec.start === "pen" ? -14 : -3) : -0.5) : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 0.5;
   const solve = (w: number): Cut[] => { let top = -1e18, z = -1; for (let i = 0; i < n; i++) { const c = all[i], own_ = c.v + c.must * 1000 - w * (c.len + DIP); let m = c.a <= kick0 + 0.5 ? 0 : -1e4 - c.a, b = -1; for (let k = 0; k < i; k++) { const g = c.a - all[k].b; if (g < 0.5) continue; const v = best[k] - gap(g, c) - (g >= NEXT ? w * (SHIFT - DIP) : 0); if (v > m) { m = v; b = k; } } best[i] = own_ + m; back[i] = b; const f = best[i] - ((t.to - c.b) / 45) ** 2 * 0.6; if (f > top) { top = f; z = i; } } const out: Cut[] = []; for (; z >= 0; z = back[z]) out.unshift(all[z]); return out; };
   let lo = -0.4, hi = 1.2, got = solve(0), near = 1e9; for (let i = 0; i < 11; i++) { const w = (lo + hi) / 2, r = solve(w), d = lengthOf(r) - T; if (Math.abs(d) < near) { near = Math.abs(d); got = r; } if (d > 0) lo = w; else hi = w; } return got;
 }
