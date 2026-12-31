@@ -169,7 +169,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
     /** 그 순간의 한 줄 — 탈취 · 파울 · 오프사이드는 경기장 위에 표시로. */
     const tell = (e: Beat) => {
       const v = evr.current.find((x) => x.id === `${from === 1 ? 1 : 2}${e.side}${e.i}` && x.kind !== "corner"), w = surname(man(e.who)?.name ?? ""), y = toAttack(e.side, ...e.p)[1], far = Math.hypot(e.q[0] - e.p[0], e.q[1] - e.p[1]), t = (tag: string, ko: string) => say({ tag, ko, side: e.side, step: -1 });
-      if (v) { const o = e.side ? 0 : n0, S_ = tape!.snap[e.i], ys = sides[e.side ? 0 : 1].xi.map((p, i) => ({ p, y: Math.min(PL / 2, toAttack(e.side, S_[(o + i) * 2], S_[(o + i) * 2 + 1] + 34)[1]) })).filter((z) => z.p.role !== "GK").map((z) => z.y).sort((p, q) => p - q); s.note = { e: v, i: (e.side ? n0 : 0) + e.who, t: 0, p: e.k === KIND.offside ? e.q : e.p, x: toField(e.side, 0, ys[0] ?? 20)[0] }; if (v.kind !== "regain") cb.current.onCall(v); return; }
+      if (v) { const o = e.side ? 0 : n0, S_ = tape!.snap[e.i], ys = sides[e.side ? 0 : 1].xi.map((p, i) => ({ p, y: Math.min(PL / 2, toAttack(e.side, S_[(o + i) * 2], S_[(o + i) * 2 + 1] + 34)[1]) })).filter((z) => z.p.role !== "GK").map((z) => z.y).sort((p, q) => p - q); s.note = { e: v, i: e.who, t: 0, p: e.k === KIND.offside ? e.q : e.p, x: toField(e.side, 0, ys[0] ?? 20)[0] }; if (v.kind !== "regain") cb.current.onCall(v); return; }
       if (e.chance) t("SHOT", `${w} ${e.by === "head" ? "헤더" : "슛"}`); else if (e.k === KIND.through) t("THROUGH BALL", `${w} 침투 패스`); else if (e.k === KIND.cross) t("CROSS", `${w} 크로스`); else if (e.k === KIND.take && e.ok) t("DRIBBLE", `${w} 돌파`); else if (e.k === KIND.pass) t(far > 31 ? "LONG BALL" : y > 68 ? "BUILD UP" : y > 36 ? "MIDFIELD" : "FINAL THIRD", w);
     };
     /** 장면 사이(기록이 있을 때) — 몇 대목을 실제 속도로. 끝나 갈 때 시계가 넘어가고 다음 대목으로 바뀐다. */
@@ -251,7 +251,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
     const labels = (cam: Cam, figs: Fig[], rep: boolean) => {
       const A = s.act, act = new Set<number>(), keep = A && A.t > A.m.contact - 0.6 && !(A.m.chance.result === "goal" && A.hit) ? (A.m.side ? 0 : n0) + sides[A.m.side ? 0 : 1].xi.findIndex((p) => p.role === "GK") : -1; if (!rep) { if (A) { const o = A.m.side ? n0 : 0, q = A.m.steps[Math.max(0, A.step)]; if (A.hit) act.add(o + A.m.shooter); else { act.add(o + q.who); if (q.to != null) act.add(o + q.to); } } else if (s.note?.e.kind === "offside") act.add(s.note.i); else if (s.who >= 0) act.add(s.who); else if (s.land && s.land.to >= 0) act.add(s.land.to); }
       s.now += 1; if (s.now > s.nearAt) { s.nearAt = s.now + 14; s.near = rep || (A && A.t > A.m.contact) ? [] : figs.map((f, i) => ({ i, d: Math.hypot(f.x - s.ball[0], f.y - s.ball[1]) })).filter((x) => x.d < 15 && !act.has(x.i)).sort((p, q) => p.d - q.d).slice(0, small ? 2 : 4).map((x) => x.i); }
-      const put: [number, number][] = [], seen = new Map<number, string>(), pos = figs.map((f) => cam.at(f.x, f.y, f.z + 2.02 * f.scale)); for (const [ids, lv] of [[[...act], "2"], [keep >= 0 ? [keep] : [], "1"], [s.near, "1"]] as [number[], string][]) for (const i of ids) { const [x, y] = pos[i]; if (seen.has(i) || (lv === "1" && put.some(([a, b]) => Math.abs(a - x) < 92 && Math.abs(b - y) < 26))) continue; put.push([x, y]); seen.set(i, lv); }
+      const put: [number, number][] = [], seen = new Map<number, string>(), pos = figs.map((f) => cam.at(f.x, f.y, f.z + 2.02 * f.scale)); for (const [ids, lv] of [[[...act], "2"], [keep >= 0 ? [keep] : [], "1"], [s.near, "1"]] as [number[], string][]) for (const i of ids) { if (!pos[i]) continue; const [x, y] = pos[i]; if (seen.has(i) || (lv === "1" && put.some(([a, b]) => Math.abs(a - x) < 92 && Math.abs(b - y) < 26))) continue; put.push([x, y]); seen.set(i, lv); }
       pos.forEach(([x, y, k], i) => { const e = tags.current[i]; if (!e) return; const lv = k && x > 10 && x < W - 10 && y > 8 && y < H ? seen.get(i) ?? "" : ""; if (e.dataset.nm !== lv) e.dataset.nm = lv; if (lv || e.dataset.was) { e.style.transform = `translate3d(${cl(x, 46, W - 46).toFixed(1)}px,${Math.max(34, y).toFixed(1)}px,0)`; e.style.zIndex = String(lv === "2" ? 900 : 800); } });
     };
     /** 작은 지도 — 22명의 대형과 두 팀의 수비 라인. 점이 작아 세 프레임에 한 번이면 충분하다(이 화면에서 가장 비싼 그림이었다). */
@@ -263,6 +263,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
     };
     const tween = (A: Fig[], B: Fig[], u: number) => B.map((f, k) => { const g = A[k]; return { ...f, x: mix(g.x, f.x, u), y: mix(g.y, f.y, u), z: mix(g.z, f.z, u), h: g.h + turn(f.h - g.h) * u, pose: blend(g.pose, f.pose, u), scale: 1.08 * (f.ref ? 1 : sizes[k][0]), on: 0 }; });
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);          // 다음 장면부터 예약 — 한 장면에서 오류가 나도 경기가 멈춰 서지 않는다
       const dt = Math.min(0.05, (now - last) / 1000) * rate.current; last = now; let rep: Frame | null = null, dir: Eye3 | null = null;
       if (s.over > -9) {
         if (ctl.current.skip) { ctl.current.skip = false; if (s.act) leave(); }
@@ -276,7 +277,7 @@ export default function Pitch({ sides, cast = sides, xy, kits, colors, names, ch
         ribbons: rep ? [] : s.trails.map((t) => ({ a: t.a, b: t.b, u: t.u, lift: t.lift, w: (t.tone === "shot" ? 0.2 : 0.13) * scale, c: t.tone === "shot" ? gold : white, k: t.tone === "old" ? 0.16 : t.tone === "shot" ? 0.85 : 0.5 })) };
       const cam = camera(dir, W, H); if (g3?.lost()) { g3 = null; cancelAnimationFrame(raf); setTimeout(() => setSize(([a, b]) => [a, b]), 60); return; }
       if (g3) { g3.draw(scene, dir); labels(cam, now_.figs, !!rep); } else if (c2) { const e = { x: PL / 2, y: PW / 2, w: tall ? Math.max(75, (W / H) * 112) : Math.max(100, (W / H) * 57) }, k2 = lens(tall, e, W, H); flat(c2, k2, tall, r, colors, s.trails, now_.figs, now_.ball); labels({ ...k2, at: (x, y, z) => k2.at(...world(tall, x, y), z) }, now_.figs, false); }
-      if (s.now % 3 < 1) radar(now_.figs, now_.ball); raf = requestAnimationFrame(tick);
+      if (s.now % 3 < 1) radar(now_.figs, now_.ball);
     };
     raf = requestAnimationFrame(tick); return () => { gone = true; cancelAnimationFrame(raf); g3_?.free(); };
   }, [size, sides, xy, kits, colors, names, chances, show, home, log, clips, from, to, seed, n0, only, tape, ctl, bar]);
