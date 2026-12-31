@@ -25,6 +25,7 @@ def _body(**up) -> bytes:
     man = {"name": "M", "role": "ST", "x": 50, "y": 20, "ovr": 80, "photo": ""}
     club = {"team": "T", "league": "EPL", "logo": "", "color": "#123456", "formation": "4-3-3", "ovr": 80, "style": "press", "xi": [man] * 11}
     row = ["1", "N", "T", "EPL", 80, "ST", {"ST": 80}, 25, "", "", .3, .1, 0, [1] * 6, [1] * 14, [50, 9, 3]]
+    row += [0] * (len(ap.FIELDS) - len(row))                                  # 뒤에 새 칸이 붙어도
     return json.dumps({"fields": list(ap.FIELDS), "players": [row] * 300, "clubs": [club] * 20, "crests": {}, "h0": "2026-08-01", "issues": [], **up}).encode()
 
 
@@ -182,7 +183,8 @@ def test_daily_check_reports_it(monkeypatch, tmp_path):
     out = wd.CHECKS["arena_data"]()
     assert len(out) == 1 and "2026-12-29" in out[0] and "선발을 못 읽음" in out[0]
     run_ledger.record("publish_data", "arena_live", 0, 3)
-    body = _body(players=[json.loads(_body())["players"][0][:13] + [0, [1], 0]] * 300)
+    row = dict(zip(ap.FIELDS, json.loads(_body())["players"][0])) | {"ab": 0, "st": 0}
+    body = _body(players=[[row[f] for f in ap.FIELDS]] * 300)
     assert len(wd.CHECKS["arena_data"]()) == 1 and "능력·체력" in wd.CHECKS["arena_data"]()[0]
     code = 503
     assert "503" in wd.CHECKS["arena_data"]()[0]
