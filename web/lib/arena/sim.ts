@@ -1,7 +1,9 @@
 import { LINE, type Role } from "../xi";
 import { AIR, BASE, BITE, BOX, CLAIM, CROSS, FEET, HIGH, KEY, KLONG, LONG, PRESS, RANGE, RUN, SHOOT, SWEEP, TAKE, TOUCH, WIDE } from "./dna";
-import type { Man, Plan, Side } from "./engine";
+import { into, type Sub } from "./bench";
+import { SUBS, type Man, type Plan, type Side } from "./engine";
 import { tacOf, type Route, type Tac } from "./tactics";
+import { pidOf } from "./types";
 
 // ARENA 경기 엔진 v3 — 공 하나하나가 사건이다. 골 수를 먼저 정하지 않는다.
 //   한 바퀴: 공 가진 선수가 고른다(패스 · 침투 패스 · 크로스 · 1대1 · 몰고 가기 · 슛 · 걷어내기) → 성공을 가린다 → 그 시간만큼 22명이 움직인다 → 기록한다.
@@ -10,6 +12,9 @@ import { tacOf, type Route, type Tac } from "./tactics";
 //   전술 다이얼은 확률에 점수를 더하지 않는다. 어디 서고(라인·폭) 언제 누르고(압박) 얼마나 빨리 앞으로 보내는지(템포)만 바꾼다.
 //   OVR·능력은 겨루는 두 사람 사이에서 한 번만 쓴다: 패스 = 배급 ↔ 끊는 선수의 수비, 1대1 = 운반 ↔ 수비, 공중 = 경합 ↔ 경합, 슛 = 결정력 ↔ 골키퍼.
 //   성향(dna)은 무엇을 고르고 어디 서는지만 바꾸고 성공률에는 넣지 않는다.
+//   체력: 뛴 거리만큼 지치고(누르러 달리면 더), 지친 만큼 능력과 속도가 떨어진다. 체력값(st)은 지치는 빠르기만 바꾼다(50 = 같은 자리 평균).
+//     한 시간쯤부터는 '그 시각의 보통 선수보다 얼마나 더 지쳤나'가 크게 갈린다(heavy) — 견준 값이라 두 팀이 똑같이 지치면 경기는 그대로고, 새로 들어온 다리와 지친 다리가 만날 때만 차이가 난다.
+//   교체: 다음에 공이 멈출 때. 한 팀 다섯 명까지, 나간 선수는 못 돌아온다. 새로 들어온 선수는 지치지 않은 몸.
 // 같은 두 팀·같은 씨앗·같은 지시면 늘 같은 경기. 화면은 이 기록(log)과 좌표(snap)를 그대로 그린다.
 // 상수는 실제 경기 통계(8개 리그 2,384팀 경기)와 맞춘 값이다 — scripts/arena-sim.cjs 가 견준다.
 
@@ -23,8 +28,12 @@ const STATS = ["pass", "passOk", "f3", "long", "longOk", "cross", "crossOk", "ta
 export type Stat = Record<(typeof STATS)[number], number> & { xg: number; ball: number; line: number; lineN: number; gap: number; route: Record<Route, number>; rGoals: Record<Route, number>; dist: number };
 /** 선수 한 명의 기록 — 평점과 리포트의 재료. */
 export type Line = { pass: number; passOk: number; key: number; take: number; takeOk: number; shots: number; goals: number; assists: number; xg: number; win: number; lost: number; air: number; airWon: number; saves: number; dist: number; touch: number };
-export type Order = { /** 초 — 이때부터 */ t: number; side: 0 | 1; tac?: Tac; plan?: Plan; sub?: [number, Man] };
-export type Team = Side & { xy?: [number, number][] };
+export type Order = { /** 초 — 이때부터(교체는 그 뒤 처음 공이 멈출 때) */ t: number; side: 0 | 1; tac?: Tac; plan?: Plan; sub?: [number, Man] };
+export type Team = Side & { xy?: [number, number][]; bench?: Sub[] };
+/** 한 번의 교체 — line = 나간 선수의 그때까지 기록. */
+export type Swap = { t: number; side: 0 | 1; slot: number; out: Man; in: Man; line: Line };
+/** 벤치를 맡은 쪽(coach)이 교체를 보는 때 — 하프타임, 58분, 68분, 78분. 한 번에 두 명까지. */
+export const WINDOWS = [2700, 3480, 4080, 4680] as const;
 
 const cl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), sg = (z: number) => 1 / (1 + Math.exp(-z)), LP = Float64Array.from({ length: 1601 }, (_, i) => -Math.log(1 + Math.exp(8 - i / 100))), lp = (z: number) => LP[z < -8 ? 0 : z > 8 ? 1600 : ((z + 8) * 100) | 0];
 /** 포메이션 자리를 모르면 역할로 — x 왼→오 0~100, y 92 골키퍼 → 16 최전방(xi.FORMATIONS 와 같은 눈금). */
@@ -51,26 +60,27 @@ export const TUNE = {
   nTake: 0.2, nCross: 0.15, nLong: 0.35, nBox: 0.04,                // 성향의 득실 맞추기: 자주 하는 일은 상대도 알아차린다 — 성향은 길을 바꿀 뿐 그 자체로 이득이 되지 않게
   // 자리마다 다른 기본 습관(로그) — 공을 받는 빈도 · 슛 · 1대1. 8개 리그 포지션별 90분 기록에 맞췄고, 선수의 성향(dna)은 여기서 벗어난 정도다
   touch: { GK: 2.8, LB: 0.95, CB: 1.44, RB: 1.01, DM: 0.34, CM: -0.1, AM: -1.06, LW: -1.13, RW: -1.18, ST: -3.08 } as Record<Role, number>, shoot: { GK: 0, LB: 3, CB: 3, RB: 3, DM: 3, CM: 1.84, AM: 0.93, LW: 0.39, RW: 0.96, ST: -1.58 } as Record<Role, number>, dare: { GK: 0, LB: 2.49, CB: 2.05, RB: 2.15, DM: 1.55, CM: 0.77, AM: 0.46, LW: 1.15, RW: 1.17, ST: -1.46 } as Record<Role, number>,
+  legs: 0.008, heavy: 4, worn: 0.11, usual: 0.239,                 // 체력 1점이 지치는 빠르기에 주는 크기 · 늦은 시간의 차이 · 그 차이가 시작되는 지친 정도 · 보통 선수가 90분에 지치는 정도
   pLazy: 1.83, body: 0.469, crowd: 0.323, blk: 0.203, pRun: 0.87, pTop: -6, cov: 0.288, cov0: 7.5 };
 /** 슛 하나의 기대 득점(보통 슈터 · 보통 골키퍼) — 거리, 각도, 눌린 정도, 머리로 맞혔나, 골문까지 사이에 선 수비수 수. */
 export function xgOf(x: number, y: number, press: number, head: boolean, body = 1.6): number { const g = LX - x, d = Math.sqrt(g * g + y * y), a = Math.abs(y) / (g + 1.5); return sg(TUNE.xg0 + 0.55 - TUNE.body * (body - 1.6) - 0.544 - TUNE.xgD * d - 0.62 * Math.max(0, a - 0.45) - 0.95 * press - (head ? 0.75 : 0)); }
 
 
-/** 경기 하나 — run(초)까지 돌린다. 중간에 order() 로 전술·지시·교체를 넣고 이어서 돌릴 수 있다. trace = 화면용 기록과 좌표까지. */
-export function match(a: Team, b: Team, seed: number, trace = false) {
+/** 경기 하나 — run(초)까지 돌린다. 중간에 order() 로 전술·지시·교체를 넣고 이어서 돌릴 수 있다. trace = 화면용 기록과 좌표까지. coach = 그 팀 벤치를 규칙대로 쓴다(지친 선수와 점수를 보고). */
+export function match(a: Team, b: Team, seed: number, trace = false, coach: readonly [boolean, boolean] = [false, false]) {
   const T = { ...TUNE };
   let rs = seed >>> 0;
   const r = () => { rs = (rs + 0x6d2b79f5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const N = 11, side = [a, b], X = new Float64Array(22), Y = new Float64Array(22), SX = new Float64Array(22), SY = new Float64Array(22), OUT = new Float64Array(22), DIST = new Float64Array(22), F = new Float64Array(22), Q = Array.from({ length: 6 }, () => new Float64Array(22)), D = Array.from({ length: 14 }, () => new Float64Array(22)), G = new Uint8Array(22), TCH = new Float64Array(22), SHT = new Float64Array(22), TKE = new Float64Array(22), men: Man[] = [...a.xi, ...b.xi];
+  const N = 11, side = [a, b], X = new Float64Array(22), Y = new Float64Array(22), SX = new Float64Array(22), SY = new Float64Array(22), OUT = new Float64Array(22), DIST = new Float64Array(22), F = new Float64Array(22), WEAR = new Float64Array(22), LEG = new Float64Array(22), Q = Array.from({ length: 6 }, () => new Float64Array(22)), D = Array.from({ length: 14 }, () => new Float64Array(22)), G = new Uint8Array(22), TCH = new Float64Array(22), SHT = new Float64Array(22), TKE = new Float64Array(22), men: Man[] = [...a.xi, ...b.xi];
   const TAC: Tac[] = [tacOf(a), tacOf(b)], PLN = [0, 0], mean = (s: Side) => s.xi.reduce((n, m) => n + m.ovr, 0) / Math.max(1, s.xi.length) + s.bonus, L = (mean(a) + mean(b)) / 2;
-  const st: [Stat, Stat] = [0, 1].map(() => ({ ...Object.fromEntries(STATS.map((k) => [k, 0])), xg: 0, ball: 0, line: 0, lineN: 0, gap: 0, dist: 0, route: { central: 0, wide: 0, break: 0, set: 0 }, rGoals: { central: 0, wide: 0, break: 0, set: 0 } })) as unknown as [Stat, Stat], lines: Line[] = men.map(() => ({ pass: 0, passOk: 0, key: 0, take: 0, takeOk: 0, shots: 0, goals: 0, assists: 0, xg: 0, win: 0, lost: 0, air: 0, airWon: 0, saves: 0, dist: 0, touch: 0 }));
-  const log: Play[] = [], snap: Float32Array[] = [], shots: Shot[] = [], queue: Order[] = [];
+  const st: [Stat, Stat] = [0, 1].map(() => ({ ...Object.fromEntries(STATS.map((k) => [k, 0])), xg: 0, ball: 0, line: 0, lineN: 0, gap: 0, dist: 0, route: { central: 0, wide: 0, break: 0, set: 0 }, rGoals: { central: 0, wide: 0, break: 0, set: 0 } })) as unknown as [Stat, Stat], blank = (): Line => ({ pass: 0, passOk: 0, key: 0, take: 0, takeOk: 0, shots: 0, goals: 0, assists: 0, xg: 0, win: 0, lost: 0, air: 0, airWon: 0, saves: 0, dist: 0, touch: 0 }), lines: Line[] = men.map(blank);
+  const log: Play[] = [], snap: Float32Array[] = [], shots: Shot[] = [], queue: Order[] = [], swaps: Swap[] = [], cond: Float32Array[] = [], pid = (m: Man) => (m.id ? pidOf(m.id) : m.name), been = [new Set(a.xi.map(pid)), new Set(b.xi.map(pid))], made = [0, 0], seenAt = [0, 0]; let dead = false, beat = 0, t = 0;
   // 한 선수를 자리에 앉힌다 — 능력은 두 팀 평균에서 벗어난 정도(÷10)
-  const sit = (i: number, m: Man, bonus: number) => { men[i] = m; const d = BASE[m.role], z = m.dna; for (let k = 0; k < 6; k++) Q[k][i] = (m.ovr + bonus + (m.ab?.[k] ?? 0) + d[k] - L) / 10; G[i] = m.role === "GK" ? 0 : LINE[m.role] === "DEF" ? 1 : LINE[m.role] === "MID" ? 2 : 3; for (let k = 0; k < 14; k++) D[k][i] = (z?.[k] ?? 0) / 10; DIST[i] = 0; F[i] = 0; TCH[i] = Math.exp(0.16 * D[TOUCH][i] + T.touch[m.role]); SHT[i] = Math.exp(0.32 * D[SHOOT][i] + T.shoot[m.role]); TKE[i] = Math.exp(0.6 * D[TAKE][i] + T.dare[m.role]); };
+  const usual = () => Math.max(0, (T.usual * t) / 5400 - T.worn), sit = (i: number, m: Man, bonus: number) => { men[i] = m; const d = BASE[m.role], z = m.dna; for (let k = 0; k < 6; k++) Q[k][i] = (m.ovr + bonus + (m.ab?.[k] ?? 0) + d[k] - L) / 10; G[i] = m.role === "GK" ? 0 : LINE[m.role] === "DEF" ? 1 : LINE[m.role] === "MID" ? 2 : 3; for (let k = 0; k < 14; k++) D[k][i] = (z?.[k] ?? 0) / 10; DIST[i] = 0; WEAR[i] = 0; F[i] = m.role === "GK" ? 0 : -T.heavy * usual(); LEG[i] = Math.max(0.2, 1 - ((m.st ?? 50) - 50) * T.legs); TCH[i] = Math.exp(0.16 * D[TOUCH][i] + T.touch[m.role]); SHT[i] = Math.exp(0.32 * D[SHOOT][i] + T.shoot[m.role]); TKE[i] = Math.exp(0.6 * D[TAKE][i] + T.dare[m.role]); };
   side.forEach((s, k) => { const xy = seatsOf(s); s.xi.forEach((m, j) => { const i = k * N + j; sit(i, m, s.bonus); const [x, y] = xy[j]; SX[i] = m.role === "GK" ? 0 : cl((78 - y) / 62, 0, 1); SY[i] = ((x - 50) / 50) * 30; }); });
   const PAS = Q[0], CRE = Q[1], DRI = Q[2], DEF = Q[3], PHY = Q[4], FIN = Q[5], gkOf = [a.xi.findIndex((m) => m.role === "GK"), b.xi.findIndex((m) => m.role === "GK")].map((i, s) => s * N + Math.max(0, i));
 
-  let t = 0, end = 0, half = 1, s: 0 | 1 = 0, who = 0, bx = 52.5, by = 0, press = 0, near = -1, won = -99, wonX = 0, route0: "open" | "corner" | "setpiece" | "freekick" = "open", wideAt = -99, last = -1, lastX = 0, via: Shot["via"] = "", boxed = 0;
+  let end = 0, half = 1, s: 0 | 1 = 0, who = 0, bx = 52.5, by = 0, press = 0, near = -1, won = -99, wonX = 0, route0: "open" | "corner" | "setpiece" | "freekick" = "open", wideAt = -99, last = -1, lastX = 0, via: Shot["via"] = "", boxed = 0;
   const gone = [0, 0], sc: [number, number] = [0, 0], ADV = [0, 0];
   // 자기 쪽 좌표 — 0 자기 골문 → 105 상대 골문, 오른쪽이 +
   const ox = (k: number, v: number) => (k ? LX - v : v), oy = (k: number, v: number) => (k ? -v : v);
@@ -114,9 +124,9 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
     }
     for (let i = 0; i < 22; i++) {
       if (i === pin) continue; const k = i < N ? 0 : 1, tx = k ? LX - TX[i] : TX[i], ty = k ? -TY[i] : TY[i], dx = tx - X[i], dy = ty - Y[i], d = Math.sqrt(dx * dx + dy * dy), go = Math.max(0, dt - 0.35 - Math.max(0, OUT[i] - t)) * V[i] * (1 - 0.25 * F[i]);
-      const m = d < go ? d : go; if (d > 0.01) { X[i] += (dx / d) * m; Y[i] += (dy / d) * m; } DIST[i] += m; F[i] += m * E[i] * T.tire * 0.001;
+      const m = d < go ? d : go; if (d > 0.01) { X[i] += (dx / d) * m; Y[i] += (dy / d) * m; } DIST[i] += m; WEAR[i] += m * E[i] * LEG[i] * T.tire * 0.001;
     }
-    st[s].ball += dt; t += dt;
+    st[s].ball += dt; t += dt; const ref = usual(); for (let i = 0; i < 22; i++) F[i] = G[i] ? WEAR[i] + T.heavy * ((WEAR[i] > T.worn ? WEAR[i] - T.worn : 0) - ref) : WEAR[i];
   }
   /** 공 가진 선수를 가장 가까이서 누르는 상대와 눌린 정도(0~1). */
   function squeeze() { near = -1; let bd = 1e9, n = 0; const o = (1 - s) * N; for (let i = o; i < o + N; i++) { if (OUT[i] > t) continue; const dx = X[i] - bx, dy = Y[i] - by, e = dx * dx + dy * dy; if (e < 49) n++; if (e < bd) { bd = e; near = i; } } const d = Math.sqrt(bd); press = cl((5 - d) / 4, 0, 1) * (n > 1 ? 1 : 0.86); return d; }
@@ -131,8 +141,8 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
   }
   const nearest = (k: number, x: number, y: number, not = -1, gk = false) => { let bi = k * N, bd = 1e9; for (let i = k * N; i < k * N + N; i++) { if (i === not || (!G[i] && !gk)) continue; const dx = X[i] - x, dy = Y[i] - y, e = dx * dx + dy * dy; if (e < bd) { bd = e; bi = i; } } return bi; };
   /** 멈춘 공 — 두 팀이 자리를 다시 잡는다. */
-  function rest(k: 0 | 1, i: number, x: number, y: number, kind: Kind, dt: number) { s = k; bx = x; by = y; arrive(k); const q = st[k].ball; move(dt); st[k].ball = q; own(i, x, y); won = -99; route0 = "open"; last = -1; via = ""; put(kind, i, -1, x, y, x, y, true, 0, dt); }
-  function kickoff(k: 0 | 1) { s = k; bx = 52.5; by = 0; for (let i = 0; i < 22; i++) { const q = i < N ? 0 : 1, d = SX[i], v = G[i] ? Math.min(51, 24 + d * 27) : 5; X[i] = q ? LX - v : v; Y[i] = q ? -SY[i] * 0.85 : SY[i] * 0.85; } const f = nearest(k, 52.5, 0); own(f, 52.5, 0); won = -99; route0 = "open"; last = -1; via = ""; put(KIND.kick, f, -1, 52.5, 0, 52.5, 0, true, 0, 0); }
+  function rest(k: 0 | 1, i: number, x: number, y: number, kind: Kind, dt: number) { dead = true; s = k; bx = x; by = y; arrive(k); const q = st[k].ball; move(dt); st[k].ball = q; own(i, x, y); won = -99; route0 = "open"; last = -1; via = ""; put(kind, i, -1, x, y, x, y, true, 0, dt); }
+  function kickoff(k: 0 | 1) { dead = true; s = k; bx = 52.5; by = 0; for (let i = 0; i < 22; i++) { const q = i < N ? 0 : 1, d = SX[i], v = G[i] ? Math.min(51, 24 + d * 27) : 5; X[i] = q ? LX - v : v; Y[i] = q ? -SY[i] * 0.85 : SY[i] * 0.85; } const f = nearest(k, 52.5, 0); own(f, 52.5, 0); won = -99; route0 = "open"; last = -1; via = ""; put(KIND.kick, f, -1, 52.5, 0, 52.5, 0, true, 0, 0); }
 
   /** 공과 골문 사이에 선 수비수 — 가까이 선 몸일수록 크게. */
   function bodies(k: number, x: number, y: number) { const o = (1 - k) * N, g = LX - x; let n = 0; for (let j = o; j < o + N; j++) { if (!G[j] || OUT[j] > t) continue; const ax = ox(k, X[j]) - x; if (ax < 0.4 || ax > g) continue; const h = oy(k, Y[j]) - y * (1 - ax / g), w = 1.1 + 2.6 * (ax / g), a = h < 0 ? -h : h; if (a < w) n += (1 - a / w) * (1.35 - 0.7 * (ax / g)); } return n; }
@@ -201,7 +211,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
   const RX = new Float64Array(11), RY = new Float64Array(11), W = new Float64Array(20), ZP = new Float64Array(11), LK = new Int32Array(11);
   /** 공 가진 선수의 한 수. */
   function act() {
-    const k = s, o: 0 | 1 = k ? 0 : 1, i = who, gk = !G[i], x = ox(k, bx), y = oy(k, by), dn = squeeze(), [, , tm, wd] = TAC[k], pl = PLN[k], me = st[k], now = lv(x, y), fr = F[i], brk = t - won < 11 && x < 80, line = lineOf(k); st[o].line += LX - line; st[o].lineN++; if (Math.abs(y) > 19 && x > 62) wideAt = t;
+    dead = false; const k = s, o: 0 | 1 = k ? 0 : 1, i = who, gk = !G[i], x = ox(k, bx), y = oy(k, by), dn = squeeze(), [, , tm, wd] = TAC[k], pl = PLN[k], me = st[k], now = lv(x, y), fr = F[i], brk = t - won < 11 && x < 80, line = lineOf(k); st[o].line += LX - line; st[o].lineN++; if (Math.abs(y) > 19 && x > 62) wideAt = t;
     if (press > 0.35) st[o].press++;
     // 눌린 채로 버티기 — 뺏기거나 반칙을 얻는다
     if (!gk && near >= 0 && press > 0.3) { const q = T.duel * press * Math.exp(0.55 * T.skill * 1.6 * (DEF[near] - F[near] - DRI[i] + fr)) * (1 + 0.18 * D[BITE][near]) * [1.12, 1, 0.86][tm]; if (r() < q) { if (r() < T.foul * (1 + 0.15 * D[BITE][near])) { foul(near, i); return; } st[o].tackle++; const n = near; if (r() < 0.2) { put(KIND.tackle, n, i, bx, by, bx, by, true, 0, 0.5, o); restart(k, bx, by); return; } turn(n, bx, by, KIND.tackle, i); move(1.1, n); return; } }
@@ -260,12 +270,20 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
 
   /** 지시 — 시각 순서로 쌓아 두고 그때 적용한다. */
   const order = (x: Order) => { queue.push(x); queue.sort((p, q) => p.t - q.t); };
-  const apply = () => { while (queue.length && queue[0].t <= t) { const x = queue.shift()!; if (x.tac) TAC[x.side] = x.tac; if (x.plan) PLN[x.side] = x.plan === "attack" ? 1 : x.plan === "defend" ? -1 : 0; if (x.sub) { const i = x.side * N + x.sub[0]; gone[x.side] += DIST[i]; sit(i, x.sub[1], side[x.side].bonus); put(KIND.sub, i, -1, X[i], Y[i], X[i], Y[i], true, 0, 0, x.side); } } };
+  const apply = (now = false) => { for (let q = 0; q < queue.length && queue[q].t <= t;) { const x = queue[q]; if (x.sub && !now && !dead && t - x.t < 120) { q++; continue; } queue.splice(q, 1); if (x.tac) TAC[x.side] = x.tac; if (x.plan) PLN[x.side] = x.plan === "attack" ? 1 : x.plan === "defend" ? -1 : 0; if (x.sub) enter(x.side, x.sub[0], x.sub[1]); } };
+  /** 교체 한 번 — 다섯 명을 넘거나, 이미 뛰었거나 뛰고 있는 선수면 하지 않는다. */
+  function enter(k: 0 | 1, slot: number, m: Man) { const i = k * N + slot; if (made[k] >= SUBS || been[k].has(pid(m)) || !men[i]) return; made[k]++; been[k].add(pid(m)); gone[k] += DIST[i]; lines[i].dist = DIST[i]; swaps.push({ t, side: k, slot, out: men[i], in: m, line: lines[i] }); lines[i] = blank(); if (last === i) last = -1; sit(i, m, side[k].bonus); put(KIND.sub, i, -1, X[i], Y[i], X[i], Y[i], true, 0, 0, k); }
+  /** 벤치를 규칙대로 — 지금 몸 상태의 OVR 보다 벤치 선수가 나은 자리부터 두 명까지. 지고 있으면 공격, 이기고 있으면 수비 쪽을 조금 먼저. 난수는 쓰지 않는다. */
+  function mind(k: 0 | 1) {
+    const B = side[k].bench, gap = t > WINDOWS[0] ? Math.sign(sc[k] - sc[1 - k]) : 0, fresh = 10 * T.heavy * usual(); if (!B?.length) return;
+    for (let n = 0; n < 2; n++) { let top = 0, bi = -1, bb: Sub | null = null; for (let i = k * N; i < k * N + N; i++) { if (!G[i] || men[i].sub) continue; const now = men[i].ovr - 10 * F[i] - (gap < 0 ? [0, -0.5, 0.5, 1.5][G[i]] : gap > 0 ? [0, 1, 0.5, -0.5][G[i]] : 0); for (const b of B) { const v = b.v[men[i].role] + fresh - now; if (v > top && !been[k].has(pid(b.m))) { top = v; bi = i; bb = b; } } } if (!bb) return; enter(k, bi - k * N, into(bb, men[bi].role)); }
+  }
+  const tend = (now: boolean) => { for (const k of [0, 1] as const) if (coach[k] && seenAt[k] < WINDOWS.length && t >= WINDOWS[seenAt[k]] && (now || dead)) { seenAt[k]++; mind(k); } };
   /** 그 시각(초)까지. 한 반은 45분 — start(1|2) 로 킥오프하고 부른다. */
-  const run = (to: number) => { end = to; let g = 0; while (t < end && g++ < 4000) { if (queue.length) apply(); act(); } for (const k of [0, 1]) { let n = gone[k]; for (let i = k * N; i < k * N + N; i++) n += DIST[i]; st[k].dist = n; } };
-  const start = (n: 1 | 2) => { half = n; t = n === 1 ? 0 : 2700; for (let i = 0; i < 22; i++) OUT[i] = 0; apply(); kickoff(n === 1 ? 0 : 1); };
-  const energy = (i: number) => F[i];
-  return { run, start, order, log, snap, shots, stat: st, lines, score: sc, men, energy, get t() { return t; }, get half() { return half; }, dist: DIST };
+  const run = (to: number) => { end = to; let g = 0; while (t < end && g++ < 4000) { if (queue.length) apply(); if (half === 2) tend(false); if (trace) while (t >= beat) { cond.push(Float32Array.from(WEAR)); beat += 60; } act(); } for (const k of [0, 1]) { let n = gone[k]; for (let i = k * N; i < k * N + N; i++) n += DIST[i]; st[k].dist = n; } };
+  const start = (n: 1 | 2) => { half = n; t = n === 1 ? 0 : 2700; for (let i = 0; i < 22; i++) OUT[i] = 0; beat = t; apply(true); if (n === 2) tend(true); kickoff(n === 1 ? 0 : 1); };
+  const energy = (i: number) => WEAR[i];
+  return { run, start, order, log, snap, shots, stat: st, lines, score: sc, men, swaps, /** 분마다 22명의 지친 정도(0 = 멀쩡, 보통 선수의 90분 = 0.24) — trace 일 때만 */ cond, energy, get t() { return t; }, get half() { return half; }, dist: DIST };
 }
 /** 한 경기 끝까지. */
-export function full(a: Team, b: Team, seed: number, trace = false, orders: Order[] = []) { const m = match(a, b, seed, trace); for (const o of orders) m.order(o); m.start(1); m.run(2700); m.start(2); m.run(5400); return m; }
+export function full(a: Team, b: Team, seed: number, trace = false, orders: Order[] = [], coach?: readonly [boolean, boolean]) { const m = match(a, b, seed, trace, coach); for (const o of orders) m.order(o); m.start(1); m.run(2700); m.start(2); m.run(5400); return m; }

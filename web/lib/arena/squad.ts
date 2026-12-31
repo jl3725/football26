@@ -1,4 +1,5 @@
 import { assign, FORMATIONS, LINE, NEAR, type Role } from "../xi";
+import { slotsOf, type Form } from "./shape";
 import { pidOf, type Card } from "./types";
 
 /** 그 자리에 섰을 때의 OVR — 실제로 뛰어 본 자리는 사이트의 포지션별 OVR, 아니면 멀수록 깎는다(Best XI 빌더와 같은 기준). */
@@ -20,10 +21,10 @@ export function links(xi: (Card | null)[]): Links {
 }
 /** 한 선수에 한 장 — 여러 판을 가졌으면 가장 센 것(같으면 특별판). */
 export function solo(cards: Card[]): Card[] { const by = new Map<string, Card>(); for (const c of cards) { const p = pidOf(c.id), o = by.get(p); if (!o || c.ovr > o.ovr || (c.ovr === o.ovr && c.sp && !o.sp)) by.set(p, c); } return by.size === cards.length ? cards : [...by.values()]; }
-/** 가진 카드로 그 포메이션에서 합이 가장 큰 배치. */
-export function autoXI(all: Card[], formation: string): (string | null)[] {
+/** 가진 카드로 그 포메이션(또는 직접 놓은 자리)에서 합이 가장 큰 배치. */
+export function autoXI(all: Card[], formation: Form): (string | null)[] {
   const cards = solo(all);
-  const slots = FORMATIONS[formation]; if (!cards.length) return slots.map(() => null);
+  const slots = slotsOf(formation); if (!cards.length) return slots.map(() => null);
   const pool = cards.length >= slots.length ? cards : [...cards, ...Array(slots.length - cards.length).fill(null)];
   return assign(slots.map((s) => pool.map((c) => (c ? -slotOvr(c as Card, s.role) : 0)))).map((i) => (i >= 0 && pool[i] ? (pool[i] as Card).id : null));
 }
@@ -34,7 +35,7 @@ export function bestShape(cards: Card[]): string {
   return best;
 }
 /** 가진 카드로 만들 수 있는 최고 구성과, 지금보다 얼마나 나은지. */
-export function better(own: Card[], now: (Card | null)[], form: string): { form: string; xi: (string | null)[]; gain: number } {
+export function better(own: Card[], now: (Card | null)[], form: Form): { form: string; xi: (string | null)[]; gain: number } {
   const f = bestShape(own), xi = autoXI(own, f), id = new Map(own.map((c) => [c.id, c])); return { form: f, xi, gain: mean(xi.map((x) => id.get(x ?? "") ?? null), f) - mean(now, form) };
 }
-export const mean = (xi: (Card | null)[], formation: string): number => { const v = xi.map((c, i) => (c ? slotOvr(c, FORMATIONS[formation][i].role) : 40)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+export const mean = (xi: (Card | null)[], formation: Form): number => { const S = slotsOf(formation), v = xi.map((c, i) => (c ? slotOvr(c, S[i].role) : 40)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };

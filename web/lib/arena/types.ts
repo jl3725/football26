@@ -2,7 +2,7 @@ import type { Role } from "../xi";
 import { cutsOf, type Cuts } from "./tactics";
 
 /** 카드 한 장 = 실제 선수 한 명. OVR·자리·소속은 사이트 값 그대로(매일 바뀐다). g·a = 90분당 득점·도움(골 넣은 선수를 고르는 무게). */
-export type Card = { id: string; name: string; club: string; lg: string; ovr: number; pos: Role; at: Partial<Record<Role, number>>; age: number; nat: string; photo: string; g: number; a: number; /** 능력 여섯 가지가 OVR 에서 벗어난 정도(tactics.AB 순서) — 세부 기록이 없으면 0 */ ab?: number[] | 0; /** 성향(lib/arena/dna) — 기록이 없으면 0 · 새 경기 엔진만 쓴다 */ dna?: number[] | 0; /** 특별판 — HOT FORM(주간)·MONTHLY(월간) */ sp?: Sp; /** OVR 이력 — [2026-10-14 부터 며칠째, OVR] 바뀐 날만 */ h?: [number, number][] };
+export type Card = { id: string; name: string; club: string; lg: string; ovr: number; pos: Role; at: Partial<Record<Role, number>>; age: number; nat: string; photo: string; g: number; a: number; /** 능력 여섯 가지가 OVR 에서 벗어난 정도(tactics.AB 순서) — 세부 기록이 없으면 0 */ ab?: number[] | 0; /** 성향(lib/arena/dna) — 기록이 없으면 0 · 새 경기 엔진만 쓴다 */ dna?: number[] | 0; /** 체력(서버 src/arena_stamina) — [값 5~95(50 = 같은 자리 평균), 잰 선발 수, 끝까지 뛴 수]. 기록이 없으면 0 · 새 경기 엔진만 쓴다 */ st?: [number, number, number] | 0; /** 특별판 — HOT FORM(주간)·MONTHLY(월간) */ sp?: Sp; /** OVR 이력 — [2026-10-14 부터 며칠째, OVR] 바뀐 날만 */ h?: [number, number][] };
 /** 특별판에 담긴 그때의 기록 — 발행한 뒤로 바뀌지 않는다. base = 그때 OVR, up = 더한 값, rank/of = 같은 자리 순위, pic = 특별판만의 사진(없으면 평소 사진). */
 export type Sp = { kind: "form" | "month"; issue: string; tag: string; from: string; to: string; pid: string; first: boolean; role: string; base: number; up: number; r: number; g: number; a: number; cs: number; n: number; min: number; opp: string; ha: string; on: string; rank: number; of: number; avg: number | null; pic?: string };
 export type Issue = { key: string; kind: Sp["kind"]; tag: string; from: string; to: string; at: string; of: number; cards: Card[] };
@@ -18,7 +18,7 @@ export const pidOf = (id: string) => id.slice(id.indexOf(":") + 1);
 /** 특별판 — 발행 때 숫자(그때 OVR + 더한 값)는 그대로, 지금 OVR 이 더 높으면 지금 값. 90분당 득점·도움은 지금 선수의 것. */
 function special({ cards: _, ...i }: Omit<Issue, "cards"> & { cards: RawSp[] }, x: RawSp, live?: Card): Card {
   const { id, name, club, lg, pos, at, age, nat, photo, ovr, ...rec } = x, now = live?.at ?? {}, keys = [...new Set([...Object.keys(at), ...Object.keys(now)])] as Role[];
-  return { id: `${i.key}:${id}`, name, club, lg, pos, age: live?.age ?? age, nat, photo, g: live?.g ?? .08, a: live?.a ?? .08, h: live?.h, ab: live?.ab, dna: live?.dna, ovr: Math.max(ovr + x.up, live?.ovr ?? 0), at: Object.fromEntries(keys.map((k) => [k, Math.max(at[k] == null ? 0 : at[k]! + x.up, now[k] ?? 0)])),
+  return { id: `${i.key}:${id}`, name, club, lg, pos, age: live?.age ?? age, nat, photo, g: live?.g ?? .08, a: live?.a ?? .08, h: live?.h, ab: live?.ab, dna: live?.dna, st: live?.st, ovr: Math.max(ovr + x.up, live?.ovr ?? 0), at: Object.fromEntries(keys.map((k) => [k, Math.max(at[k] == null ? 0 : at[k]! + x.up, now[k] ?? 0)])),
     sp: { ...rec, kind: i.kind, issue: i.key, tag: i.tag, from: i.from, to: i.to, pid: id, base: ovr } };
 }
 export function parse(x: Raw): Data {
