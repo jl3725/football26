@@ -13,7 +13,7 @@ if (!isMainThread) {
     /** 로그 이음 · 포아송 맞춤(능형) — X 는 줄마다 P 칸, y 는 합, n 경기씩 */
     fit({ X, P, y, n, part }) {
       const x = new Float32Array(X), N = y.length, b = new Float64Array(P), tot = y.reduce((p, q) => p + q, 0); b[0] = Math.log(tot / (N * n)); const NG = Math.max(...part) + 1, lam = Array(NG).fill(60); lam[1] = 5;
-      for (let it = 0; it < 12; it++) {
+      for (let it = 0; it < 10; it++) {
         const A = new Float64Array(P * P), g = new Float64Array(P); for (let i = 0; i < N; i++) { const o = i * P; let e = 0; for (let j = 0; j < P; j++) e += b[j] * x[o + j]; const mu = n * Math.exp(Math.min(3, e)), z = mu * e + y[i] - mu; for (let j = 0; j < P; j++) { const v = x[o + j]; if (!v) continue; g[j] += v * z; const w = v * mu, r = j * P; for (let k = j; k < P; k++) A[r + k] += w * x[o + k]; } }
         for (let j = 1; j < P; j++) A[j * P + j] += lam[part[j]]; A[0] += 1e-6;
         const L = new Float64Array(P * P); for (let j = 0; j < P; j++) for (let k = j; k < P; k++) { let s = A[j * P + k]; for (let m = 0; m < j; m++) s -= L[k * P + m] * L[j * P + m]; L[k * P + j] = k === j ? Math.sqrt(s) : s / L[j * P + j]; }
@@ -21,7 +21,7 @@ if (!isMainThread) {
         // 갈래마다 얼마나 줄여 믿나 — 자료가 정한다(증거 최대화). 칸이 수백 개라 그대로 믿으면 칸마다의 우연이 쌓여 승률이 5~8%p 어긋나는 대진이 생긴다
         const V = new Float64Array(P * P), size = Array(NG).fill(0), used = Array(NG).fill(0); for (let c = 0; c < P; c++) for (let i = c; i < P; i++) { let s = i === c ? 1 : 0; for (let m = c; m < i; m++) s -= L[i * P + m] * V[m * P + c]; V[i * P + c] = s / L[i * P + i]; }
         for (let j = 1; j < P; j++) { let v = 0; for (let i = j; i < P; i++) v += V[i * P + j] * V[i * P + j]; used[part[j]] += 1 - lam[part[j]] * v; size[part[j]] += b[j] * b[j]; } if (it > 2) for (let g = 1; g < NG; g++) lam[g] = Math.max(2, Math.min(1e6, used[g] / Math.max(1e-9, size[g])));
-        if (it === 11) return { b: [...b], lam, used };
+        if (it === 9) return { b: [...b], lam, used };
       } } };
   parentPort.on("message", ({ id, k, a }) => parentPort.postMessage({ id, r: JOB[k](a) }));
 } else (async () => {

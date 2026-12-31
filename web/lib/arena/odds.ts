@@ -34,17 +34,16 @@ const hot = (v: number) => [v === 0 ? 1 : 0, v === 2 ? 1 : 0], cross = (p: numbe
 export function row(a: Team, b: Team): number[] {
   const avg = (s: Side) => mean(s.xi.map((m) => m.ovr)) + s.bonus, L = (avg(a) + avg(b)) / 2, x = team(a, L), y = team(b, L), t = tacOf(a), u = tacOf(b), p = AXES.map((i) => hot(t[i])), q = AXES.map((i) => hot(u[i])), out = [1, ...x, ...y, ...p.flat(), ...q.flat()];
   for (const i of AXES) for (const j of AXES) { if (j > i) out.push(...cross(p[i], p[j]), ...cross(q[i], q[j])); out.push(...cross(p[i], q[j])); }
-  // 세 겹 — 내려서거나 압박을 풀고 빠르게 치는 역습은 상대가 올라와 있을 때만 산다. 둘씩만 보면 역습 쪽 승률을 실제보다 5~8%p 낮게 본다(12/31 실제 구단 대진으로 확인)
-  for (const [own, foe] of [[p, q], [q, p]]) for (const i of [0, 1]) for (const j of [0, 1]) out.push(...cross(cross(own[i], own[2]), foe[j]));
   // 다이얼과 선수의 맞물림 — 빠른 앞줄, 배급 좋은 뒷줄, 막는 쪽 뒷줄의 수비
   const suit = (z: number[], own: number[][], foe: number[][]) => SUITS.forEach(([, , a, b], n) => { const v = z[H0 + AT[n]]; for (const i of a) out.push(v * own[i][0], v * own[i][1]); for (const i of b) out.push(v * foe[i][0], v * foe[i][1]); });
   suit(x, p, q); suit(y, q, p);
   const mix = [x[3] - x[1], x[4], x[12], y[1] - y[3], y[5], y[4]]; for (const i of AXES) for (const v of [t[i] - 1, u[i] - 1]) for (const m of mix) out.push(v * m);
   // 전력 차 · 대형과 다이얼의 맞물림 — 같은 전술도 강한 팀이 쓸 때와 약한 팀이 쓸 때, 백3이 쓸 때와 백5가 쓸 때 값이 다르다(빠뜨리면 전력이 벌어진 경기의 예상이 어긋난다)
-  const gap = (x[1] + x[2] + x[3] - y[1] - y[2] - y[3]) / 6, P = p.flat(); out.push(gap * gap, ...P.map((v) => v * gap), ...q.flat().map((v) => v * gap)); for (const s of [x[16], x[17], x[18], y[16]]) out.push(...P.map((v) => v * s)); return out;
+  const gap = (x[1] + x[2] + x[3] - y[1] - y[2] - y[3]) / 6, P = p.flat(); out.push(gap * gap, ...P.map((v) => v * gap), ...q.flat().map((v) => v * gap)); const Q = q.flat(); for (const s of [x[16], x[17], x[18], x[19], y[16], y[17], y[18], y[19]]) out.push(...P.map((v) => v * s), ...Q.map((v) => v * s));
+  return out;
 }
 /** 재료의 갈래와 칸 수 — row() 의 순서 그대로. 맞출 때 갈래마다 얼마나 줄여 믿을지를 따로 정한다(arena-fit.cjs). */
-export const PARTS: [string, number][] = (() => { const n = 2 * SUITS.reduce((t, [, , a, b]) => t + a.length + b.length, 0), h = HABIT.length + 4; return [["", 1], ["힘", H0], ["성향", h], ["힘", H0], ["성향", h], ["다이얼", 16], ["두 겹", 112], ["세 겹", 64], ["성향×다이얼", 2 * n], ["선수×다이얼", 48], ["전력 차", 17], ["대형", 32]]; })();
+export const PARTS: [string, number][] = (() => { const n = 2 * SUITS.reduce((t, [, , a, b]) => t + a.length + b.length, 0), h = HABIT.length + 4; return [["", 1], ["힘", H0], ["성향", h], ["힘", H0], ["성향", h], ["다이얼", 16], ["두 겹", 112], ["성향×다이얼", 2 * n], ["선수×다이얼", 48], ["전력 차", 17], ["대형", 128]]; })();
 const dot = (w: readonly number[], x: number[]) => { let n = 0; for (let i = 0; i < x.length; i++) n += w[i] * x[i]; return n; };
 /** 예상 — goals = 90분 기대 득점, ways = 공격 길마다의 기대 득점(중앙 · 측면 · 전환 · 세트피스). */
 export type Cast = { goals: [number, number]; ways: [Record<Route, number>, Record<Route, number>] };
