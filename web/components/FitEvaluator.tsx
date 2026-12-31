@@ -10,6 +10,7 @@ import { usePeek } from "./PlayerPeek";
 import { SkelCards } from "./Skeleton";
 import Info from "./Info";
 import { surname } from "@/lib/names";
+import { latest } from "@/lib/retry";
 
 // 첫 칸 '자동' = 후보의 본 포지션(TM). 예전 기본값이 '중앙 MF'라 이름을 직접 넣으면 크바라츠헬리아도 CM 으로 평가됐다(2026-10-19)
 const ROLES = [
@@ -56,12 +57,12 @@ export default function FitEvaluator({ team, accent, suggestions, initial }:
   const [cand, setCand] = useState<{ player: string; league: string } | null>(null);      // 고른 사람 — 이름만 보내면 동명이인으로 평가될 수 있어 리그까지
   const [role, setRole] = useState(""), [byHand, setByHand] = useState(false);            // byHand = 역할을 직접 고름. 아니면 사람이 바뀔 때 본 포지션으로
   const [res, setRes] = useState<Fit | null>(null);
-  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
+  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false), [last] = useState(latest);
 
   const evaluate = (c = cand, r = role) => {
     if (!c) return;
     setLoading(true); setRes(null); setFail(false);
-    getFit(c.player, team, r, c.league).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
+    last(getFit(c.player, team, r, c.league)).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
   const pick = (s: { player: string; role?: string; league?: string }) => {
     const c = { player: s.player, league: s.league ?? "" }, r = s.role || (byHand ? role : "");
