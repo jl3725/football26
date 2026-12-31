@@ -181,21 +181,23 @@ def hold(before, raw: float) -> int:
 
 
 def limit(res: dict, common: float, top) -> dict:
-    """시즌 상승 상한(rv3.rise_top)에 걸린 선수 — 자리 지표 몫까지 더한 값도 상한(이미 그 위면 공통 OVR)을 넘지 않게. 다른 자리는 같은 폭으로.
-    반 헤케: 상승 몫은 막혔는데 자리 지표 +0.5~0.7 로 86.5 를 넘나들며 86 ↔ 87 이 됐다(2026-12-31)."""
+    """이번 시즌 활약의 끝(rv3.season_top) — 자리 지표 몫까지 더한 값도 그 위로 가지 않게(이미 그 위면 공통 OVR). 다른 자리는 같은 폭으로.
+    상승 몫만 막으면 자리 지표 +0.7 로 반 헤케가 86 ↔ 87 을 오갔다. 상승 몫이 있든 없든 똑같이 걸어 끊기는 곳이 없다(2026-12-31)."""
     if top is None or top != top or res["raw"] <= max(common, top):
         return res
     raw = float(max(common, top))
     d = res["raw"] - raw
     vals = {r: v - d for r, v in res["vals"].items()}
-    return {**res, "raw": raw, "ovr": int(round(raw)), "vals": vals, "by_role": {r: min(int(round(raw)), int(round(v))) for r, v in vals.items()}}
+    by = {r: min(int(round(raw)), int(round(v))) for r, v in vals.items()}
+    if res["main"]:
+        by[res["main"]] = int(round(raw))
+    return {**res, "raw": raw, "ovr": int(round(raw)), "vals": vals, "by_role": by}
 
 
-def held(res: dict, before, lift: bool = True) -> dict:
-    """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게).
-    lift=False 면 버티기로 계산값보다 높게 두지 않는다 — 시즌 상승 상한에 걸린 선수(반 헤케 86.3 이 옛 87 에 머물던 것)."""
+def held(res: dict, before) -> dict:
+    """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게)."""
     shown = hold(before, res["raw"])
-    if shown == res["ovr"] or (shown > res["ovr"] and not lift):
+    if shown == res["ovr"]:
         return res
     by = {r: min(shown, int(round(shown + res["vals"][r] - res["raw"]))) for r in res["by_role"]}
     if res["main"]:

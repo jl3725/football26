@@ -168,11 +168,11 @@ SLUMP_GAP, SLUMP_K, SLUMP_FULL_MIN, SLUMP_MAX, SLUMP_PRIOR_MIN = 3.0, 0.5, 3000.
 # 이번 시즌 상승(SEASON RISE) — SLUMP 의 거울. 부진만 빼고 상승은 몸값이 따라올 때까지 안 올려 줘, 커리어 평균보다 잘하는 시즌의
 # 선수(브라이튼 3위 — 주전 평점 리그 3위인데 OVR 11위, 그로스·덩크·더 카위퍼르)가 낮게 남았다(2026-11-02 사용자). 같은 간격·비율·상한
 RISE_GAP, RISE_K, RISE_MAX = SLUMP_GAP, SLUMP_K, SLUMP_MAX
-# 상승의 천장(2026-12-31 사용자 '상승 가산점은 있어야 하지만 순식간에 월드클래스가 되면 안 된다' — 반 헤케 지난 시즌 85 → 87, 12위 팀) —
+# 상승의 천장(시즌 활약 = 상승 가산점 + 자리 지표 — 2026-12-31 사용자 '상승 가산점은 있어야 하지만 순식간에 월드클래스가 되면 안 된다' — 반 헤케 지난 시즌 85 → 87, 12위 팀) —
 # 가산점은 ELITE 문턱(화면 등급 86, web/lib/meaning.ts)까지는 그대로, 그 위로는 지난 시즌에 이미 그 수준이던 선수만 지난 시즌 수준
 # + RISE_GROWTH 까지. 지난 시즌 수준 = 지난 시즌 몸값·평점을 같은 공식에 넣은 값(표본 RISE_PROOF_MIN 분 미만이면 없음).
 # 가산점만 막는다 — 몸값이 다시 매겨지거나 다음 시즌에도 이어지면(지난 시즌 수준이 올라가) 저절로 풀린다
-RISE_ELITE, RISE_GROWTH, RISE_PROOF_MIN = 86.0, 1.0, 900.0
+RISE_ELITE, RISE_GROWTH, RISE_PROOF_MIN, RISE_WATCH = 86.0, 1.0, 900.0, 3.0
 # TEAM FORM(v3.15) — 팀 성적이 스쿼드 수준(주전 14명 OVR 평균)으로 기대한 승점보다 높거나 낮으면 선수 OVR 을 출전 비례로 ±.
 # 2026-11-05 사용자: 라치오가 세리에A 1위인데 선수 OVR 이 너무 낮고(주전 평균 73, 몸값 €11M) 맨유는 86~87 인데 꼴찌권.
 # 평점(ss)은 순위와 상관 −0.9 로 잘 따라가는데 OVR 은 몸값 몫이 커 −0.6~−0.7 — 리그마다 '경기당 승점 ~ OVR14' 회귀의 잔차(ppg)를
@@ -313,10 +313,12 @@ def _class_parts(ss_rating, minutes, prev_ss_rating, prev_minutes, ln, league_le
 # 예전엔 이번 시즌 몇 경기 값만 써서 6경기 선방률 75%·CS 67% 인 Verbruggen 이 보정 상한(+7)을 채워 90,
 # 지난 시즌 CS 51%(골든글러브)인 Raya 는 89 였다(2026-10-15 사용자 지적).
 # 2026-12-31 사용자 '스빌라르(로마) 88': 1,200분만 섞어 두 시즌 선방률을 78% 믿었는데, 섞기 전 원본으로 재니 25/26 → 26/27 같은 키퍼
-# 87명의 선방률 상관이 0.03(95% −0.16~0.22) — 거의 이어지지 않는다. 95% 상한을 쳐줘도 섞을 표본이 10,000분, 클린시트(0.33)는 4,000분
+# 79~138명의 선방률 상관이 0.03~0.04 — 거의 이어지지 않는다(25/26 흩어짐 4.22 ≈ 슛 수로 본 우연 4.18). 섞을 표본 10,000분 = 기대 상관 약 0.16.
+# 클린시트는 조금 이어지지만(0.2~0.3) 구단 크기를 넣으면 사라지는 팀 효과라 4,000분
 _GK_SAVE_MID, _GK_CS_MID, _GK_SAVE_PRIOR_MIN, _GK_CS_PRIOR_MIN = 67.0, 27.0, 10000.0, 4000.0
 # 큰 무대 — 유럽대항전·컵·A매치에서 맡은 골문(두 시즌 출전 분 × 상대 수준). 주전 키퍼 몸값을 나이·리그·선방률·클린시트와 함께 회귀하면
-# 선방률 t=0.8 · 클린시트 2.7 · 큰 무대 10.8 — 시장과 감독이 키퍼를 고르는 근거는 선방률보다 이쪽이다. 나이로 몸값이 깎인
+# 큰 무대만 뚜렷하다(t 10 이상, 구단 크기를 함께 넣으면 계수가 약 40% 줄고도 t 7~8). 몸값이 이미 기준점이라 겹치는 몫이 있어
+# 더 키우지는 않는다. 몸값·나이를 통제해도 다음 시즌 선방률을 약하게 말해 준다(t 2.7, 109명). 나이로 몸값이 깎인
 # 쿠르투아·알리송이 반 시즌 선방률이 좋은 키퍼보다 낮아지지 않게 한다. 1,800분(약 20경기)이면 다 인정
 _GK_STAGE_MAX, _GK_STAGE_FULL_MIN, _GK_STAGE_LV_LO, _GK_STAGE_LV_HI = 2.5, 1800.0, 75.0, 95.0
 
@@ -358,8 +360,9 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
                  nt_ss_rating=None, nt_minutes=None, nt_level=None,
                  prev_nt_ss_rating=None, prev_nt_minutes=None, prev_nt_level=None,
                  team_resid=None, team_games=None, moved: bool = False, _parts: list | None = None,
-                 exact: bool = False, _info: dict | None = None):
-    """_info 를 주면 화면에 안 나가는 값(rise_top — 시즌 상승 상한)을 담는다. _parts 에 리스트를 주면 단계별 기여(키, 값)를 채운다 — 화면 'OVR 구성'(ovr_parts_of_row).
+                 exact: bool = False, _info: dict | None = None, _gate: bool = True,
+                 prev_x_known: bool = True, prev_nt_known: bool = True):
+    """_info 를 주면 화면에 안 나가는 값(season_top — 이번 시즌 활약의 끝)을 담는다. _parts 에 리스트를 주면 단계별 기여(키, 값)를 채운다 — 화면 'OVR 구성'(ovr_parts_of_row).
     exact=True 면 반올림 전 값(float) — 포지션 OVR·표시값 버티기(src/position_ovr.py)가 쓴다."""
     ln = line_of(pos_group)
     a = _num(age)
@@ -370,10 +373,12 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
 
     def last_season() -> float:
         """지난 시즌 수준 — 지난 시즌 몸값·평점(그 전 시즌은 직전 자리에)을 같은 공식에. 근거가 모자라면 0(천장은 ELITE 문턱)."""
-        if _num(prev_ss_rating) <= 0 or _num(prev_minutes) < RISE_PROOF_MIN or _num(prev_value) <= 0:
+        if _num(prev_ss_rating) <= 0 or _num(prev_minutes) < RISE_PROOF_MIN:
             return 0.0
         return absolute_ovr(
-            value=prev_value, ss_rating=prev_ss_rating, minutes=prev_minutes, age=max(0.0, a - 1.0), pos_group=pos_group,
+            _gate=False,                                                # 지난 시즌에 낸 활약은 다 인정 — 두 시즌째면 증명된 것
+            value=prev_value if _num(prev_value) > 0 else value,        # 지난 시즌 표·라이트 리그엔 그 전 몸값이 없다 — 지금 몸값으로
+            ss_rating=prev_ss_rating, minutes=prev_minutes, age=max(0.0, a - 1.0), pos_group=pos_group,
             prev_ss_rating=hist_ss_rating, prev_minutes=hist_minutes, prev_league_level=hist_league_level,
             league_level=prev_league_level if prev_league_level is not None else league_level,
             x_ss_rating=prev_x_ss_rating, x_minutes=prev_x_minutes, x_level=prev_x_level,
@@ -402,6 +407,7 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
     if _parts is not None:
         _parts.insert(0, ("base" if vov is not None else "base_fallback", round(float(base + (-dict(_parts).get("jump", 0.0))), 1)))
     proven = _clamp(mn / 1500.0, 0.0, 1.0)
+    up = 0.0                                 # 시즌 상승 몫 — 마지막에 상한과 견준다
     if ln == "GK":
         # GK 는 시장가·ss 로 변별 불가(값 압축) → 선방%/CS% 를 성능축으로(직전 시즌·평균과 섞어 소표본 완화).
         # Sofascore GK 평점은 슈팅을 많이 받는 약팀 GK 에 유리해 성능축에 넣지 않는다.
@@ -419,7 +425,10 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
             age_adj = max(_GK_AGE_LO, _GK_AGE_SLOPE * (a - _GK_AGE_PIVOT))
         else:
             age_adj = _interp(a, _GK_VET_AGES, _GK_VET_ADJ) * proven
-        stage = _GK_STAGE_MAX * _gk_stage([(x_minutes, x_level), (prev_x_minutes, prev_x_level), (nt_minutes, nt_level), (prev_nt_minutes, prev_nt_level)])
+        # 지난 시즌 기록이 없는 리그(모름)는 이번 시즌만큼 뛴 것으로 — 0 으로 치면 갈라타사라이·올림피아코스 키퍼가 약 1점 손해를 봤다
+        stage = _GK_STAGE_MAX * _gk_stage([
+            (x_minutes, x_level), (prev_x_minutes, prev_x_level) if prev_x_known or _num(prev_x_minutes) > 0 else (x_minutes, x_level),
+            (nt_minutes, nt_level), (prev_nt_minutes, prev_nt_level) if prev_nt_known or _num(prev_nt_minutes) > 0 else (nt_minutes, nt_level)])
         raw = base + _GK_BASE + perf + stage + age_adj
         rec("gk_base", _GK_BASE)
         rec("gk_perf", perf)
@@ -479,53 +488,60 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
             if RISE_K > 0 and under > 0 and rise > 0:
                 up = min(RISE_MAX, RISE_K * min(under, rise) * _clamp(c_w / SLUMP_FULL_MIN, 0.0, 1.0))
                 rec("rise", up)
-                lg_cut = _LEAGUE_OVR_PER_LEVEL * max(0.0, 100.0 - _num(league_level, 100.0))
-                if _soft_cap(raw + up) - lg_cut > RISE_ELITE:
-                    top = max(RISE_ELITE, last_season() + RISE_GROWTH)
-                    kept = _clamp(_uncap(top + lg_cut) - raw, 0.0, up)
-                    rec("rise_cap", kept - up)
-                    if _info is not None and up - kept >= 0.05:
-                        _info["rise_top"] = top
-                    up = kept
-                raw += up
-    bm = _big_match_bonus(ucl_starts, uel_starts, conf_starts, cup_starts) if ln != "GK" else 0.0   # GK 는 큰 무대 몫(gk_stage)이 대신
-    raw += bm
-    rec("big", bm)
-    tf = team_form_adj(team_resid, minutes, team_games)
-    if tf > 0 and rel > 0:
-        # 올릴 땐 '몸값이 아직 반영 못 한 몫'(평점이 말하는 수준 PE 까지)만 — 이미 평점 수준 이상인 선수(에제·코스타)는 팀이 잘해도
-        # 더 안 올린다. 라치오처럼 몸값은 낮고 평점은 높은 선수가 팀 성적까지 받쳐 줄 때 올라간다
-        pe = PE_A + PE_B * (rel - off - _SS_MID[ln]) + _POS_ADJ.get(ln, 0.0)
-        tf = min(tf, max(0.0, pe - raw))
-    if abs(tf) >= 0.05:
-        rec("team", tf)
-        raw += tf
-    if 0 < a < _YOUTH_AGES[-1] and vov is not None and ln != "GK":     # GK 는 위 나이 보정에 포함
-        ya = _interp(a, _YOUTH_AGES, _YOUTH_ADJ) * YOUTH_ADJ_SCALE    # 시장가치의 잠재력 프리미엄
-        raw += ya
-        rec("youth", ya)
-    # 어린 미검증만 게이팅(누적 커리어 부족). '검증'은 나이가 아니라 출전시간으로 본다:
-    # 어릴수록 완전검증에 필요한 출전이 많지만, 풀시즌을 뛴 유망주(예: Yamal 2262분·16G11A)는
-    # 나이로 깎지 않는다. 저출전 유망주만 60 쪽으로 보수화(과대평가 방지).
-    if 0 < a <= 21:
-        proven_min = 900.0 + (21 - a) * 120.0     # 21세=900분, 18세=1260, 15세=1620 필요
-        proven = _clamp(mn / proven_min, 0.1, 1.0)
-        # 검증 전 기준점 — 60 고정이 아니라 시장가치를 일부(YOUTH_ANCHOR_VALUE) 반영: 1분 뛴 €1M 유스는 60 근처,
-        # €50M 16세(Dowman)는 그보다 위. 몸값 전부를 믿지는 않는다(예전 1분 유망주 79 사고)
-        anchor = _YOUTH_ANCHOR + YOUTH_ANCHOR_VALUE * max(0.0, raw - _YOUTH_ANCHOR)
-        new = proven * raw + (1 - proven) * anchor
-        rec("gate", new - raw)
-        raw = new
-    capped = _soft_cap(raw)
-    rec("cap", capped - raw)
-    lg_w = _LEAGUE_OVR_PER_LEVEL * max(0.0, 100.0 - _num(league_level, 100.0))
-    rec("league", -lg_w)
-    ovr = capped - lg_w
-    # 유망주 상한 — 아무리 잘해도 established 슈퍼스타(92+)를 넘지 않게 나이별 천장.
-    # 18세 91 · 19세 92 · 20세 93 · 21세 94(사실상 무제한). 진짜 최상위는 성숙이 필요.
-    if 0 < a <= 21 and ovr > 88.0 + (a - 15) * 1.0:
-        rec("youth_cap", 88.0 + (a - 15) * 1.0 - ovr)
-        ovr = 88.0 + (a - 15) * 1.0
+    def finish(raw: float, rec) -> float:
+        """시즌 상승까지 더한 값 → 화면 척도의 OVR(큰 경기·팀 성적·잠재력·표본·상단 압축·리그 수준·나이 천장)."""
+        bm = _big_match_bonus(ucl_starts, uel_starts, conf_starts, cup_starts) if ln != "GK" else 0.0   # GK 는 큰 무대 몫(gk_stage)이 대신
+        raw += bm
+        rec("big", bm)
+        tf = team_form_adj(team_resid, minutes, team_games)
+        if tf > 0 and rel > 0:
+            # 올릴 땐 '몸값이 아직 반영 못 한 몫'(평점이 말하는 수준 PE 까지)만 — 이미 평점 수준 이상인 선수(에제·코스타)는 팀이 잘해도
+            # 더 안 올린다. 라치오처럼 몸값은 낮고 평점은 높은 선수가 팀 성적까지 받쳐 줄 때 올라간다
+            pe = PE_A + PE_B * (rel - off - _SS_MID[ln]) + _POS_ADJ.get(ln, 0.0)
+            tf = min(tf, max(0.0, pe - raw))
+        if abs(tf) >= 0.05:
+            rec("team", tf)
+            raw += tf
+        if 0 < a < _YOUTH_AGES[-1] and vov is not None and ln != "GK":     # GK 는 위 나이 보정에 포함
+            ya = _interp(a, _YOUTH_AGES, _YOUTH_ADJ) * YOUTH_ADJ_SCALE    # 시장가치의 잠재력 프리미엄
+            raw += ya
+            rec("youth", ya)
+        # 어린 미검증만 게이팅(누적 커리어 부족). '검증'은 나이가 아니라 출전시간으로 본다:
+        # 어릴수록 완전검증에 필요한 출전이 많지만, 풀시즌을 뛴 유망주(예: Yamal 2262분·16G11A)는
+        # 나이로 깎지 않는다. 저출전 유망주만 60 쪽으로 보수화(과대평가 방지).
+        if 0 < a <= 21:
+            proven_min = 900.0 + (21 - a) * 120.0     # 21세=900분, 18세=1260, 15세=1620 필요
+            proven = _clamp(mn / proven_min, 0.1, 1.0)
+            # 검증 전 기준점 — 60 고정이 아니라 시장가치를 일부(YOUTH_ANCHOR_VALUE) 반영: 1분 뛴 €1M 유스는 60 근처,
+            # €50M 16세(Dowman)는 그보다 위. 몸값 전부를 믿지는 않는다(예전 1분 유망주 79 사고)
+            anchor = _YOUTH_ANCHOR + YOUTH_ANCHOR_VALUE * max(0.0, raw - _YOUTH_ANCHOR)
+            new = proven * raw + (1 - proven) * anchor
+            rec("gate", new - raw)
+            raw = new
+        capped = _soft_cap(raw)
+        rec("cap", capped - raw)
+        lg_w = _LEAGUE_OVR_PER_LEVEL * max(0.0, 100.0 - _num(league_level, 100.0))
+        rec("league", -lg_w)
+        ovr = capped - lg_w
+        # 유망주 상한 — 아무리 잘해도 established 슈퍼스타(92+)를 넘지 않게 나이별 천장.
+        # 18세 91 · 19세 92 · 20세 93 · 21세 94(사실상 무제한). 진짜 최상위는 성숙이 필요.
+        if 0 < a <= 21 and ovr > 88.0 + (a - 15) * 1.0:
+            rec("youth_cap", 88.0 + (a - 15) * 1.0 - ovr)
+            ovr = 88.0 + (a - 15) * 1.0
+        return ovr
+
+    ovr = finish(raw + up, rec)
+    # 시즌 상승 상한 — 마지막 점수끼리 견준다. 가산점 없이 받을 값(free)은 언제나 지킨다: 평점·몸값이 오르면 OVR 이 내려가는 구간이 없다
+    if _gate and ln != "GK" and (up > 0 or _info is not None) and ovr > RISE_ELITE - RISE_WATCH:
+        free = finish(raw, lambda *_: None) if up > 0 else ovr
+        top = max(RISE_ELITE, last_season() + RISE_GROWTH)
+        kept = min(ovr, max(top, free))
+        if _parts is not None and ovr - kept >= 0.05:
+            at = next((n for n, p in enumerate(_parts) if p[0] == "rise"), len(_parts) - 1) + 1
+            _parts.insert(at, ("rise_cap", round(kept - ovr, 1)))
+        ovr = kept
+        if _info is not None:
+            _info["season_top"] = max(top, kept)
     if exact:
         return float(_clamp(ovr, 45.0, 99.0))
     return int(_clamp(round(ovr), 45, 99))
@@ -692,7 +708,8 @@ def _prev_level(row, col: str = "prev_league"):
 def _x_args(row) -> dict:
     """유럽·컵 평점 표본(src/allcomp_stats.attach_x) — 열이 없으면 빈 값(리그 평점만, 예전 동작)."""
     return {k: row.get(k) for k in ("x_ss_rating", "x_minutes", "x_level", "prev_x_ss_rating", "prev_x_minutes", "prev_x_level",
-                                    "nt_ss_rating", "nt_minutes", "nt_level", "prev_nt_ss_rating", "prev_nt_minutes", "prev_nt_level")}
+                                    "nt_ss_rating", "nt_minutes", "nt_level", "prev_nt_ss_rating", "prev_nt_minutes", "prev_nt_level")} | {
+        k: str(row.get(f"_{k}")) != "False" for k in ("prev_x_known", "prev_nt_known")}       # 열이 없으면 아는 것으로
 
 
 def team_form_adj(team_resid, minutes, team_games) -> float:
@@ -813,12 +830,12 @@ def ovr_parts_of_row(row) -> dict:
     return {"ovr": ovr, "parts": [part(k, v) for k, v in parts] + position_parts(row)}
 
 
-def rise_top(row) -> float | None:
-    """시즌 상승 상한에 걸린 선수의 상한 값(max(RISE_ELITE, 지난 시즌 수준 + RISE_GROWTH)), 안 걸렸으면 None — 이번 시즌 활약에서 나온
-    나머지 몫(자리 지표)과 표시값 버티기도 이 선 위로 올리지 않는다(src/position_ovr.limit)."""
+def season_top(row) -> float | None:
+    """이번 시즌 활약(시즌 상승 + 자리 지표)이 올릴 수 있는 끝 — max(RISE_ELITE, 지난 시즌 수준 + RISE_GROWTH, 그 몫 없이 받는 값).
+    엘리트 문턱 근처·위 필드 선수만, 나머지는 None(src/position_ovr.limit 이 쓴다)."""
     info: dict = {}
     ovr_of_row(row, exact=True, info=info)
-    return info.get("rise_top")
+    return info.get("season_top")
 
 
 def player_line(row) -> dict:

@@ -31,6 +31,14 @@ def test_big_stage_counts_by_minutes_and_level() -> None:
     assert dict(parts)["gk_stage"] > 0 and "big" not in dict(parts)
 
 
+def test_unknown_last_season_is_not_zero() -> None:
+    # 25/26 유럽 기록을 모으지 않은 리그(쉬페르리그·MLS…)의 키퍼 — 이번 시즌만큼 뛴 것으로
+    kw = dict(x_minutes=600, x_level=100)
+    assert _v(**kw) < _v(prev_x_known=False, **kw) == _v(prev_x_minutes=600, prev_x_level=100, **kw)
+    assert _v(prev_x_known=False, prev_x_minutes=300, prev_x_level=100, **kw) == _v(prev_x_minutes=300, prev_x_level=100, **kw)
+    assert rv3._x_args({"x_minutes": 1})["prev_x_known"] is True and rv3._x_args({"_prev_x_known": False})["prev_x_known"] is False
+
+
 def test_big_stage_is_goalkeepers_only() -> None:
     kw = dict(value=35e6, age=27, pos_group="DEF", league_level=100, ss_rating=7.0, minutes=1500)
     parts: list = []

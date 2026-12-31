@@ -68,4 +68,4 @@ def test_hold_anchor_survives_compatible_version(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(rh, "history_path", lambda lg: path)
     row = {"date": "2026-12-30", "pid": "tm1", "squad": "A", "player": "P", "norm_key": "p", "ovr": 85, "form": 80, "pot": 85}
     pd.DataFrame([{**row, "model": rv3.HOLD_COMPAT[0]}, {**row, "pid": "tm2", "model": "v3.1"}]).to_csv(path, index=False)
-    assert rh.anchors("EPL") == {"tm1": 85}
+    assert rh.anchors("EPL") == {"tm1": 85} and rh.anchors("EPL", compat=False) == {}     # 키퍼는 식이 바뀌어 옛 기록을 안 쓴다

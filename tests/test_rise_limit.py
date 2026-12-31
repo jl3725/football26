@@ -67,29 +67,55 @@ def test_more_form_never_lowers_and_no_cliff() -> None:
     assert all(b >= a - 1e-6 for a, b in zip(form, form[1:]))
 
 
-def test_hold_does_not_prop_up_a_limited_player() -> None:
-    res = {"main": "CB", "ovr": 86, "raw": 86.3, "by_role": {"CB": 86}, "fam": {}, "vals": {"CB": 86.3}}
-    assert po.held(res, 87)["ovr"] == 87                                   # 보통 선수 — 반올림 경계 버티기 그대로
-    assert po.held(res, 87, lift=False)["ovr"] == 86                       # 상한에 걸린 선수 — 옛 87 을 붙잡지 않음
-    assert po.held({**res, "ovr": 87, "raw": 86.6, "by_role": {"CB": 87}}, 86, lift=False)["ovr"] == 86   # 낮은 쪽 버티기는 그대로
+def _final(kw: dict, pos: float) -> float:
+    """자리 지표 몫까지 더해 화면에 나가는 값(반올림 전)."""
+    info: dict = {}
+    c = rv3.absolute_ovr(exact=True, _info=info, **kw)
+    res = {"main": "CB", "ovr": round(c + pos), "raw": c + pos, "by_role": {"CB": round(c + pos)}, "fam": {}, "vals": {"CB": c + pos}}
+    return po.limit(res, c, info.get("season_top"))["raw"]
 
 
 def test_position_metrics_cannot_pass_the_limit_either() -> None:
-    # 상승 몫은 막혔는데 자리 지표 +0.7 이 86.5 를 넘겨 다시 87 이 되던 것
+    assert _final(HECKE, 0.7) <= rv3.RISE_ELITE + 0.6 and round(_final(HECKE, 0.7)) == 86     # 상승 몫만 막으면 86.7 → 87
     res = {"main": "CB", "ovr": 87, "raw": 86.51, "by_role": {"CB": 87, "RB": 82}, "fam": {}, "vals": {"CB": 86.51, "RB": 82.4}}
     got = po.limit(res, 85.81, 86.02)
-    assert got["ovr"] == 86 and got["by_role"]["CB"] == 86 and got["by_role"]["RB"] == 82 and res["ovr"] == 87
-    assert po.limit(res, 86.44, 86.0)["raw"] == 86.44                       # 가산점 없이도 상한 위 — 공통 OVR 은 지킨다
+    assert got["ovr"] == 86 and got["by_role"] == {"CB": 86, "RB": 82} and res["ovr"] == 87
+    assert po.limit(res, 86.44, 86.0)["raw"] == 86.44                       # 활약 몫 없이도 상한 위 — 공통 OVR 은 지킨다
     assert po.limit(res, 85.81, None) is res and po.limit(res, 85.81, float("nan")) is res and po.limit(res, 85.81, 88.0) is res
 
 
-def test_rise_top_is_reported_only_when_limited() -> None:
+def test_better_form_or_value_never_lowers_the_shown_value() -> None:
+    # 상한에 걸리는 순간 자리 지표 몫이 통째로 사라져 평점이 오르면 OVR 이 내려가던 것(튀랑 87.1 → 86.5)
+    for age in (22, 23, 24, 26, 29):
+        for value in (45, 60, 80, 110):
+            for resid in (-0.6, 0.0, 0.5):
+                kw = dict(HECKE, age=age, value=value * 1e6, prev_value=value * 0.8e6, team_resid=resid, team_games=18)
+                for pos in (0.0, 0.6):
+                    seq = [_final(dict(kw, ss_rating=r / 100), pos) for r in range(690, 800, 2)]
+                    assert min(b - a for a, b in zip(seq, seq[1:])) > -0.13, (age, value, resid, pos)   # −0.1 안쪽은 원래 있던 88 압축 경계
+
+
+def test_limit_is_judged_on_the_final_scale(monkeypatch) -> None:
+    # 잠재력 차감·팀 감점까지 다 거친 값이 엘리트 문턱 아래면 가산점은 그대로
+    for kw in (dict(HECKE, age=22), dict(HECKE, team_resid=-0.8, team_games=18)):
+        free, _ = _free(monkeypatch, **kw)
+        got, parts = _run(**kw)
+        assert free <= rv3.RISE_ELITE and got == free and "rise_cap" not in parts
+
+
+def test_season_top_only_near_elite() -> None:
     info: dict = {}
     rv3.absolute_ovr(exact=True, _info=info, **HECKE)
-    assert info["rise_top"] >= rv3.RISE_ELITE
+    assert info["season_top"] >= rv3.RISE_ELITE
     info = {}
-    rv3.absolute_ovr(exact=True, _info=info, **dict(HECKE, value=18e6, prev_value=16e6, moved=False))
+    rv3.absolute_ovr(exact=True, _info=info, **dict(HECKE, value=8e6, prev_value=8e6, moved=False))
     assert info == {}
+
+
+def test_missing_last_season_value_is_not_treated_as_a_newcomer() -> None:
+    # 지난 시즌 표·라이트 리그엔 그 전 몸값이 없다 — 그때도 지난 시즌 평점으로 수준을 가늠(케인 지난 시즌 94 → 92 로 내려가던 것)
+    star = dict(CB, value=75e6, ss_rating=7.9, minutes=2800, prev_ss_rating=7.6, hist_ss_rating=7.4)
+    assert _run(**star)[0] > rv3.RISE_ELITE + 1.0
 
 
 def test_uncap_is_inverse_of_soft_cap() -> None:

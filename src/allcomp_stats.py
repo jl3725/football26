@@ -530,6 +530,22 @@ def x_tables(read, season: str, version=None) -> tuple[dict, dict]:
     return out
 
 
+def x_leagues(read, season: str, version=None) -> set[str]:
+    """그 시즌 유럽·컵 경기별 기록을 모은 리그 — 없는 리그(25/26 쉬페르리그·MLS·오스트리아·덴마크·스위스)는 '0분'이 아니라 '모름'."""
+    key = ("lgs", season, version)
+    if version is not None and key in _CACHE:
+        return _CACHE[key]
+    from leagues import LEAGUES  # noqa: PLC0415
+    out = set()
+    for lg in LEAGUES:
+        t = _rating_source(read, lg, season)
+        if t is not None and not t.empty and (t["comp_code"].map(kind) != "league").any():
+            out.add(lg)
+    if version is not None:
+        _put(key, out)
+    return out
+
+
 def league_rows(read, season: str, version=None) -> pd.DataFrame:
     """8개 리그 경기별 기록 중 리그 경기만(척도 맞추기용) — _key 포함."""
     key = ("league", season, version)
