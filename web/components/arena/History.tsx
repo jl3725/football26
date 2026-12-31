@@ -3,9 +3,11 @@ import { useMemo, useState } from "react";
 import { gradeInfo } from "@/lib/arena/tonight";
 import type { Save } from "@/lib/arena/store";
 import { SERIES } from "@/lib/arena/special";
+import { printOf } from "@/lib/arena/copies";
 import { pidOf, type Card, type Data } from "@/lib/arena/types";
 import { usePeek } from "../PlayerPeek";
 import { period, why } from "./Form";
+import { FinishPanel, useLook } from "./Finish";
 import { Legs, LEGS_RULES } from "./Legs";
 import { Full, PCard } from "./ui";
 import a from "./arena.module.css";
@@ -38,18 +40,19 @@ function Line({ vs, d, live }: { vs: Ver[]; d: Data; live?: Card }) {
 }
 /** PLAYER HISTORY — 한 선수의 카드가 쌓이는 곳. 카드마다 이 구단에서의 기록이 붙는다. */
 export default function History({ id, save, d, onClose }: { /** 누른 카드 — 특별판이면 그 특별판부터 */ id: string; save: Save; d: Data; onClose: () => void }) {
-  const pid = pidOf(id), vs = useMemo(() => versions(pid, save, d), [pid, save, d]), live = d.byId.get(pid), any = live ?? vs[0]?.c, [on, setOn] = useState(() => vs.find((v) => v.key === id)?.key ?? pid), v = vs.find((x) => x.key === on) ?? vs[0], peek = usePeek(); if (!any || !v) return null;
+  const pid = pidOf(id), vs = useMemo(() => versions(pid, save, d), [pid, save, d]), live = d.byId.get(pid), any = live ?? vs[0]?.c, [on, setOn] = useState(() => vs.find((v) => v.key === id)?.key ?? pid), v = vs.find((x) => x.key === on) ?? vs[0], peek = usePeek(), pr = useMemo(() => printOf(save.own, pid), [save.own, pid]), fin = useLook(pr, v?.c); if (!any || !v) return null;
   const ids = vs.filter((x) => x.key !== "open").map((x) => x.key), sum = ids.reduce((s, id) => { const p = save.own[id]?.p; return p ? [s[0] + p[0], s[1] + p[1], s[2] + p[2], Math.max(s[3], p[3])] : s; }, [0, 0, 0, 0]), o = save.own[pid], first = ids.map((id) => save.own[id]).filter(Boolean).sort((p, q) => p.at.localeCompare(q.at))[0], best = save.tn?.best[pid], have = vs.filter((x) => x.have).length, sp = v.c.sp, last = [...vs].reverse().find((x) => x.c.sp), up = o && live ? live.ovr - o.ovr : 0, rec = save.own[v.key];
   return (
     <Full label={`${any.name} 카드 기록`} onClose={onClose} className={f.hist}><div>
       <header><h2>{any.name.toUpperCase()} <span>{any.club} · {any.pos}</span></h2><button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button></header>
       <div className={f.main}>
-        <div className={f.big} key={v.key}><PCard c={v.c} word={sp ? undefined : v.word} g={v.key === "open" || !v.have ? null : undefined} tag={v.have ? undefined : <span data-none="1">미보유</span>} /></div>
+        <div className={f.big} key={v.key}><PCard c={v.c} word={sp ? undefined : v.word} g={v.key === "open" || !v.have ? null : undefined} fin={fin.fin ?? (pr && v.have ? pr : undefined)} tag={v.have ? undefined : <span data-none="1">미보유</span>} /></div>
         <div className={f.info}>
           <section><h3>COLLECTION <span>{have} / {vs.length} · {Math.round((have / vs.length) * 100)}%</span></h3><ul className={f.vers}>{vs.map((x) => <li key={x.key}><button type="button" aria-pressed={x.key === v.key} onClick={() => setOn(x.key)} aria-label={`${x.en} ${x.ko} ${x.c.ovr}${x.have ? "" : " 미보유"}`}><PCard c={x.c} g={x.c.sp ? undefined : null} off={x.have ? undefined : "soft"} quiet /><b>{x.en}</b><span>{x.ko}</span></button></li>)}</ul></section>
           <section><h3>{v.en} <span>{sp ? `${sp.tag} · ${period(sp)}` : v.key === "open" ? "기록 시작 때의 OVR" : "사이트 OVR과 함께 변동"}</span></h3>
             <p className={f.note}>{sp ? why(sp).concat(`${v.c.pos} ${sp.rank}위`).join(" · ") : v.key === "open" ? `${v.c.ovr} → 지금 ${live?.ovr ?? "–"}` : o ? `처음 받은 OVR ${o.ovr}${up ? ` → 지금 ${live!.ovr}` : ""}` : "미보유"}{rec?.via === "tn" && <em>SCOUTED</em>}</p>
             {rec && v.key !== "open" && <p className={f.own}><span>받은 날 <b>{dot(rec.at)}</b></span>{rec.p ? <><span>출전 <b>{rec.p[0]}</b></span><span>골 <b>{rec.p[1]}</b></span><span>도움 <b>{rec.p[2]}</b></span></> : <span>이 카드 출전 <b>0</b></span>}</p>}</section>
+          <FinishPanel c={v.c} p={pr} look={fin.look} onLook={fin.setLook} />
           <section><h3>STAMINA <span>체력 · 같은 포지션 평균 50</span>{LEGS_RULES}</h3><Legs c={live ?? v.c} bare /></section>
           <section><h3>MY CLUB <span>이 구단에서의 기록</span></h3><dl className={f.club}><div><dt>출전</dt><dd>{sum[0]}</dd></div><div><dt>골</dt><dd>{sum[1]}</dd></div><div><dt>도움</dt><dd>{sum[2]}</dd></div><div><dt>최고 평점</dt><dd>{sum[3] ? sum[3].toFixed(1) : "–"}</dd></div><div><dt>첫 영입</dt><dd>{first ? dot(first.at).slice(2) : "–"}</dd></div><div><dt>TONIGHT</dt><dd>{best ? gradeInfo(best.g).en : "–"}</dd></div></dl></section>
         </div>
