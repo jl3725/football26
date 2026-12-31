@@ -32,8 +32,8 @@ export function openForm(s: Save, d: Data, key: string, r: Rng): Save | string {
 }
 export function takeForm(s: Save, d: Data, i: number): { save: Save; card: Card } | null {
   const c = d.byId.get(s.offer?.ids[i] ?? ""); if (!c) return null; const { offer: _, ...rest } = s;
-  const own = { ...s.own }, x = s.own[c.id] ? null : stack(own, c, () => ({ n: 1, at: s.day, ovr: c.ovr }));            // 특별판도 그 선수의 한 장 — FINISH 가 오르면 보상도 같이
-  return { card: c, save: { ...rest, coins: s.coins + (x?.coin ?? 0), own, fresh: [c.id, ...s.fresh].slice(0, 80) } };
+  const own = { ...s.own }, x = stack(own, c, () => ({ n: 1, at: s.day, ovr: c.ovr }));            // 특별판도 그 선수의 한 장 — FINISH 가 오르면 보상도 같이. 펼쳐 둔 사이 TONIGHT 선정으로 먼저 받은 카드여도 한 장으로 센다(낸 코인이 헛되지 않게)
+  return { card: c, save: { ...rest, coins: s.coins + x.coin, own, fresh: [c.id, ...s.fresh].slice(0, 80) } };
 }
 /** TONIGHT 에서 고른 선수가 바로 그 경기로 베스트에 뽑히면 특별판을 그냥 준다(SCOUTED). 한 번 고른 카드로 한 번만. */
 export function scouted(s: Save, d: Data): Save {

@@ -43,7 +43,7 @@ export function PCard({ c, v, role, off, tag, quiet, g, r, word, fin }: CardProp
   const mk = off || g === null || sp ? undefined : g ?? had?.g, rt = g ? r : had?.r, at = g ? undefined : had?.at, t = tierOf(c.ovr).key, l = mk && mk !== "prime" ? mk : "base", art = sp ? `${sp.kind}_base` : mk === "historic" ? "historic_base" : `${t}_${l}`, alt = sp ? `${sp.kind}_base2` : mk === "historic" ? "historic_base2" : l === "base" ? `${t}_base2` : l === "phenom" ? `${t}_phenom2` : "";
   const m = sp?.kind === "month" ? +sp.to.slice(5, 7) : 0, d = sp ? deed(sp.g, sp.a, sp.cs, sp.n) : "";
   return (
-    <span className={k.k} data-t={sp ? "sp" : t} data-s={sp?.kind} data-l={mk ?? "base"} data-f={fn} data-p={mk === "historic" || (t === "world" && !sp) || m ? "dark" : undefined} data-holo={quiet ? undefined : ""} data-off={off ? (off === "soft" ? "soft" : "1") : undefined}
+    <span className={k.k} data-t={sp ? "sp" : t} data-s={sp?.kind} data-l={mk ?? "base"} data-f={fn} data-p={mk === "historic" || (t === "world" && !sp) || m ? "dark" : undefined} data-holo={quiet ? undefined : ""} data-off={off ? (off === "soft" ? "soft" : "1") : undefined} data-w={word ? "1" : undefined}
       style={{ "--club": color, "--bl": url(`${art}_b`), "--fl": url(`${art}_f`), "--bm": url(`${art}_b_m`), "--fm": url(`${art}_f_m`), "--f2": alt ? url(`${alt}_f`) : "none" } as CSSProperties}>
       <span className={k.o}>
         <i className={k.b} /><span className={k.in}>{crest && <img className={k.im} src={crest} alt="" loading="lazy" />}{fn && !sp && <i className={k.film} />}{fn === 3 && !sp && <em className={k.big} aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <b key={i}>{`${nm} `.repeat(Math.ceil(44 / (nm.length + 1)))}</b>)}</em>}</span>
