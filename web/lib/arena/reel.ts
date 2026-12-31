@@ -11,7 +11,7 @@ import type { Tape } from "./v3";
 export const RATE = 1.15;                                                                               // 기록의 1초를 화면에서 1/1.15초에 — 장면(v3.moveFrom)과 같은 빠르기
 export type Beat = { a: number; b: number; i: number; k: Kind; side: 0 | 1; who: number; to: number; p: XY; q: XY; ok: boolean; /** 공이 떠나 있나 */ fly: boolean; lift: number; z0: number; z1: number; /** 머리로 · 던져서 */ by: "foot" | "head" | "hand"; /** 함께 뜨거나 막는 상대 */ foe: number; chance: Chance | null };
 /** 발밑에 두고 고르는 시간 — 기록은 받아서 다음 동작까지 평균 3초(실제 축구의 패스 간격에 맞춘 값인데, 그동안 선수는 제자리다). 화면에서는 이만큼 줄여 실제의 한 번 잡는 시간(1~2.5초)으로. */
-export const TOUCH = 0.68;
+export const TOUCH = 0.62;
 const N = 11, HEAD = 1.95, FLY = new Set<number>([KIND.pass, KIND.through, KIND.cross, KIND.clear, KIND.offside, KIND.shot, KIND.pen]), OTHER = new Set<number>([KIND.tackle, KIND.cut, KIND.foul, KIND.take, KIND.claim, KIND.loose]), cl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** gt·ga·gb = 같은 순간에 적힌 기록의 묶음(시각 · 첫 줄 · 끝 줄). sa·sb = 그 일이 시작하고 끝나는 화면의 초(반 전체를 이어 잰 값). */
 export type Index = { gt: Float64Array; ga: Int32Array; gb: Int32Array; beats: Beat[]; sa: Float64Array; sb: Float64Array };
@@ -31,7 +31,7 @@ export function index(t: Tape, cs: Chance[]): Index {
     }
     const k = at > room ? room / at : 1; for (const b of mine) { b.a = t0 + b.a * k; b.b = t0 + b.b * k; beats.push(b); }                             // 같은 순간에 적힌 일(크로스 → 걷어내기)은 이어서, 다음 일 전까지
   });
-  const sa = new Float64Array(beats.length), sb = new Float64Array(beats.length); let at = 0; beats.forEach((e, j) => { const n = beats[j + 1], g = n ? Math.max(0, n.a - e.b) : 0, h = holder(e); sa[j] = at; sb[j] = at + Math.max((e.b - e.a) / RATE, e.k === KIND.carry || e.k === KIND.take ? Math.hypot(e.q[0] - e.p[0], e.q[1] - e.p[1]) / 7.9 : 0); at = sb[j] + (g > 0.3 && g < 6.6 && h >= 0 && n && (n.who === h || n.to === h) ? Math.max(Math.min(0.75, g / RATE), Math.min(2.5, (g / RATE) * TOUCH)) : g / RATE); });
+  const sa = new Float64Array(beats.length), sb = new Float64Array(beats.length); let at = 0; beats.forEach((e, j) => { const n = beats[j + 1], g = n ? Math.max(0, n.a - e.b) : 0, h = holder(e); sa[j] = at; sb[j] = at + Math.max((e.b - e.a) / RATE, e.k === KIND.carry || e.k === KIND.take ? Math.hypot(e.q[0] - e.p[0], e.q[1] - e.p[1]) / 7.9 : 0); at = sb[j] + (g > 0.3 && g < 6.6 && h >= 0 && n && (n.who === h || n.to === h) ? Math.max(Math.min(0.75, g / RATE), Math.min(2.3, (g / RATE) * TOUCH)) : g / RATE); });
   const o = { gt: Float64Array.from(gt), ga: Int32Array.from(ga), gb: Int32Array.from(gb), beats, sa, sb, n: cs.length }; kept.set(t, o); return o;
 }
 /** 그 일이 끝난 뒤 공을 가진 선수(없으면 −1). */
@@ -82,7 +82,7 @@ export const SHIFT = 1, DIP = 0.3, NEXT = 66, /** 끝을 알리는 휘슬 */ WHI
 const LEAD: Partial<Record<number, number>> = { [KIND.kick]: 1.5, [KIND.corner]: 1.7, [KIND.free]: 1.7, [KIND.goalkick]: 1.5, [KIND.throw]: 1.4, [KIND.pen]: 1.9 }, WIN = new Set<number>([KIND.tackle, KIND.cut, KIND.loose, KIND.claim]);
 const AFTER = { goal: 2.9, save: 1.35, post: 1.35, wide: 1.25, block: 1.1 } as const;
 /** 장면이 끝난 뒤 걸리는 화면 시간 — 슛 순간의 느린 화면, 결과, 골이면 다시 보기까지. */
-export const afterOf = (c: Chance, fly: number): number => AFTER[c.result] + 0.29 + (c.result === "goal" ? 2.55 + (0.22 + fly) / 0.26 + 1.8 : 0);
+export const afterOf = (c: Chance, fly: number): number => AFTER[c.result] + 0.29 + (c.result === "goal" ? 2.55 + (0.22 + fly) / 0.26 + 1.3 : 0);
 type Mark = { j: number; t: number; lead: number; v: number };
 type Stop = { j: number; t: number; rest: number; end: End; v: number; ch: Chance | null };
 
@@ -99,7 +99,7 @@ function stops(x: Index, show: Set<Chance>, evs: Map<string, Ev>, half: number):
   const l = x.beats, out: Stop[] = [], till = (j: number, sec: number) => { const n = l[j + 1]; return Math.min(logged(x, x.sb[j] + sec), n ? n.a - 0.02 : 1e9); }; l.forEach((e, j) => {
     const n = l[j + 1], far = n ? n.a - e.b > 6.6 : true, x0 = e.side ? 105 - e.q[0] : e.q[0];
     if (e.chance) { const big = show.has(e.chance); out.push({ j, t: big ? e.b : e.b + 0.05, rest: big ? afterOf(e.chance, (e.b - e.a) / RATE) : 1.5, end: big ? "scene" : "shot", v: big ? 1000 : 1.5 + 5 * Math.min(0.3, e.chance.xg) + (e.chance.result === "save" || e.chance.result === "post" ? 0.7 : 0), ch: big ? e.chance : null }); return; }
-    if (e.k === KIND.foul || e.k === KIND.offside) { const v = evs.get(`${half}${e.side}${e.i}`), kind = e.k === KIND.foul ? "foul" : "offside"; if (v) out.push({ j, t: e.b + 0.05, rest: (v.card ? LAST.card : LAST[kind]) - (x.sb[j] - x.sa[j]), end: kind, v: v.card ? 1.6 : n?.k === KIND.pen || n?.chance?.rec.start === "pen" ? 3 : kind === "offside" ? 0.9 : 0.35, ch: null }); return; }
+    if (e.k === KIND.foul || e.k === KIND.offside) { const v = evs.get(`${half}${e.side}${e.i}`), kind = e.k === KIND.foul ? "foul" : "offside"; if (v) out.push({ j, t: e.b + 0.05, rest: (v.card ? LAST.card : LAST[kind]) - (x.sb[j] - x.sa[j]), end: kind, v: v.card ? 1.6 : n?.k === KIND.pen || n?.chance?.rec.start === "pen" ? 5 : kind === "offside" ? 0.9 : 0.35, ch: null }); return; }
     if (!n) return; const lost = !e.ok || e.k === KIND.clear || e.k === KIND.tackle;
     if (far) { if (lost && n.k === KIND.throw) out.push({ j, t: e.b + 0.05, rest: 1.15, end: "out", v: 0.15, ch: null }); else if (n.k === KIND.corner) out.push({ j, t: e.b + 0.05, rest: 1.25, end: "corner", v: 0.7, ch: null }); return; }
     if (n.k === KIND.claim && n.side !== e.side) { out.push({ j: j + 1, t: till(j + 1, 1.25), rest: 0, end: "claim", v: 0.7, ch: null }); return; }
@@ -118,14 +118,14 @@ export function reel(t: Tape, cs: Chance[], show: Set<Chance>, evs: Ev[], from: 
   const x = index(t, cs), l = x.beats, half = from === 1 ? 1 : 2, by = new Map(evs.map((e) => [e.id, e])), S = starts(x), E = stops(x, show, by, half), all: (Cut & { must: number })[] = [], big = l.flatMap((e, j) => (e.chance && show.has(e.chance) ? [{ j, e }] : [])); if (!l.length) return [];
   const goals = l.filter((e) => e.chance?.result === "goal"), at = (sec: number) => goals.reduce((s, e) => { if (e.a < sec) s[e.side]++; return s; }, [...score] as [number, number]), heat = (sec: number, side: 0 | 1) => l.reduce((n, e) => n + (e.chance && Math.abs(e.a - sec) < 330 ? (e.side === side ? 1 : -1) * (0.1 + e.chance.xg) : 0), 0);
   const feel = (e: Beat): number => { const s = at(e.a), d = s[e.side] - s[1 - e.side], late = cl((e.a - 2700) / 2700, 0, 1); return (1 + 0.25 * cl(heat(e.a, e.side), -1, 1)) * (d < 0 ? 1 + 0.35 * late * (d > -3 ? 1 : 0.4) : 1); };
-  const put = (i: number, a: number, lead: number, v0: number, e: Stop, loose = false) => { const len = lead + shown(x, e.t) - shown(x, a) + e.rest, inside_ = big.filter((q) => q.e.a >= a - 0.01 && q.j < e.j); if (inside_.some((q) => q.e.chance!.result === "goal") || (!loose && !e.ch && (len < 7 || len - e.rest > 25)) || (e.ch && len - e.rest > 25)) return; const play_ = len - e.rest; all.push({ a, b: e.t, lead, rest: e.rest, len, end: e.end, ch: e.ch, must: inside_.length + (e.ch ? 1 : 0), v: ((e.ch ? 1.5 : e.v) + v0 + worth(x, i, e.j)) * feel(l[e.j]) - (play_ < 13 && !e.ch ? (13 - play_) * 0.28 : 0) - (e.ch && play_ < 10 && !lead ? (10 - play_) * 0.25 : 0) - (e.ch ? 0 : 2.4) - (loose ? 1 : 0) }); };
+  const put = (i: number, a: number, lead: number, v0: number, e: Stop, loose = false) => { const len = lead + shown(x, e.t) - shown(x, a) + e.rest, inside_ = big.filter((q) => q.e.a >= a - 0.01 && q.j < e.j); if (inside_.some((q) => q.e.chance!.result === "goal") || (!loose && !e.ch && (len < (e.v >= 3 ? 4.5 : 7) || len - e.rest > 25)) || (e.ch && len - e.rest > 25)) return; const play_ = len - e.rest; all.push({ a, b: e.t, lead, rest: e.rest, len, end: e.end, ch: e.ch, must: inside_.length + (e.ch ? 1 : 0), v: ((e.ch ? 1.5 : e.v) + v0 + worth(x, i, e.j)) * feel(l[e.j]) - (play_ < 15 && !e.ch ? (15 - play_) * 0.3 : 0) - (e.ch && play_ < 10 && !lead ? (10 - play_) * 0.25 : 0) - (e.ch ? 0 : 2.4) - (loose ? 1 : 0) }); };
   let p = 0; for (const e of E) {
     while (p < S.length && x.sa[S[p].j] < x.sa[e.j] - 28) p++; const [lo] = span(t, l[e.j].a - 0.01), n0 = all.length; for (let q = p; q < S.length && S[q].j <= e.j; q++) { const s = S[q]; if (s.t < lo - 0.01 || s.t >= e.t || (s.j === e.j && !e.ch) || (s.j === 0 && s.t > t.from + 1)) continue; put(s.j, s.t, s.lead, s.v, e); }
-    if (e.ch && !all.slice(n0).some((c) => c.ch === e.ch)) { const a = Math.max(lo, logged(x, x.sa[e.j] - 9)), i = beatAt(l, a); put(i, a <= lo + 0.01 && LEAD[l[i].k] != null ? lo : a, a <= lo + 0.01 ? LEAD[l[i].k] ?? 0 : 0, 0, e, true); }                       // 스물다섯 초 안에 시작할 만한 곳이 없던 장면 — 슛 9초 앞부터
+    if ((e.ch || e.v >= 5) && !all.slice(n0).some((c) => c.ch === e.ch)) { const a = Math.max(lo, logged(x, x.sa[e.j] - 9)), i = beatAt(l, a); put(i, a <= lo + 0.01 && LEAD[l[i].k] != null ? lo : a, a <= lo + 0.01 ? LEAD[l[i].k] ?? 0 : 0, 0, e, true); }                       // 스물다섯 초 안에 시작할 만한 곳이 없던 장면 — 슛 9초 앞부터
   }
   if (!all.length) return []; for (const k of ["foul", "offside"] as const) { let m: (typeof all)[number] | null = null; for (const c of all) if (c.end === k && (!m || c.v > m.v)) m = c; if (m) { const b_ = m.b; for (const c of all) if (c.end === k && c.b === b_) c.v += 2.4; } }                       // 휘슬이 울린 대목은 반마다 가장 볼 만한 것 하나씩
   all.sort((q, r) => q.a - r.a || q.b - r.b); const n = all.length, best = new Float64Array(n), back = new Int32Array(n), T = GOAL_T(goals.length, big.length - goals.length), kick0 = Math.min(...all.map((c) => c.a));
-  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? -0.5 : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 0.5;
+  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? (c.ch ? -3 : -0.5) : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 0.5;
   const solve = (w: number): Cut[] => { let top = -1e18, z = -1; for (let i = 0; i < n; i++) { const c = all[i], own_ = c.v + c.must * 1000 - w * (c.len + DIP); let m = c.a <= kick0 + 0.5 ? 0 : -1e4 - c.a, b = -1; for (let k = 0; k < i; k++) { const g = c.a - all[k].b; if (g < 0.5) continue; const v = best[k] - gap(g, c) - (g >= NEXT ? w * (SHIFT - DIP) : 0); if (v > m) { m = v; b = k; } } best[i] = own_ + m; back[i] = b; const f = best[i] - ((t.to - c.b) / 45) ** 2 * 0.6; if (f > top) { top = f; z = i; } } const out: Cut[] = []; for (; z >= 0; z = back[z]) out.unshift(all[z]); return out; };
   let lo = -0.4, hi = 1.2, got = solve(0), near = 1e9; for (let i = 0; i < 11; i++) { const w = (lo + hi) / 2, r = solve(w), d = lengthOf(r) - T; if (Math.abs(d) < near) { near = Math.abs(d); got = r; } if (d > 0) lo = w; else hi = w; } return got;
 }
@@ -138,6 +138,6 @@ export function spell(t: Tape, a: number, b: number): { poss: number; shots: [nu
   const l = t.log, had = [0, 0], shots: [number, number] = [0, 0], corners: [number, number] = [0, 0]; l.forEach((e, i) => { if (e.t < a || e.t >= b || e.k === KIND.sub) return; had[e.k === KIND.foul ? 1 - e.side : e.side] += Math.min(7, (l[i + 1]?.t ?? e.t) - e.t); if (e.k === KIND.shot || e.k === KIND.pen) shots[e.side]++; if (e.k === KIND.corner) corners[e.side]++; }); return { poss: Math.round((100 * had[0]) / Math.max(1, had[0] + had[1])), shots, corners };
 }
 /** 한 반의 화면 시간 목표(초) — 골이 많으면 조금 길다. */
-const GOAL_T = (goals: number, near: number) => 143 + goals * 7.5 + Math.max(0, near - 2) * 2;
+const GOAL_T = (goals: number, near: number) => 144 + goals * 6.5 + Math.max(0, near - 2) * 2;
 /** 대목들을 이어 틀 때 걸리는 시간 — 전환과 끝 휘슬까지. */
 export const lengthOf = (cs: Cut[]): number => cs.reduce((n, c, i) => n + c.len + (i ? (c.a - cs[i - 1].b < NEXT ? DIP : SHIFT) : 0), WHISTLE);
