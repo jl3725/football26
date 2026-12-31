@@ -6,7 +6,7 @@ import { emptyTN, ROUNDS, stage, type Night } from "@/lib/arena/tonight";
 import type { Data, Issue, Sp } from "@/lib/arena/types";
 import { FormOdds, period } from "./Form";
 import { Odds, OddsBar, PackArt } from "./Pack";
-import { NightInfo, unseen, useNow } from "./Tonight";
+import { envelope, NightInfo, today3, unseen, useNow } from "./Tonight";
 import { Coin } from "./ui";
 import a from "./arena.module.css";
 import p from "./pack.module.css";
@@ -68,11 +68,11 @@ export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: 
         <header><h2>PICK ONE <span>세 장 가운데 한 장을 고르는 팩</span></h2></header>
         <ul className={p.shelf} data-n="3">
           <li className={p.bay} data-kind="tonight">
-            <span className={p.plinth}><PackArt kind="tonight" /></span>
+            <span {...envelope(st.pack, p.plinth)}><PackArt kind="tonight" /></span>
             <div className={p.info}>
               <p className={p.name}><span>{st.pack}</span><span>{st.w ? `${st.w.ko} 경기하는` : "곧 경기하는"} 선수 셋 가운데 한 장</span></p>
               <dl className={p.spec}><div><dt>내용물</dt><dd>가린 세 장에서 한 장 · 하루 {ROUNDS.length}라운드 <NightInfo /></dd></div><div><dt>가격</dt><dd>무료</dd></div><div><dt>등급</dt><dd>고른 선수의 실제 경기 평점으로 확정</dd></div>
-                <div><dt>경기일</dt><dd>{st.w ? st.w.ko : wait ? "경기 결과 대기" : "예정 없음"}</dd></div><div><dt>오늘</dt><dd>{news ? `등급 확정 ${news}장` : todo ? `남은 라운드 ${todo} / ${ROUNDS.length}` : wait ? `봉인 카드 ${wait}장 · 경기 뒤 공개` : "고를 수 있는 경기 없음"}</dd></div></dl>
+                <div><dt>경기일</dt><dd>{st.w ? st.w.ko : wait ? "경기 결과 대기" : "예정 없음"}</dd></div><div><dt>오늘</dt><dd>{news ? `등급 확정 ${news}장` : todo ? `남은 라운드 ${todo} / ${ROUNDS.length}` : wait ? `봉인 카드 ${wait}장 · 경기 뒤 공개` : save.tn && today3(save.tn).some(Boolean) ? "오늘 선택 완료" : "고를 수 있는 경기 없음"}</dd></div></dl>
               <p className={p.buy}>{news ? <button type="button" className={a.cta} onClick={night.onResult}>등급 확인</button> : night.n && todo ? <button type="button" className={a.cta} onClick={night.onPlay}>{todo === ROUNDS.length ? "카드 고르기" : `이어서 고르기 ${todo}장`}</button> : null}<button type="button" className={a.link} onClick={() => go("tonight")}>전적 보기 ›</button></p>
             </div>
           </li>
