@@ -28,18 +28,18 @@ const vsWord = { w: "AI 상대 승리", d: "AI와 동률", l: "AI 승리" } as c
 export function useNow(ms = 3e4) { const [x, setX] = useState(() => Date.now()); useEffect(() => { const k = setInterval(() => setX(Date.now()), ms); return () => clearInterval(k); }, [ms]); return x; }
 const cut = (g: number, l: Line) => (g < 4 ? `${CUTS[l][g].toFixed(1)}+` : `${CUTS[l][3].toFixed(1)} 미만`);
 export const NightInfo = () => (
-  <Info label="등급 기준과 확률" wide><p>곧 경기하는 선수 셋 중 한 명 선택. 이름은 고른 뒤 공개, 등급은 그 선수가 {MIN_PLAY}분 넘게 뛴 첫 경기의 평점으로 확정</p>
+  <Info label="등급 기준과 확률" wide><p>곧 경기하는 선수 셋 중 한 명 선택. 이름은 고른 뒤 공개, 등급은 그 선수가 {MIN_PLAY}분 이상 뛴 첫 경기의 평점으로 확정</p>
     <ul>{GRADES.map((g) => <li key={g.key}>{g.en} — {g.rule} · 고른 카드 100장 중 {g.p < 10 ? g.p : Math.round(g.p)}장 · {g.coin}코인</li>)}</ul>
     <p>포지션마다 평점이 나오는 폭이 달라 기준도 따로(HISTORIC / PHENOMENAL / ON FIRE)</p>
     <ul>{(["ATT", "MID", "DEF", "GK"] as const).map((l) => <li key={l}>{LINES[l]} — {CUTS[l].slice(0, 3).map((x) => x.toFixed(1)).join(" / ")}</li>)}</ul>
-    <p>등급은 카드 겉모습과 코인에만 반영, OVR은 분석 화면 값 그대로. 클럽 경기만 집계, 대표팀 경기 제외. 결장이나 {MIN_PLAY}분 미만 출전이면 다음 경기까지 봉인 유지, 열흘 동안 출전이 없으면 BASE. AI 카드보다 평점이 높거나 AI 카드가 결장이면 {WIN}코인 추가</p>
-    <p>확률은 26/27 시즌 경기를 되돌려 무작위로 골랐을 때의 값. 평점은 365Scores·Sofascore 등 여러 출처의 평균, 소수 한 자리로 비교. AI 선택은 시즌 평점·홈·전력 차로 계산한 예상 평점 1위. 후보 구성은 {TIERS.map((x) => `${x.ko} ${NIGHT_ODDS[x.key]}%`).join(" · ")}</p></Info>
+    <p>등급은 카드 겉모습과 코인에만 반영, OVR은 분석 화면 값 그대로. 클럽 경기만 집계, 대표팀 경기 제외. 결장이나 {MIN_PLAY}분 미만 출전이면 다음 경기까지 봉인 유지, 열흘 동안 출전이 없으면 BASE(휴식기·평점 집계 지연은 제외). AI 카드보다 평점이 높거나 AI 카드가 결장이면 {WIN}코인 추가</p>
+    <p>확률은 26/27 시즌 경기를 되돌려 무작위로 골랐을 때의 값(결장 포함). 평점은 365Scores·Sofascore 등 여러 출처의 평균, 소수 한 자리로 비교. AI 선택은 시즌 평점·홈·전력 차로 계산한 예상 평점 1위. 후보 구성은 {TIERS.map((x) => `${x.ko} ${NIGHT_ODDS[x.key]}%`).join(" · ")}</p></Info>
 );
 /** 메뉴의 말 — 오늘 밤 경기가 있으면 TONIGHT, 아니면 MATCHDAY 와 그 날짜. */
 export function NightWord({ tn, n }: { tn?: TN; n: Night | null }) { const s = stage(tn, n, useNow()); return <><b>{s.pack.split(" ")[0]}</b><span>{s.k === "news" ? "등급 도착" : s.w?.sm ?? "다음 경기"}</span></>; }
 /** 등급 사다리 — 고르기 전에 이 라운드의 기준을. 수비 라운드에 골키퍼가 섞이면 골키퍼 기준도. */
 function Ladder({ line, gk, on }: { line: Line; gk?: boolean; on?: string }) {
-  return <ol className={t.ladder} aria-label={`${LINES[line]} 등급 기준`}>{GRADES.map((g, i) => <li key={g.key} data-g={g.key} data-on={on === g.key ? "1" : undefined}><b>{g.en}</b><span>{cut(i, line)}{i === 0 && <i>3골</i>}</span>{gk && i < 3 && <span data-gk="1">GK {cut(i, "GK")}</span>}<Coin n={g.coin} plus /></li>)}</ol>;
+  return <ol className={t.ladder} aria-label={`${LINES[line]} 등급 기준`}>{GRADES.map((g, i) => <li key={g.key} data-g={g.key} data-on={on === g.key ? "1" : undefined}><b>{g.en}</b><span>{cut(i, line)}{i === 0 && <i>또는 3골</i>}</span>{gk && i < 3 && <span data-gk="1">GK {cut(i, "GK")}</span>}<Coin n={g.coin} plus /></li>)}</ol>;
 }
 const Ghost = () => <svg className={t.ghost} viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="33" r="17" /><path d="M12 100c1-28 17-42 38-42s37 14 38 42z" /></svg>;
 

@@ -67,7 +67,7 @@ export default function Shop({ save, d, night, onPack, onSpecial, go }: { save: 
       <section>
         <header><h2>PICK ONE <span>세 장 가운데 한 장을 고르는 팩</span></h2></header>
         <ul className={p.shelf} data-n="3">
-          <li className={p.bay} data-kind="tonight">
+          <li className={p.bay} data-kind="tonight" style={{ alignContent: "start" }}>
             <span {...envelope(st.pack, p.plinth)}><PackArt kind="tonight" /></span>
             <div className={p.info}>
               <p className={p.name}><span>{st.pack}</span><span>{st.w ? `${st.w.ko} 경기하는` : "곧 경기하는"} 선수 셋 가운데 한 장</span></p>
