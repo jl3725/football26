@@ -3142,7 +3142,7 @@ def _position_table() -> dict:
                 car = career.get(str(int(float(tid))), []) if tid is not None and tid == tid else []
                 starts = ps.as_second_striker(ps.lookup(counts, name), tmp if isinstance(tmp, str) else None)   # 투톱 + TM 2선 = AM
                 res = po.choose(float(c), po.experience(starts, prim, car), row_c, prim, car)
-            out[idx] = po.held(res, shown.get(rh.pid(rec)))
+            out[idx] = po.held(res, shown.get(rh.pid(rec)), lift=str(rec.get("_rise_cap")) != "True")
         table[lg] = out
         # 세부 지표 표(캐시 객체)도 같은 숫자로 — 인덱스는 _pf 그대로
         if "_ovr_common" not in f.columns:

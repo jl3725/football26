@@ -180,10 +180,11 @@ def hold(before, raw: float) -> int:
     return b if abs(raw - b) < 0.5 + HOLD else r
 
 
-def held(res: dict, before) -> dict:
-    """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게)."""
+def held(res: dict, before, lift: bool = True) -> dict:
+    """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게).
+    lift=False 면 버티기로 계산값보다 높게 두지 않는다 — 시즌 상승 상한에 걸린 선수(반 헤케 86.3 이 옛 87 에 머물던 것)."""
     shown = hold(before, res["raw"])
-    if shown == res["ovr"]:
+    if shown == res["ovr"] or (shown > res["ovr"] and not lift):
         return res
     by = {r: min(shown, int(round(shown + res["vals"][r] - res["raw"]))) for r in res["by_role"]}
     if res["main"]:

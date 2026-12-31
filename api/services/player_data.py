@@ -504,4 +504,6 @@ def _build_frame(league: str, season: str | None = None):
         frame["_team_games"] = frame["squad"].astype(str).map(lambda t: resid.get(t, (None, None))[1])
         frame["_ovr_raw"] = [rv3.ovr_of_row(r, exact=True) for _, r in frame.iterrows()]
     frame["_ovr"] = [int(round(v)) for v in frame["_ovr_raw"]]
+    # 시즌 상승 몫이 상한에 걸린 선수 — 표시값 버티기(position_ovr.held)가 상한 위 옛 숫자를 붙잡지 않게
+    frame["_rise_cap"] = [bool(v >= rv3.RISE_ELITE - 3 and rv3.rise_capped(r)) for v, (_, r) in zip(frame["_ovr_raw"], frame.iterrows())]
     return frame

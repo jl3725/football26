@@ -116,6 +116,11 @@ def _soft_cap(raw: float) -> float:
     return _CAP_KNEE + (raw - _CAP_KNEE) * _CAP_SLOPE if raw > _CAP_KNEE else raw
 
 
+def _uncap(ovr: float) -> float:
+    """_soft_cap 의 거꾸로 — 화면 척도의 천장을 압축 전 값으로."""
+    return _CAP_KNEE + (ovr - _CAP_KNEE) / _CAP_SLOPE if ovr > _CAP_KNEE else ovr
+
+
 def blended_ss(ss_rating, minutes, prev_ss_rating=None, prev_minutes=None) -> float:
     """이번 시즌 평점에 직전 시즌 평점을 표본 가중으로 섞는다 — 시즌 초 소표본 흔들림 완화.
 
@@ -162,6 +167,11 @@ SLUMP_GAP, SLUMP_K, SLUMP_FULL_MIN, SLUMP_MAX, SLUMP_PRIOR_MIN = 3.0, 0.5, 3000.
 # 이번 시즌 상승(SEASON RISE) — SLUMP 의 거울. 부진만 빼고 상승은 몸값이 따라올 때까지 안 올려 줘, 커리어 평균보다 잘하는 시즌의
 # 선수(브라이튼 3위 — 주전 평점 리그 3위인데 OVR 11위, 그로스·덩크·더 카위퍼르)가 낮게 남았다(2026-11-02 사용자). 같은 간격·비율·상한
 RISE_GAP, RISE_K, RISE_MAX = SLUMP_GAP, SLUMP_K, SLUMP_MAX
+# 상승의 천장(2026-12-31 사용자 '상승 가산점은 있어야 하지만 순식간에 월드클래스가 되면 안 된다' — 반 헤케 지난 시즌 85 → 87, 12위 팀) —
+# 가산점은 ELITE 문턱(화면 등급 86, web/lib/meaning.ts)까지는 그대로, 그 위로는 지난 시즌에 이미 그 수준이던 선수만 지난 시즌 수준
+# + RISE_GROWTH 까지. 지난 시즌 수준 = 지난 시즌 몸값·평점을 같은 공식에 넣은 값(표본 RISE_PROOF_MIN 분 미만이면 없음).
+# 가산점만 막는다 — 몸값이 다시 매겨지거나 다음 시즌에도 이어지면(지난 시즌 수준이 올라가) 저절로 풀린다
+RISE_ELITE, RISE_GROWTH, RISE_PROOF_MIN = 86.0, 1.0, 900.0
 # TEAM FORM(v3.15) — 팀 성적이 스쿼드 수준(주전 14명 OVR 평균)으로 기대한 승점보다 높거나 낮으면 선수 OVR 을 출전 비례로 ±.
 # 2026-11-05 사용자: 라치오가 세리에A 1위인데 선수 OVR 이 너무 낮고(주전 평균 73, 몸값 €11M) 맨유는 86~87 인데 꼴찌권.
 # 평점(ss)은 순위와 상관 −0.9 로 잘 따라가는데 OVR 은 몸값 몫이 커 −0.6~−0.7 — 리그마다 '경기당 승점 ~ OVR14' 회귀의 잔차(ppg)를
@@ -342,6 +352,18 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
     def rec(key: str, delta: float) -> None:
         if _parts is not None and abs(delta) >= 0.05:
             _parts.append((key, round(float(delta), 1)))
+
+    def last_season() -> float:
+        """지난 시즌 수준 — 지난 시즌 몸값·평점(그 전 시즌은 직전 자리에)을 같은 공식에. 근거가 모자라면 0(천장은 ELITE 문턱)."""
+        if _num(prev_ss_rating) <= 0 or _num(prev_minutes) < RISE_PROOF_MIN or _num(prev_value) <= 0:
+            return 0.0
+        return absolute_ovr(
+            value=prev_value, ss_rating=prev_ss_rating, minutes=prev_minutes, age=max(0.0, a - 1.0), pos_group=pos_group,
+            prev_ss_rating=hist_ss_rating, prev_minutes=hist_minutes, prev_league_level=hist_league_level,
+            league_level=prev_league_level if prev_league_level is not None else league_level,
+            x_ss_rating=prev_x_ss_rating, x_minutes=prev_x_minutes, x_level=prev_x_level,
+            nt_ss_rating=prev_nt_ss_rating, nt_minutes=prev_nt_minutes, nt_level=prev_nt_level, exact=True)
+
     # '검증'(유망주 게이팅·베테랑 보정)은 직전 시즌 출전까지 합산 — 시즌 초 전원 미검증 방지.
     # 직전 시즌 컬럼이 없으면 이번 시즌 출전만(기존 동작).
     mn = _num(minutes) + _num(prev_minutes)
@@ -440,6 +462,12 @@ def absolute_ovr(*, value, ss_rating, minutes, age, pos_group,
             if RISE_K > 0 and under > 0 and rise > 0:
                 up = min(RISE_MAX, RISE_K * min(under, rise) * _clamp(c_w / SLUMP_FULL_MIN, 0.0, 1.0))
                 rec("rise", up)
+                lg_cut = _LEAGUE_OVR_PER_LEVEL * max(0.0, 100.0 - _num(league_level, 100.0))
+                if _soft_cap(raw + up) - lg_cut > RISE_ELITE:
+                    top = max(RISE_ELITE, last_season() + RISE_GROWTH)
+                    kept = _clamp(_uncap(top + lg_cut) - raw, 0.0, up)
+                    rec("rise_cap", kept - up)
+                    up = kept
                 raw += up
     bm = _big_match_bonus(ucl_starts, uel_starts, conf_starts, cup_starts)
     raw += bm
@@ -719,6 +747,7 @@ PART_LABELS = {
     "underperf": ("UNDERPERFORM", "몸값 대비 경기력 저조 — 평점 수준보다 크게 높은 몫 일부 빼기"),
     "slump": ("SEASON SLUMP", "이번 시즌 부진 — 몸값이 아직 반영 못 한 이번 시즌 평점 수준 쪽으로"),
     "rise": ("SEASON RISE", "이번 시즌 상승 — 몸값이 아직 반영 못 한 이번 시즌 평점 수준 쪽으로"),
+    "rise_cap": ("RISE LIMIT", "상승 상한 — 시즌 상승 몫만으로는 엘리트 문턱(86)과 지난 시즌 수준 +1 위로 오르지 않음 · 몸값 재평가나 다음 시즌 활약으로 해제"),
     "team": ("TEAM FORM", "팀 성적 — 스쿼드 수준 대비 승점 초과·미달(경기당), 리그 출전·치른 경기 비례 ±2"),
     "cap": ("TOP CAP", "88 초과분 압축"), "league": ("LEAGUE", "리그 수준 보정"), "youth_cap": ("AGE CAP", "나이별 천장"),
     "position": ("POSITION FIT", "대표 포지션 — 그 자리 핵심 지표(같은 OVR 선수 대비)·익숙함"),
@@ -762,6 +791,11 @@ def ovr_parts_of_row(row) -> dict:
         # 팀 성적 — ovr_of_row 와 같은 입력. 구성에만 TEAM FORM 이 빠져 합계가 실제 OVR 과 달랐다(브루노 90.0 ↔ 89, 쿠냐 86.1 ↔ 84)
         team_resid=row.get("_team_resid"), team_games=row.get("_team_games"), **_x_args(row), _parts=parts)
     return {"ovr": ovr, "parts": [part(k, v) for k, v in parts] + position_parts(row)}
+
+
+def rise_capped(row) -> bool:
+    """시즌 상승 몫이 상한(RISE_ELITE · 지난 시즌 수준 + RISE_GROWTH)에 걸렸나 — 걸린 선수는 표시값 버티기로 점수를 떠받치지 않는다."""
+    return any(p["key"] == "rise_cap" for p in ovr_parts_of_row(row)["parts"])
 
 
 def player_line(row) -> dict:
