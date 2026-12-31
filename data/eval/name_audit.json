@@ -2,7 +2,7 @@
  "EPL 2026_2027": {
   "wiki_squads": {
    "total": 745,
-   "exact": 548,
+   "exact": 549,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -664,8 +664,8 @@
  },
  "Bundesliga 2026_2027": {
   "wiki_squads": {
-   "total": 668,
-   "exact": 516,
+   "total": 667,
+   "exact": 515,
    "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
@@ -954,8 +954,8 @@
  },
  "SerieA 2026_2027": {
   "wiki_squads": {
-   "total": 889,
-   "exact": 602,
+   "total": 891,
+   "exact": 604,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -1852,8 +1852,8 @@
    "minutes": 2
   },
   "s365_ratings": {
-   "total": 455,
-   "exact": 450,
+   "total": 456,
+   "exact": 451,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -2362,9 +2362,9 @@
    "minutes": 4
   },
   "s365_ratings": {
-   "total": 445,
+   "total": 447,
    "exact": 394,
-   "rule": 2,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2686,7 +2686,7 @@
  "SuperLig 2026_2027": {
   "wiki_squads": {
    "total": 636,
-   "exact": 508,
+   "exact": 512,
    "rule": 9,
    "ambiguous": 1,
    "orphan": 0,
@@ -3055,7 +3055,7 @@
  "DanishSuperliga 2026_2027": {
   "wiki_squads": {
    "total": 376,
-   "exact": 328,
+   "exact": 339,
    "rule": 8,
    "ambiguous": 1,
    "orphan": 0,
@@ -3063,10 +3063,10 @@
   },
   "espn_lineups": {
    "total": 378,
-   "exact": 346,
+   "exact": 350,
    "rule": 11,
    "ambiguous": 0,
-   "orphan": 21,
+   "orphan": 17,
    "orphans": [
     {
      "squad": "Viborg",
@@ -3109,23 +3109,8 @@
      "starts": 0
     },
     {
-     "squad": "Lyngby",
-     "name": "Mathias Kaarsbo",
-     "starts": 0
-    },
-    {
      "squad": "OB",
      "name": "Noah Lassen",
-     "starts": 0
-    },
-    {
-     "squad": "Viborg",
-     "name": "Osman Addo",
-     "starts": 0
-    },
-    {
-     "squad": "Randers FC",
-     "name": "Max Albæk",
      "starts": 0
     },
     {
@@ -3141,11 +3126,6 @@
     {
      "squad": "FC København",
      "name": "Mustapha Nyassi",
-     "starts": 0
-    },
-    {
-     "squad": "Sønderjyske",
-     "name": "Albert Rrahmani",
      "starts": 0
     },
     {
@@ -3177,10 +3157,10 @@
   },
   "espn_lineups_cups": {
    "total": 358,
-   "exact": 330,
-   "rule": 1,
+   "exact": 333,
+   "rule": 2,
    "ambiguous": 0,
-   "orphan": 27,
+   "orphan": 23,
    "orphans": [
     {
      "squad": "FC Midtjylland",
@@ -3190,11 +3170,6 @@
     {
      "squad": "AC Horsens",
      "name": "Christian Jørgensen",
-     "starts": 1
-    },
-    {
-     "squad": "Lyngby",
-     "name": "Malthe Henriksen",
      "starts": 1
     },
     {
@@ -3233,11 +3208,6 @@
      "starts": 0
     },
     {
-     "squad": "FC Midtjylland",
-     "name": "Liam Selin",
-     "starts": 0
-    },
-    {
      "squad": "Nordsjælland",
      "name": "Carl Kristoffersen",
      "starts": 0
@@ -3255,11 +3225,6 @@
     {
      "squad": "AGF",
      "name": "Otto Lyhne",
-     "starts": 0
-    },
-    {
-     "squad": "FC København",
-     "name": "Oscar Gadeberg Buur",
      "starts": 0
     },
     {
@@ -3306,6 +3271,11 @@
      "squad": "Lyngby",
      "name": "Hjalte Froholdt",
      "starts": 0
+    },
+    {
+     "squad": "Randers FC",
+     "name": "Henry Leal Soares",
+     "starts": 0
     }
    ]
   },
@@ -3347,16 +3317,16 @@
  "SwissSuperLeague 2026_2027": {
   "wiki_squads": {
    "total": 467,
-   "exact": 346,
-   "rule": 4,
+   "exact": 349,
+   "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "espn_lineups": {
    "total": 366,
-   "exact": 353,
-   "rule": 4,
+   "exact": 354,
+   "rule": 3,
    "ambiguous": 0,
    "orphan": 9,
    "orphans": [
@@ -3483,19 +3453,19 @@
  },
  "MLS 2026_2027": {
   "wiki_squads": {
-   "total": 920,
-   "exact": 849,
-   "rule": 23,
+   "total": 919,
+   "exact": 872,
+   "rule": 24,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "espn_lineups": {
    "total": 1147,
-   "exact": 1055,
-   "rule": 42,
+   "exact": 1063,
+   "rule": 37,
    "ambiguous": 0,
-   "orphan": 50,
+   "orphan": 47,
    "orphans": [
     {
      "squad": "Red Bull New York",
@@ -3658,13 +3628,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 859,
-   "exact": 806,
-   "rule": 21,
+   "total": 863,
+   "exact": 805,
+   "rule": 25,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   }
  },
  "EPL 2025_2026": {

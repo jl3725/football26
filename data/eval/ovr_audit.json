@@ -1,12 +1,12 @@
 {
- "date": "2026-12-30",
- "model": "v3.18",
- "checked": 53327,
+ "date": "2026-12-31",
+ "model": "v3.19",
+ "checked": 53272,
  "mismatches": [],
  "leagues": {
   "EPL": {
    "teams": 20,
-   "checked": 3793,
+   "checked": 3810,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -14,7 +14,7 @@
   },
   "AustrianBundesliga": {
    "teams": 12,
-   "checked": 2569,
+   "checked": 2568,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -22,7 +22,7 @@
   },
   "BelgianProLeague": {
    "teams": 18,
-   "checked": 3490,
+   "checked": 3485,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -30,7 +30,7 @@
   },
   "Bundesliga": {
    "teams": 18,
-   "checked": 3452,
+   "checked": 3443,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3516,
+   "checked": 3512,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3963,
+   "checked": 3958,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -70,7 +70,7 @@
   },
   "LigaPortugal": {
    "teams": 18,
-   "checked": 3582,
+   "checked": 3584,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -78,7 +78,7 @@
   },
   "Ligue1": {
    "teams": 18,
-   "checked": 3419,
+   "checked": 3418,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -86,25 +86,25 @@
   },
   "MLS": {
    "teams": 30,
-   "checked": 6992,
+   "checked": 6948,
    "mismatches": 0,
    "changed": 1,
    "model_changed": 0,
    "changes_top": [
     {
      "team": "Orlando City",
-     "player": "Tiago Souza",
-     "from": 59,
-     "to": 63,
-     "d": 4,
-     "since": "2026-12-30",
+     "player": "Tiago Carvalho",
+     "from": 63,
+     "to": 59,
+     "d": -4,
+     "since": "2026-12-31",
      "model_change": false
     }
    ]
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3939,
+   "checked": 3934,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

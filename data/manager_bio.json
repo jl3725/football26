@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-30",
+ "checked": "2026-12-31",
  "club_ko": {
   "1. FC Köln": "1. FC 쾰른",
   "1. FC Union Berlin": "1. FC 우니온 베를린",
@@ -166,6 +166,7 @@
   "Göztepe S.K.": "괴즈테페 SK",
   "Hamburger SV": "함부르거 SV",
   "Hammarby Fotboll": "함마르뷔 IF",
+  "Hannover 96": "하노버 96",
   "Hellas Verona FC": "엘라스 베로나 FC",
   "Helmond Sport": "헬몬트 스포르트",
   "Houston Dynamo": "휴스턴 다이너모 FC",
@@ -601,20 +602,19 @@
    "state": "none"
   },
   "BelgianProLeague|Club Brugge": {
-   "bio_ko": "이반 레코(1978년 2월 7일생)는 크로아티아 출신의 축구 감독이자 전 축구 선수로, 현재 벨기에 프로 리그 클뤼프 브뤼허의 감독이다.",
+   "bio_ko": "알프레드 슈뢰더(1972년 11월 2일생)는 네덜란드 출신의 축구 감독이자 전 선수로, 현재 벨기에 프로 리그 클럽 브뤼허의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "클뤼프 브뤼허",
-   "name": "Ivan Leko",
-   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Ivan_Leko_%28cropped%29.png/250px-Ivan_Leko_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "name": "Alfred Schreuder",
    "prev_job": {
-    "club": "KAA Gent",
-    "club_ko": "헨트",
-    "end": 2025,
-    "start": 2025
+    "club": "Kasımpaşa",
+    "club_ko": "카슴파샤",
+    "end": 2026,
+    "start": 2026
    },
-   "src_hash": "845bd41b64e8",
+   "src_hash": "7c1f341edecc",
    "state": "now",
-   "title": "Ivan Leko"
+   "title": "Alfred Schreuder"
   },
   "BelgianProLeague|Genk": {
    "bio_ko": "티미 시몬스(1976년 12월 11일생)는 벨기에 프로 축구 감독이자 전 수비형 미드필더로, 현재 벨기에 프로 리그 클럽 헹크의 감독을 맡고 있다.",
@@ -1804,7 +1804,7 @@
    "title": "Mauricio Pochettino"
   },
   "EPL|Newcastle United": {
-   "bio_ko": "마티아스 야이슬레(1988년 4월 5일생)는 독일 출신의 프로 축구 감독이자 전 축구 선수로, 현재 프리미어리그 뉴캐슬 유나이티드의 감독이다.",
+   "bio_ko": "마티아스 야이슬레(1988년 4월 5일생)는 독일 출신의 프로 축구 감독이자 전 선수로, 현재 프리미어리그 뉴캐슬 유나이티드의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "뉴캐슬 유나이티드",
    "name": "Matthias Jaissle",
@@ -1815,7 +1815,7 @@
     "end": 2026,
     "start": 2023
    },
-   "src_hash": "459891d67cc6",
+   "src_hash": "72cabe02edb4",
    "state": "now",
    "title": "Matthias Jaissle"
   },
@@ -2019,19 +2019,20 @@
    "title": "Robin Veldman"
   },
   "Eredivisie|NEC Nijmegen": {
-   "bio_ko": "얀디르크 \"딕\" 슈뢰더(1971년 8월 2일 출생)는 네덜란드의 프로 축구 감독이자 미드필더로 활약했던 전 축구 선수이다. 현재 에레디비시 클럽 NEC의 감독을 맡고 있다.",
+   "bio_ko": "크리스티안 티츠(1971년 4월 1일생)는 독일 출신의 프로 축구 감독이자 전 선수이다. 현재 에레디비시 NEC의 감독을 맡고 있다. 티츠는 지도자 활동 외에도 축구 훈련 방법에 관한 전문 서적을 여러 권 집필했다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "NEC 네이메헌",
-   "name": "Dick Schreuder",
+   "name": "Christian Titz",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/001_Titz.jpg/250px-001_Titz.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
-    "club": "Castellón",
-    "club_ko": "카스테욘",
-    "end": 2025,
-    "start": 2023
+    "club": "Hannover 96",
+    "club_ko": "하노버 96",
+    "end": 2026,
+    "start": 2025
    },
-   "src_hash": "222ce711abda",
+   "src_hash": "826508b49b59",
    "state": "now",
-   "title": "Dick Schreuder"
+   "title": "Christian Titz"
   },
   "Eredivisie|PSV": {
    "bio_ko": "페테르 실베스테르 보스(1963년 11월 21일생)는 네덜란드 출신의 축구 감독이자 전 축구 선수이다. 현재 네덜란드 에레디비시 PSV 에인트호번의 감독이다.",
@@ -2128,7 +2129,7 @@
    "title": "Jurgen Streppel"
   },
   "Eredivisie|Zwolle": {
-   "bio_ko": "알렉산더 안톤 아이코 파스토르(1966년 10월 26일생)는 네덜란드 출신의 축구 감독이자 전 축구 선수로, 현재 에레디비시 PEC 즈볼러의 감독이다.",
+   "bio_ko": "알렉산더 안톤 아이코 파스토르(1966년 10월 26일생)는 네덜란드 출신의 프로 축구 감독이자 전 선수로, 현재 에레디비시 PEC 즈볼러의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "PEC 즈볼러",
    "name": "Alex Pastoor",
@@ -2139,7 +2140,7 @@
     "end": 2024,
     "start": 2022
    },
-   "src_hash": "7678eb3c5906",
+   "src_hash": "b3add0dfd279",
    "state": "now",
    "title": "Alex Pastoor"
   },
@@ -3954,18 +3955,16 @@
    "title": "Stanimir Stoilov"
   },
   "SuperLig|Kasımpaşa": {
-   "bio_ko": "알프레드 슈뢰더(1972년 11월 2일생)는 네덜란드 축구 감독이자 전 선수로, 현재 쉬페르리그 클럽 카슴파샤의 감독을 맡고 있다.",
-   "bio_source": "en-wiki-translated",
    "club_ko": "카슴파샤",
+   "departed": true,
    "name": "Alfred Schreuder",
    "prev_job": {
-    "club": "Al-Diriyah",
+    "club": "Diriyah",
     "club_ko": "",
     "end": 2026,
     "start": 2025
    },
-   "src_hash": "5ca7c35060bb",
-   "state": "now",
+   "state": "left",
    "title": "Alfred Schreuder"
   },
   "SuperLig|Kocaelispor": {

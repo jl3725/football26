@@ -1,6 +1,6 @@
 {
- "date": "2026-12-30",
- "model": "v3.18",
+ "date": "2026-12-31",
+ "model": "v3.19",
  "players": 7069,
  "golden": [],
  "golden_known": [
@@ -81,22 +81,6 @@
    "off": -1
   },
   {
-   "player": "Emiliano Martínez",
-   "league": "EPL",
-   "ovr": 82,
-   "lo": 83,
-   "hi": 87,
-   "off": -1
-  },
-  {
-   "player": "Raphinha",
-   "league": "LaLiga",
-   "ovr": 91,
-   "lo": 87,
-   "hi": 90,
-   "off": 1
-  },
-  {
    "player": "Arda Güler",
    "league": "LaLiga",
    "ovr": 88,
@@ -146,13 +130,13 @@
    "desc": "지난 시즌(1,500분+) 대비 +6 이상인데 이번 시즌 평점(7.2+·450분+)이 받쳐 주지 않는 급등",
    "examples": [
     "Nobel Mendy(Hull City, 22) 76 ← 69",
+    "Guilherme Smith(Union SG, 23) 73 ← 67",
     "Adama Camara(Paris FC, 30) 72 ← 66",
     "Hugo Rincón(Athletic Club, 23) 70 ← 64",
-    "Edan Diop(Monaco, 22) 70 ← 62",
     "Tibe De Vlieger(Gent, 21) 70 ← 62",
-    "Bernt Klaverboer(Heerenveen, 21) 70 ← 64",
-    "Aske Adelgaard(Twente, 23) 68 ← 57",
-    "Luc De Fougerolles(Real Salt Lake, 21) 68 ← 54"
+    "Edan Diop(Monaco, 22) 70 ← 62",
+    "Luc De Fougerolles(Real Salt Lake, 21) 68 ← 54",
+    "Aske Adelgaard(Twente, 23) 68 ← 57"
    ]
   },
   "fall": {
@@ -160,7 +144,7 @@
    "limit": 25,
    "desc": "지난 시즌(1,500분+) 대비 −8 이하 — 급락(부상·이적·데이터 오류?)",
    "examples": [
-    "Joel Robles(Estoril, 36) 51 ← 60"
+    "Joel Robles(Estoril, 36) 53 ← 61"
    ]
   },
   "underperf_high": {
