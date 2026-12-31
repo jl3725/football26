@@ -1,13 +1,13 @@
 {
  "EPL": {
-  "text": "12월 22일부터 12월 29일까지 EPL에서는 Azor Matusiwa가 폼 지수 +17을 기록하며 가장 큰 상승세를 보였고, 반면 Luca Williams Barnett는 폼 지수 -11을 기록하며 하락 폭이 가장 컸다. 부상자 명단에는 Bukayo Saka와 Bradley Barcola 등 6명이 새로 이름을 올렸으나, Nathan Collins와 Lisandro Martínez를 포함한 11명이 복귀하며 선수단 변화가 이어졌다. 이적 시장에서는 Manchester Utd가 9건의 루머로 가장 활발한 움직임을 보였으며, Phil Foden과 Tarik Muharemović 등이 주요 이적설의 중심에 섰다. 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그는 막바지 흐름을 보이고 있다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:16:59+00:00",
+  "text": "12월 23일부터 12월 30일까지 EPL에서는 폼 지수가 17 상승한 Azor Matusiwa를 비롯해 여러 선수의 기량 변화가 두드러졌으며, 부상자 명단에는 Bukayo Saka 등 6명이 새로 이름을 올린 반면 13명은 복귀했다. 이적 시장에서는 Manchester Utd가 8건의 루머로 가장 활발한 움직임을 보였고, Tarik Muharemović의 Chelsea 이적설 등 €55m 규모의 이적 소식이 주목받았다. 또한 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 Gianluigi Donnarumma와 Marcus Rashford 등이 언론의 가장 많은 관심을 받았다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:10:19+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [
     {
      "player": "Azor Matusiwa",
@@ -18,20 +18,12 @@
      "delta": 17
     },
     {
-     "player": "Lukas Nmecha",
-     "squad": "Leeds United",
-     "ovr": 72,
-     "ovr_delta": 0,
-     "form": 69,
-     "delta": 13
-    },
-    {
      "player": "Jayden Bogle",
      "squad": "Leeds United",
      "ovr": 76,
      "ovr_delta": 0,
-     "form": 79,
-     "delta": 12
+     "form": 82,
+     "delta": 15
     },
     {
      "player": "Antonín Kinský",
@@ -48,6 +40,14 @@
      "ovr_delta": 0,
      "form": 71,
      "delta": 11
+    },
+    {
+     "player": "Lukas Nmecha",
+     "squad": "Leeds United",
+     "ovr": 72,
+     "ovr_delta": 0,
+     "form": 67,
+     "delta": 11
     }
    ],
    "fallers": [
@@ -55,17 +55,25 @@
      "player": "Luca Williams Barnett",
      "squad": "Tottenham Hotspur",
      "ovr": 70,
-     "ovr_delta": 7,
+     "ovr_delta": 0,
      "form": 65,
      "delta": -11
     },
     {
-     "player": "Jordan Pickford",
+     "player": "Jake O'Brien",
      "squad": "Everton",
-     "ovr": 82,
+     "ovr": 76,
      "ovr_delta": 0,
-     "form": 70,
+     "form": 66,
      "delta": -9
+    },
+    {
+     "player": "Regan Slater",
+     "squad": "Hull City",
+     "ovr": 72,
+     "ovr_delta": 0,
+     "form": 69,
+     "delta": -7
     },
     {
      "player": "Joelinton",
@@ -76,19 +84,11 @@
      "delta": -6
     },
     {
-     "player": "Kjell Scherpen",
-     "squad": "Ipswich Town",
-     "ovr": 79,
-     "ovr_delta": 0,
-     "form": 67,
-     "delta": -5
-    },
-    {
-     "player": "Leif Davis",
-     "squad": "Ipswich Town",
-     "ovr": 78,
-     "ovr_delta": 0,
-     "form": 69,
+     "player": "Kostas Tzolakis",
+     "squad": "Hull City",
+     "ovr": 86,
+     "ovr_delta": 1,
+     "form": 88,
      "delta": -5
     }
    ],
@@ -104,14 +104,6 @@
      },
      {
       "player": "Bradley Barcola",
-      "squad": "Liverpool",
-      "date": "2026-12-27",
-      "ovr": 86,
-      "injury": "근육 문제",
-      "until": null
-     },
-     {
-      "player": "Cody Gakpo",
       "squad": "Liverpool",
       "date": "2026-12-27",
       "ovr": 86,
@@ -141,9 +133,33 @@
       "ovr": 76,
       "injury": "부상 불명",
       "until": null
+     },
+     {
+      "player": "Ben Chilwell",
+      "squad": "Crystal Palace",
+      "date": "2026-12-24",
+      "ovr": 72,
+      "injury": "종아리 부상",
+      "until": null
      }
     ],
     "back": [
+     {
+      "player": "Cody Gakpo",
+      "squad": "Liverpool",
+      "date": "2026-12-30",
+      "ovr": 86,
+      "injury": "근육 문제",
+      "until": null
+     },
+     {
+      "player": "Ryan Gravenberch",
+      "squad": "Liverpool",
+      "date": "2026-12-30",
+      "ovr": 85,
+      "injury": "발뒤꿈치 부상",
+      "until": null
+     },
      {
       "player": "Nathan Collins",
       "squad": "Brentford",
@@ -175,79 +191,113 @@
       "ovr": 74,
       "injury": "타박상",
       "until": null
-     },
-     {
-      "player": "Nicolás Domínguez",
-      "squad": "Nottingham Forest",
-      "date": "2026-12-27",
-      "ovr": 73,
-      "injury": "햄스트링 부상",
-      "until": null
-     },
-     {
-      "player": "Emile Smith Rowe",
-      "squad": "Fulham",
-      "date": "2026-12-25",
-      "ovr": 72,
-      "injury": "고관절 문제",
-      "until": null
      }
     ],
-    "n_new": 7,
-    "n_back": 11
+    "n_new": 6,
+    "n_back": 13
    }
   }
  },
  "LaLiga": {
-  "text": "12월 21일부터 12월 28일까지 라리가에서는 Getafe의 David Soria가 폼 지수 +22를 기록하며 가장 큰 상승세를 보였고, Real Sociedad의 Mamadou Sarr는 폼 지수 -13으로 가장 큰 하락 폭을 나타냈다. 부상과 관련해서는 총 7명의 새로운 부상자가 발생했으며, 그중 Athletic Club에서만 3명의 선수가 명단에 올랐다. 이적 시장에서는 Valencia가 8건의 루머로 가장 활발한 움직임을 보였고, Yassir Zabiri, Amad Diallo, Gregor Kobel이 각각 €40m의 가치로 주목받았다. 12월 31일부터는 AFC 아시안컵 2027이 시작된다.",
-  "since": "2026-12-21",
-  "until": "2026-12-28",
-  "at": "2026-12-28T14:48:28+00:00",
-  "failed_at": "2026-12-29T14:17:33+00:00"
+  "text": "12월 23일부터 12월 30일까지 라리가에서는 총 37건의 이적설이 발생한 가운데 Atlético Madrid가 7건으로 가장 활발한 움직임을 보였으며, Phil Foden(€60m)과 Yassir Zabiri(€40m), Amad Diallo(€40m) 등이 주요 이적 대상으로 거론되었다. 부상자 명단에는 Celta Vigo의 Carl Starfelt와 Sebastián Cáceres, Valencia의 Jesús Vázquez가 새로 이름을 올렸고, Real Betis의 Valentín Gómez와 Sevilla의 Miguel Sierra는 부상에서 복귀했다. 언론의 가장 큰 주목을 받은 선수는 Espanyol의 Roberto Férnandez였으며, 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그 전반에 걸쳐 다양한 소식이 이어졌다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:08:06+00:00",
+  "cards": {
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
+   "risers": [],
+   "fallers": [],
+   "injuries": {
+    "new": [
+     {
+      "player": "Carl Starfelt",
+      "squad": "Celta Vigo",
+      "date": "2026-12-30",
+      "ovr": 71,
+      "injury": "근육 부상",
+      "until": null
+     },
+     {
+      "player": "Sebastián Cáceres",
+      "squad": "Celta Vigo",
+      "date": "2026-12-23",
+      "ovr": 68,
+      "injury": "햄스트링 부상",
+      "until": null
+     },
+     {
+      "player": "Jesús Vázquez",
+      "squad": "Valencia",
+      "date": "2026-12-23",
+      "ovr": 66,
+      "injury": "근육 부상",
+      "until": "18/01/2027"
+     }
+    ],
+    "back": [
+     {
+      "player": "Valentín Gómez",
+      "squad": "Real Betis",
+      "date": "2026-12-28",
+      "ovr": 74,
+      "injury": "골타박상",
+      "until": null
+     },
+     {
+      "player": "Miguel Sierra",
+      "squad": "Sevilla",
+      "date": "2026-12-29",
+      "ovr": 70,
+      "injury": "어깨 탈구",
+      "until": null
+     }
+    ],
+    "n_new": 3,
+    "n_back": 2
+   }
+  }
  },
  "Bundesliga": {
-  "text": "분데스리가 지난 7일 동안 Leverkusen의 Nathan Tella가 폼 지수 +13 상승하며 가장 눈에 띄는 폼 상승을 기록했고, Bayern Munich의 Luis Díaz는 폼 지수 -11 하락하며 가장 큰 하락세를 보였다. 부상 부문에서는 Schalke 04의 Robin Gosens 등이 새로 부상을 입은 반면 Bayern Munich의 Aleksandar Pavlović 등은 복귀했다. 언론에서는 RB Leipzig의 Antonio Nusa가 가장 많은 기사를 기록하며 주목을 받았다. 또한 이 기간 총 28건의 이적 루머가 발생했으며, 이 중 Liverpool FC에서 Bayern Munich으로 연결된 Rio Ngumoha가 €75m의 시장가치로 가장 큰 규모를 보였다.",
-  "since": "2026-12-21",
-  "until": "2026-12-28",
-  "at": "2026-12-28T14:48:41+00:00"
+  "text": "12월 23일부터 12월 30일까지 분데스리가에서는 RB Leipzig와 Dortmund가 각각 3건의 이적설로 가장 활발한 움직임을 보였으며, Marcus Rashford의 Bayern Munich 이적설을 포함해 총 18건의 이적 관련 소식이 확인되었다. 언론의 가장 많은 주목을 받은 선수는 70건의 기사가 보도된 RB Leipzig의 Antonio Nusa였고, 그 뒤를 이어 Harry Kane과 Michael Olise가 높은 관심을 받았다. 부상자 명단에서는 Dortmund의 Ramy Bensebaini가 질병에서 회복하여 복귀했다. 한편, 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그는 휴식기에 들어간다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:08:16+00:00",
+  "cards": {
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
+   "risers": [],
+   "fallers": [],
+   "injuries": {
+    "new": [],
+    "back": [
+     {
+      "player": "Ramy Bensebaini",
+      "squad": "Dortmund",
+      "date": "2026-12-23",
+      "ovr": 77,
+      "injury": "질병",
+      "until": null
+     }
+    ],
+    "n_new": 0,
+    "n_back": 1
+   }
+  }
  },
  "SerieA": {
-  "text": "12월 22일부터 12월 29일까지 세리에A에서는 110건의 이적설이 발생한 가운데, Bazoumana Touré, Mason Greenwood, Franco Mastantuono, Maxi Araújo가 각각 €40m의 몸값으로 가장 큰 주목을 받았다. 부상자 명단에는 Federico Dimarco와 Yerry Mina 등 4명이 새로 이름을 올렸으나, Andy Diouf와 Giacomo Raspadori를 포함한 10명의 선수가 복귀하며 전력 공백을 메웠다. 선수 개인 지표에서는 Romano Floriani가 폼 지수 +1로 상승세를 보였고, 언론에서는 Kevin De Bruyne이 165건의 기사로 가장 많은 관심을 받았다. 한편, 세리에A는 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 있다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:16:51+00:00",
+  "text": "세리에A에서는 12월 23일부터 30일까지 총 110건의 이적설이 발생한 가운데, Napoli가 15건으로 가장 활발한 움직임을 보였다. 주요 이적설로는 Franco Mastantuono, Mason Greenwood, Bazoumana Touré, Gianluigi Donnarumma가 각각 €40m의 시장 가치를 기록하며 주목받았다. 부상자 명단에는 Federico Dimarco를 포함해 총 4명이 새로 이름을 올렸으나, Kenan Yıldız와 Andy Diouf 등 3명은 부상에서 복귀했다. 한편, 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그 내 선수들의 뉴스 언급량에서는 Kevin De Bruyne이 197건으로 가장 높은 수치를 나타냈다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:10:15+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
-   "risers": [
-    {
-     "player": "Romano Floriani",
-     "squad": "Lazio",
-     "ovr": 73,
-     "ovr_delta": 6,
-     "form": 85,
-     "delta": 1
-    },
-    {
-     "player": "Kingsley Ehizibue",
-     "squad": "Genoa",
-     "ovr": 64,
-     "ovr_delta": -1,
-     "form": 55,
-     "delta": 1
-    }
-   ],
-   "fallers": [
-    {
-     "player": "Valde",
-     "squad": "Fiorentina",
-     "ovr": 61,
-     "ovr_delta": 0,
-     "form": 45,
-     "delta": -5
-    }
-   ],
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
+   "risers": [],
+   "fallers": [],
    "injuries": {
     "new": [
      {
@@ -285,6 +335,14 @@
     ],
     "back": [
      {
+      "player": "Kenan Yıldız",
+      "squad": "Juventus",
+      "date": "2026-12-29",
+      "ovr": 85,
+      "injury": "발열",
+      "until": null
+     },
+     {
       "player": "Andy Diouf",
       "squad": "Inter",
       "date": "2026-12-23",
@@ -293,56 +351,46 @@
       "until": null
      },
      {
-      "player": "Giacomo Raspadori",
+      "player": "Isak Hien",
       "squad": "Atalanta",
-      "date": "2026-12-22",
-      "ovr": 75,
-      "injury": "골 스트레스 반응",
-      "until": null
-     },
-     {
-      "player": "Riccardo Orsolini",
-      "squad": "Bologna",
-      "date": "2026-12-22",
-      "ovr": 75,
-      "injury": "뼈 타박상",
-      "until": null
-     },
-     {
-      "player": "Marin Pongračić",
-      "squad": "Fiorentina",
-      "date": "2026-12-22",
-      "ovr": 70,
-      "injury": "햄스트링 부상",
-      "until": null
-     },
-     {
-      "player": "Fisayo Dele-Bashiru",
-      "squad": "Lazio",
-      "date": "2026-12-22",
-      "ovr": 69,
-      "injury": "발목 부상",
-      "until": null
-     },
-     {
-      "player": "Alessandro Zanoli",
-      "squad": "Udinese",
-      "date": "2026-12-22",
-      "ovr": 68,
-      "injury": "내전근 통증",
+      "date": "2026-12-28",
+      "ovr": null,
+      "injury": "허벅지 이상",
       "until": null
      }
     ],
     "n_new": 4,
-    "n_back": 10
+    "n_back": 3
    }
   }
  },
  "Ligue1": {
-  "text": "12월 21일부터 12월 28일까지 리그1에서는 Kaïl Boudache와 Hugo Picard가 폼 지수 +14를 기록하며 가장 큰 상승세를 보였고, 반면 Kevin Trapp은 폼 지수 -10으로 가장 큰 하락 폭을 나타냈다. 부상자 명단에는 Mohammed Salisu와 Ahmed Touba가 새로 이름을 올렸으나, Sofiane Diop을 포함한 4명의 선수가 부상에서 복귀했다. 이적 시장에서는 PSG가 Kenan Yıldız(€75m), Johan Manzambi(€65m) 등과 연결되며 활발한 움직임을 보였고, 리그 전체적으로는 31건의 이적설이 발생했다. 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 선수단 변화와 이적 이슈가 집중된 한 주였다.",
-  "since": "2026-12-21",
-  "until": "2026-12-28",
-  "at": "2026-12-28T14:48:35+00:00"
+  "text": "리그1은 12월 23일부터 30일까지 총 32건의 이적설이 발생하며 활발한 움직임을 보였는데, 특히 PSG와 연결된 Kenan Yıldız(€75m), Johan Manzambi(€65m), Amad Diallo(€40m) 등 대형 이적설이 눈에 띈다. 이적 시장에서는 Marseille가 7건으로 가장 많은 루머의 중심에 섰으며, 선수 뉴스 부문에서는 Khvicha Kvaratskhelia와 Lamine Camara가 각각 42건의 기사로 가장 큰 주목을 받았다. 한편, Le Havre의 Ahmed Touba가 맹장염으로 부상자 명단에 이름을 올렸고, 리그1은 12월 31일부터 시작되는 AFC 아시안컵 2027 기간을 앞두고 있다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:08:08+00:00",
+  "cards": {
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
+   "risers": [],
+   "fallers": [],
+   "injuries": {
+    "new": [
+     {
+      "player": "Ahmed Touba",
+      "squad": "Le Havre",
+      "date": "2026-12-25",
+      "ovr": 63,
+      "injury": "맹장염",
+      "until": null
+     }
+    ],
+    "back": [],
+    "n_new": 1,
+    "n_back": 0
+   }
+  }
  },
  "LigaPortugal": {
   "text": "12월 22일부터 29일까지 포르투갈 리그에서는 Braga의 Gabriel Vieira가 폼 지수 +10으로 가장 큰 상승세를 보였고, 반면 Gil Vicente FC의 José Silva는 폼 지수 -9로 가장 큰 하락 폭을 기록했다. 이적 시장에서는 Benfica와 Sporting CP가 각각 4건과 3건의 루머로 가장 활발한 움직임을 보였으며, Tobías Andrada와 Álvaro Montoro가 각각 €14m의 몸값으로 이적설의 중심에 섰다. 한편, Alverca의 Bastien Meupiyou가 무릎 부상으로 1월 31일까지 전력에서 이탈했으며, 리그 전체는 12월 31일부터 시작되는 AFC 아시안컵 2027 휴식기를 앞두고 있다.",
@@ -452,37 +500,20 @@
     "n_new": 1,
     "n_back": 0
    }
-  }
+  },
+  "failed_at": "2026-12-30T13:09:54+00:00"
  },
  "Eredivisie": {
-  "text": "에레디비시의 12월 22일부터 12월 29일까지 기간 동안 Heerenveen의 Luca Oyen이 폼 지수 +14를 기록하며 상승세를 보였고, Ajax의 Marc-André ter Stegen은 폼 지수 -1을 기록했다. 부상자 명단에는 6명이 새로 이름을 올렸으나 11명이 복귀하며 선수단 운영에 변화가 있었고, 특히 Ajax는 다수의 선수가 부상에서 돌아왔다. 이적 시장에서는 PSV가 3건의 루머로 가장 활발한 움직임을 보였으며, Álvaro Montoro(€14m), Matheus Gonçalves(€8m) 등이 주요 이적 대상으로 거론되었다. 한편, 오는 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그는 휴식기를 맞이한다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:17:07+00:00",
+  "text": "에레디비시에서는 새로운 부상자 6명이 발생한 반면 부상에서 복귀한 선수는 11명을 기록했다. 언론 보도에서는 Cambuur의 Ilyes Hamache가 82건으로 가장 많이 언급되었다. 이 기간 동안 총 10건의 이적설이 있었으며, 이 중 PSV가 3건으로 가장 활발한 움직임을 보였다. 또한 가장 큰 규모의 이적설로는 Botafogo de Futebol e Regatas에서 PSV로 연결된 Álvaro Montoro(시장가치 €14m) 등이 포함되었다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:10:42+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
-   "risers": [
-    {
-     "player": "Luca Oyen",
-     "squad": "Heerenveen",
-     "ovr": 57,
-     "ovr_delta": 0,
-     "form": 78,
-     "delta": 14
-    }
-   ],
-   "fallers": [
-    {
-     "player": "Marc-André ter Stegen",
-     "squad": "Ajax",
-     "ovr": 75,
-     "ovr_delta": 3,
-     "form": 94,
-     "delta": -1
-    }
-   ],
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
+   "risers": [],
+   "fallers": [],
    "injuries": {
     "new": [
      {
@@ -590,14 +621,14 @@
   }
  },
  "BelgianProLeague": {
-  "text": "12월 22일부터 12월 29일까지 벨기에 리그에서는 Gent 소속의 Aimé Omgba가 폼 지수 +14를 기록하며 가장 큰 상승세를 보였고, Sint-Truiden의 Shion Shinkawa는 폼 지수 -8로 가장 큰 하락 폭을 나타냈다. 이적 시장에서는 Anderlecht가 4건의 루머로 가장 활발한 움직임을 보였으며, 특히 Zuriko Davitashvili(€10m)와 Serginho(€4m)의 영입설이 주목받았다. 언론에서는 Club Brugge의 Nicolo Tresoldi가 50건의 기사로 가장 많은 관심을 받았으며, 리그는 12월 31일부터 시작되는 AFC 아시안컵 2027 휴식기를 앞두고 있다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:15:35+00:00",
+  "text": "12월 23일부터 12월 30일까지 벨기에 리그에서는 Gent의 Aimé Omgba가 폼 지수 +14를 기록하며 가장 큰 상승세를 보였고, Sint-Truiden의 Shion Shinkawa는 폼 지수 -8로 가장 큰 하락 폭을 나타냈다. 언론의 주목을 가장 많이 받은 선수는 53건의 기사가 보도된 Club Brugge의 Nicolo Tresoldi였으며, 이적 시장에서는 Anderlecht가 총 4건의 루머로 가장 활발한 움직임을 보였다. 주요 이적설로는 AS Saint-Étienne에서 Anderlecht로의 이적 가능성이 제기된 Zuriko Davitashvili가 €10m의 몸값으로 가장 높은 가치를 기록했다. 한편, 벨기에 리그는 12월 31일부터 시작되는 AFC 아시안컵 2027 기간을 앞두고 있다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:09:10+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [
     {
      "player": "Aimé Omgba",
@@ -619,7 +650,7 @@
      "player": "Matthias Pieklak",
      "squad": "Lommel",
      "ovr": 64,
-     "ovr_delta": -1,
+     "ovr_delta": 0,
      "form": 84,
      "delta": 7
     },
@@ -653,7 +684,7 @@
      "player": "Taishi Nozawa",
      "squad": "Antwerp",
      "ovr": 68,
-     "ovr_delta": 2,
+     "ovr_delta": 0,
      "form": 79,
      "delta": -6
     },
@@ -691,115 +722,124 @@
   }
  },
  "Championship": {
-  "text": "챔피언십에서 Wrexham의 Nathan Broadhead, Derby County의 Oscar Fraulo, Charlton Athletic의 Joe Rankin-Costello가 각각 폼 지수 +10 상승하며 가장 큰 폭의 상승세를 보였다. 반면 Blackburn Rovers의 Yuki Ohashi는 폼 지수 -13 하락하며 가장 큰 하락폭을 기록했다. 언론에서는 Burnley의 Aaron Ramsey가 28건의 기사로 가장 많은 주목을 받았으며, 이적 시장에서는 Southampton가 Giorgi Kvernadze와 Cristian Shpendi 등과 연결되며 활발한 움직임을 보였다. 12월 22일부터 12월 29일 사이 부상자 발생은 없었으며, 12월 31일부터는 AFC 아시안컵 2027이 시작된다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:14:50+00:00",
+  "text": "챔피언십 지난 7일 동안 Preston North End의 Lewis Gibson이 폼 지수 +17로 가장 큰 상승세를 보였고, 같은 팀의 Andrew Moran(폼 지수 +13) 등이 뒤를 이었으며 Southampton의 Zach Abbott는 폼 지수 -14로 가장 큰 하락폭을 기록했다. 부상 부문에서는 Preston North End의 Liam Lindsay가 뇌진탕으로 새롭게 명단에 올랐으며, 언론에서는 Burnley의 Aaron Ramsey가 32건으로 가장 많은 주목을 받았다. 또한 이 기간 총 12건의 이적설이 발생한 가운데, Frosinone Calcio에서 Southampton로 향하는 Giorgi Kvernadze(€15m)가 가장 큰 규모의 이적설로 꼽혔다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:09:05+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [
-    {
-     "player": "Nathan Broadhead",
-     "squad": "Wrexham",
-     "ovr": 66,
-     "ovr_delta": 0,
-     "form": 72,
-     "delta": 10
-    },
-    {
-     "player": "Oscar Fraulo",
-     "squad": "Derby County",
-     "ovr": 60,
-     "ovr_delta": 0,
-     "form": 76,
-     "delta": 10
-    },
-    {
-     "player": "Joe Rankin-Costello",
-     "squad": "Charlton Athletic",
-     "ovr": 56,
-     "ovr_delta": 0,
-     "form": 70,
-     "delta": 10
-    },
     {
      "player": "Lewis Gibson",
      "squad": "Preston North End",
      "ovr": 61,
      "ovr_delta": 0,
-     "form": 76,
-     "delta": 9
+     "form": 84,
+     "delta": 17
     },
     {
-     "player": "Carlos Vicente",
-     "squad": "Birmingham City",
-     "ovr": 68,
+     "player": "Aynsley Pears",
+     "squad": "Blackburn Rovers",
+     "ovr": 61,
      "ovr_delta": 0,
-     "form": 73,
-     "delta": 8
+     "form": 86,
+     "delta": 16
+    },
+    {
+     "player": "Taïryk Arconte",
+     "squad": "Millwall",
+     "ovr": 62,
+     "ovr_delta": 0,
+     "form": 79,
+     "delta": 14
+    },
+    {
+     "player": "Tomi Horvat",
+     "squad": "Bristol City",
+     "ovr": 67,
+     "ovr_delta": 0,
+     "form": 61,
+     "delta": 13
+    },
+    {
+     "player": "Andrew Moran",
+     "squad": "Preston North End",
+     "ovr": 57,
+     "ovr_delta": 0,
+     "form": 91,
+     "delta": 13
     }
    ],
    "fallers": [
+    {
+     "player": "Zach Abbott",
+     "squad": "Southampton",
+     "ovr": 63,
+     "ovr_delta": 0,
+     "form": 65,
+     "delta": -14
+    },
     {
      "player": "Yuki Ohashi",
      "squad": "Blackburn Rovers",
      "ovr": 60,
      "ovr_delta": 0,
-     "form": 71,
-     "delta": -13
+     "form": 72,
+     "delta": -12
     },
     {
      "player": "Jack Robinson",
      "squad": "Derby County",
      "ovr": 56,
      "ovr_delta": 0,
-     "form": 70,
-     "delta": -11
+     "form": 69,
+     "delta": -12
     },
     {
-     "player": "Rumarn Burrell",
-     "squad": "Queens Park Rangers",
+     "player": "Tom Fellows",
+     "squad": "Southampton",
      "ovr": 67,
      "ovr_delta": 0,
-     "form": 64,
-     "delta": -6
+     "form": 62,
+     "delta": -10
     },
     {
      "player": "Lawrence Vigouroux",
      "squad": "Swansea City",
      "ovr": 66,
      "ovr_delta": 0,
-     "form": 80,
-     "delta": -6
-    },
-    {
-     "player": "Igor Julio",
-     "squad": "Burnley",
-     "ovr": 65,
-     "ovr_delta": 0,
-     "form": 68,
-     "delta": -6
+     "form": 77,
+     "delta": -9
     }
    ],
    "injuries": {
-    "new": [],
+    "new": [
+     {
+      "player": "Liam Lindsay",
+      "squad": "Preston North End",
+      "date": "2026-12-29",
+      "ovr": 62,
+      "injury": "뇌진탕",
+      "until": null
+     }
+    ],
     "back": [],
-    "n_new": 0,
+    "n_new": 1,
     "n_back": 0
    }
   }
  },
  "SuperLig": {
-  "text": "12월 22일부터 12월 29일까지 쉬페르리그에서는 총 12명의 새로운 부상자가 발생하고 16명의 선수가 복귀하며 선수단 변화가 활발했다. Galatasaray의 Rafael Leão가 근육 부상으로 이탈하며 주목받았고, Fenerbahçe의 Romelu Lukaku는 관련 기사 85건으로 언론의 가장 큰 관심을 받았다. 이적 시장에서는 Beşiktaş가 10건의 루머로 가장 분주한 움직임을 보였으며, Manchester City에서 Beşiktaş로의 이적설이 제기된 Phil Foden(€60m)이 가장 높은 몸값을 기록했다. 곧 다가올 12월 31일부터는 AFC 아시안컵 2027이 시작될 예정이다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:16:21+00:00",
+  "text": "12월 23일부터 12월 30일까지 쉬페르리그에서는 총 11명의 선수가 새롭게 부상자 명단에 올랐고 15명이 복귀하며 선수단 변화가 이어졌다. 특히 Galatasaray의 Rafael Leão가 근육 부상으로 이탈하며 큰 주목을 받았고, 이적 시장에서는 Beşiktaş가 10건의 루머를 기록하며 가장 활발한 움직임을 보였다. 주요 이적설로는 Manchester City에서 Beşiktaş로의 Phil Foden(€60m) 이적설이 가장 큰 규모를 차지했다. 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그는 잠시 휴식기에 들어간다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:09:15+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [],
    "fallers": [],
    "injuries": {
@@ -810,14 +850,6 @@
       "date": "2026-12-25",
       "ovr": 79,
       "injury": "근육 부상",
-      "until": null
-     },
-     {
-      "player": "Adrian Benedyczak",
-      "squad": "Kasımpaşa",
-      "date": "2026-12-22",
-      "ovr": 70,
-      "injury": "부상 불명",
       "until": null
      },
      {
@@ -849,6 +881,14 @@
       "squad": "Çorum FK",
       "date": "2026-12-25",
       "ovr": 62,
+      "injury": "부상 불명",
+      "until": null
+     },
+     {
+      "player": "Franco Tongya",
+      "squad": "Gençlerbirliği",
+      "date": "2026-12-23",
+      "ovr": 61,
       "injury": "부상 불명",
       "until": null
      }
@@ -903,20 +943,20 @@
       "until": null
      }
     ],
-    "n_new": 12,
-    "n_back": 16
+    "n_new": 11,
+    "n_back": 15
    }
   }
  },
  "DanishSuperliga": {
-  "text": "12월 22일부터 12월 29일까지 덴마크 리그에서는 FC København을 중심으로 활발한 이적설이 제기되었으며, Isak Jensen(€4m)과 Panagiotis Andreou(€1.3m)를 포함한 총 3건의 이적 루머가 확인되었다. 언론의 주목을 가장 많이 받은 선수는 각각 3건의 기사가 보도된 William Clem과 Gavin Beavers였다. 한편, OB의 Mikkel Rakneberg가 타박상에서 회복해 복귀했으며, 오는 12월 31일부터는 AFC 아시안컵 2027이 시작될 예정이다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:14:24+00:00",
+  "text": "12월 23일부터 12월 30일까지 덴마크 리그에서는 FC København이 €1.3m 가치의 Panagiotis Andreou 영입설과 함께 가장 활발한 이적 시장 움직임을 보였다. 언론의 주목을 가장 많이 받은 선수는 Brøndby IF의 Gavin Beavers였으며, OB의 Mikkel Rakneberg는 타박상에서 회복해 복귀했다. 12월 31일부터 시작되는 AFC 아시안컵 2027로 인해 리그는 휴식기에 접어든다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:08:24+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [],
    "fallers": [],
    "injuries": {
@@ -937,14 +977,14 @@
   }
  },
  "SwissSuperLeague": {
-  "text": "12월 22일부터 12월 29일까지 스위스 리그에서는 Young Boys가 WSG Tirol로부터 €0.6m의 Michael Olakigbe를 영입하는 이적 소식이 유일하게 확인되었다. 언론의 주목을 가장 많이 받은 선수는 7건의 기사가 작성된 Lugano의 Yanis Cimignani였으며, Basel의 Xherdan Shaqiri가 6건으로 그 뒤를 이었다. 또한 스위스 리그는 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 있으며, 대회 개막까지 2일이 남은 상태다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:15:06+00:00",
+  "text": "스위스 리그는 12월 23일부터 12월 30일까지 별도의 폼 지수 변동이나 부상자 발생 없이 안정적인 흐름을 보였다. 언론의 가장 큰 주목을 받은 선수는 Lugano의 Yanis Cimignani였으며, Basel의 Xherdan Shaqiri와 Servette의 Lilian Njoh가 그 뒤를 이었다. 이적 시장에서는 Young Boys가 WSG Tirol로부터 €0.6m 가치의 Michael Olakigbe를 영입하는 움직임을 보였다. 한편, 스위스 리그는 12월 31일부터 시작되는 AFC 아시안컵 2027 기간을 앞두고 휴식기에 들어간다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:09:06+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [],
    "fallers": [],
    "injuries": {
@@ -956,14 +996,14 @@
   }
  },
  "AustrianBundesliga": {
-  "text": "12월 22일부터 12월 29일까지 오스트리아 리그에서는 총 8건의 이적설이 발생했으며, 특히 Salzburg가 €14m의 Álvaro Montoro와 €5m의 Nik Škafar Žužić 영입을 추진하며 가장 활발한 움직임을 보였다. 언론의 주목을 가장 많이 받은 선수는 Altach의 Filip Milojević로 총 8건의 기사가 작성되었으며, Nemanja Krstovic 또한 5건의 기사로 뒤를 이었다. 한편, 오는 12월 31일부터 2027년 1월 28일까지 진행되는 AFC 아시안컵 2027을 앞두고 리그는 2일 앞으로 다가온 휴식기를 준비하고 있다.",
-  "since": "2026-12-22",
-  "until": "2026-12-29",
-  "at": "2026-12-29T14:17:11+00:00",
+  "text": "12월 23일부터 12월 30일까지 오스트리아 리그에서는 총 7건의 이적설이 발생했으며, 특히 Rapid Wien이 3건으로 가장 활발한 움직임을 보였다. 이적 시장에서 가장 큰 규모는 Botafogo de Futebol e Regatas에서 Salzburg로 연결된 Álvaro Montoro의 €14m였으며, 그 외에도 LASK, Rapid Wien, Wolfsberger AC 등에서 선수 이동과 관련된 소식이 이어졌다. 언론의 주목을 가장 많이 받은 선수는 Altach의 Filip Milojević로 총 8건의 기사가 작성되었다. 한편, 12월 31일부터 시작되는 AFC 아시안컵 2027을 앞두고 리그 내 부상자 변동은 없었다.",
+  "since": "2026-12-23",
+  "until": "2026-12-30",
+  "at": "2026-12-30T13:10:43+00:00",
   "cards": {
-   "since": "2026-12-22",
-   "until": "2026-12-29",
-   "form_since": "2026-12-22",
+   "since": "2026-12-23",
+   "until": "2026-12-30",
+   "form_since": "2026-12-23",
    "risers": [],
    "fallers": [],
    "injuries": {
@@ -1018,6 +1058,7 @@
     "n_new": 1,
     "n_back": 0
    }
-  }
+  },
+  "failed_at": "2026-12-30T13:10:07+00:00"
  }
 }
