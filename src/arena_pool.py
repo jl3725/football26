@@ -15,15 +15,16 @@ SHRINK = 700.0          # 분 — 적게 뛴 선수의 90분당 기록은 같은
 # 자리별 90분당 득점·도움 기대 — 기록이 적을 때의 바탕(대략의 리그 평균)
 PRIOR = {"GK": (0.0, 0.0), "CB": (0.04, 0.02), "LB": (0.03, 0.09), "RB": (0.03, 0.09), "DM": (0.05, 0.06), "CM": (0.09, 0.11),
          "AM": (0.20, 0.20), "LW": (0.27, 0.18), "RW": (0.27, 0.18), "ST": (0.42, 0.11)}
-FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st")      # dna = 성향(src/arena_dna) · st = 체력(src/arena_stamina, [값, 잰 선발 수, 끝까지 뛴 수]) — entry 다음에 붙는다. 새 칸은 늘 맨 뒤에(옛 화면은 뒤를 안 읽는다)
+FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st", "lv")      # dna = 성향(src/arena_dna) · st = 체력(src/arena_stamina, [값, 잰 선발 수, 끝까지 뛴 수]) · lv = 능력의 포지션 차이(levels) — entry 다음에 붙는다. 새 칸은 늘 맨 뒤에(옛 화면은 뒤를 안 읽는다)
 # 카드 능력 6가지 — 같은 포지션 템플릿 안 백분위(src/position_templates.M 의 지표 묶음). 화면 web/lib/arena/tactics.ts 의 AB 와 순서가 같다
 ABIL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib", "dribp"), "DEF": ("tkl", "int", "rec", "clr", "blk", "press"),
         "PHY": ("aerp", "aer", "grdp", "duelp"), "FIN": ("npxg", "npg", "shots", "sot")}
-# 포지션 사이의 차이를 재는 지표 — 모든 필드 선수를 한 줄로 세워 견준다. 성공률은 맞서는 상대가 자리마다 달라(공격수는 늘 센터백과 다툰다) 드리블·경합은 횟수만 쓴다
-LEVEL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib",), "DEF": ("tkl", "int", "rec", "clr", "blk"), "PHY": ("aer",), "FIN": ("npxg", "npg", "shots", "sot")}
-LEVEL_PT = 0.5          # 백분위 1 차이 = 0.5점 (그 자리가 가장 잘하는 능력 = 0, 가장 못하는 능력이 약 −30)
-LEVEL_MIN = 40          # 명 — 한 자리에 이만큼은 있어야 잰다
-TPL_ROLES = {"FB": ("LB", "RB"), "W": ("LW", "RW")}
+# 포지션 사이의 차이를 재는 지표 — 모든 필드 선수를 한 줄로 세워 견준다. 성공률은 맡은 일과 맞서는 상대가 자리마다 달라(센터백은 쉬운 패스가 많고
+# 공격수는 늘 센터백과 다툰다) 횟수만 쓴다
+LEVEL = {"PAS": ("f3",), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib",), "DEF": ("tkl", "int", "rec", "clr", "blk"), "PHY": ("aer",), "FIN": ("npxg", "npg", "shots", "sot")}
+LEVEL_PT = 0.6          # 백분위 1 차이 = 0.6점 (그 능력을 가장 잘하는 자리의 평균 = 0)
+LEVEL_OWN = ("PAS", "CRE", "DRI", "FIN")      # 공을 다루는 능력 — 자리 평균을 넘는 기록이면 그 선수는 그만큼 덜 깎는다. 수비·공중볼 횟수는 맡은 일의 양이라 자리 평균 그대로
+LEVEL_MIN = 40          # 명 — 한 자리(또는 한 리그)에 이만큼은 있어야 잰다
 AB_POOL = 450           # 분 — 견줄 무리에 드는 최소 출전
 AB_FULL = 1200.0        # 분 — 이만큼 뛰어야 차이를 다 인정(그 아래는 0 쪽으로)
 AB_SPREAD = 0.16        # 백분위 1 차이 = OVR 0.16 (같은 포지션 무리에서 맨 끝과 가운데가 약 ±8)
@@ -120,40 +121,55 @@ def lineup_of(placements: list[dict], bench: list[dict], gone: set[str] | None =
     return out
 
 
-def _metric(k: str, frame, ptpl) -> tuple:
-    """지표 이름 → (열, 적을수록 좋은가, 시도 규칙). 블록은 수비 블록(outfielder_blocks) — Sofascore 의 blockedShots 는 '자기 슛이 막힌 횟수'라 공격수가 높게 나온다."""
+def _metric(k: str, ptpl) -> tuple:
+    """지표 이름 → (열, 적을수록 좋은가, 시도 규칙). 블록은 수비 블록(outfielder_blocks) — Sofascore 의 blockedShots 는 '자기 슛이 막힌 횟수'다."""
     _label, c, inv, rule = ptpl.M[k]
-    if k == "blk" and "outfielder_blocks_per90" in frame.columns and frame["outfielder_blocks_per90"].notna().any():
-        c = "outfielder_blocks_per90"
-    return c, inv, rule
+    return ("outfielder_blocks_per90" if k == "blk" else c), inv, rule
 
 
-def levels(frames, ptpl) -> dict[str, list[int]]:
-    """자리 → 능력 6개의 높낮이(점). 리그마다 모든 필드 선수를 한 줄로 세운 백분위의 자리 평균에서, 그 자리가 가장 잘하는 능력을 뺀 값 × LEVEL_PT.
-    abilities() 는 같은 자리 안의 차이만 말하므로, 화면에 능력을 적을 때 이 값을 더해야 공격수의 수비와 센터백의 수비가 같은 눈금이 된다."""
+def levels(frames, ptpl) -> list[dict]:
+    """표마다 {선수 줄 → 능력 6개의 포지션 차이(0 이하의 점수)}. abilities() 는 같은 포지션 안의 차이만 말하므로, 화면에 능력을 적을 때 이 값을 더해야
+    공격수의 수비와 센터백의 수비가 같은 눈금이 된다. 리그마다 모든 필드 선수를 한 줄로 세운 백분위에서, 그 능력을 가장 잘하는 포지션의 평균에 못 미치는 만큼 × LEVEL_PT."""
+    import numpy as np  # noqa: PLC0415
     import pandas as pd  # noqa: PLC0415
-    parts = []
+    sheets = []
     for f in frames:
         if f is None or f.empty or not {"_template", "minutes"} <= set(f.columns):
+            sheets.append(None)
             continue
         t = f["_template"].astype(str)
-        x = f[(pd.to_numeric(f["minutes"], errors="coerce") >= AB_POOL) & ~t.isin(["GK", "", "nan", "None"])]
-        if len(x) < LEVEL_MIN:
-            continue
-        row = {"_t": x["_template"].astype(str)}
+        t = t.where(~t.isin(["GK", "", "nan", "None"]))
+        mins = pd.to_numeric(f["minutes"], errors="coerce").fillna(0)
+        eff = pd.to_numeric(f["_eff_minutes"], errors="coerce").fillna(0) if "_eff_minutes" in f.columns else mins
+        pool, row = (mins >= AB_POOL) & t.notna(), {"_t": t, "_w": (eff / AB_FULL).clip(0, 1)}
         for a, keys in LEVEL.items():
-            cols = [c for c, _inv, _rule in (_metric(k, x, ptpl) for k in keys) if c in x.columns]
-            row[a] = pd.concat([pd.to_numeric(x[c], errors="coerce").rank(pct=True) * 100 for c in cols], axis=1).mean(axis=1) if cols else float("nan")
-        parts.append(pd.DataFrame(row))
-    if not parts:
-        return {}
-    g = pd.concat(parts, ignore_index=True).groupby("_t")
-    out = {}
-    for t, m in g.mean().iterrows():
-        if len(g.get_group(t)) < LEVEL_MIN or m.isna().any():
+            got = []
+            for c in (_metric(k, ptpl)[0] for k in keys):
+                v = pd.to_numeric(f[c], errors="coerce") if c in f.columns else None
+                srt = np.sort(v[pool].dropna()) if v is not None else ()
+                if len(srt) >= LEVEL_MIN:
+                    got.append(((np.searchsorted(srt, v, "left") + np.searchsorted(srt, v, "right")) / 2 / len(srt) * 100 + v * 0))      # 값이 없으면 NaN 그대로
+            row[a] = pd.concat(got, axis=1).mean(axis=1) if got else np.nan
+        sheets.append(pd.DataFrame(row).assign(_pool=pool))
+    real = [s for s in sheets if s is not None]
+    if not real:
+        return [{} for _ in frames]
+    g = pd.concat([s[s["_pool"]] for s in real], ignore_index=True).groupby("_t")
+    base = g[list(LEVEL)].mean()[g.size() >= LEVEL_MIN].dropna()
+    if base.empty:
+        return [{} for _ in frames]
+    top, out = base.max(), []
+    for s in sheets:
+        s = s[s["_t"].isin(base.index)] if s is not None else None
+        if s is None or s.empty:
+            out.append({})
             continue
-        for r in TPL_ROLES.get(t, (t,)):
-            out[r] = [int(round((v - m.max()) * LEVEL_PT)) for v in m]
+        cols = []
+        for a in LEVEL:
+            m = s["_t"].map(base[a])
+            own = m + s["_w"] * (s[a].fillna(m) - m) if a in LEVEL_OWN else m
+            cols.append(((np.maximum(m, own).clip(upper=top[a]) - top[a]) * LEVEL_PT).round().astype(int))
+        out.append(dict(zip(s.index, np.column_stack(cols).tolist())))
     return out
 
 
@@ -183,7 +199,7 @@ def abilities(frame, ptpl) -> dict:
         for j, keys in enumerate(ABIL.values()):
             acc, cnt = np.zeros(n), np.zeros(n)
             for k in keys:
-                c, inv, rule = _metric(k, frame, ptpl)
+                c, inv, rule = _metric(k, ptpl)
                 if c not in frame.columns:
                     continue
                 v = col(c)

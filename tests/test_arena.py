@@ -79,22 +79,41 @@ def test_abilities_need_minutes_and_records():
     assert ap.abilities(None, ptpl) == {}
 
 
-def test_levels_put_positions_on_one_scale():
-    """능력의 자리 차이 — 모든 필드 선수를 한 줄로 세워, 공격수의 수비와 센터백의 창조가 낮게 나온다."""
+def _levels_frame():
+    """센터백은 수비·공중볼, 윙어는 나머지를 많이 하는 표 — 블록 두 열은 서로 반대로 채운다."""
     import pandas as pd
     import position_templates as ptpl
-    col = {k: ap._metric(k, pd.DataFrame(), ptpl)[0] for ks in ap.LEVEL.values() for k in ks}
-    lo, hi = {"tkl", "int", "rec", "clr"}, {"kp", "xa", "bigc", "drib", "npxg", "npg", "shots", "sot"}
-    rows = [{"_template": t, "minutes": 1500.0, "blocked_shots_per90": (0.1 if t == "CB" else 2.0) + i / 100, "outfielder_blocks_per90": (2.0 if t == "CB" else 0.1) + i / 100,
-             **{col[k]: (1 if (k in lo) == (t == "CB") or k not in lo | hi else 0) + i / 100 for k in col if k != "blk"}} for t in ("CB", "W") for i in range(50)]
-    f = pd.DataFrame(rows)
-    lv = ap.levels([f, None, f.head(5)], ptpl)
-    cb, w = dict(zip(ap.ABIL, lv["CB"])), dict(zip(ap.ABIL, lv["LW"]))
-    assert lv["LW"] == lv["RW"] and set(lv) == {"CB", "LW", "RW"} and max(lv["CB"]) == max(lv["LW"]) == 0
-    assert cb["DEF"] == 0 and cb["CRE"] <= -20 and cb["FIN"] <= -20 and w["DEF"] <= -20 and w["FIN"] == 0
-    assert ap._metric("blk", f, ptpl)[0] == "outfielder_blocks_per90"      # 슛이 막힌 횟수(blocked_shots)는 수비가 아니다
-    assert ap._metric("blk", f.drop(columns=["outfielder_blocks_per90"]), ptpl)[0] == "blocked_shots_per90"
-    assert ap.levels([], ptpl) == {}
+    col = {k: ap._metric(k, ptpl)[0] for ks in ap.LEVEL.values() for k in ks}
+    duty = {"tkl", "int", "rec", "clr", "blk", "aer"}
+    rows = [{"_template": t, "minutes": 1500.0, "blocked_shots_per90": 0.0 if t == "CB" else 5.0, **{c: (10 if (k in duty) == (t == "CB") else 0) + i / 100 for k, c in col.items()}}
+            for t in ("CB", "W") for i in range(50)]
+    return pd.DataFrame(rows), col, ptpl
+
+
+def test_levels_put_positions_on_one_scale():
+    """능력의 포지션 차이 — 모든 필드 선수를 한 줄로 세우면 윙어의 수비와 센터백의 창조가 낮고, 그 일을 가장 잘하는 포지션은 0."""
+    f, col, ptpl = _levels_frame()
+    x, none, few = ap.levels([f, None, f.head(5)], ptpl)
+    cb, w = dict(zip(ap.ABIL, x[0])), dict(zip(ap.ABIL, x[50]))
+    assert cb["DEF"] == cb["PHY"] == 0 and cb["CRE"] <= -20 and cb["FIN"] <= -20 and w["DEF"] <= -20 and w["PHY"] <= -20
+    assert none == {} and set(few) == set(range(5)) and all(v <= 0 for r in x.values() for v in r)
+    assert col["blk"] == "outfielder_blocks_per90"                  # blocked_shots 는 자기 슛이 막힌 횟수 — 수비가 아니다
+    assert ap.levels([], ptpl) == [] and ap.levels([None], ptpl) == [{}]
+
+
+def test_levels_let_a_player_stand_out_from_his_position():
+    """공을 다루는 능력은 기록이 자리 평균을 넘는 만큼 덜 깎고, 거의 안 뛴 선수와 수비 횟수는 자리 평균 그대로."""
+    f, col, ptpl = _levels_frame()
+    f.loc[0, [col[k] for k in ("kp", "xa", "bigc")]] = 99.0          # 윙어처럼 만드는 센터백
+    f.loc[50, [col[k] for k in ("tkl", "int", "rec", "clr", "blk")]] = 99.0
+    f.loc[1, [col[k] for k in ("kp", "xa", "bigc")]] = 99.0
+    f["_eff_minutes"] = f["minutes"]
+    f.loc[1, ["minutes", "_eff_minutes"]] = [0.0, 0.0]
+    x, k = ap.levels([f], ptpl)[0], list(ap.ABIL)
+    assert x[0][k.index("CRE")] == 0 and x[2][k.index("CRE")] <= -20 and x[1][k.index("CRE")] <= -20
+    assert x[50][k.index("DEF")] == x[51][k.index("DEF")] <= -20
+    f.loc[3, col["drib"]] = float("nan")                            # 기록이 빈 칸이면 자리 평균
+    assert ap.levels([f], ptpl)[0][3][k.index("DRI")] <= -20
 
 
 def _matches(n=8, games=6):
