@@ -360,7 +360,7 @@ def _league_units(league: str) -> dict:
     홈(빅매치·결과 띠)과 Overview 가 70초 제한을 넘겼다(2026-10-15). 파일이 없거나 DB 가 바뀌었으면 즉석 계산."""
     from api.services.player_data import same_build  # noqa: PLC0415
     snap = _units_snapshot()
-    if (snap.get("season") == SEASON_START and same_build(snap.get("db_mtime"), snap.get("db_size"))
+    if (snap.get("season") == SEASON_START and same_build(snap.get("db_sha"))
             and league in snap.get("leagues", {})):
         return snap["leagues"][league]
     return _compute_league_units(league)

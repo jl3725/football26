@@ -71,6 +71,7 @@ def build() -> None:
 
     if DB_PATH.exists():
         DB_PATH.unlink()  # 멱등 재빌드
+    (DATA_DIR / "runtime_cache" / "db_sha.json").unlink(missing_ok=True)      # 앞 DB 의 지문 기록(src/live_sync.db_sha)
     conn = sqlite3.connect(DB_PATH)
 
     total_rows = 0
