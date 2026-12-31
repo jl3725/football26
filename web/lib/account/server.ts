@@ -22,9 +22,9 @@ export interface Store {
   /** 읽은 뒤로 아무도 안 바꿨을 때만 쓴다(rev). 저장본·고른 기록·하루 집계가 한 번에 되거나 하나도 안 된다. */
   commit(id: string, slot: Slot, rev: number, save: Save, picks: Picked[], day: string, daily: Daily): Promise<boolean>;
   remove(id: string): Promise<void>;
-  /** 명단에서 빠진 선수 카드 — 하루 한 번 전체 카드를 겹쳐 둔다. */
+  /** 명단에서 빠진 선수 카드 — 하루 한 번 전체 카드를 겹쳐 둔다. day 가 null 이면 그날 이미 했어도 이 카드들을 더한다. */
   cards(): Promise<Record<string, Card>>;
-  keepCards(day: string, xs: Card[]): Promise<void>;
+  keepCards(day: string | null, xs: Card[]): Promise<void>;
 }
 /** 관리자 = 표에 직접 적힌 admin, 또는 ADMIN_EMAILS 에 있는 주소를 Google 이 확인해 준 계정. 토큰 이메일이 맞을 때만 계정 원본을 한 번 더 읽는다(10분 기억). */
 const known = new Map<string, { at: number; ok: boolean }>();
@@ -45,7 +45,7 @@ class Supa implements Store {
   async commit(id: string, slot: Slot, rev: number, save: Save, picks: Picked[], day: string, daily: Daily) { return this.one(await this.db.rpc("commit_save", { p_user: id, p_slot: slot, p_rev: rev, p_save: save, p_picks: picks, p_day: day, p_daily: daily })) === true; }
   async remove(id: string) { const { error } = await this.db.auth.admin.deleteUser(id); if (error) throw new Error("remove"); }
   async cards() { return this.one(await this.db.from("kv").select("val").eq("key", "cards").maybeSingle<{ val: Record<string, Card> }>())?.val ?? {}; }
-  async keepCards(day: string, xs: Card[]) { const d = this.one(await this.db.from("kv").select("val").eq("key", "cards_day").maybeSingle<{ val: string }>()); if (d?.val === day) return; const all = { ...(await this.cards()), ...Object.fromEntries(xs.map((c) => [c.id, c])) }; this.one(await this.db.from("kv").upsert([{ key: "cards", val: all }, { key: "cards_day", val: day }])); }
+  async keepCards(day: string | null, xs: Card[]) { const d = day && this.one(await this.db.from("kv").select("val").eq("key", "cards_day").maybeSingle<{ val: string }>()); if (d && d.val === day) return; const all = { ...(await this.cards()), ...Object.fromEntries(xs.map((c) => [c.id, c])) }; this.one(await this.db.from("kv").upsert([{ key: "cards", val: all }, ...(day ? [{ key: "cards_day", val: day }] : [])])); }
 }
 /** 이 PC 시험용 — 파일 하나. Vercel 에서는 config() 가 절대 고르지 않는다. */
 type File = { profiles: Record<string, Profile>; saves: Record<string, { rev: number; save: Save }>; picks: Record<string, Picked & { user: string }>; daily: Record<string, Daily>; cards: Record<string, Card> };
@@ -66,7 +66,7 @@ class Dev implements Store {
   }
   async remove(id: string) { await this.edit((x) => { delete x.profiles[id]; for (const t of [x.saves, x.picks, x.daily]) for (const k of Object.keys(t)) if (k.startsWith(`${id}/`)) delete t[k]; }); }
   async cards() { return (await this.read()).cards; }
-  async keepCards(_: string, xs: Card[]) { await this.edit((x) => { for (const c of xs) x.cards[c.id] = c; }); }
+  async keepCards(_: string | null, xs: Card[]) { await this.edit((x) => { for (const c of xs) x.cards[c.id] = c; }); }
 }
 let one: Store | null | undefined;
 export function store(): Store | null {

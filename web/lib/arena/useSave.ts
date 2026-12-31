@@ -12,7 +12,7 @@ import type { Card, Data } from "./types";
 export type Acct = { id: string; slot: "main" | "test"; act: (a: Act) => Promise<(Out | No) & { extra?: Card[] }> };
 export type Run = (a: Act) => Promise<Out | No>;
 /** 가진 카드의 마지막 모습 — 카드로 나오는 기준(OVR 72) 아래로 내려가거나 명단에서 빠진 선수도 카드는 남긴다(새로 뽑히지는 않는다). */
-function keep(d: Data, s: Save | null, k: Slot): void {
+export function keep(d: Data, s: Save | null, k: Slot): void {
   if (!s) return;
   try { const old = JSON.parse(localStorage.getItem(k.snap) ?? "{}") as Record<string, Card>, out: Record<string, Card> = {}; for (const id of Object.keys(s.own)) { const c = d.byId.get(id) ?? old[id]; if (!c) continue; if (!d.byId.has(id)) d.byId.set(id, c); out[id] = c; } localStorage.setItem(k.snap, JSON.stringify(out)); } catch { /* 저장 공간이 없으면 이번 화면에서만 */ }
 }

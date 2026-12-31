@@ -101,10 +101,14 @@ class Starts:
         return got / tot if tot else 0.0
 
 
-def score(people: dict[str, tuple[str, list[tuple]]], load) -> dict[str, list[int]]:
-    """카드 번호 → (자리, 선발들) 을 [체력 5~95, 잰 선발 수, 그중 끝까지 뛴 수] 로. 선발이 하나도 없거나 골키퍼면 줄을 넣지 않는다."""
-    use = {k: (GROUP.get(pos), [r for r in rows if not r[4]], rows) for k, (pos, rows) in people.items() if GROUP.get(pos) not in (None, "GK")}
-    use = {k: v for k, v in use.items() if v[1]}
+def score(people: dict[str, tuple[str, list[tuple]]], load, more: dict | None = None) -> dict[str, list[int]]:
+    """카드 번호 → (자리, 선발들) 을 [체력 5~95, 잰 선발 수, 그중 끝까지 뛴 수] 로. 선발이 하나도 없거나 골키퍼면 줄을 넣지 않는다.
+    more = 견주는 무리(자리 평균 · 팀 동료의 몫 · 눈금)에는 넣지 않고 재기만 하는 선수(팩에 안 나오는 선수) — 이들이 늘어도 카드의 값은 그대로다."""
+    def ready(who: dict) -> dict:
+        got = {k: (GROUP.get(pos), [r for r in rows if not r[4]], rows) for k, (pos, rows) in who.items() if GROUP.get(pos) not in (None, "GK")}
+        return {k: v for k, v in got.items() if v[1]}
+    use = ready(people)
+    rest = {k: v for k, v in ready(more or {}).items() if k not in use}
     out: dict[str, list[int]] = {}
     base = {}
     for g in {v[0] for v in use.values()}:
@@ -117,13 +121,16 @@ def score(people: dict[str, tuple[str, list[tuple]]], load) -> dict[str, list[in
             t[0] += (r[3] >= FULL) - base[g]
             t[1] += 1
     fin, share = {}, {}
-    for k, (g, ok, rows) in use.items():
+    for k, (g, ok, rows) in {**use, **rest}.items():
+        if g not in base:
+            continue
         own: dict[tuple, list[float]] = {}
         for r in ok:
             t = own.setdefault((r[0], r[1]), [0.0, 0.0])
             t[0] += (r[3] >= FULL) - base[g]
             t[1] += 1
-        fin[k] = sum(s - n * (team[t][0] - s) / (team[t][1] - n + TEAM_K) for t, (s, n) in own.items()) / len(ok)
+        me = k in use                                    # 팀 합에 이 선수가 들어 있으면 빼고 동료만 본다
+        fin[k] = sum(s - n * (ts - s * me) / (tn - n * me + TEAM_K) for t, (s, n) in own.items() for ts, tn in (team.get(t, (0.0, 0.0)),)) / len(ok)
         share[k] = load(rows)
 
     def scale(vals: dict[str, float], ks: list[str]) -> tuple[float, float]:
@@ -134,9 +141,10 @@ def score(people: dict[str, tuple[str, list[tuple]]], load) -> dict[str, list[in
         if len(ks) < 12:
             continue
         (mf, sf), (ml, sl) = scale(fin, ks), scale(share, ks)
-        mix = {k: W_FIN * (fin[k] - mf) / (sf or 1) + W_LOAD * (share[k] - ml) / (sl or 1) for k, v in use.items() if v[0] == g}
+        mix = {k: W_FIN * (fin[k] - mf) / (sf or 1) + W_LOAD * (share[k] - ml) / (sl or 1) for k, v in {**use, **rest}.items() if v[0] == g}
         m, sd = scale(mix, ks)
         for k, v in mix.items():
-            n = len(use[k][1])
-            out[k] = [int(max(LO, min(HI, round(50 + SPREAD * (v - m) / (sd or 1) * n / (n + SHRINK))))), n, sum(r[3] >= FULL for r in use[k][1])]
+            ok = (use.get(k) or rest[k])[1]
+            n = len(ok)
+            out[k] = [int(max(LO, min(HI, round(50 + SPREAD * (v - m) / (sd or 1) * n / (n + SHRINK))))), n, sum(r[3] >= FULL for r in ok)]
     return out

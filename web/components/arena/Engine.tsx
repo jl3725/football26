@@ -4,6 +4,8 @@ import { clubOf, levelOf, xpOf } from "@/lib/arena/act";
 import { rest, runMany } from "@/lib/arena/crew";
 import { KEEPER, TRAIT } from "@/lib/arena/dna";
 import { benchOf, into } from "@/lib/arena/bench";
+import { theirs } from "@/lib/arena/bout";
+import { squadIds } from "@/lib/arena/men";
 import { goals, SUBS, type Side } from "@/lib/arena/engine";
 import { kits as kitsOf } from "@/lib/arena/kit";
 import { REAL, REAL_ROLE } from "@/lib/arena/real";
@@ -15,7 +17,7 @@ import type { Save } from "@/lib/arena/store";
 import { PRESET, ROUTES, tacOf, type Tac } from "@/lib/arena/tactics";
 import type { Nums, Sum } from "@/lib/arena/tally";
 import { STYLE, type Card, type Data, type Style } from "@/lib/arena/types";
-import { dress, film, squadOf } from "@/lib/arena/v3";
+import { dress, film } from "@/lib/arena/v3";
 import { surname } from "@/lib/names";
 import { FORMATIONS, type Role } from "@/lib/xi";
 import Info from "../Info";
@@ -139,12 +141,12 @@ function Swap({ d, A, B, names, role, setRole }: { d: Data; A: Team; B: Team; na
 }
 
 const TABS = [["watch", "WATCH", "경기 보기"], ["check", "COMPARE", "두 엔진 비교"], ["swap", "PLAYERS", "선수 맞바꾸기"]] as const;
-export default function Engine({ d, save, xi, onClose }: { d: Data; save: Save; xi: (Card | null)[]; onClose: () => void }) {
+export default function Engine({ d, save, xi, ask, onClose }: { d: Data; save: Save; xi: (Card | null)[]; ask: (ids: string[]) => Promise<boolean>; onClose: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("watch"), [L, setL] = useState(""), [R, setR] = useState(() => { const r = save.rivals.find((x) => x.kind === "club"); return r ? `${r.league}|${r.name}` : d.clubs[0] ? `${d.clubs[0].league}|${d.clubs[0].team}` : ""; }), [ta, setTa] = useState<Tac | null>(null), [tb, setTb] = useState<Tac | null>(null), [role, setRole] = useState<Role>("ST"), [live, setLive] = useState(false);
   useEffect(() => rest, []);
   const mine = useMemo(() => (xi.length === 11 && xi.every(Boolean) ? (xi as Card[]) : (autoXI(d.cards.slice(200), formOf(save)).map((x) => d.byId.get(x ?? "")!) as Card[])), [xi, d, save.form, save.xy]), split = (v: string) => { const i = v.indexOf("|"); return foeOf(d, { kind: "club", league: v.slice(0, i), name: v.slice(i + 1) }); };
   const left = useMemo(() => (L ? split(L) : null), [L, d]), right = useMemo(() => split(R)!, [R, d]), club = clubOf(save);          // eslint-disable-line react-hooks/exhaustive-deps
-  const club0 = (f: Foe) => dress(f.side, f.xy, d.byId, benchOf(squadOf(d.cards, f.name, f.league ?? ""), f.side.xi.map((m) => m.id ?? null)));
+  const club0 = (f: Foe) => theirs(f, d); useEffect(() => { void ask([...squadIds(d, left), ...squadIds(d, right)]); }, [L, R]);          // eslint-disable-line react-hooks/exhaustive-deps
   const A0 = useMemo<Team>(() => { if (left) return club0(left); const form = formOf(save), own = Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }); return dress(mySide(mine, form, save.style, save.tac), slotsOf(form).map((s) => [s.x, s.y]), d.byId, benchOf(own, mine.map((c) => c.id), save.bench)); }, [left, mine, save.form, save.xy, save.bench, save.own, save.style, save.tac, d]), B0 = useMemo<Team>(() => club0(right), [right, d]);          // eslint-disable-line react-hooks/exhaustive-deps
   const tacs: [Tac, Tac] = [ta ?? tacOf(A0), tb ?? tacOf(B0)], A = useMemo<Team>(() => ({ ...A0, tac: tacs[0] }), [A0, tacs[0].join()]), B = useMemo<Team>(() => ({ ...B0, tac: tacs[1] }), [B0, tacs[1].join()]), names: [string, string] = [left ? left.name : club.name || "MY XI", right.name];          // eslint-disable-line react-hooks/exhaustive-deps
   const k = useMemo<Kits>(() => { const w = kitsOf(club.badge, clubBg(right.color)); return { foe: right, club, lv: levelOf(xpOf(save)).lv, kits: w.kit, colors: w.color, names, xy: [A.xy!, B.xy!], d, ...(left ? { crest: left.crest } : null) }; }, [right, left, club.name, A.xy, B.xy, d]);          // eslint-disable-line react-hooks/exhaustive-deps
