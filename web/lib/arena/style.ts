@@ -1,5 +1,5 @@
 import { KEEPER, TRAIT } from "./dna";
-import type { Card } from "./types";
+import { pidOf, type Card, type Data } from "./types";
 
 // PLAYER STYLE — 성향 숫자(카드의 dna)를 읽는 말로 바꾸는 곳. 스쿼드·교체 화면·카드 기록이 전부 여기서 같은 답을 받는다(서버·점검에서도 돈다).
 // 드문 정도(상위·하위 %)는 정한 표가 아니라 지금 받은 카드 가운데 같은 자리 선수를 실제로 세어 낸다 — 카드표가 바뀌면 같이 바뀐다.
@@ -7,10 +7,11 @@ import type { Card } from "./types";
 
 export type Phase = "attack" | "build" | "defend" | "place";
 export const PHASES: { k: Phase; en: string; ko: string }[] = [{ k: "attack", en: "ATTACK", ko: "공격" }, { k: "build", en: "BUILD-UP", ko: "전개" }, { k: "defend", en: "DEFENCE", ko: "수비" }, { k: "place", en: "POSITION", ko: "위치" }];
-/** 한 성향의 말 — ko 는 이름, yes 는 많은 쪽(없으면 ko), no·noEn 은 적은 쪽. own = 적은 쪽도 그 자체로 하나의 방식(짧은 패스·중앙 위치)이라 '하위'가 아니라 '상위'로 센다. 나머지는 '적음' — 좋고 나쁨을 붙이지 않는다. */
+/** 한 성향의 말 — ko 는 이름, yes 는 많은 쪽(없으면 ko), no·noEn 은 적은 쪽. own = 적은 쪽도 그 자체로 하나의 방식(짧은 패스·중앙 위치)이라 '하위'가 아니라 '상위'로 센다. 나머지는 '적음' — 좋고 나쁨을 붙이지 않는다.
+ *  침투만 적은 쪽의 말이 다르다: 잰 것이 오프사이드 횟수뿐이라, 많으면 뒤를 노린 것이 맞지만 적다고 침투를 안 한다고는 말할 수 없다. */
 type Word = { k: string; ph: Phase; ko: string; yes?: string; no: string; noEn: string; own?: true };
 const FIELD: Word[] = [
-  { k: "run", ph: "attack", ko: "뒷공간 침투", no: "뒷공간 침투 적음", noEn: "FEW RUNS BEHIND" }, { k: "shoot", ph: "attack", ko: "슛 시도", no: "슛 시도 적음", noEn: "FEW SHOTS" },
+  { k: "run", ph: "attack", ko: "뒷공간 침투", no: "오프사이드 적음", noEn: "FEW OFFSIDES" }, { k: "shoot", ph: "attack", ko: "슛 시도", no: "슛 시도 적음", noEn: "FEW SHOTS" },
   { k: "range", ph: "attack", ko: "먼 거리 슛", no: "가까운 거리 슛", noEn: "CLOSE RANGE", own: true }, { k: "take", ph: "attack", ko: "1대1 시도", no: "1대1 시도 적음", noEn: "FEW TAKE-ONS" },
   { k: "cross", ph: "build", ko: "크로스", no: "크로스 적음", noEn: "FEW CROSSES" }, { k: "long", ph: "build", ko: "롱패스", no: "짧은 패스", noEn: "KEEPS IT SHORT", own: true },
   { k: "key", ph: "build", ko: "결정적 패스", no: "결정적 패스 적음", noEn: "FEW KILLER PASSES" }, { k: "press", ph: "defend", ko: "전방 탈취", no: "전방 탈취 적음", noEn: "FEW HIGH REGAINS" },
@@ -32,6 +33,8 @@ export const RARE = 0.25;
 const FEW = 12;
 
 type Who = Pick<Card, "pos" | "dna">;
+/** 특별판 → 지금 그 선수의 카드. 성향 값은 지금 카드의 자리 안에서 잰 표준점수라, 발행 때 자리(AM)가 지금(CM)과 다른 특별판을 제 자리 선수들과 견주면 순위가 틀린다. */
+export const liveOf = (c: Card, d: Pick<Data, "byId">): Card => d.byId.get(pidOf(c.id)) ?? c;
 /** 견주는 묶음 — 서버 src/arena_dna.GROUP 과 같다(좌우 풀백 · 좌우 윙은 한 묶음). */
 export const groupOf = (pos: Card["pos"]) => (pos === "LB" || pos === "RB" ? "FB" : pos === "LW" || pos === "RW" ? "W" : pos);
 /** 성향이 있나 — 0(기록 없음)과 전부 0(같은 자리 평균으로 둔 것)은 없는 것이다. */

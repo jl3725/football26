@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
-import { habits, known, peers, PHASES, plain, poolOf, signature, type Habit } from "@/lib/arena/style";
+import { habits, known, liveOf, peers, PHASES, plain, poolOf, signature, type Habit } from "@/lib/arena/style";
 import { AB } from "@/lib/arena/tactics";
 import type { Card, Data } from "@/lib/arena/types";
 import Info from "../Info";
@@ -39,31 +39,32 @@ export function Glyph({ h, gk }: { h: Pick<Habit, "k" | "v">; gk?: boolean }) {
   return <svg className={t.glyph} viewBox="0 0 96 72" aria-hidden="true" data-off={h.v < 0 && !own ? "1" : undefined}>{TURF[turf]}<g>{art}</g></svg>;
 }
 
-/** 대표 성향 한두 개를 짧은 글로 — 스쿼드 후보·선택한 선수·벤치. pct = 상위 % 까지. */
-export function Traits({ id, n = 2, pct }: { id: string | undefined; n?: number; pct?: boolean }) {
-  const d = useContext(Deck), c = id ? d?.byId.get(id) : undefined; if (!d || !c) return null; const s = signature(c, poolOf(d.cards), n);
-  return <span className={t.chips} data-trait="chips">{s.length ? s.map((h) => <span key={h.k} data-less={h.v < 0 && !h.own ? "1" : undefined}>{h.ko}{pct && <i>{h.pct}</i>}</span>) : <span data-none="1">{plain(c)}</span>}</span>;
+/** 대표 성향 몇 개를 짧은 글로 — 스쿼드 후보·선택한 선수·벤치·카드 기록 머리. pct = 상위 % 까지, fit = 한 줄에 들어가는 만큼만(뒤엣것부터 통째로 빠진다 — 말줄임은 '적음'을 지워 뜻을 뒤집는다). */
+export function Traits({ id, n = 2, pct, fit }: { id: string | undefined; n?: number; pct?: boolean; fit?: boolean }) {
+  const d = useContext(Deck), own = id ? d?.byId.get(id) : undefined; if (!d || !own) return null; const c = liveOf(own, d), s = signature(c, poolOf(d.cards), n);
+  return <span className={t.chips} data-trait="chips" data-fit={fit ? "1" : undefined}>{s.length ? s.map((h) => <span key={h.k} data-less={h.v < 0 && !h.own ? "1" : undefined}>{h.ko}{pct && <i> {h.pct}</i>}{" "}</span>) : <span data-none="1">{plain(c)}</span>}</span>;
 }
 /** 읽어 주는 글 — 버튼 이름에 덧붙인다. */
-export const traitText = (c: Card, d: Data, n = 1) => signature(c, poolOf(d.cards), n).map((h) => h.ko).join(" · ") || plain(c);
+export const traitText = (c: Card, d: Data, n = 1) => signature(liveOf(c, d), poolOf(d.cards), n).map((h) => h.ko).join(" · ") || plain(liveOf(c, d));
 
-/** 카드 기록의 한 구역 — 대표 성향(그림) → 나머지 성향(국면별 막대) → 능력 여섯 가지. */
+/** 카드 기록의 두 구역 — 성향(대표 셋은 그림, 나머지는 국면별 막대)과 능력 여섯 가지. 무엇을 하나와 얼마나 잘하나는 다른 말이라 구역을 나눈다. */
 export function PlayerStyle({ c, d }: { c: Card; d: Data }) {
-  const pool = poolOf(d.cards), gk = c.pos === "GK", all = habits(c, pool), top = signature(c, pool), rest = all.filter((h) => !top.some((x) => x.k === h.k)), n = peers(c.pos, pool), who = c.pos === "LB" || c.pos === "RB" ? "좌우 풀백" : c.pos === "LW" || c.pos === "RW" ? "좌우 윙어" : c.pos;
-  return (
-    <section className={t.style} data-trait="section"><h3>PLAYER STYLE <span>플레이 성향 · 같은 포지션과 비교</span>
+  const me = liveOf(c, d), pool = poolOf(d.cards), gk = me.pos === "GK", all = habits(me, pool), top = signature(me, pool), rest = all.filter((h) => !top.some((x) => x.k === h.k)), who = `${me.pos === "LB" || me.pos === "RB" ? "좌우 풀백" : me.pos === "LW" || me.pos === "RW" ? "좌우 윙어" : me.pos} ${peers(me.pos, pool)}명`;
+  return (<>
+    <section className={t.style} data-trait="section"><h3>PLAYER STYLE <span>플레이 성향{known(me) ? ` · ${who}과 비교` : ""}</span>
       <Info label="플레이 성향 기준" wide>
-        <p><b>기준</b> — 이번 · 지난 시즌 실제 경기 기록. {who} 카드 {n}명과의 비교{gk ? "" : ". 뒷공간 침투는 오프사이드 횟수, 먼 거리 슛은 슛 하나의 기대 득점, 위치와 박스 활동은 활동 지도로 어림한 값"}</p>
+        <p><b>기준</b> — 이번 · 지난 시즌 실제 경기 기록. 기록이 있는 {who}과의 비교{gk ? "" : ". 뒷공간 침투는 오프사이드 횟수, 적극적 태클은 태클과 파울 횟수, 먼 거리 슛은 슛 하나의 기대 득점, 위치와 박스 활동은 활동 지도로 어림한 값"}</p>
         <p><b>상위 · 하위 %</b> — 그 성향이 이 선수만큼 또는 그보다 뚜렷한 선수의 비율. 하위는 적게 하는 쪽이며 좋고 나쁨이 아님</p>
         <p><b>막대</b> — 경기 계산에 쓰는 값. 가운데 선이 포지션 평균이고, 가운데 절반이거나 차이가 작으면 평균으로 표기. 출전이 적거나 시즌마다 크게 달라지는 기록은 평균 쪽으로 당겨져 짧게 표시</p>
-        <p><b>게임 규칙</b> — 성향은 무엇을 자주 시도하고 어디에 서는지를 정함. 얼마나 잘하는지는 OVR과 능력의 몫{gk ? ". 골키퍼의 발밑 전개 · 뒷공간 처리 · 크로스 처리는 그 상황의 결과에도 조금 반영" : ""}</p>
+        <p><b>게임 규칙</b> — 성향은 무엇을 자주 시도하고 어디에 서는지를 정함{gk ? "" : "(오프사이드가 적으면 침투 시도도 적음)"}. 얼마나 잘하는지는 OVR과 능력의 몫{gk ? ". 골키퍼의 발밑 전개 · 뒷공간 처리 · 크로스 처리는 그 상황의 결과에도 조금 반영" : ""}</p>
         <p>속도 · 전력 질주는 모든 리그를 덮는 기록이 없어 제외</p>
       </Info></h3>
-      {!known(c) ? <div className={t.none}><svg className={t.glyph} viewBox="0 0 96 72" aria-hidden="true">{TURF.all}<circle data-e="aim" cx="48" cy="36" r="10" /><circle data-e="foe" cx="48" cy="36" r="4.6" /></svg><p><b>기록 부족</b><span>포지션 평균으로 계산</span><small>세부 기록이 없는 리그 또는 출전 부족</small></p></div>
+      {!known(me) ? <div className={t.none}><svg className={t.glyph} viewBox="0 0 96 72" aria-hidden="true">{TURF.all}<circle data-e="aim" cx="48" cy="36" r="10" /><circle data-e="foe" cx="48" cy="36" r="4.6" /></svg><p><b>기록 부족</b><span>포지션 평균으로 계산</span><small>세부 기록이 없는 리그 또는 출전 부족</small></p></div>
         : <>{top.length ? <ul className={t.top} data-n={top.length}>{top.map((h) => <li key={h.k}><Glyph h={h} gk={gk} /><p><small>{h.en}</small><b>{h.ko}</b><em>{h.pct}</em></p></li>)}</ul> : <p className={t.even}><b>고른 성향</b><span>크게 두드러지는 성향 없음 · 포지션 평균에 가까움</span></p>}
-          <div className={t.rest}>{PHASES.map((p) => { const l = rest.filter((h) => h.ph === p.k); return l.length ? <div key={p.k}><h4>{p.ko} <span>{p.en}</span></h4><ul>{l.map((h) => <li key={h.k} data-clear={h.clear ? "1" : undefined}><span>{h.ko}</span><i aria-hidden="true"><u data-less={h.v < 0 ? "1" : undefined} style={{ width: `${Math.min(50, Math.abs(h.v) * 2)}%` }} /></i><em>{h.clear ? h.pct : "평균"}</em></li>)}</ul></div> : null; })}</div></>}
-      <h4 className={t.sub}>ATTRIBUTES <span>능력 · OVR에 세부 기록의 차이를 더한 값</span><Info label="능력 기준"><p>같은 포지션 선수와 견준 세부 기록이 OVR보다 얼마나 높고 낮은지. 경기에서 패스 · 1대1 · 공중 경합 · 슛의 성공을 가르는 값</p></Info></h4>
-      {c.ab && !gk ? <ul className={t.ab}>{AB.map((x, k) => { const v = (c.ab || [])[k] ?? 0; return <li key={x.k}><small>{x.ko}</small><b>{c.ovr + v}<s>{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}</s></b><i aria-hidden="true"><u data-less={v < 0 ? "1" : undefined} style={{ width: `${Math.min(50, Math.abs(v) * 6)}%` }} /></i></li>; })}</ul> : <p className={t.flat}>{gk ? `골키퍼는 여섯 가지로 나누지 않고 OVR ${c.ovr} 하나로 계산` : `기록 부족 · 여섯 가지 모두 OVR ${c.ovr} 그대로`}</p>}
+          <div className={t.rest}>{PHASES.map((p) => { const l = rest.filter((h) => h.ph === p.k); return l.length ? <div key={p.k}><h4>{p.en} <span>{p.ko}</span></h4><ul>{l.map((h) => <li key={h.k} data-clear={h.clear ? "1" : undefined}><span>{h.ko}</span><i aria-hidden="true"><u data-left={h.v < 0 ? "1" : undefined} data-less={h.v < 0 && !h.own ? "1" : undefined} style={{ width: `${Math.min(50, Math.abs(h.v) * 2)}%` }} /></i><em>{h.clear ? h.pct : "평균"}</em></li>)}</ul></div> : null; })}</div></>}
     </section>
-  );
+    <section className={t.style} data-trait="ability"><h3>ATTRIBUTES <span>능력 · OVR과의 차이</span><Info label="능력 기준"><p>같은 포지션 선수와 견준 세부 기록의 차이를 OVR에 더한 값. 옆의 작은 숫자가 OVR과의 차이</p><p>경기에서 패스 · 1대1 · 공중 경합 · 슛의 성공을 가르는 값</p></Info></h3>
+      {c.ab && !gk ? <ul className={t.ab}>{AB.map((x, k) => { const v = (c.ab || [])[k] ?? 0; return <li key={x.k}><small>{x.ko}</small><b>{c.ovr + v}<s>{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}</s></b><i aria-hidden="true"><u data-left={v < 0 ? "1" : undefined} data-less={v < 0 ? "1" : undefined} style={{ width: `${Math.min(50, Math.abs(v) * 6)}%` }} /></i></li>; })}</ul> : <p className={t.flat}>{gk ? `골키퍼는 여섯 가지로 나누지 않고 OVR ${c.ovr} 하나로 계산` : `기록 부족 · 여섯 가지 모두 OVR ${c.ovr} 그대로`}</p>}
+    </section>
+  </>);
 }

@@ -2,12 +2,13 @@
 import { useMemo, useState } from "react";
 import { gradeInfo } from "@/lib/arena/tonight";
 import type { Save } from "@/lib/arena/store";
+import { known } from "@/lib/arena/style";
 import { SERIES } from "@/lib/arena/special";
 import { pidOf, type Card, type Data } from "@/lib/arena/types";
 import { usePeek } from "../PlayerPeek";
 import { period, why } from "./Form";
 import { Legs, LEGS_RULES } from "./Legs";
-import { PlayerStyle } from "./Traits";
+import { PlayerStyle, Traits } from "./Traits";
 import { Full, PCard } from "./ui";
 import a from "./arena.module.css";
 import f from "./form.module.css";
@@ -43,7 +44,7 @@ export default function History({ id, save, d, onClose }: { /** 누른 카드 �
   const ids = vs.filter((x) => x.key !== "open").map((x) => x.key), sum = ids.reduce((s, id) => { const p = save.own[id]?.p; return p ? [s[0] + p[0], s[1] + p[1], s[2] + p[2], Math.max(s[3], p[3])] : s; }, [0, 0, 0, 0]), o = save.own[pid], first = ids.map((id) => save.own[id]).filter(Boolean).sort((p, q) => p.at.localeCompare(q.at))[0], best = save.tn?.best[pid], have = vs.filter((x) => x.have).length, sp = v.c.sp, last = [...vs].reverse().find((x) => x.c.sp), up = o && live ? live.ovr - o.ovr : 0, rec = save.own[v.key];
   return (
     <Full label={`${any.name} 카드 기록`} onClose={onClose} className={f.hist}><div>
-      <header><h2>{any.name.toUpperCase()} <span>{any.club} · {any.pos}</span></h2><button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button></header>
+      <header><div><h2>{any.name.toUpperCase()} <span>{any.club} · {any.pos}</span></h2>{/* 폰은 PLAYER STYLE 이 첫 화면 아래라, 어떤 선수인지를 이름 밑에 먼저 */}{live && known(live) && <p className={f.kind}><Traits id={live.id} n={3} /></p>}</div><button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button></header>
       <div className={f.main}>
         <div className={f.big} key={v.key}><PCard c={v.c} word={sp ? undefined : v.word} g={v.key === "open" || !v.have ? null : undefined} tag={v.have ? undefined : <span data-none="1">미보유</span>} /></div>
         <div className={f.info}>
