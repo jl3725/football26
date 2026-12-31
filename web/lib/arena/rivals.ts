@@ -13,7 +13,10 @@ export const NM = 3;
 /** 이쪽 카드로 짠 상대의 모습 — 실제 구단이 아니라 색과 문장을 정해 둔다. */
 export const DARK = { color: "#c6d0e0", crest: "/arena/nemesis.svg", note: "보유 카드로 짠 팀" } as const;
 export type Foe = Rival & { crest: string; color: string; formation: string; ovr: number; style: Style; note: string; side: Side; xy: [number, number][]; /** 구단 성향(데이터) — 국가 올스타는 없다 */ dna?: Dna; /** 구단의 벤치 — 서버가 고른 선수 번호 */ bench?: string[]; tac: Tac };
-const HUE = ["#c8102e", "#1f5fbf", "#0b7a4b", "#d98a1f", "#7a3fb0", "#0e7c86", "#b8336a", "#4a5a78"], NATS = 14, GAP = [-4, 0, 4], WORLD = "World XI";
+const HUE = ["#c8102e", "#1f5fbf", "#0b7a4b", "#d98a1f", "#7a3fb0", "#0e7c86", "#b8336a", "#4a5a78"], NATS = 14, WORLD = "World XI";
+/** 세 상대의 자리 — 상대 OVR − 가진 카드로 짤 수 있는 최고 전력. 새 엔진으로 잰 'OVR 차 → 승률'에서 EASY 70% · EVEN 40% · HARD 22%(무승부까지 센 전체 경기, 전술을 안 바꾸는 이용자와 고르는 이용자의 가운데)가 되는 차.
+ *  손으로 고치지 않는다: 엔진을 바꾸면 scripts/arena-fit.cjs 다음에 scripts/arena-difficulty.cjs --write. 상대의 능력치는 어느 난이도에서도 그대로다. */
+export const GAP = [-5.5, -0.6, 3.3];
 
 /** 나라별 올스타 — 자리가 채워지는 나라만. 4-3-3 고정(고르는 계산을 가볍게). */
 export function nations(cards: Card[]): { name: string; xi: Card[]; ovr: number }[] {
@@ -24,13 +27,13 @@ export function nations(cards: Card[]): { name: string; xi: Card[]; ovr: number 
   const pool = [...cards.filter((c) => c.pos === "GK").slice(0, 2), ...cards.filter((c) => c.pos !== "GK").slice(0, 60)], id = new Map(pool.map((c) => [c.id, c])), xi = autoXI(pool, "4-3-3").map((x) => id.get(x ?? "")!).filter(Boolean);
   return xi.length === 11 ? [{ name: WORLD, xi, ovr: mean(xi, "4-3-3") }, ...all] : all;                                      // 맨 위 = 전 세계 최고 11명
 }
-/** 그날의 세 상대 — 가진 카드로 짤 수 있는 최고 전력의 −4 · 0 · +4 근처에서, 날짜로 하나씩. */
+/** 그날의 세 상대 — GAP 만큼 떨어진 높이에서 가까운 여섯 팀 가운데 날짜로 하나씩. 그 높이에 구단이 셋도 없으면(맨 위가 그렇다) 국가 올스타까지. HARD 부터 고른다: 스쿼드가 셀수록 남은 강팀이 적다. */
 export function dayRivals(d: Data, mine: Card[], day: string): Rival[] {
-  const f = bestShape(mine), id = new Map(mine.map((c) => [c.id, c])), me = mean(autoXI(mine, f).map((x) => id.get(x ?? "") ?? null), f), top = d.clubs[0]?.ovr ?? 85, r = rng(hash(`${day}|rivals`)), out: (Rival & { ovr: number })[] = [];
-  GAP.forEach((g) => {
-    const t = me + g, stars = t > top + 1 ? nations(d.cards) : [];
+  const f = bestShape(mine), id = new Map(mine.map((c) => [c.id, c])), me = mean(autoXI(mine, f).map((x) => id.get(x ?? "") ?? null), f), r = rng(hash(`${day}|rivals`)), out: (Rival & { ovr: number })[] = [];
+  [...GAP].reverse().forEach((g) => {
+    const t = me + g, stars = d.clubs.filter((c) => Math.abs(c.ovr - t) <= 1).length < 3 ? nations(d.cards) : [];
     const near: (Rival & { gap: number; ovr: number })[] = [...d.clubs.map((c) => ({ kind: "club" as const, name: c.team, league: c.league, ovr: c.ovr, gap: Math.abs(c.ovr - t) })), ...stars.map((n) => ({ kind: "stars" as const, name: n.name, league: "", ovr: n.ovr, gap: Math.abs(n.ovr - t) }))]
-      .filter((c) => !out.some((o) => o.name === c.name)).sort((a, b) => a.gap - b.gap), pool = near.filter((c) => c.gap <= near[0].gap + 3).slice(0, 6);
+      .filter((c) => !out.some((o) => o.name === c.name)).sort((a, b) => a.gap - b.gap), pool = near.filter((c) => c.gap <= near[0].gap + 1).slice(0, 6);
     if (pool.length) { const { kind, name, league, ovr } = pick(pool, r); out.push({ kind, name, league, ovr }); }
   });
   return out.sort((a, b) => a.ovr - b.ovr).map(({ kind, name, league }) => ({ kind, name, league }));                      // EASY ≤ EVEN ≤ HARD
