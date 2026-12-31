@@ -37,3 +37,5 @@ export const TIERS = [
   { key: "squad", en: "SQUAD", ko: "스쿼드", min: 0, max: 76 }] as const;
 export type Tier = (typeof TIERS)[number]["key"];
 export const tierOf = (ovr: number) => TIERS.find((t) => ovr >= t.min)!;
+/** 체력 — 화면과 엔진이 같이 쓰는 값. 기록이 없으면 같은 자리 평균 50, 선발 10경기 미만은 추정. */
+export const legsOf = (c: Pick<Card, "st">) => { const [v, n, all] = c.st || [50, 0, 0]; return { v, n, all, est: n < 10 }; };

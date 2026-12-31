@@ -5,7 +5,7 @@ import type { Side } from "@/lib/arena/engine";
 import type { Foe } from "@/lib/arena/rivals";
 import { clash, DIALS, ROUTES, tacOf, type Route } from "@/lib/arena/tactics";
 import { surname } from "@/lib/names";
-import { FORMATIONS } from "@/lib/xi";
+import { slotsOf, type Form } from "@/lib/arena/shape";
 import Info from "../Info";
 import { clubBg } from "../player/format";
 import { Face } from "../v2/kit";
@@ -16,9 +16,9 @@ import b from "./board.module.css";
 const word = (d: number) => (d >= 4 ? "뚜렷한 우위" : d >= 1.5 ? "우위" : d > -1.5 ? "비슷" : d > -4 ? "열세" : "뚜렷한 열세");
 const useTall = () => { const [t, set] = useState(false); useEffect(() => { const m = matchMedia("(max-width: 760px)"), f = () => set(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []); return t; };
 
-export default function Board({ me, opp, form, foe, mine, theirs, view, onView }: { me: Side; opp: Side; form: string; foe: Foe; mine: string; /** 상대 유니폼 색 — 이쪽과 겹치면 원정색 */ theirs?: string; view: Phase; onView: (v: Phase) => void }) {
+export default function Board({ me, opp, form, foe, mine, theirs, view, onView }: { me: Side; opp: Side; form: Form; foe: Foe; mine: string; /** 상대 유니폼 색 — 이쪽과 겹치면 원정색 */ theirs?: string; view: Phase; onView: (v: Phase) => void }) {
   const tall = useTall(), F = tall ? MIDTV : TV, at = view === "attack", tm = tacOf(me), to = tacOf(opp), c = useMemo(() => clash(me, opp), [me, opp]), A = at ? c.mine : c.theirs, who = at ? tm : to, col = theirs ?? clubBg(foe.color);
-  const mx = useMemo(() => shape(FORMATIONS[form], tm, view), [form, tm, view]), ox = useMemo(() => shape(foe.xy.map(([x, y], i) => ({ role: opp.xi[i]?.role ?? "CM", x, y })), to, at ? "defend" : "attack").map((p) => ({ l: 1 - p.l, t: 1 - p.t })), [foe.xy, opp.xi, to, at]);
+  const mx = useMemo(() => shape(slotsOf(form), tm, view), [form, tm, view]), ox = useMemo(() => shape(foe.xy.map(([x, y], i) => ({ role: opp.xi[i]?.role ?? "CM", x, y })), to, at ? "defend" : "attack").map((p) => ({ l: 1 - p.l, t: 1 - p.t })), [foe.xy, opp.xi, to, at]);
   // 두 팀 선수가 같은 자리에 겹치면 상대 표식을 옆으로 비킨다(화면 거리로)
   const oy = useMemo(() => { const m = mx.map((p) => F.at(p.l, p.t)), out: [number, number][] = [], gap = tall ? 58 : 46; for (const p of ox) { let [x, y] = F.at(p.l, p.t); for (let n = 0; n < 6; n++) { const hit = [...m, ...out].find(([a, c]) => Math.hypot(a - x, (c - 12 - y) * 1.1) < gap); if (!hit) break; const dx = x - hit[0] || .01, dy = y - (hit[1] - 12), len = Math.hypot(dx, dy) || 1, k = gap + 2 - len; if (tall) { x += (Math.abs(dx) < 4 ? (n % 2 ? -1 : 1) : dx / len) * k; y += (dy / len) * k * .5; } else { x += (dx / len) * k * .7; y += (Math.abs(dy) < 4 ? (n % 2 ? -1 : 1) : dy / len) * k; } } out.push([x, y]); } return out; }, [mx, ox, F, tall]);
   // 공격하는 쪽 기준 자리 → 화면(상대가 공격하면 뒤집는다)

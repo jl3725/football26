@@ -20,8 +20,12 @@ export function zoneOf(x: number, y: number): Role {
 export const spotsOf = (form: string): XY[] => FORMATIONS[form].map((s): XY => [s.x, s.y]);
 /** 열한 자리 — 직접 놓은 자리가 없으면 포메이션 그대로. */
 export const slotsAt = (form: string, xy?: XY[]): Slot[] => (xy ? xy.map(([x, y], i): Slot => ({ role: i ? zoneOf(x, y) : "GK", x, y })) : FORMATIONS[form]);
+/** 저장본에 직접 놓은 자리가 있으면(지금 규칙에도 맞을 때만) 그 자리. */
+export const atOf = (s: { xy?: XY[] }): XY[] | undefined => (s.xy && okXY(s.xy) ? s.xy : undefined);
+/** 화면에 적는 대형 — "4-4-2" · "4-4-2 자리 조정" · "3-1-4-2 직접 배치". */
+export const shownOf = (s: { form: string; xy?: XY[] }): string => { const n = nameOf(s.form, atOf(s)); return n.own ? `${n.name} ${n.name === s.form ? "자리 조정" : "직접 배치"}` : n.name; };
 /** 저장본의 자리 — 포메이션과 다르면 직접 놓은 자리, 같으면 이름(계산이 가볍다). */
-export const formOf = (s: { form: string; xy?: XY[] }): Form => (s.xy && okXY(s.xy) ? slotsAt(s.form, s.xy) : s.form);
+export const formOf = (s: { form: string; xy?: XY[] }): Form => { const at = atOf(s); return at ? slotsAt(s.form, at) : s.form; };
 const near = (a: XY, b: XY) => ((a[0] - b[0]) / FIELD.gx) ** 2 + ((a[1] - b[1]) / FIELD.gy) ** 2 < 1, inside = ([x, y]: XY) => x >= FIELD.x0 && x <= FIELD.x1 && y >= FIELD.y0 && y <= FIELD.y1;
 const count = (xy: XY[]) => { const n: Record<string, number> = { DEF: 0, MID: 0, ATT: 0 }; xy.forEach(([x, y], i) => { if (i) n[LINE[zoneOf(x, y)]]++; }); return n; };
 /** 놓을 수 없는 이유(화면 글) — 괜찮으면 null. */

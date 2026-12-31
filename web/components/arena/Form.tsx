@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { still } from "@/lib/motion";
 import { sweep } from "@/lib/holo";
 import { better } from "@/lib/arena/squad";
+import { formOf } from "@/lib/arena/shape";
 import type { Save } from "@/lib/arena/store";
 import { GAP, onSale, priceOf, SERIES, SHELF } from "@/lib/arena/special";
 import { pidOf, tierOf, type Card, type Data, type Issue, type Sp } from "@/lib/arena/types";
@@ -78,7 +79,7 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
 /** 특별판 팩 — 세 장이 차례로 뒤집히고, 한 장을 고른다. 닫아도 세 장은 그대로 남는다. */
 export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data; run: Run; /** 방금 산 팩 — 팩이 열리는 장면부터. 이어서 여는 팩은 세 장이 바로 보인다 */ intro?: boolean; onClose: () => void }) {
   const [offer] = useState(save.offer), cs = useMemo(() => (offer?.ids ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [offer, d]), [own] = useState(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; })), [xi] = useState(() => save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)));
-  const gain = useMemo(() => { const b = better(own, xi, save.form).gain; return cs.map((c) => better([...own, c], xi, save.form).gain - b); }, [cs, own, xi, save.form]), calm = still(), [pre, setPre] = useState(!!intro && !calm), [n, setN] = useState(calm || !intro ? 3 : 0), [me, setMe] = useState<number | null>(null), [got, setGot] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false), i = d.issues.find((x) => x.key === offer?.issue);
+  const gain = useMemo(() => { const f = formOf(save), b = better(own, xi, f).gain; return cs.map((c) => better([...own, c], xi, f).gain - b); }, [cs, own, xi, save.form, save.xy]), calm = still(), [pre, setPre] = useState(!!intro && !calm), [n, setN] = useState(calm || !intro ? 3 : 0), [me, setMe] = useState<number | null>(null), [got, setGot] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false), i = d.issues.find((x) => x.key === offer?.issue);
   const shut = useCallback(() => setPre(false), []), box = useRef<HTMLSpanElement>(null);
   useEffect(() => { if (pre || n >= cs.length) return; const t = setTimeout(() => setN(n + 1), n ? 460 : 560); return () => clearTimeout(t); }, [pre, n, cs.length]);
   const take = async () => { if (me == null || busy) return; setBusy(true); const o = await run({ t: "take", i: me }); setBusy(false); if ("err" in o) setErr(o.err); else setGot(true); };
