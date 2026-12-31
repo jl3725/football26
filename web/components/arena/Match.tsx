@@ -35,6 +35,8 @@ export const RULES = (
     <p>전술은 어디에 서고 언제 압박하고 얼마나 빨리 앞으로 보내는지를 바꿈. 같은 구단 · 같은 나라 호흡은 게임 규칙이며 실제 데이터로 확인한 효과가 아님</p>
     <p>예상 결과는 같은 엔진으로 미리 치른 {FIT.games.toLocaleString()}경기에서 뽑은 값. 실제 승률과 평균 3~4%p 차이</p><p>상대는 이번 시즌 가장 자주 쓴 선발. 결과는 시작할 때와 지시를 낼 때 정해지며 새로고침해도 같은 경기</p></Info>
 );
+/** 앞 경기 결과 — 경기 전 화면을 내려 본 채 킥오프해도 보이게 맨 위로. 자정을 넘긴 경기는 오늘의 칸에 안 남아 결과를 알리는 곳이 여기뿐 */
+const toTop = (e: HTMLElement | null) => e?.scrollIntoView({ block: "center" });
 const tacName = (s: Side) => { const x = styleOf(tacOf(s)); return { en: STYLE[x.style].en, ko: x.exact ? STYLE[x.style].ko : `${STYLE[x.style].ko} 바탕` }; };
 const Team = ({ s, foe, right, club, lv }: { s: Side; foe?: Foe; right?: boolean; club?: Ident; lv?: number }) => <div className={a.team} data-right={right ? "1" : undefined}>{foe ? <Crest src={foe.crest} name={foe.name} color={foe.color} size={54} /> : <span className={a.own} aria-hidden="true"><ClubBadge b={club!.badge} name={club!.name} lv={lv} /></span>}<b>{foe ? s.name : club?.name || s.name}</b></div>;
 
@@ -95,7 +97,7 @@ export default function Match({ save, run: act, d, i, xi, onClose, onSquad, onNe
     <Full label={`${foe.name} 경기`} onClose={close ? onClose : undefined} className={a.match} style={{ "--h": k.colors[0], "--ho": inkOn(k.colors[0]), "--a": k.colors[1] } as CSSProperties}>
       <div className={a.mhead} data-x={close ? "1" : undefined} data-live={phase === "h1" || phase === "h2" ? "1" : undefined}><Team s={me} club={club} lv={k.lv} /><span>{REWARD[run?.i ?? i].key} <i>{phase === "pre" ? "경기 전" : phase === "h1" ? "전반" : phase === "ht" ? "하프타임" : phase === "h2" ? "후반" : "경기 종료"}</i></span><Team s={opp} foe={foe} right />{close && <button type="button" className={a.x} onClick={onClose} aria-label="닫기">×</button>}</div>
       {msg && <p className={a.warn} role="alert">{msg}{lost ? <button type="button" className={a.sub} onClick={full}>다시 저장</button> : null}</p>}
-      {end && phase === "h1" && <p className={a.carry} role="status">앞 경기 종료 · {end.opp} {end.gf}–{end.ga} <Coin n={end.coin} plus /></p>}
+      {end && phase === "h1" && <p ref={toTop} className={a.carry} role="status">앞 경기 종료 · {end.opp} {end.gf}–{end.ga} <Coin n={end.coin} plus /></p>}
       {phase === "pre" && <Pre me={pre} foe={foe} opp={opp} reads={plan0?.reads ?? []} i={i} mine={k.colors[0]} theirs={k.colors[1]} save={save} run={act} auto={auto} onAuto={(v) => { setAuto(v); keepAuto(v); }} onGo={go} onSquad={onSquad} />}
       {phase === "h1" && h1 && <Play key="1" k={k} sides={sides} cs={h1.chances} prev={[]} evs={h1.events} old={[]} from={1} to={45} start={Math.min(45, at)} poss={h1.poss} seed={seed} tape={h1.tape} squad={squad} onDone={() => setPhase("ht")} />}
       {phase === "ht" && run && f && h1 && squad && foeHt && <Half run={run} f={f} ai={foeHt} squad={squad} k={k} form={form} onGo={second} />}
