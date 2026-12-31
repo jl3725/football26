@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { still } from "@/lib/motion";
 import { DUP, ODDS, PACK, PITY, PRICE } from "@/lib/arena/pack";
 import { better, mean } from "@/lib/arena/squad";
+import { formOf } from "@/lib/arena/shape";
 import type { Drawn, Save } from "@/lib/arena/store";
 import { TIERS, tierOf, type Card, type Data, type Tier } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
@@ -79,8 +80,8 @@ export function PackOpen({ kind, drawn, save, d, run, onClose, onAgain }: { kind
   const [sum, setSum] = useState<Sum | null>(null), [fit, setFit] = useState<"" | "busy" | "done">("");
   useEffect(() => {
     if (!end || sum) return; const own = Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), now = save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)), news = new Set(drawn.filter((q) => q.isNew).map((q) => q.card.id));
-    const b = better(own.filter((c) => !news.has(c.id)), now, save.form), z = better(own, now, save.form);
-    setSum({ up: z.gain - b.gain, gain: z.gain, form: z.form, xi: z.xi, ins: new Set(z.xi.filter((id): id is string => !!id && news.has(id))), avg: mean(now, save.form) });
+    const f = formOf(save), b = better(own.filter((c) => !news.has(c.id)), now, f), z = better(own, now, f);
+    setSum({ up: z.gain - b.gain, gain: z.gain, form: z.form, xi: z.xi, ins: new Set(z.xi.filter((id): id is string => !!id && news.has(id))), avg: mean(now, f) });
   }, [end, sum, save, d, drawn]);
   const auto = async () => { if (!sum || fit) return; setFit("busy"); const o = await run({ t: "xi", form: sum.form, xi: sum.xi }); setFit("err" in o ? "" : "done"); };
   const news = drawn.filter((q) => q.isNew).length, back = drawn.reduce((s, q) => s + q.coin, 0), best = drawn[drawn.length - 1], up = !!sum && sum.up >= .05 && sum.gain >= .05, box = useRef<HTMLSpanElement>(null), fx = tier && tier.key !== "squad" && tier.key !== "regular" ? tier.key : null, at = fx ? FX_IN[fx] : 0;

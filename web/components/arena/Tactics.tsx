@@ -1,7 +1,9 @@
 "use client";
-import type { Side } from "@/lib/arena/engine";
+import { useMemo } from "react";
 import type { Foe } from "@/lib/arena/rivals";
-import { AB, DIALS, explain, K, PRESET, READS, styleOf, tacOf, type Point, type Read, type Tac } from "@/lib/arena/tactics";
+import { explain } from "@/lib/arena/odds";
+import type { Team } from "@/lib/arena/sim";
+import { AB, DIALS, PRESET, READS, styleOf, tacOf, type Point, type Read, type Tac } from "@/lib/arena/tactics";
 import { STYLE, type Dna, type Style } from "@/lib/arena/types";
 import { pctMeaning } from "@/lib/meaning";
 import Info from "../Info";
@@ -11,7 +13,8 @@ import a from "./arena.module.css";
 export const TACTIC_RULES = (
   <Info label="전술 기준" wide>
     <p><b>데이터에서 온 값</b> — 구단 성향(점유 · 압박 · 수비 라인 · 직접성 · 측면 · 세트피스)은 이번 시즌 경기 기록의 리그 안 순위. 선수 능력 여섯 가지({AB.map((x) => x.ko).join(" · ")})는 같은 포지션 선수끼리 견준 세부 기록 순위이며, 그 선수의 평균보다 높은 능력은 OVR 위로 낮은 능력은 아래로 최대 7</p>
-    <p><b>게임 규칙</b> — 압박과 빌드업, 템포와 압박, 수비 라인과 뒷공간, 폭과 폭의 맞물림 크기. 강한 압박은 후반 체력 저하 −{K.tire[2]}(보통 −{K.tire[1]}, 낮게 −{K.tire[0]}). 실제 경기로 잰 효과가 아님</p>
+    <p><b>다이얼이 바꾸는 것</b> — 수비 줄의 높이, 압박을 시작하는 곳과 인원, 앞으로 보내는 빠르기, 좌우 폭. 점수를 더하지 않고 22명의 위치와 선택만 바꾸며, 유불리는 경기 안에서 생김. 강한 압박일수록 빨리 지침</p>
+    <p><b>통하는 점 · 위험한 점</b> — 다이얼은 보통일 때와, 선수는 능력이 고른 팀일 때와 견준 기대 득점의 차. 같은 엔진으로 미리 치른 경기에서 뽑은 예상값이며 실제 경기로 잰 효과가 아님</p>
     <p>상대 감독은 자기 성향에서 출발해 이쪽 선발의 약한 국면을 읽고 다이얼을 한 칸씩 조정. EASY 0곳 · EVEN {READS[1].n}곳 · HARD {READS[2].n}곳까지이며 능력치 보너스 없음</p>
   </Info>
 );
@@ -35,8 +38,8 @@ const WHY: Record<Read["why"], string> = { build: "후방 빌드업 약점", esc
 const Pts = ({ xs, none }: { xs: Point[]; none: string }) => <ul className={a.pts}>{xs.length ? xs.map((p) => <li key={p.key} data-src={p.src}><b>{p.title}</b><small>{p.src === "data" ? "능력" : "전술"} · {p.note}</small><em>{p.mine ? "이쪽" : "상대"} 득점 {p.pct > 0 ? "+" : "−"}{Math.abs(p.pct)}%</em></li>) : <li data-none="1"><small>{none}</small></li>}</ul>;
 
 /** 경기 전 상대 분석 — 상대 성향(데이터)·이 경기 다이얼·감독이 읽은 것, 그리고 통하는 점과 위험한 점. */
-export function Scout({ me, foe, opp, reads, level }: { me: Side; foe: Foe; opp: Side; reads: Read[]; level: number }) {
-  const ex = explain(me, opp), t = tacOf(opp), dna = foe.dna, has = dna && DNA.some(([k]) => dna[k] != null);
+export function Scout({ me, foe, opp, reads, level }: { me: Team; foe: Foe; opp: Team; reads: Read[]; level: number }) {
+  const ex = useMemo(() => explain(me, opp), [me, opp]), t = tacOf(opp), dna = foe.dna, has = dna && DNA.some(([k]) => dna[k] != null);
   return (
     <section className={a.scout}>
       <h3>SCOUT REPORT <span>상대 분석</span>{TACTIC_RULES}</h3>

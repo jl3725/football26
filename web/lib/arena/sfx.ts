@@ -1,5 +1,5 @@
 // ARENA 효과음 — 소리 파일 없이 브라우저가 그 자리에서 만든다(WebAudio). 처음에는 꺼져 있고, 켠 브라우저에서만 난다.
-export type Sfx = "tap" | "flip" | "tear" | "seal" | "coin" | "whistle" | "full" | "goal" | "miss" | "prime" | "star" | "elite" | "hot" | "phenom" | "historic" | "world";
+export type Sfx = "tap" | "flip" | "tear" | "seal" | "coin" | "whistle" | "peep" | "full" | "goal" | "miss" | "prime" | "star" | "elite" | "hot" | "phenom" | "historic" | "world";
 const KEY = "arena:sound";
 let on: boolean | null = null, ctx: AudioContext | null = null, out: AudioNode | null = null, room: ConvolverNode | null = null;
 export const soundOn = (): boolean => { if (on == null) { try { on = localStorage.getItem(KEY) === "1"; } catch { on = false; } } return on; };
@@ -26,6 +26,7 @@ export function build(c: C, o: AudioNode, r: AudioNode, k: Sfx, t: number): void
     case "seal": tone(210, 0, .2, .5, { to: 90, type: "triangle" }); air(0, .06, .22, 1800, 700); tone(880, .1, .7, .1, { wet: .6 }); break;
     case "coin": bells(0, [1318, 1976], .09, .07); break;
     case "whistle": case "full": (k === "full" ? [0, .34, .68] : [0]).forEach((at, i, xs) => { const len = i === xs.length - 1 ? .62 : .22; for (let j = 0; j * .026 < len; j++) tone(j % 2 ? 2860 : 2700, at + j * .026, .034, .3, { type: "triangle", wet: .5 }); air(at, len, .12, 3000, 3000, { q: 5, wet: .4 }); }); break;
+    case "peep": for (let j = 0; j * .026 < .34; j++) tone(j % 2 ? 2860 : 2700, j * .026, .034, .24, { type: "triangle", wet: .5 }); air(0, .34, .1, 3000, 3000, { q: 5, wet: .4 }); break;
     case "goal": [0, .5, 1.1, 1.8].forEach((x, i) => { air(x, 2.6, .95 - i * .2, 520 + i * 60, 760, { q: .5, a: .4, wet: .5 }); air(x + .1, 2, .5 - i * .1, 1300, 1700, { q: .8, a: .4, wet: .4 }); }); boom(0, .5, 80); break;
     case "miss": air(0, 1.7, .62, 620, 360, { q: .7, a: .16, wet: .4 }); break;
     case "prime": case "star": air(0, .9, .13, 900, 7200, { q: 1.2, a: .3, wet: .5 }); bells(.14, k === "prime" ? [784, 1175, 1568] : [698, 1047, 1397], .1); break;

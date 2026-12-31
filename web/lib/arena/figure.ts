@@ -1,4 +1,4 @@
-// 경기장 위의 선수 모형 — 파일을 받지 않고 단면을 이어 붙여 만든다(약 1,000점). 서 있는 자세 하나를 만들어 두고, 관절은 그릴 때 돌린다(pitch3d.ts 의 셰이더).
+// 경기장 위의 선수 모형 — 파일을 받지 않고 단면을 이어 붙여 만든다(약 1,000점). 서 있는 자세 하나를 만들어 두고, 관절은 그릴 때 돌린다(pitch3d.ts 의 셰이더). 어떤 각도로 돌리나는 motion.ts.
 // 좌표: x = 선수의 오른쪽, y = 앞, z = 위(m). 점마다 [자리 3 · 법선 3 · 부위 · 색 번호 · 관절을 따라가는 정도].
 export const PART = { body: 0, head: 1, thighL: 2, thighR: 3, shinL: 4, shinR: 5, armL: 6, armR: 7, foreL: 8, foreR: 9 } as const;
 export const INK = { skin: 0, shirt: 1, shorts: 2, sock: 3, boot: 4, hair: 5, trim: 6 } as const;
@@ -49,22 +49,3 @@ export function footballer(): Mesh {
 /** 공 · 원기둥(골대) — 같은 점 모양. 공은 반지름 1. */
 export function sphere(n = 14, m = 10): Mesh { const v: number[] = [], i: number[] = []; loft(v, i, 0, ball([0, 0, 0], [1, 1, 1], 0, 1, m), n); return { v: new Float32Array(v), i: new Uint16Array(i) }; }
 
-/** 자세 — 관절 각도(라디안). 셰이더가 그대로 받는다. */
-export type Pose = { leg: [number, number, number, number]; arm: [number, number, number, number]; lean: number; roll: number; lift: number };      // leg = [왼 엉덩이, 오른 엉덩이, 왼 무릎, 오른 무릎] · arm = [왼 어깨, 오른 어깨, 팔꿈치, 벌림]
-const mix = (a: number, b: number, u: number) => a + (b - a) * u, cl = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-/** 뛰는 자세 — v = 속력(m/s), ph = 걸음의 위상. 빠를수록 보폭·무릎·팔이 커지고 앞으로 기운다. */
-export function running(v: number, ph: number): Pose {
-  const s = cl(v / 6.6), go = cl(v / 1.1), A = go * mix(0.32, 0.95, s), K = go * mix(0.55, 1.75, s), sn = Math.sin(ph), knee = (p: number) => 0.09 + K * Math.max(0, Math.cos(p + 0.42)) ** 1.25;
-  return { leg: [A * sn + s * 0.16, -A * sn + s * 0.16, knee(ph), knee(ph + Math.PI)], arm: [-A * 0.85 * sn, A * 0.85 * sn, mix(0.25, 1.45, go * mix(0.45, 1, s)), mix(0.16, 0.2, s)], lean: go * mix(0.05, 0.26, s), roll: 0, lift: go * mix(0.012, 0.055, s) * Math.abs(Math.cos(ph)) };
-}
-/** 차기(−1 뒤로 뺀 순간 → 0 맞는 순간 → 1 끝까지 뻗은 순간)를 뛰는 자세에 섞는다. */
-export function kicking(p: Pose, k: number, u: number): Pose {
-  const hip = k < 0 ? mix(0.1, -0.95, -k) : mix(0.1, 1.15, k), knee = k < 0 ? mix(0.25, 1.5, -k) : mix(0.25, 0.12, k), m = (a: number, b: number) => mix(a, b, u);
-  return { ...p, leg: [m(p.leg[0], -0.12 - 0.12 * k), m(p.leg[1], hip), m(p.leg[2], 0.24), m(p.leg[3], knee)], arm: [m(p.arm[0], 0.5 + 0.35 * -k), m(p.arm[1], -0.45 * k), m(p.arm[2], 0.5), m(p.arm[3], 0.62)], lean: m(p.lean, k > 0 ? -0.08 : 0.14) };
-}
-/** 두 팔 들고 — 골을 넣은 뒤. */
-export const cheer = (p: Pose, u: number, ph: number): Pose => ({ ...p, arm: [mix(p.arm[0], 2.5 + 0.18 * Math.sin(ph * 1.7), u), mix(p.arm[1], 2.6 - 0.18 * Math.sin(ph * 1.7), u), mix(p.arm[2], 0.3, u), mix(p.arm[3], -0.42, u)], lean: p.lean * (1 - u) });
-/** 골키퍼가 몸을 날림 — d = 방향(±1), u = 0 → 1 뻗기. */
-export const dive = (d: number, u: number): Pose => ({ leg: [mix(0.2, d > 0 ? -0.1 : 0.55, u), mix(0.2, d > 0 ? 0.55 : -0.1, u), mix(0.5, d > 0 ? 0.25 : 0.9, u), mix(0.5, d > 0 ? 0.9 : 0.25, u)], arm: [mix(0.6, 2.95, u), mix(0.6, 2.95, u), mix(0.7, 0.08, u), mix(0.5, -0.1, u)], lean: 0.12 * (1 - u), roll: d * 1.32 * u, lift: 0 });
-/** 골키퍼 준비 자세 — 무릎을 굽히고 팔을 앞으로 벌림. */
-export const ready = (p: Pose, u: number): Pose => ({ ...p, leg: [mix(p.leg[0], 0.42, u), mix(p.leg[1], 0.42, u), mix(p.leg[2], 0.78, u), mix(p.leg[3], 0.78, u)], arm: [mix(p.arm[0], 0.45, u), mix(p.arm[1], 0.45, u), mix(p.arm[2], 0.8, u), mix(p.arm[3], 0.5, u)], lean: mix(p.lean, 0.26, u), lift: mix(p.lift, -0.07, u) });

@@ -1,6 +1,7 @@
 import { FORMATIONS } from "../xi";
 import type { Man, Side } from "./engine";
 import { hash, pick, rng } from "./rng";
+import { slotsOf, type Form } from "./shape";
 import { autoXI, bestShape, links, mean, slotOvr } from "./squad";
 import { styleOf, tacFrom, tacOf, type Tac } from "./tactics";
 import type { Card, Club, Data, Dna, Style } from "./types";
@@ -32,7 +33,7 @@ export function dayRivals(d: Data, mine: Card[], day: string): Rival[] {
 }
 const man = (c: Card, role: Man["role"]): Man => ({ id: c.id, name: c.name, role, ovr: slotOvr(c, role), g: c.g, a: c.a, photo: c.photo, club: c.club, league: c.lg, ...(c.ab ? { ab: c.ab } : null) });
 /** 내 선발 → 경기에 나갈 팀. */
-export function mySide(xi: Card[], form: string, style: Style, tac?: Tac): Side { return { name: "MY XI", color: "#ff4d5e", style, tac: tacOf({ style, tac }), bonus: links(xi).bonus, xi: xi.map((c, i) => man(c, FORMATIONS[form][i].role)) }; }
+export function mySide(xi: Card[], form: Form, style: Style, tac?: Tac): Side { const S = slotsOf(form); return { name: "MY XI", color: "#ff4d5e", style, tac: tacOf({ style, tac }), bonus: links(xi).bonus, xi: xi.map((c, i) => man(c, S[i].role)) }; }
 /** 성향을 다이얼로 — 구단은 데이터(리그 안 순위), 재료가 없는 축과 국가 올스타는 선발 11명의 능력 분포에서. */
 const dress = (s: Side, dna?: Dna, cut?: Data["cuts"]): Side => { const tac = tacFrom(dna, s, cut); return { ...s, tac, style: styleOf(tac).style }; };
 export function foeOf(d: Data, v: Rival): Foe | null {

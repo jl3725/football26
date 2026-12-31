@@ -8,16 +8,16 @@ import type { Style } from "./types";
 //   λ = MU × Σ 길의 몫 × exp(0.6 × 그 길의 차 / 10) ÷ 두 팀 배수의 평균. 길 = 중앙 전개 · 측면 · 전환 · 세트피스, 차 = 내 공격 능력 − 상대 수비 능력 + 전술 보정(tactics.ts).
 //   전술이 맞물려도 경기 전체의 골 수는 늘지 않게 나눈다(tactics.rates) — 전술은 골을 더 만드는 게 아니라 누가 가져가는지를 정한다. MU 는 실제 구단 상대 경기당 2.8골 안팎에 맞춘 값.
 // 전술 보정의 크기·하프타임 지시·교체 효과·호흡은 데이터로 확인한 값이 아니라 게임 규칙이다(화면 ⓘ 에 그렇게 적는다).
-export const MU = 1.34, B = 0.6, SUBS = 3;
+export const MU = 1.34, B = 0.6, SUBS = 5;
 export type Plan = "keep" | "attack" | "defend";
 export const PLAN: Record<Plan, { en: string; ko: string; own: number; opp: number }> = {
   keep: { en: "HOLD", ko: "그대로", own: 1, opp: 1 }, attack: { en: "ATTACK", ko: "공격적으로", own: 1.25, opp: 1.22 }, defend: { en: "DEFEND", ko: "지키기", own: 0.75, opp: 0.74 } };
-export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean; /** 능력 여섯 가지가 OVR 에서 벗어난 정도 */ ab?: number[] };
+export type Man = { id?: string; name: string; role: Role; ovr: number; g: number; a: number; photo: string; club: string; league: string; sub?: boolean; /** 능력 여섯 가지가 OVR 에서 벗어난 정도 */ ab?: number[]; /** 성향(dna.TRAIT · 골키퍼는 KEEPER 순서) — 없으면 같은 자리 평균 */ dna?: number[]; /** 체력 5~95 — 없으면 50(같은 자리 평균). 새 엔진만 */ st?: number };
 export type Side = { name: string; color: string; logo?: string; xi: Man[]; style: Style; bonus: number; /** 다이얼 — 없으면 style 의 기본값(옛 저장본) */ tac?: Tac };
 export type Result = "goal" | "save" | "post" | "wide" | "block";
-export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null; route?: Route };
+export type Chance = { min: number; side: 0 | 1; xg: number; result: Result; rec: GoalRec; keeper: string; shooter: Man; helper: Man | null; route?: Route; /** 슛한 선수의 차례 — 새 엔진(교체로 사람이 바뀌어도 자리는 그대로) */ slot?: number };
 /** 슛이 아닌 사건 — 국면 계산에서 나온다(높은 라인 → 오프사이드, 강한 압박 → 탈취·파울, 측면·내려선 상대 → 코너킥). */
-export type Ev = { id: string; min: number; side: 0 | 1; kind: "offside" | "regain" | "foul" | "corner"; who: string };
+export type Ev = { id: string; min: number; side: 0 | 1; kind: "offside" | "regain" | "foul" | "corner"; who: string; /** 경고를 받은 파울 */ card?: boolean };
 export type Half = { chances: Chance[]; poss: number; lambda: [number, number]; events: Ev[] };
 
 const avg = (xs: number[], none: number) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : none);

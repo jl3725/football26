@@ -1,0 +1,11 @@
+/* 경기 기록표와 공격 길 — 경기 결과 · 하프타임 · ENGINE LAB 이 같이 쓴다. */
+.sheet, .sheet > div { display: grid; gap: 13px; }
+.ways { display: grid; gap: 14px; margin-bottom: 26px; list-style: none; }
+.ways li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 96px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+.ways b { font: 800 var(--t4)/1 var(--font-num); }
+.ways li > b:last-child { text-align: right; }
+.ways span { font-size: var(--t2); text-align: center; color: var(--ink2); }
+.ways i { height: 10px; background: rgb(255 255 255 / .07); }
+.ways u { display: block; height: 100%; }
+.ways i:first-of-type u { margin-left: auto; }
+@media (max-width: 760px) { .ways li { grid-template-columns: 36px minmax(0, 1fr) 76px minmax(0, 1fr) 36px; gap: 8px; } }

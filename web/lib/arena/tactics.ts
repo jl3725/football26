@@ -109,10 +109,10 @@ export function cutsOf(clubs: { dna?: Dna }[]): Cuts {
 export type Read = { dial: number; from: number; to: number; why: "build" | "escape" | "flank" | "middle" | "behind" | "pace" | "slow" | "pressed"; v: number };
 /** 난이도별 — 읽는 약점 수와 실제로 손대는 확률. 숨은 OVR 보너스는 없다. */
 export const READS = [{ n: 0, p: 0 }, { n: 1, p: 0.75 }, { n: 2, p: 0.9 }] as const;
-/** 경기 전 상대 감독 — 자기 성향을 바탕으로, 내 선발 11명의 약한 국면을 난이도만큼만 읽어 다이얼을 한 칸씩 옮긴다(내 다이얼은 모른다). */
-export function manage(foe: Side, me: Side, level: number, seed: number): { side: Side; reads: Read[] } {
+/** 경기 전 상대 감독 — 자기 성향을 바탕으로, 내 선발 11명의 약한 국면을 난이도만큼만 읽어 다이얼을 한 칸씩 옮긴다(내 다이얼은 모른다). worth = 그 다이얼이 실제로 이득인지 재는 식(새 엔진) — 없으면 읽은 대로. */
+export function manage(foe: Side, me: Side, level: number, seed: number, worth?: (t: Tac) => number): { side: Side; reads: Read[] } {
   const L = READS[cl(level, 0, 2)], t0 = tacOf(foe), f = profile(foe), m = profile(me), r = rng(seed ^ 0x5eed), c: Read[] = [];
-  const put = (dial: number, dir: number, why: Read["why"], v: number) => { const to = t0[dial] + dir; if (v > 0 && to >= 0 && to <= 2) c.push({ dial, from: t0[dial], to, why, v }); };
+  const base = worth?.(t0) ?? 0, put = (dial: number, dir: number, why: Read["why"], v: number) => { const to = t0[dial] + dir; if (v > 0 && to >= 0 && to <= 2 && (!worth || worth(t0.map((x, i) => (i === dial ? to : x)) as Tac) > base + 0.02)) c.push({ dial, from: t0[dial], to, why, v }); };
   const rel = (a: number, pa: Prof, b: number, pb: Prof) => a - pa.all - (b - pb.all);                                          // 팀 수준을 뺀 차 — 강한 팀이라고 모든 약점을 읽지는 않는다
   put(0, 1, "build", rel(f.press, f, m.build, m) - 0.6); put(0, -1, "escape", rel(m.build, m, f.press, f) - 1.6);
   const flank = rel(f.wideA, f, m.wideD, m) - rel(f.centA, f, m.centD, m); put(3, 1, "flank", flank - 0.9); put(3, -1, "middle", -flank - 0.9);
@@ -123,32 +123,5 @@ export function manage(foe: Side, me: Side, level: number, seed: number): { side
   return { side: reads.length ? { ...foe, tac: t } : foe, reads };
 }
 
-/** 경기 전 분석 한 줄 — pct = 기대 득점이 바뀌는 비율(통하는 점: 이쪽 득점 + 또는 상대 득점 −). 공격 한쪽의 배수를 두 팀 평균으로 나누므로(rates) 배수가 v 만큼 커지면 기대 득점은 그 절반만큼 바뀐다. src: rule = 전술 보정(게임 규칙), data = 능력 차(카드 세부 기록). */
+/** 경기 전 분석 한 줄(만드는 곳은 odds.explain) — pct = 기대 득점이 바뀌는 비율(통하는 점: 이쪽 득점 + 또는 상대 득점 −). src: rule = 전술 다이얼, data = 선수 구성. */
 export type Point = { key: string; /** 누구의 기대 득점인가 */ mine: boolean; pct: number; title: string; note: string; src: "rule" | "data" };
-const LANE: Record<Route, [string, string]> = { central: ["중앙 전개", "중앙 수비"], wide: ["측면 공격", "측면 수비"], break: ["전환 속도", "뒷공간 수비"], set: ["세트피스 공중전", "세트피스 수비"] };
-/** 이 경기에서 통하는 점 · 위험한 점 — 경기 계산(clash)에 실제로 들어간 항만, 큰 순서로. */
-export function explain(me: Side, opp: Side, b = 0.6, top = 3): { works: Point[]; risks: Point[] } {
-  const c = clash(me, opp), tm = tacOf(me), to = tacOf(opp), works: Point[] = [], risks: Point[] = [], pct = (v: number) => Math.round((Math.exp((b * v) / 20) - 1) * 100), lv = (d: number, v: number) => `${DIALS[d].ko} ${DIALS[d].steps[v]}`;
-  const say = (k: Why["k"], v: number, mine: boolean): [string, string] => {
-    const a = mine ? tm : to, d = mine ? to : tm, A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽";
-    switch (k) {
-      case "press": return v < 0 ? [`${D} 압박에 ${A} 빌드업 차단`, `${D} ${lv(0, d[0])} · ${A} 후방 배급 열세`] : d[0] === 0 ? [`${D} 낮은 압박, ${A} 빌드업 여유`, `${D} ${lv(0, 0)}`] : [`${A} 빌드업이 ${D} 압박보다 우위`, `${A} 후방 배급 우위 · ${D} ${lv(0, d[0])}`];
-      case "escape": return [`압박을 벗겨 낸 ${A}의 전진 공간`, `${A} 후방 배급 우위 · ${D} ${lv(0, d[0])}`];
-      case "tempo": return v > 0 ? (a[2] === 2 ? [`${A} 직접 전개, ${D} 강한 압박 건너뛰기`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 2)}`] : [`${D} 낮은 압박 앞 ${A} 짧은 전개`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 0)}`]) : a[2] === 0 ? [`${A} 짧은 전개, ${D} 강한 압박에 노출`, `${A} ${lv(2, 0)} · ${D} ${lv(0, 2)}`] : [`${D} 낮은 압박 앞 ${A} 급한 전개`, `${A} ${lv(2, 2)} · ${D} ${lv(0, 0)}`];
-      case "space": return v > 0 ? [`${D} 높은 라인 뒤 공간`, `${D} ${lv(1, 2)}`] : [`${D} 낮은 라인, 뒷공간 없음`, `${D} ${lv(1, 0)}`];
-      case "compact": return d[1] === 2 ? [`${D} 높은 라인의 좁은 간격, ${A} 중앙 막힘`, `${D} ${lv(1, 2)}`] : [`${D} 박스 앞 밀집, ${A} 중앙 막힘`, `${D} ${lv(1, 0)}`];
-      case "depth": return v > 0 ? [`${A} 높은 라인, 가까운 공격 거리`, `${A} ${lv(1, 2)}`] : [`${A} 낮은 라인, 먼 공격 거리`, `${A} ${lv(1, 0)}`];
-      case "gaps": return d[3] === 2 ? (v > 0 ? [`측면으로 벌린 ${D}의 빈 중앙`, `${D} ${lv(3, 2)}`] : [`측면을 지키는 ${D}, ${A} 측면 막힘`, `${D} ${lv(3, 2)}`]) : v > 0 ? [`중앙에 모인 ${D}의 빈 측면`, `${D} ${lv(3, 0)}`] : [`중앙에 모인 ${D}, ${A} 중앙 막힘`, `${D} ${lv(3, 0)}`];
-      default: return [`${A} 전방 탈취 뒤 짧은 역습`, `${A} ${lv(0, a[0])} · ${D} 후방 배급 열세`];
-    }
-  };
-  ([[c.mine, true], [c.theirs, false]] as const).forEach(([at, mine]) => {
-    const A = mine ? "이쪽" : "상대", D = mine ? "상대" : "이쪽", lvl = mine ? c.x.all - c.y.all : c.y.all - c.x.all, put = (p: Point, good: boolean) => { if (Math.abs(p.pct) >= 2) (good ? works : risks).push(p); };
-    for (const w of at.why) { const [title, note] = say(w.k, w.v, mine); put({ key: `${mine ? "m" : "o"}-${w.k}`, mine, pct: pct(w.v), title, note, src: "rule" }, mine === w.v > 0); }
-    if (at.why.some((w) => w.k === "gaps") && tacOf(mine ? opp : me)[3] !== 1) { const d = tacOf(mine ? opp : me)[3], v = K.ww * (d - 1), ce = at.share.central * v, wi = -at.share.wide * v, [bt, bn] = say("gaps", -1, mine); put({ key: `${mine ? "m" : "o"}-gaps-`, mine, pct: pct(Math.min(ce, wi)), title: bt, note: bn, src: "rule" }, !mine); }
-    for (const r of Object.keys(at.share) as Route[]) { const raw = at.raw[r], rel = raw - lvl; if (Math.abs(rel) < 1) continue; const same = raw > 0 === rel > 0, n = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;   // 우위·열세는 실제 능력 차의 부호가 같을 때만 — 아니면 팀 전력 차에 견준 말로
-      put({ key: `${mine ? "m" : "o"}-${r}`, mine, pct: pct(at.share[r] * rel), title: same ? `${A} ${LANE[r][0]} ${rel > 0 ? "우위" : "열세"}` : `${A} ${LANE[r][0]} — 전력 차보다 작은 ${raw > 0 ? "우위" : "열세"}`, note: same ? `${D} ${LANE[r][1]} 대비 ${n(raw)}` : `${D} ${LANE[r][1]} 대비 ${n(raw)} · 팀 전력 차 ${n(lvl)}`, src: "data" }, mine === rel > 0); }
-  });
-  const by = (xs: Point[]) => xs.sort((p, q) => Math.abs(q.pct) - Math.abs(p.pct)).slice(0, top);
-  return { works: by(works), risks: by(risks) };
-}

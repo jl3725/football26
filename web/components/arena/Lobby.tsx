@@ -6,14 +6,14 @@ import { units } from "@/lib/arena/engine";
 import { PRICE } from "@/lib/arena/pack";
 import { ready as rewards } from "@/lib/arena/mission";
 import { mySide } from "@/lib/arena/rivals";
+import { formOf, shownOf, slotsOf } from "@/lib/arena/shape";
 import { SERIES } from "@/lib/arena/special";
 import { better, slotOvr } from "@/lib/arena/squad";
 import { stand } from "@/lib/arena/stand";
-import { REWARD, type Save } from "@/lib/arena/store";
+import { fresh3, REWARD, type Save } from "@/lib/arena/store";
 import { emptyTN, left, type Night } from "@/lib/arena/tonight";
 import { STYLE, TIERS, type Card, type Data } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
-import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
 import ClubBadge from "./Badge";
 import { unseen } from "./Tonight";
@@ -66,9 +66,10 @@ function ClubEdit({ save, run, onClose }: { save: Save; run: Run; onClose: () =>
 type Tab = "tonight" | "form" | "squad" | "packs" | "cards";
 type Next = { en: string; ko: string; cta: string; run: () => void; quiet?: boolean };
 export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edit: ask = 0 }: { /** 밖에서 구단 편집을 열라고 누른 횟수 */ edit?: number; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: Tab, k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void } }) {
-  const ready = xi.length === 11 && xi.every(Boolean), holes = xi.filter((c) => !c).length, side = useMemo(() => (ready ? mySide(xi as Card[], save.form, save.style) : null), [xi, ready, save.form, save.style]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, save.form), [own, xi, save.form]);
+  const form = useMemo(() => formOf(save), [save.form, save.xy]);                     // eslint-disable-line react-hooks/exhaustive-deps
+  const ready = xi.length === 11 && xi.every(Boolean), holes = xi.filter((c) => !c).length, side = useMemo(() => (ready ? mySide(xi as Card[], form, save.style) : null), [xi, ready, form, save.style]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, form), [own, xi, form]);
   const club = useMemo(() => clubOf(save), [save]), xp = xpOf(save), L = levelOf(xp), [edit, setEdit] = useState(false), power = side ? units(side).all.toFixed(1) : "";
-  const spots = useMemo(() => { const wide = stand(save.form, 1200 / 540, 9.8, 83, 3.2), tall = stand(save.form, 0.9, 19.4, 87, 2.6, .76); return FORMATIONS[save.form].map((s, i) => ({ s, i, css: { "--x": `${wide[i].x}%`, "--y": `${wide[i].y}%`, "--w": `${wide[i].w}%`, "--xt": `${tall[i].x}%`, "--yt": `${tall[i].y}%`, "--wt": `${tall[i].w}%`, zIndex: Math.round(s.y) } as CSSProperties })); }, [save.form]);
+  const spots = useMemo(() => { const wide = stand(form, 1200 / 540, 9.8, 83, 3.2), tall = stand(form, 0.9, 19.4, 87, 2.6, .76); return slotsOf(form).map((s, i) => ({ s, i, css: { "--x": `${wide[i].x}%`, "--y": `${wide[i].y}%`, "--w": `${wide[i].w}%`, "--xt": `${tall[i].x}%`, "--yt": `${tall[i].y}%`, "--wt": `${tall[i].w}%`, zIndex: Math.round(s.y) } as CSSProperties })); }, [form]);
   useEffect(() => { if (ask) setEdit(true); }, [ask]);
   // 방금 오른 경험치 — 로비에 있는 동안 오른 만큼만 잠깐 보여 준다(다른 기록으로 바뀐 때는 아님)
   const was = useRef({ key: save.key, xp }), [gain, setGain] = useState<{ n: number; up: boolean } | null>(null);
@@ -77,7 +78,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edi
   const tn = save.tn ?? emptyTN, news = unseen(tn).length, todo = night.n ? left(tn).length : 0, played = save.games.filter(Boolean).length, nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]), fresh = !save.club && !save.packs && !played && !save.past.length && save.rec.w + save.rec.d + save.rec.l === 0;
   const can = rewards(save);
   // 지금 할 일 하나 — 위에서부터 먼저 걸리는 것
-  const next: Next = save.live ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
+  const next: Next = fresh3(save.live) ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
     : news ? { en: "MORNING REPORT", ko: `봉인 카드 ${news}장 등급 확정`, cta: "등급 확인", run: night.onResult }
     : fresh ? { en: "FOUND YOUR CLUB", ko: "구단 이름·문장 결정", cta: "구단 창단", run: () => setEdit(true) }
     : can.goals.length ? { en: "OBJECTIVE COMPLETE", ko: `${can.goals[0].ko} · 보상 ${can.goals[0].coin} 코인`, cta: "받기", run: () => void run({ t: "claim", id: can.goals[0].id }) }
@@ -102,7 +103,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edi
         </div>
         <div className={l.stage}>
           <Night />
-          <header className={l.bar}><h2>MY XI <span>{save.form} · {STYLE[save.style].ko}{power ? ` · 전력 ${power}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
+          <header className={l.bar}><h2>MY XI <span>{shownOf(save)} · {STYLE[save.style].ko}{power ? ` · 전력\u00a0${power}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
           <button type="button" className={l.eleven} onClick={() => go("squad")} aria-label="스쿼드 편집">{spots.map(({ s, i, css }) => <span key={i} style={css}>{xi[i] ? <PCard c={xi[i]!} v={slotOvr(xi[i]!, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</span>)}</button>
         </div>
       </section>
