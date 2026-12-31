@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,392,328,0.837,0.837,3956,agreed:95/109 denied:7/10 done:123/131 interest:59/83 talks:44/59,False
+all,ALL,392,328,0.837,0.837,3961,agreed:95/109 denied:7/10 done:123/131 interest:59/83 talks:44/59,False
 journalist,Fabrizio Romano,2,2,1.0,0.891,0,agreed:1/1 done:1/1,True
 journalist,Rafa Cala,2,2,1.0,0.891,0,agreed:1/1 talks:1/1,True
 journalist,Charles Erb,1,1,1.0,0.869,0,done:1/1,True
@@ -8,7 +8,7 @@ journalist,Paula Lerín,1,1,1.0,0.869,0,done:1/1,True
 journalist,The Athletic,1,0,0.0,0.669,0,interest:0/1,True
 outlet,Pasión Fútbol,7,7,1.0,0.941,33,agreed:1/1 done:1/1 interest:5/5,False
 outlet,Tu Futbolero,6,6,1.0,0.935,78,agreed:1/1 done:4/4 interest:1/1,False
-outlet,懂球帝,6,6,1.0,0.935,371,done:3/3 interest:1/1 talks:2/2,False
+outlet,懂球帝,6,6,1.0,0.935,372,done:3/3 interest:1/1 talks:2/2,False
 outlet,MLSsoccer.com,5,5,1.0,0.927,7,done:4/4 talks:1/1,False
 outlet,Tribuna.com,3,3,1.0,0.907,110,done:2/2 interest:1/1,False
 outlet,jadwallive.com,3,3,1.0,0.907,11,interest:1/1 talks:2/2,False
@@ -48,7 +48,7 @@ outlet,World Soccer Talk,1,1,1.0,0.869,2,done:1/1,True
 outlet,Yabiladi.com,1,1,1.0,0.869,0,interest:1/1,True
 outlet,Yeni Alanya,1,1,1.0,0.869,0,agreed:1/1,True
 outlet,dorsal16,1,1,1.0,0.869,2,interest:1/1,True
-outlet,roundtable.io,1,1,1.0,0.869,54,agreed:1/1,True
+outlet,roundtable.io,1,1,1.0,0.869,55,agreed:1/1,True
 outlet,Sport,8,7,0.875,0.862,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC Sport,102,84,0.824,0.824,8,agreed:27/29 denied:2/2 done:16/16 interest:18/28 talks:21/27,False
 outlet,The Guardian,78,56,0.718,0.724,5,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
