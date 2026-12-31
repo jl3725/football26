@@ -120,12 +120,13 @@ def raw_keeper(rows: list[dict]) -> dict[str, tuple[float, float]]:
     return out
 
 
-def score(people: dict[str, tuple[str, dict[str, tuple[float, float]]]]) -> dict[str, list[int]]:
-    """선수 번호 → (자리, raw) 를 같은 자리끼리 견준 표준점수 × 10 × 믿을 만한 정도로. 절반 넘게 재지 못한 선수는 뺀다."""
+def score(people: dict[str, tuple[str, dict[str, tuple[float, float]]]], more: dict | None = None) -> dict[str, list[int]]:
+    """선수 번호 → (자리, raw) 를 같은 자리끼리 견준 표준점수 × 10 × 믿을 만한 정도로. 절반 넘게 재지 못한 선수는 뺀다.
+    more = 견주는 무리에는 넣지 않고 같은 눈금으로만 재는 선수(팩에 안 나오는 선수) — 이들이 늘어도 카드의 값은 그대로다."""
     out: dict[str, list[int]] = {}
     for g in sorted(set(GROUP.values())):
         names = [t[0] for t in (KEEPER if g == "GK" else TRAITS)]
-        own = {k: v for k, (pos, v) in people.items() if GROUP.get(pos) == g and len(v) * 2 > len(names)}
+        own, rest = ({k: v for k, (pos, v) in who.items() if GROUP.get(pos) == g and len(v) * 2 > len(names)} for who in (people, more or {}))
         if len(own) < 12:
             continue
         stat = {}
@@ -138,7 +139,7 @@ def score(people: dict[str, tuple[str, dict[str, tuple[float, float]]]]) -> dict
             sd = math.sqrt(sum(b * (a - m) ** 2 for a, b in xs) / w)
             if sd > 1e-9:
                 stat[n] = (m, sd)
-        for k, v in own.items():
+        for k, v in {**rest, **own}.items():
             out[k] = [int(max(-CAP, min(CAP, round((v[n][0] - stat[n][0]) / stat[n][1] * v[n][1] * 10)))) if n in v and n in stat else 0 for n in names]
     return out
 

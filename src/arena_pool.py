@@ -1,7 +1,7 @@
 """ARENA(게임) 재료 — 카드로 나오는 선수와 상대 구단. 화면 /arena 가 한 번 받아 브라우저에서 전부 계산한다(팩·스쿼드·경기).
 
 카드 OVR 은 사이트 OVR 그대로다(폼·대회 활약이 이미 들어 있어 게임용 보정을 따로 더하지 않는다). 카드는 MIN_OVR 이상만 —
-전체 7천 명을 다 쓰면 91% 가 76 이하라 팩이 낯선 이름으로만 찬다(2026-12-28 분포).
+전체 7천 명을 다 쓰면 91% 가 76 이하라 팩이 낯선 이름으로만 찬다(2026-12-28 분포). 경기에는 그 아래 선수도 선다 — 따로 둔 출전 명단(src/arena_men.py).
 상대 구단 = 그 구단이 이번 시즌 리그에서 가장 자주 쓴 선발(부상자는 자리 순서대로 벤치가 대신) — 지어낸 팀이 아니다.
 무거운 계산(구단별 선발)이라 배포본을 만들 때 미리 해 둔다(scripts/precompute_team_units.py).
 """
@@ -100,20 +100,39 @@ def styles(vals: list[tuple[float | None, float | None]]) -> list[str]:
     return out
 
 
+_NEAR = {"LB": ("CB", "LW"), "RB": ("CB", "RW"), "CB": ("LB", "RB", "DM"), "DM": ("CM", "CB"), "CM": ("DM", "AM"), "AM": ("CM", "LW", "RW", "ST"),
+         "LW": ("RW", "AM", "ST", "LB"), "RW": ("LW", "AM", "ST", "RB"), "ST": ("AM", "LW", "RW")}
+_LINE = {"GK": "GK", "LB": "D", "CB": "D", "RB": "D", "DM": "M", "CM": "M", "AM": "M", "LW": "F", "RW": "F", "ST": "F"}
+
+
+def slot_ovr(at: dict, pos: str, ovr: int, role: str) -> int:
+    """그 자리에 섰을 때의 OVR — 화면(web/lib/arena/squad.ts slotOvr)과 같은 규칙: 뛰어 본 자리는 포지션별 OVR, 아니면 멀수록 깎는다."""
+    if at.get(role) is not None:
+        return at[role]
+    if role == "GK" or pos == "GK":
+        return ovr - 40
+    return ovr - (6 if role in _NEAR.get(pos, ()) else 8 if _LINE.get(pos) == _LINE.get(role) else 12)
+
+
 def lineup_of(placements: list[dict], bench: list[dict], gone: set[str] | None = None) -> list[dict]:
-    """선발 11명 — 빈 칸·결장 선수는 벤치에서 같은 라인의 OVR 높은 선수로."""
-    line = {"GK": "GK", "LB": "D", "CB": "D", "RB": "D", "DM": "M", "CM": "M", "AM": "M", "LW": "F", "RW": "F", "ST": "F"}
+    """선발 11명 — 빈 칸·결장 선수는 벤치에서 그 자리 OVR 이 가장 높은 선수로(자리별 OVR 을 모르는 벤치면 같은 라인에서 OVR 이 높은 선수)."""
     grp = {"GK": "GK", "DF": "D", "MF": "M", "FW": "F"}
+
+    def there(b: dict, role: str) -> int:
+        return slot_ovr(b["at"], b["main"], b["ovr"], role) if b.get("at") else b["ovr"]
+
+    def able(b: dict, want: str) -> bool:
+        return (b["main"] == "GK") == (want == "GK") if b.get("at") else grp.get(str(b.get("pos") or "")[:2]) == want
     used = {p["player"] for p in placements if p.get("player") and not p.get("injured")}
     out = []
     for p in placements:
         who = p
         if not p.get("player") or p.get("player") == "—" or p.get("injured") or (gone and p["player"] in gone):
-            want = line.get(p.get("role") or "", "M")
-            sub = next((b for b in bench if b["player"] not in used and grp.get(str(b.get("pos") or "")[:2]) == want), None)
+            want = _LINE.get(p.get("role") or "", "M")
+            sub = max((b for b in bench if b["player"] not in used and able(b, want)), key=lambda b: there(b, p.get("role") or "CM"), default=None)
             if sub:
                 used.add(sub["player"])
-                who = {**p, "player": sub["player"], "ovr": sub["ovr"], "photo": sub.get("photo") or ""}
+                who = {**p, "player": sub["player"], "ovr": there(sub, p.get("role") or "CM"), "photo": sub.get("photo") or ""}
             elif not p.get("player") or p.get("player") == "—":
                 continue
         out.append({"name": who["player"], "role": p.get("role") or "CM", "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1),
