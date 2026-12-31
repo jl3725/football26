@@ -103,7 +103,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edi
         </div>
         <div className={l.stage}>
           <Night />
-          <header className={l.bar}><h2>MY XI <span>{shownOf(save)} · {STYLE[save.style].ko}{power ? ` · 전력 ${power}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
+          <header className={l.bar}><h2>MY XI <span>{shownOf(save)} · {STYLE[save.style].ko}{power ? ` · 전력\u00a0${power}` : ""}</span></h2><span className={a.pair}>{best.gain >= 0.05 && <button type="button" className={a.sub} onClick={() => void run({ t: "xi", form: best.form, xi: best.xi })}>자동 구성 <b className={a.plus}>+{best.gain.toFixed(1)}</b></button>}<button type="button" className={a.link} onClick={() => go("squad")}>스쿼드 편집 ›</button></span></header>
           <button type="button" className={l.eleven} onClick={() => go("squad")} aria-label="스쿼드 편집">{spots.map(({ s, i, css }) => <span key={i} style={css}>{xi[i] ? <PCard c={xi[i]!} v={slotOvr(xi[i]!, s.role)} role={s.role} quiet /> : <span className={a.hole}>{s.role}</span>}</span>)}</button>
         </div>
       </section>

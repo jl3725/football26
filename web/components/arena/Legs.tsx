@@ -12,7 +12,7 @@ export const LEGS_RULES = (
   </Info>
 );
 /** 한 선수의 체력 한 줄 — 막대 · 값 · 근거. */
-export function Legs({ c }: { c: Card }) {
+export function Legs({ c, bare }: { c: Card; /** 제목이 따로 있을 때 */ bare?: boolean }) {
   const x = legsOf(c);
-  return <p className={a.legs}><b>STAMINA</b><span><i style={{ width: `${x.v}%` }} /></span><em>{x.est ? "≈" : ""}{x.v}</em><small>{x.n ? `선발 ${x.n}경기 중 ${x.all}경기 풀타임${x.est ? " · 추정" : ""}` : c.pos === "GK" ? "골키퍼 · 비교 제외" : "기록 없음 · 포지션 평균"}</small>{LEGS_RULES}</p>;
+  return <p className={a.legs} data-bare={bare ? "1" : undefined}>{!bare && <b>STAMINA</b>}<span><i style={{ width: `${x.v}%` }} /></span><em>{x.est ? "≈" : ""}{x.v}</em><small>{x.n ? `선발 ${x.n}경기 중 ${x.all}경기 풀타임${x.est ? " · 추정" : ""}` : c.pos === "GK" ? "골키퍼 · 비교 제외" : "기록 없음 · 포지션 평균"}</small>{!bare && LEGS_RULES}</p>;
 }

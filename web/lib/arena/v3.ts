@@ -5,7 +5,7 @@ import type { Chance, Ev, Half, Man, Rated, Side } from "./engine";
 import type { Card } from "./types";
 import { subOf } from "./bench";
 import type { Move, Setup, Step, XY } from "./play";
-import { KIND, match, type Line, type Order, type Play, type Shot, type Stat, type Swap, type Team } from "./sim";
+import { KIND, match, type Line, type Order, type Play, type Shot, type Stat, type Swap, type Team, TUNE } from "./sim";
 
 // 엔진 v3 의 기록(lib/arena/sim)을 화면이 쓰는 모양으로 옮긴다 — 여기서 새로 정하는 것은 없다. 골 · 패스 · 22명의 자리는 전부 기록 그대로.
 /** 한 반의 기록 — log[i] 가 시작될 때 22명의 자리가 snap[i](경기장 X, 가운데가 0 인 Y). */
@@ -15,6 +15,10 @@ export type Film = { halves: [Half3, Half3]; stat: [Stat, Stat]; rated: Rated[];
 
 /** 경기에 나갈 팀 — 카드의 성향과 체력을 선수에게 붙이고 자리와 벤치를 함께 넘긴다(지금 쓰는 엔진의 Side 는 그대로). */
 export const dress = (s: Side, xy: [number, number][] | undefined, byId: Map<string, Card>, bench?: (Card | null)[]): Team => ({ ...s, xy, ...(bench ? { bench: bench.flatMap((c) => (c ? [subOf(c)] : [])) } : null), xi: s.xi.map((m) => { const c = m.id ? byId.get(m.id) : undefined; return c?.dna || c?.st ? { ...m, ...(c.dna ? { dna: c.dna } : null), ...(c.st ? { st: c.st[0] } : null) } : m; }) });
+/** 지친 정도 → 화면의 컨디션(%) — 보통 선수가 90분을 다 뛰면 60 안팎. */
+export const condOf = (wear: number) => Math.round(Math.max(0, Math.min(1, 1 - wear * 1.6)) * 100);
+/** 지쳐서 깎인 능력(OVR 점수) — 새로 들어온 선수와 견주는 값. 엔진은 여기서 그 시각의 보통 선수 몫을 똑같이 뺀다. */
+export const wearOff = (wear: number, gk = false) => 10 * (wear + (gk ? 0 : TUNE.heavy * Math.max(0, wear - TUNE.worn)));
 /** 구단의 벤치 — 선발에 없는 그 구단 카드에서. */
 export const squadOf = (cards: Card[], club: string, league: string) => cards.filter((c) => c.club === club && c.lg === league);
 const nm = (s: Side, i: number) => surname(s.xi[i]?.name ?? ""), copy = (s: Stat): Stat => ({ ...s, route: { ...s.route }, rGoals: { ...s.rGoals } });

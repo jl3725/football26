@@ -3,23 +3,26 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { clubOf, levelOf, xpOf } from "@/lib/arena/act";
 import { rest, runMany } from "@/lib/arena/crew";
 import { KEEPER, TRAIT } from "@/lib/arena/dna";
-import { goals, type Side } from "@/lib/arena/engine";
+import { benchOf, into } from "@/lib/arena/bench";
+import { goals, SUBS, type Side } from "@/lib/arena/engine";
 import { kits as kitsOf } from "@/lib/arena/kit";
 import { REAL, REAL_ROLE } from "@/lib/arena/real";
-import { foeOf, mySide, swap } from "@/lib/arena/rivals";
-import type { Stat, Team } from "@/lib/arena/sim";
+import { foeOf, mySide, swap, type Foe } from "@/lib/arena/rivals";
+import { formOf, slotsOf } from "@/lib/arena/shape";
+import type { Order, Stat, Team } from "@/lib/arena/sim";
 import { autoXI, slotOvr } from "@/lib/arena/squad";
 import type { Save } from "@/lib/arena/store";
 import { PRESET, ROUTES, tacOf, type Tac } from "@/lib/arena/tactics";
 import type { Nums, Sum } from "@/lib/arena/tally";
 import { STYLE, type Card, type Data, type Style } from "@/lib/arena/types";
-import { dress, film } from "@/lib/arena/v3";
+import { dress, film, squadOf } from "@/lib/arena/v3";
 import { surname } from "@/lib/names";
 import { FORMATIONS, type Role } from "@/lib/xi";
 import Info from "../Info";
 import { clubBg, inkOn } from "../player/format";
 import { Face } from "../v2/kit";
-import Play, { Feed, Flow, type Kits } from "./Play";
+import { COND_RULES, Dugout } from "./Dugout";
+import Play, { Feed, Flow, type Kits, type Squad } from "./Play";
 import { TacticPad } from "./Tactics";
 import { Crest, Full, Versus } from "./ui";
 import a from "./arena.module.css";
@@ -58,19 +61,22 @@ const Ways = ({ q, colors }: { q: [Nums, Nums]; colors: [string, string] }) => {
 type Pair = { A: Team; B: Team; k: Kits; names: [string, string]; tacs: [Tac, Tac]; set: (i: 0 | 1, t: Tac) => void };
 /** 경기 보기 — 사건 하나하나를 계산한 경기를 그 기록과 좌표 그대로. */
 function Watch({ A, B, k, names, tacs, set, onLive }: Pair & { /** 경기가 시작되면 팀 고르기 줄을 접는다 */ onLive: (on: boolean) => void }) {
-  const [at, setAt] = useState<"set" | "h1" | "ht" | "h2" | "ft" | "r1" | "r2">("set"), [seed, setSeed] = useState(1), [late, setLate] = useState<Tac | null>(null), [odds, setOdds] = useState<{ n: Sum | null; o: Sum | null }>({ n: null, o: null }), turn = useRef(0);
-  const f = useMemo(() => (at === "set" ? null : film(A, B, seed, late ? [{ t: 2700, side: 0, tac: late }] : [])), [A, B, seed, late, at === "set"]), sides = useMemo<[Side, Side]>(() => [A, B], [A, B]), reels = useMemo(() => f?.halves.map((h) => h.chances.filter((c) => c.result === "goal")) ?? [[], []], [f]);          // eslint-disable-line react-hooks/exhaustive-deps
-  useSum(`${names}|${JSON.stringify(tacs)}|${at === "set"}`, async () => { if (at !== "set") return; const me = ++turn.current, off = () => me !== turn.current, job = { teams: [A, B], pairs: [[0, 1]] as [number, number][], seed: 7 }; setOdds({ n: null, o: null }); await runMany({ ...job, engine: "new" }, 240, (s) => { if (!off() && s.n >= 80) setOdds((x) => ({ ...x, n: { ...s } })); }, off); if (!off()) await runMany({ ...job, engine: "old" }, 400, (s) => { if (!off() && s.n >= 200) setOdds((x) => ({ ...x, o: { ...s } })); }, off); });
+  const [at, setAt] = useState<"set" | "h1" | "ht" | "h2" | "ft" | "r1" | "r2">("set"), [seed, setSeed] = useState(1), [late, setLate] = useState<Tac | null>(null), [subs, setSubs] = useState<Order[]>([]), [picks, setPicks] = useState<[number, string][]>([]), [auto, setAuto] = useState(false), [odds, setOdds] = useState<{ n: Sum | null; o: Sum | null }>({ n: null, o: null }), turn = useRef(0);
+  const f = useMemo(() => (at === "set" ? null : film(A, B, seed, [...(late ? [{ t: 2700, side: 0 as const, tac: late }] : []), ...subs], [auto, true])), [A, B, seed, late, subs, auto, at === "set"]), sides = useMemo<[Side, Side]>(() => [A, B], [A, B]), reels = useMemo(() => f?.halves.map((h) => h.chances.filter((c) => c.result === "goal")) ?? [[], []], [f]);          // eslint-disable-line react-hooks/exhaustive-deps
+  useSum(`${names}|${JSON.stringify(tacs)}|${at === "set"}`, async () => { if (at !== "set") return; const me = ++turn.current, off = () => me !== turn.current, job = { teams: [A, B], pairs: [[0, 1]] as [number, number][], seed: 7 }; setOdds({ n: null, o: null }); await runMany({ ...job, engine: "new", coach: [true, true] }, 240, (s) => { if (!off() && s.n >= 80) setOdds((x) => ({ ...x, n: { ...s } })); }, off); if (!off()) await runMany({ ...job, engine: "old" }, 400, (s) => { if (!off() && s.n >= 200) setOdds((x) => ({ ...x, o: { ...s } })); }, off); });
   useEffect(() => () => { turn.current++; }, []); useEffect(() => { document.querySelector(`.${e.lab}`)?.scrollTo(0, 0); }, [at]); useEffect(() => { onLive(at !== "set"); return () => onLive(false); }, [at === "set"]);          // eslint-disable-line react-hooks/exhaustive-deps
-  const go = () => { turn.current++; setSeed(1 + Math.floor(Math.random() * 1e9)); setLate(null); setAt("h1"); };
+  const go = () => { turn.current++; setSeed(1 + Math.floor(Math.random() * 1e9)); setLate(null); setSubs([]); setPicks([]); setAt("h1"); };
+  // 벤치 — 이쪽은 직접(또는 자동), 상대는 언제나 규칙대로. 교체는 그 시각 뒤로만 경기를 바꾼다
+  const bench = useMemo(() => { const gone = new Set(subs.map((o) => o.sub?.[1].id)); return (A.bench ?? []).filter((b) => !gone.has(b.m.id)); }, [A, subs]), left = SUBS - subs.length, send = (t: number, ps: [number, string][], xi: Side["xi"]) => setSubs((v) => [...v, ...ps.flatMap(([slot, id]): Order[] => { const b = A.bench?.find((x) => x.m.id === id); return b ? [{ t, side: 0, sub: [slot, into(b, xi[slot].role)] }] : []; })]);
+  const squad = useMemo<Squad | undefined>(() => (f ? { cast: f.cast, swaps: f.swaps, wear: (min) => f.halves[0].tape.cond[Math.max(0, Math.min(f.halves[0].tape.cond.length - 1, Math.round(min)))], bench, left, ...(auto ? null : { onSub: (t, ps) => send(t, ps, f.cast(1e9)[0].xi) }) } : undefined), [f, bench, left, auto]);          // eslint-disable-line react-hooks/exhaustive-deps
   if (at === "set" || !f) return (
     <div className={e.set}>
-      <div className={e.pads}>{([0, 1] as const).map((i) => <section key={i} style={{ "--c": k.colors[i] } as CSSProperties}><h3>{names[i]} <span>{i ? "상대 전술" : "이쪽 전술"}</span></h3><TacticPad lite style="balanced" tac={tacs[i]} onStyle={(s) => set(i, PRESET[s])} onTac={(t) => set(i, t)} /></section>)}</div>
-      <div className={e.fix}><div><Odds z={odds.n} label="NEW ENGINE" ko="새 엔진 240경기" /><Odds z={odds.o} label="CURRENT" ko="지금 엔진 400경기" /></div><button type="button" className={a.cta} onClick={go}>KICK OFF</button></div>
+      <div className={e.pads}>{([0, 1] as const).map((i) => <section key={i} style={{ "--c": k.colors[i] } as CSSProperties}><h3>{names[i]} <span>{i ? "상대 전술" : "이쪽 전술"}</span></h3><TacticPad lite style="balanced" tac={tacs[i]} onStyle={(s) => set(i, PRESET[s])} onTac={(t) => set(i, t)} /><div className={`${a.dials} ${e.seat}`}><div><p><b>BENCH</b><span>{i ? "상대 교체" : "이쪽 교체"}</span></p>{i ? <p className={e.note}>하프타임 · 58′ · 68′ · 78′ 자동, 지친 자리부터</p> : <span role="radiogroup" aria-label="교체 방식">{([[false, "직접"], [true, "자동"]] as const).map(([v, n]) => <button key={n} type="button" role="radio" aria-checked={auto === v} onClick={() => setAuto(v)}>{n}</button>)}</span>}</div></div></section>)}</div>
+      <div className={e.fix}><div><Odds z={odds.n} label="NEW ENGINE" ko="새 엔진 240경기 · 양 팀 자동 교체" /><Odds z={odds.o} label="CURRENT" ko="지금 엔진 400경기" /></div><button type="button" className={a.cta} onClick={go}>KICK OFF</button></div>
     </div>);
   const [h1, h2] = f.halves, all = [...h1.chances, ...h2.chances], evs = [...h1.events, ...h2.events], sc = [goals(all, 0), goals(all, 1)], ht = [goals(h1.chances, 0), goals(h1.chances, 1)], key = `${seed}-${at}`;
-  if (at === "h1" || at === "h2") { const h = at === "h1" ? h1 : h2, two = at === "h2"; return <Play key={key} k={k} sides={sides} cs={h.chances} prev={two ? h1.chances : []} evs={h.events} old={two ? h1.events : []} from={two ? 46 : 1} to={two ? 90 : 45} start={two ? 45 : 0} poss={h.poss} seed={seed} tape={h.tape} free onDone={() => setAt(two ? "ft" : "ht")} />; }
-  if (at === "r1" || at === "r2") { const i = at === "r1" ? 0 : 1; return <div className={e.reel}><p><b>HIGHLIGHTS</b><span>골 장면 {reels[0].length + reels[1].length}</span><button type="button" className={a.sub} onClick={() => setAt("ft")}>경기 결과로</button></p><Play key={key} only k={k} sides={sides} cs={reels[i]} prev={i ? reels[0] : []} evs={[]} old={[]} from={i ? 46 : 1} to={i ? 90 : 45} start={i ? 45 : 0} poss={f.halves[i].poss} seed={seed} tape={f.halves[i].tape} free onDone={() => setAt(!i && reels[1].length ? "r2" : "ft")} /></div>; }
+  if (at === "h1" || at === "h2") { const h = at === "h1" ? h1 : h2, two = at === "h2"; return <Play key={key} k={k} sides={sides} cs={h.chances} prev={two ? h1.chances : []} evs={h.events} old={two ? h1.events : []} from={two ? 46 : 1} to={two ? 90 : 45} start={two ? 45 : 0} poss={h.poss} seed={seed} tape={h.tape} free squad={squad} onDone={() => setAt(two ? "ft" : "ht")} />; }
+  if (at === "r1" || at === "r2") { const i = at === "r1" ? 0 : 1; return <div className={e.reel}><p><b>HIGHLIGHTS</b><span>골 장면 {reels[0].length + reels[1].length}</span><button type="button" className={a.sub} onClick={() => setAt("ft")}>경기 결과로</button></p><Play key={key} only k={k} sides={sides} cs={reels[i]} prev={i ? reels[0] : []} evs={[]} old={[]} from={i ? 46 : 1} to={i ? 90 : 45} start={i ? 45 : 0} poss={f.halves[i].poss} seed={seed} tape={f.halves[i].tape} free squad={squad} onDone={() => setAt(!i && reels[1].length ? "r2" : "ft")} /></div>; }
   const half = at === "ht", per = (s: Stat): Nums => ({ ...s.route }), top = [...f.rated].map((x, i) => ({ x, l: f.lines[i] })).sort((p, q) => q.x.rating - p.x.rating).slice(0, 8);
   return (
     <div className={e.after}>
@@ -79,9 +85,11 @@ function Watch({ A, B, k, names, tacs, set, onLive }: Pair & { /** 경기가 시
         <section><h3>MATCH STATS <span>경기 중 일어난 사건의 수</span></h3><Sheet s={half ? h1.stat : f.stat} /></section>
         <section><h3>CHANCES BY ROUTE <span>공격 경로별 기대 득점</span></h3><Ways q={(half ? h1.stat : f.stat).map(per) as [Nums, Nums]} colors={k.colors} /><Flow cs={half ? h1.chances : all} evs={half ? h1.events : evs} now={half ? 45 : 90} colors={k.colors} name={k.names[1]} /></section>
       </div>
+      {half && !auto && squad && <section><h3>SUBSTITUTIONS <span>교체 {subs.length + picks.length}/{SUBS} · 벤치 {bench.length}명</span>{COND_RULES}</h3><Dugout xi={f.cast(1e9)[0].xi} wear={squad.wear(44)} bench={bench} left={left} picks={picks} onPicks={setPicks} color={k.colors[0]} /></section>}
       {half ? <section><h3>SECOND HALF TACTICS <span>후반 전술</span></h3><TacticPad lite style="balanced" tac={late ?? tacs[0]} onStyle={(s) => setLate(PRESET[s])} onTac={setLate} /></section>
-        : <section><h3>TOP PERFORMERS <span>평점 상위 · 경기에서 한 일</span></h3><ol className={e.top}>{top.map(({ x, l }) => <li key={`${x.side}${x.name}`} style={{ "--c": k.colors[x.side] } as CSSProperties}><Face club={x.club} league={x.league} name={x.name} color={k.colors[x.side]} size={38} /><span><b>{surname(x.name)}</b><small>{[x.role, l.goals && `골 ${l.goals}`, l.assists && `도움 ${l.assists}`, l.saves && `선방 ${l.saves}`, l.takeOk && `돌파 ${l.takeOk}`, l.key && `기회 창출 ${l.key}`, `패스 ${l.passOk}/${l.pass}`, l.win && `볼 탈취 ${l.win}`].filter(Boolean).slice(0, 5).join(" · ")}</small></span><em>{x.rating.toFixed(1)}</em></li>)}</ol></section>}
-      <p className={e.acts}>{half ? <button type="button" className={a.cta} onClick={() => setAt("h2")}>SECOND HALF</button> : <><button type="button" className={a.cta} onClick={go}>다른 경기 한 판 더</button>{sc[0] + sc[1] > 0 && <button type="button" className={a.sub} onClick={() => setAt(reels[0].length ? "r1" : "r2")}>골 장면 보기 {sc[0] + sc[1]}</button>}<button type="button" className={a.sub} onClick={() => setAt("set")}>전술 고치기</button></>}</p>
+        : <section><h3>TOP PERFORMERS <span>평점 상위 · 경기에서 한 일</span></h3><ol className={e.top}>{top.map(({ x, l }) => <li key={`${x.side}${x.name}`} style={{ "--c": k.colors[x.side] } as CSSProperties}><Face club={x.club} league={x.league} name={x.name} color={k.colors[x.side]} size={38} /><span><b>{surname(x.name)}</b><small>{[x.role, x.out ? "교체 아웃" : x.sub ? "교체 투입" : "", l.goals && `골 ${l.goals}`, l.assists && `도움 ${l.assists}`, l.saves && `선방 ${l.saves}`, l.takeOk && `돌파 ${l.takeOk}`, l.key && `기회 창출 ${l.key}`, `패스 ${l.passOk}/${l.pass}`, l.win && `볼 탈취 ${l.win}`].filter(Boolean).slice(0, 5).join(" · ")}</small></span><em>{x.rating.toFixed(1)}</em></li>)}</ol></section>}
+      {!half && f.swaps.length > 0 && <section><h3>SUBSTITUTIONS <span>교체 {f.swaps.filter((w) => w.side === 0).length} : {f.swaps.filter((w) => w.side === 1).length}</span></h3><ul className={e.subs}>{f.swaps.map((w) => <li key={`${w.side}${w.slot}${w.t}`} style={{ "--c": k.colors[w.side] } as CSSProperties}><time>{Math.ceil(w.t / 60)}′</time><span>{surname(w.out.name)}</span><i aria-hidden="true">→</i><b>{surname(w.in.name)}</b></li>)}</ul></section>}
+      <p className={e.acts}>{half ? <button type="button" className={a.cta} onClick={() => { if (picks.length) send(2700, picks, f.cast(1e9)[0].xi); setPicks([]); setAt("h2"); }}>SECOND HALF</button> : <><button type="button" className={a.cta} onClick={go}>다른 경기 한 판 더</button>{sc[0] + sc[1] > 0 && <button type="button" className={a.sub} onClick={() => setAt(reels[0].length ? "r1" : "r2")}>골 장면 보기 {sc[0] + sc[1]}</button>}<button type="button" className={a.sub} onClick={() => setAt("set")}>전술 고치기</button></>}</p>
     </div>);
 }
 
@@ -140,9 +148,10 @@ const TABS = [["watch", "WATCH", "경기 보기"], ["check", "COMPARE", "두 엔
 export default function Engine({ d, save, xi, onClose }: { d: Data; save: Save; xi: (Card | null)[]; onClose: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("watch"), [L, setL] = useState(""), [R, setR] = useState(() => { const r = save.rivals.find((x) => x.kind === "club"); return r ? `${r.league}|${r.name}` : d.clubs[0] ? `${d.clubs[0].league}|${d.clubs[0].team}` : ""; }), [ta, setTa] = useState<Tac | null>(null), [tb, setTb] = useState<Tac | null>(null), [role, setRole] = useState<Role>("ST"), [live, setLive] = useState(false);
   useEffect(() => rest, []);
-  const mine = useMemo(() => (xi.length === 11 && xi.every(Boolean) ? (xi as Card[]) : (autoXI(d.cards.slice(200), save.form).map((x) => d.byId.get(x ?? "")!) as Card[])), [xi, d, save.form]), split = (v: string) => { const i = v.indexOf("|"); return foeOf(d, { kind: "club", league: v.slice(0, i), name: v.slice(i + 1) }); };
+  const mine = useMemo(() => (xi.length === 11 && xi.every(Boolean) ? (xi as Card[]) : (autoXI(d.cards.slice(200), formOf(save)).map((x) => d.byId.get(x ?? "")!) as Card[])), [xi, d, save.form, save.xy]), split = (v: string) => { const i = v.indexOf("|"); return foeOf(d, { kind: "club", league: v.slice(0, i), name: v.slice(i + 1) }); };
   const left = useMemo(() => (L ? split(L) : null), [L, d]), right = useMemo(() => split(R)!, [R, d]), club = clubOf(save);          // eslint-disable-line react-hooks/exhaustive-deps
-  const A0 = useMemo<Team>(() => (left ? dress(left.side, left.xy, d.byId) : dress(mySide(mine, save.form, save.style, save.tac), FORMATIONS[save.form].map((s) => [s.x, s.y]), d.byId)), [left, mine, save.form, save.style, save.tac, d]), B0 = useMemo<Team>(() => dress(right.side, right.xy, d.byId), [right, d]);
+  const club0 = (f: Foe) => dress(f.side, f.xy, d.byId, benchOf(squadOf(d.cards, f.name, f.league ?? ""), f.side.xi.map((m) => m.id ?? null)));
+  const A0 = useMemo<Team>(() => { if (left) return club0(left); const form = formOf(save), own = Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }); return dress(mySide(mine, form, save.style, save.tac), slotsOf(form).map((s) => [s.x, s.y]), d.byId, benchOf(own, mine.map((c) => c.id), save.bench)); }, [left, mine, save.form, save.xy, save.bench, save.own, save.style, save.tac, d]), B0 = useMemo<Team>(() => club0(right), [right, d]);          // eslint-disable-line react-hooks/exhaustive-deps
   const tacs: [Tac, Tac] = [ta ?? tacOf(A0), tb ?? tacOf(B0)], A = useMemo<Team>(() => ({ ...A0, tac: tacs[0] }), [A0, tacs[0].join()]), B = useMemo<Team>(() => ({ ...B0, tac: tacs[1] }), [B0, tacs[1].join()]), names: [string, string] = [left ? left.name : club.name || "MY XI", right.name];          // eslint-disable-line react-hooks/exhaustive-deps
   const k = useMemo<Kits>(() => { const w = kitsOf(club.badge, clubBg(right.color)); return { foe: right, club, lv: levelOf(xpOf(save)).lv, kits: w.kit, colors: w.color, names, xy: [A.xy!, B.xy!], d, ...(left ? { crest: left.crest } : null) }; }, [right, left, club.name, A.xy, B.xy, d]);          // eslint-disable-line react-hooks/exhaustive-deps
   const Ic: ReactNode = left ? <Crest src={left.crest} name={left.name} color={left.color} size={34} /> : null, avg = (t: Team) => (t.xi.reduce((n, m) => n + m.ovr, 0) / 11 + t.bonus).toFixed(1);

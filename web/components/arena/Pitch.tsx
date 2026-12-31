@@ -70,14 +70,15 @@ function seats(xy: [[number, number][], [number, number][]]): XY[][] {
 const swing = (d: number): [number, number] => (d < -0.26 || d > 0.42 ? [0, 0] : d < -0.09 ? [-ease((d + 0.26) / 0.17), ease((d + 0.26) / 0.12)] : d < 0 ? [-ease(-d / 0.09), 1] : d < 0.15 ? [ease(d / 0.15), 1] : [1, 1 - ease((d - 0.15) / 0.27)]);
 
 export type PitchProps = { sides: [Side, Side]; xy: [[number, number][], [number, number][]]; kits: [Kit, Kit]; colors: [string, string]; names: [string, string]; chances: Chance[]; evs: Ev[]; show: Set<Chance>; poss: number; from: number; to: number; /** 이어 볼 분 */ start: number; seed: number; speed: number; /** 장면만 잇달아 */ only?: boolean; /** 엔진 v3 의 기록 — 있으면 자리와 전개를 전부 여기서 읽는다 */ tape?: Tape; ctl: MutableRefObject<Ctl>; bar: MutableRefObject<HTMLElement | null>; on: Cb };
-export default function Pitch({ sides, xy, kits, colors, names, chances, evs, show, poss, from, to, start, seed, speed, only, tape, ctl, bar, on }: PitchProps) {
+export default function Pitch({ sides, cast = sides, xy, kits, colors, names, chances, evs, show, poss, from, to, start, seed, speed, only, tape, ctl, bar, on }: PitchProps & { /** 지금 뛰는 두 팀 — 교체가 있으면 이름과 피부색만 여기서 */ cast?: [Side, Side] }) {
+  const men = useRef(cast); men.current = cast;
   const box = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null), tags = useRef<(HTMLSpanElement | null)[]>([]), map = useRef<HTMLCanvasElement>(null), cb = useRef(on), rate = useRef(1), tones = useRef<Tone[]>([]), begin0 = useRef(start), [size, setSize] = useState<[number, number]>([0, 0]); cb.current = on; rate.current = speed;
   const n0 = sides[0].xi.length, home = useMemo(() => seats(xy), [xy]), log = useMemo(() => tape ? taped(tape, chances, show, evs, sides, from) : touches(sides, chances.filter((c) => !show.has(c)), evs, poss, from, to, seed), [sides, chances, evs, show, poss, from, to, seed, tape]);
   type Act = { m: Move & { t0?: number; rate?: number }; t: number; dates: Map<number, Date_[]>; set: ReturnType<typeof setPlaces> | null; step: number; hit: boolean };
   type Body = { v: number; h: number; ph: number; on: number; x: number; y: number };
   const st = useRef<null | { P: XY[]; B: Body[]; clock: number; min: number; idx: number; k: number; held: number; who: number; ball: XY; z: number; roll: number; fly: null | { a: XY; to: number; p: XY | null; t: number; dur: number; lift: number }; v: XY; act: null | Act; cam: Dir; over: number; trails: Trail[]; since: number; ball4: 0 | 1; off: number; wait: number; kk: { i: number; t: number; to: XY } | null; note: { e: Ev; t: number; p: XY; x: number } | null; film: Frame[]; rep: { t: number; ch: Chance; a: number; b: number; hit: number; side: 0 | 1; eye: number } | null; party: number; led: number; now: number; near: number[]; nearAt: number }>(null);
   useEffect(() => { const el = box.current; if (!el) return; const f = () => setSize((p) => (p[0] === el.clientWidth && p[1] === el.clientHeight ? p : [el.clientWidth, el.clientHeight])), ro = new ResizeObserver(f); f(); ro.observe(el); return () => ro.disconnect(); }, []);
-  useEffect(() => { let on_ = true; tones.current = sides.flatMap((s) => s.xi.map(() => TONE)); sides.forEach((s, k) => s.xi.forEach((p, i) => void toneOf(p.photo).then((t) => { if (on_) tones.current[(k ? n0 : 0) + i] = t; }))); return () => { on_ = false; }; }, [sides, n0]);
+  useEffect(() => { let on_ = true; tones.current = cast.flatMap((s) => s.xi.map(() => TONE)); cast.forEach((s, k) => s.xi.forEach((p, i) => void toneOf(p.photo).then((t) => { if (on_) tones.current[(k ? n0 : 0) + i] = t; }))); return () => { on_ = false; }; }, [cast, n0]);
   useEffect(() => {
     const [W, H] = size, el = host.current, root = box.current; if (!W || !H || !el || !root) return;
     // 캔버스는 틀 때마다 새로 — 놓아 준 WebGL 은 같은 캔버스에서 다시 열 수 없다. WebGL2 가 없으면 위에서 본 그림으로
@@ -90,14 +91,14 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
     if (begin0.current > from && s.idx) cb.current.onSeen(s.idx);
     const led = (k: number) => { if (s.led === k || !g3) return; s.led = k; g3.board(ledText(names, colors, inks, font, k < 0 ? undefined : (k as 0 | 1))); }; s.led = -1;
     const kick = (side: 0 | 1) => { s.P = home.flat().map((p) => [...p] as XY); const xi = sides[side].xi, i = Math.max(0, xi.findIndex((p) => p.role === "ST" || p.role === "AM")); s.P[(side ? n0 : 0) + i] = toField(side, 0, PL / 2 + 0.8); s.who = (side ? n0 : 0) + i; s.ball = [PL / 2, PW / 2]; s.fly = null; const nx = chances[s.idx]; s.held = Math.max(s.clock + 0.7, Math.min(s.clock + 3, (nx?.min ?? 99) - 1.8)); s.v = [0, 58]; };
-    const say = (x: Say) => cb.current.onSay(x), sideOf = (k: number): 0 | 1 => (k >= n0 ? 1 : 0), man = (k: number) => sides[sideOf(k)].xi[k - (sideOf(k) ? n0 : 0)];
+    const say = (x: Say) => cb.current.onSay(x), sideOf = (k: number): 0 | 1 => (k >= n0 ? 1 : 0), man = (k: number) => men.current[sideOf(k)].xi[k - (sideOf(k) ? n0 : 0)];
     const pass = (to_: number, p: XY | null = null, v = 24, lift = 0) => { const q = p ?? s.P[to_]; if (s.who >= 0) s.kk = { i: s.who, t: 0, to: [...q] as XY }; const far = Math.hypot(q[0] - s.ball[0], q[1] - s.ball[1]); s.fly = { a: [...s.ball] as XY, to: to_, p, t: 0, dur: cl(far / v, 0.26, 0.9), lift: lift || (far > 24 ? far * 0.055 : 0) }; };
     if (s.k < 0 && !s.act) kick(log[0]?.side ?? 0); else if (begin0.current > from) { const x = log[Math.max(0, s.k)]; s.who = (x.side ? n0 : 0) + x.i; s.ball = [...s.P[s.who]] as XY; }
 
     /** 한 선수를 목표로 — 약속이 있으면 그 시각에 정확히, 없으면 대형의 자리로 걸어간다. */
     const walk = (k: number, target: XY, dt: number, top: number) => { const p = s.P[k], dx = target[0] - p[0], dy = target[1] - p[1], d = Math.hypot(dx, dy); if (d < 0.05) return; const v = Math.min(top, d * 2.6), u = Math.min(1, (v * dt) / d); p[0] += dx * u; p[1] += dy * u; };
     const spot: XY[] = [], begin = (ch: Chance) => {
-      const n3 = tape ? tape.shots.findIndex((x) => ch.rec.id === `${x.side}-${Math.round(x.t * 10)}`) : -1, mv: Act["m"] = tape && n3 >= 0 ? moveFrom(tape, ch, n3, sides, verdict(ch), endOf(ch)) : moveOf(ch, sides[ch.side], xy[ch.side], seed), set = mv.set && mv.t0 == null ? setPlaces(mv, sides[ch.side], sides[ch.side ? 0 : 1], xy[ch.side], xy[ch.side ? 0 : 1]) : null, dt_ = tac[ch.side ? 0 : 1];
+      const n3 = tape ? tape.shots.findIndex((x) => ch.rec.id === `${x.side}-${Math.round(x.t * 10)}`) : -1, mv: Act["m"] = tape && n3 >= 0 ? moveFrom(tape, ch, n3, men.current, verdict(ch), endOf(ch)) : moveOf(ch, sides[ch.side], xy[ch.side], seed), set = mv.set && mv.t0 == null ? setPlaces(mv, sides[ch.side], sides[ch.side ? 0 : 1], xy[ch.side], xy[ch.side ? 0 : 1]) : null, dt_ = tac[ch.side ? 0 : 1];
       s.act = { m: mv, t: calm ? Math.max(0, mv.hit - 0.01) : 0, dates: datesOf(mv, (by) => lineOf(by, dt_)), set, step: -1, hit: false }; s.fly = null; s.trails = []; s.ball4 = mv.side; s.film = []; s.note = null; s.kk = null;
       const o = mv.side ? n0 : 0, d = mv.side ? 0 : n0, [bx, by] = mv.steps[0].b; s.v = [bx, by];
       if (set) { set.att.forEach((p, i) => { s.P[o + i] = toField(mv.side, ...p); }); set.def.forEach((p, i) => { s.P[d + i] = toField(mv.side, ...p); }); s.ball = toField(mv.side, ...mv.steps[0].b); s.P[o + mv.steps[0].who] = toField(mv.side, bx + (bx > 0 ? 1.4 : -1.4), by + 3); }                              // 멈춘 공은 자리를 잡은 데서 시작
@@ -144,7 +145,7 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
     };
     /** 장면 사이 — 시계가 흐른다. */
     const idle = (dt: number) => {
-      const soon = chances[s.idx], near = soon && !show.has(soon) && soon.min > s.clock && soon.min - s.clock < 2.4, gun = near ? (soon.side ? n0 : 0) + sides[soon.side].xi.indexOf(soon.shooter) : -1;
+      const soon = chances[s.idx], near = soon && !show.has(soon) && soon.min > s.clock && soon.min - s.clock < 2.4, gun = near ? (soon.side ? n0 : 0) + (soon.slot ?? sides[soon.side].xi.indexOf(soon.shooter)) : -1;
       const late = near && soon.min - s.clock < 0.25 && s.wait < 1.4 && toAttack(soon.side, ...s.P[gun])[1] > soon.rec.shot[1] + 5; s.wait = late ? s.wait + dt : near ? s.wait : 0; s.clock = Math.min(to, s.clock + (late ? 0 : dt * PACE * (near ? 0.55 : s.note && s.note.t < 1.3 ? 0.5 : 1))); if (only) s.clock = Math.max(s.clock, chances[s.idx]?.min ?? to); const nx = chances[s.idx]; if (nx && show.has(nx) && s.clock >= nx.min) { s.clock = nx.min; s.min = nx.min; cb.current.onMin(nx.min); begin(nx); return; }
       if (nx && !show.has(nx) && s.clock >= Math.min(to, nx.min + 0.6)) { s.idx += 1; cb.current.onSeen(s.idx); }
       if (Math.floor(s.clock) !== s.min) { s.min = Math.floor(s.clock); cb.current.onMin(s.min); }
@@ -234,7 +235,7 @@ export default function Pitch({ sides, xy, kits, colors, names, chances, evs, sh
   return (
     <div className={m.pitch} ref={box}>
       <div ref={host} className={m.field} aria-hidden="true" />
-      {sides.flatMap((s, k) => s.xi.map((p, i) => <span key={`${k}${i}${p.name}`} className={m.who} data-side={k} ref={(e) => { tags.current[(k ? n0 : 0) + i] = e; }}><span><Face club={p.club} league={p.league} name={p.name} color={colors[k]} size={26} /><b>{surname(p.name)}</b></span></span>))}
+      {cast.flatMap((s, k) => s.xi.map((p, i) => <span key={`${k}${i}${p.name}`} className={m.who} data-side={k} ref={(e) => { tags.current[(k ? n0 : 0) + i] = e; }}><span><Face club={p.club} league={p.league} name={p.name} color={colors[k]} size={26} /><b>{surname(p.name)}</b></span></span>))}
       <canvas ref={map} className={m.radar} aria-hidden="true" />
     </div>
   );
