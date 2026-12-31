@@ -58,7 +58,8 @@ M = {
     "int": ("인터셉트/90", "interceptions_per90_ss", False, None),
     "rec": ("볼 회수/90", "recoveries_per90", False, None),
     "clr": ("클리어링/90", "clearances_per90", False, None),
-    "blk": ("슈팅 블록/90", "blocked_shots_per90", False, None),
+    # 수비수가 몸으로 막은 슛 = outfielder_blocks. blocked_shots 는 Sofascore 에서 '자기 슛이 막힌 수'라 센터백 수비 지표가 거꾸로였다(2026-12-31)
+    "blk": ("슈팅 블록/90", "outfielder_blocks_per90", False, None),
     "aer": ("공중볼 승/90", "aerial_won_per90", False, None),
     "aerp": ("공중볼%", "aerial_won_pct", False, "aerial"),
     "grdp": ("지상 경합%", "ground_duels_won_pct", False, "ground"),
@@ -137,7 +138,7 @@ def add_derived(df: pd.DataFrame) -> pd.DataFrame:
 #         이번 시즌 출전이 쌓일수록 지난 시즌 비중이 자연히 준다(630′ → 68%, 2700′ → 33%). 비교 대상 전원에게 똑같이.
 import math  # noqa: E402
 
-PADJ_COLS = ["tackles_won_per90_ss", "interceptions_per90_ss", "clearances_per90", "blocked_shots_per90", "recoveries_per90"]
+PADJ_COLS = ["tackles_won_per90_ss", "interceptions_per90_ss", "clearances_per90", "outfielder_blocks_per90", "recoveries_per90"]
 PRIOR_MIN = 1350
 
 

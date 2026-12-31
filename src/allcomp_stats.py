@@ -48,7 +48,7 @@ MAP = {
     "dribble_success_pct": ("p", "drib_won", "drib_tot"), "crosses_per90": ("n", "cross_tot"),
     "cross_acc_pct": ("p", "cross_acc", "cross_tot"), "tackles_won_per90_ss": ("n", "tackles"),
     "interceptions_per90_ss": ("n", "ints"), "recoveries_per90": ("n", "recov"), "clearances_per90": ("n", "clear"),
-    "blocked_shots_per90": ("n", "blocks"), "aerial_won_per90": ("n", "aer_won"),
+    "outfielder_blocks_per90": ("n", "blocks"), "aerial_won_per90": ("n", "aer_won"),
     "aerial_won_pct": ("p", "aer_won", "aer_tot"), "ground_duels_won_per90": ("n", "grd_won"),
     "ground_duels_won_pct": ("p", "grd_won", "grd_tot"), "total_duels_won_pct": ("p2", "duel_won", "duel_lost"),
     "fouls_per90": ("n", "fouls"), "gk_saves_per90": ("n", "saves"), "gk_save_pct": ("p2", "saves", "conceded"),
