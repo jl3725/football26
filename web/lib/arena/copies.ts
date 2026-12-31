@@ -12,7 +12,8 @@ export const FINISH = [
   { en: "SIGNATURE", ko: "시그니처", what: "진주 이름판과 바탕의 대형 이름" }] as const;
 export const LAST = 3;
 /** 단계마다 필요한 장수(처음 한 장 포함). 한 선수가 나올 확률은 어느 등급이든 비슷하다(한 장에 0.06~0.09%) — 낮은 등급은 사람이 많아 겹치는 카드도 그만큼 많고, 90+ 는 열두 명뿐이라 짧게.
-    값은 실제 카드 1,371장으로 돌려 정했다(2026-12-31, scripts/arena-check.cjs 3번). */
+    값은 실제 카드 1,371장으로 돌려 정했다(2026-12-31, 날마다 무료 팩·TONIGHT 세 장·세 경기를 다 하는 사람 60명): 첫 FOIL 3일 · 첫 HOLO 17일 · 첫 SIGNATURE 55일,
+    30일에 FOIL 이상 44 · HOLO 이상 5장, 90일에 FOIL 이상 302 · HOLO 이상 94 · SIGNATURE 6장. 한 해면 다섯 등급 모두 SIGNATURE 가 나온다. 속도는 scripts/arena-check.cjs 3번이 지킨다. */
 export const NEED: Record<Tier, readonly [number, number, number]> = { world: [2, 3, 4], elite: [2, 3, 4], star: [2, 3, 5], regular: [2, 3, 6], squad: [2, 3, 6] };
 /** 단계에 오를 때 받는 코인 — 전환 코인(DUP)의 몇 배. 겹친 카드가 곧장 코인이 되지 않는 대신 여기서 돌려받아, 팩을 여는 속도는 전과 같다. */
 export const STEP_PAY = [0, 1, 1, 3] as const;
