@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { act, carried, dayOf, record, type Act } from "@/lib/arena/act";
-import { good, lastOf, type Save } from "@/lib/arena/store";
+import { answered, call, outside, squadIds, within } from "@/lib/arena/men";
+import { raw } from "@/lib/arena/ovr";
+import { good, lastOf, rivalAt, roll, type Save } from "@/lib/arena/store";
 import { parseNight, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data } from "@/lib/arena/types";
 import { isAdmin, store, type Daily, type Profile, type User } from "@/lib/account/server";
@@ -25,6 +27,13 @@ async function data(): Promise<{ d: Data; n: Night | null }> {
   }
   return pool!;
 }
+/** 카드 목록(팩, OVR 72+) 밖의 선수 — 이 사람이 가진 카드와, 킥오프면 그 상대 구단의 선수까지 번호로 받아 둔다(10분 동안 여러 요청이 같이 쓴다). 길어야 5초, 못 받으면 갖고 있는 것으로 이어 간다.
+    목록 밖의 카드는 날마다 하는 보관(keepCards)에 안 들어가므로, 처음 본 것은 따로 보관한다 — 나중에 명단에서 사라져도 카드는 남게. */
+const ask = (ids: string[]) => fetch(`${API}/api/arena/players?ids=${encodeURIComponent(ids.join(","))}`, { cache: "no-store", signal: AbortSignal.timeout(4_000) }), held = new Set<string>();
+async function fill(d: Data, s: Save | null, i?: number): Promise<void> {
+  if (!s) return; const own = outside(d, s.own).slice(0, 2000); if (own.length || i != null) await within(call(d, [...own, ...(i == null ? [] : squadIds(d, rivalAt(roll(s, d, dayOf(s, Date.now())), i)))], ask), 5_000);
+  const more = own.flatMap((id) => (held.has(id) ? [] : d.byId.get(id) ?? [])); if (!more.length) return; for (const c of more) held.add(c.id); await store()?.keepCards(null, more).catch(() => {});
+}
 /** 명단에서 빠진 카드를 가진 사람 — 보관해 둔 마지막 모습을 더한다. 다른 사람 요청과 섞이지 않게 새 표로. */
 async function withKept(d: Data, s: Save | null): Promise<{ d: Data; extra: Card[] }> {
   const miss = Object.keys(s?.own ?? {}).filter((id) => !d.byId.has(id)); if (!miss.length) return { d, extra: [] }; const old = await store()!.cards(), extra = miss.flatMap((id) => (old[id] ? [old[id]] : [])); const byId = new Map(d.byId); for (const c of extra) byId.set(c.id, c); return { d: { ...d, byId }, extra };
@@ -37,7 +46,7 @@ function daily(a: Act, was: Save | null, now: Save, coin: number): Daily {
 async function play(u: User, p: Profile, slot: Slot, a: Act) {
   const st = store()!, { d: d0, n } = await data();
   for (let k = 0; k < 4; k++) {
-    const row = await st.load(u.id, slot), was = row?.save ?? null, { d, extra } = await withKept(d0, was), test = slot === "test";
+    const row = await st.load(u.id, slot), was = row?.save ?? null; await fill(d0, was, a.t === "start" ? a.i : undefined); const { d, extra } = await withKept(d0, was), test = slot === "test";
     const o = act(was, d, a, { now: Date.now(), night: n, test }), save = o.save ?? null;
     if (save && save !== was) {
       const seen = new Set((was?.tn?.picks ?? []).map(key)), picks = test ? [] : (save.tn?.picks ?? []).filter((x) => !x.guest && !seen.has(key(x))).map(record), coin = "err" in o ? 0 : (o.coin ?? 0) + (o.drawn ?? []).reduce((x, c) => x + c.coin, 0);
@@ -47,8 +56,8 @@ async function play(u: User, p: Profile, slot: Slot, a: Act) {
   }
   return no("다른 기기와 겹친 요청 · 다시 시도", 409);
 }
-/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. 구단 이름·문장·경험치는 act.ts 규칙으로 다시 본다. */
-function brought(x: unknown, d: Data): Save | null { if (!good(x)) return null; const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000)), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, ...carried(s), own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
+/** 브라우저에서 가져온 기록 — 모양을 확인하고, 시험용 표시와 진행 중 경기는 뺀다. 가져온 선택(guest)은 공식 전적에 안 넣는다. 구단 이름·문장·경험치는 act.ts 규칙으로 다시 보고, 훈련으로 키웠다는 값은 가져오지 않는다(ovr.ts). 목록 밖의 카드를 확인하지 못했으면 버리지 않고 다음에 다시 — 옮기는 일은 한 번뿐이다. */
+async function brought(x: unknown, d: Data): Promise<Save | null> { if (!good(x)) return null; await fill(d, x); if (!answered(d, outside(d, x.own))) throw new Error("players"); const s = x as Save, own = Object.fromEntries(Object.entries(s.own).filter(([id]) => d.byId.has(id)).slice(0, 2000).map(([id, o]) => [id, raw(o)])), has = (id: string | null) => (id && own[id] ? id : null); return Object.keys(own).length < 11 ? null : { ...s, ...carried(s), own, xi: s.xi.map(has), live: null, off: undefined, tn: s.tn && { ...s.tn, picks: s.tn.picks.map((p) => ({ ...p, guest: true })) }, coins: Math.min(s.coins, 20_000) }; }
 
 export async function POST(req: NextRequest, { params }: { params: { op: string } }) {
   const st = store(); if (!st) return no("로그인 준비 중", 503);
@@ -58,7 +67,7 @@ export async function POST(req: NextRequest, { params }: { params: { op: string 
     const p = await st.profile(u.id), boss = await isAdmin(u, p), me = async (q: Profile) => NextResponse.json({ me: { id: q.id, nick: q.nick, admin: await isAdmin(u, q) } }), nick = String(b.nick ?? "").trim(), badNick = () => (!NICK.test(nick) ? "닉네임은 한글·영문·숫자 2~12자" : RESERVED.test(nick) && !boss ? "쓸 수 없는 닉네임" : "");
     if (params.op === "join") {
       if (p) return me(p); if (b.age14 !== true || b.agree !== true) return no("나이 확인과 처리방침 동의 필요"); const e = badNick(); if (e) return no(e);
-      const save = b.save ? brought(b.save, (await data()).d) : null, q = await st.join(u.id, nick); if (q === "taken") return no("이미 있는 닉네임", 409);
+      const save = b.save ? await brought(b.save, (await data()).d) : null, q = await st.join(u.id, nick); if (q === "taken") return no("이미 있는 닉네임", 409);
       if (save) await st.commit(u.id, "main", 0, save, [], save.day, {}); return me(q);
     }
     if (params.op === "remove") { await st.remove(u.id); return NextResponse.json({ ok: true }); }

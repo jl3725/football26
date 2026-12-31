@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { play as beep, setSound, soundOn } from "@/lib/arena/sfx";
 import { mountHolo } from "@/lib/holo";
 import type { Act } from "@/lib/arena/act";
-import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
+import { LAB, labDoor, labOn, labSet, slotOf } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
+import { answered, call, outside, REST, squadIds, within } from "@/lib/arena/men";
 import { NM } from "@/lib/arena/rivals";
-import { fresh3, type Drawn } from "@/lib/arena/store";
-import { guest, useSave, type Acct } from "@/lib/arena/useSave";
+import { fresh3, rivalAt, type Drawn } from "@/lib/arena/store";
+import { guest, keep, useSave, type Acct } from "@/lib/arena/useSave";
 import { parseNight, type Night } from "@/lib/arena/tonight";
 import { parse, type Card, type Data, type Sp } from "@/lib/arena/types";
 import Icon from "../Icon";
@@ -42,19 +43,27 @@ const tidy = () => { const u = new URL(window.location.href); if (u.searchParams
 const read = (): Tab => { const h = window.location.hash.slice(1).split("/")[0]; return TABS.some((t) => t[0] === h) ? (h as Tab) : "home"; }, series = (): Sp["kind"] => (window.location.hash === "#form/month" ? "month" : "form");
 
 export default function Arena({ login = null }: { login?: Config }) {
-  const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false), [nem, setNem] = useState(false), [look, setLook] = useState(false);
+  const [d0, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false), [nem, setNem] = useState(false), [look, setLook] = useState(false);
   const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [eng, setEng] = useState(false), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [snd, setSnd] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]);
   // 로그인 없는 시험 모드(lib/arena/lab.ts) — 단추를 연 브라우저에서, 아무도 로그인하지 않았을 때만. 로그인하면 계정의 시험용 기록(관리자)이 그대로 맡는다
   const free = acc.state === "off" || acc.state === "out", lab = door && lab0 && free, tester = acct?.slot === "test" || lab, swap = (on: boolean) => { labSet(on); setLab0(on); setNote(""); };
-  const { save, put, run, ok, err: serr } = useSave(d, night, acct, lab);
+  const { save, put, run, ok, err: serr } = useSave(d0, night, acct, lab);
+  // 카드 목록 밖의 선수(lib/arena/men.ts) — 오늘 상대할 구단의 선발·벤치와 목록 밖의 보유 카드를 로비에서 미리 받는다. 받으면 d 를 새것으로 바꿔 화면이 다시 읽고(경기 중이면 끝난 뒤에 — 그라운드를 다시 짓지 않게), 못 받았으면 쉬었다 다시 묻는다
+  const [come, setCome] = useState(0), [men, setMen] = useState(0), inPlay = play != null && !!save?.live, d = useMemo(() => d0 && { ...d0 }, [d0, men]);          // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!inPlay) setMen(come); }, [inPlay, come]);
+  const ask = useCallback((ids: string[]) => (d0 && ids.length ? call(d0, ids).then((x) => { if (x) setCome((n) => n + 1); return x; }) : Promise.resolve(false)), [d0]);
+  useEffect(() => { if (come && d0 && save && !acct) keep(d0, save, slotOf(lab)); }, [come]);          // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!d0 || !save) return; const ids = [...outside(d0, save.own), ...save.rivals.flatMap((v) => squadIds(d0, v))]; let t = 0, on = true; const go = () => void ask(ids).then(() => { if (on && !answered(d0, ids)) t = window.setTimeout(go, REST + 1000); }); go(); return () => { on = false; clearTimeout(t); }; }, [d0, save?.own, save?.rivals, ask]);          // eslint-disable-line react-hooks/exhaustive-deps
+  /** 킥오프 — 아직 못 받은 상대 선수가 있으면 잠깐만 기다리고, 그래도 없으면 목록의 선수만으로 시작한다. 계정은 서버가 같은 일을 한다 */
+  const kick = useCallback(async (x: Act) => { if (x.t === "start" && d0 && save && !acct) await within(ask(squadIds(d0, rivalAt(save, x.i)))); return run(x); }, [d0, save, acct, ask, run]);
   const load = useCallback(() => { setErr(false); fetch("/api/arena").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setD(parse(x))).catch(() => setErr(true)); }, []);
   useEffect(() => { load(); setTab(read()); setKind(series()); setDoor(labDoor(window.location.search)); setLab0(labOn()); tidy(); const f = () => { setTab(read()); setKind(series()); }; window.addEventListener("hashchange", f); const off = mountHolo(), tap = (e: MouseEvent) => { if ((e.target as Element | null)?.closest?.("[role=radio],[role=tab],nav button,[aria-pressed]")) beep("tap"); }; setSnd(soundOn()); document.addEventListener("click", tap); return () => { window.removeEventListener("hashchange", f); document.removeEventListener("click", tap); off(); }; }, [load]);
   // TONIGHT PACK — 경기 정보를 받으면 끝난 경기의 등급부터 확정하고 오늘의 세 라운드를 나눈다. 10분 넘게 떠났다 오면 다시 받는다
   useEffect(() => {
-    if (!d) return; let at = 0, on = true; const get = () => { if (Date.now() - at < 6e5) return; at = Date.now(); fetch("/api/tonight").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) { setNight(parseNight(x)); setNerr(false); } }).catch(() => { at = 0; if (on) setNerr(true); }); };
+    if (!d0) return; let at = 0, on = true; const get = () => { if (Date.now() - at < 6e5) return; at = Date.now(); fetch("/api/tonight").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) { setNight(parseNight(x)); setNerr(false); } }).catch(() => { at = 0; if (on) setNerr(true); }); };
     get(); const vis = () => { if (document.visibilityState === "visible") get(); }; document.addEventListener("visibilitychange", vis); return () => { on = false; document.removeEventListener("visibilitychange", vis); };
-  }, [d]);
+  }, [d0]);
   // 처음 로그인하면 닉네임·동의 창부터
   useEffect(() => { if (acc.state === "join") setWho(true); if (acc.state !== "in") setTest(false); }, [acc.state]);
   const marks = useMemo(() => { const m = new Map<string, Got>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed", at: p.trio[p.me].ko }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r, at: b.at }); return m; }, [save?.tn]);
@@ -94,13 +103,13 @@ export default function Arena({ login = null }: { login?: Config }) {
           {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
           {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
           {nem && play == null && save && d && <Nemesis save={save} d={d} run={run} onClose={() => setNem(false)} onPlay={(x) => { setLook(!!x); setPlay(NM); }} onSquad={() => { setNem(false); go("squad"); }} />}
-          {play != null && save && d && (full || fresh3(save.live) || fresh3(play === NM ? save.nm?.rep : save.games[play]?.rep)) && <Match key={play === NM ? "nm" : `${save.day}-${play}`} save={save} run={run} d={d} i={play} look={look} xi={xi as Card[]} onClose={() => { if (play === NM) setNem(true); setPlay(null); }} onSquad={() => { setPlay(null); setNem(false); go("squad"); }} onNext={setPlay} />}
+          {play != null && save && d && (full || fresh3(save.live) || fresh3(play === NM ? save.nm?.rep : save.games[play]?.rep)) && <Match key={play === NM ? "nm" : `${save.day}-${play}`} save={save} run={kick} d={d} i={play} look={look} xi={xi as Card[]} onClose={() => { if (play === NM) setNem(true); setPlay(null); }} onSquad={() => { setPlay(null); setNem(false); go("squad"); }} onNext={setPlay} />}
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}
           {trio && save && d && <FormPack save={save} d={d} run={run} intro={trio === "new"} onClose={() => setTrio(false)} />}
           {!trio && !pack && !tn && play == null && save?.gift?.length && d ? <Scouted save={save} d={d} run={run} /> : null}
-          {eng && tester && save && d && <Engine d={d} save={save} xi={xi} onClose={() => setEng(false)} />}
+          {eng && tester && save && d && <Engine d={d} save={save} xi={xi} ask={ask} onClose={() => setEng(false)} />}
           {hist && save && d && <History key={hist} id={hist} save={save} d={d} onClose={() => setHist("")} />}
           {move && d && <Move save={lab ? undefined : save ?? undefined} put={acct ? undefined : put} onClose={() => setMove(false)} />}
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}

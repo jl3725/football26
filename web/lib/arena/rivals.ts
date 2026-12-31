@@ -12,7 +12,7 @@ export type Rival = { kind: "club" | "stars" | "nemesis"; name: string; league: 
 export const NM = 3;
 /** 이쪽 카드로 짠 상대의 모습 — 실제 구단이 아니라 색과 문장을 정해 둔다. */
 export const DARK = { color: "#c6d0e0", crest: "/arena/nemesis.svg", note: "보유 카드로 짠 팀" } as const;
-export type Foe = Rival & { crest: string; color: string; formation: string; ovr: number; style: Style; note: string; side: Side; xy: [number, number][]; /** 구단 성향(데이터) — 국가 올스타는 없다 */ dna?: Dna; tac: Tac };
+export type Foe = Rival & { crest: string; color: string; formation: string; ovr: number; style: Style; note: string; side: Side; xy: [number, number][]; /** 구단 성향(데이터) — 국가 올스타는 없다 */ dna?: Dna; /** 구단의 벤치 — 서버가 고른 선수 번호 */ bench?: string[]; tac: Tac };
 const HUE = ["#c8102e", "#1f5fbf", "#0b7a4b", "#d98a1f", "#7a3fb0", "#0e7c86", "#b8336a", "#4a5a78"], NATS = 14, GAP = [-4, 0, 4], WORLD = "World XI";
 
 /** 나라별 올스타 — 자리가 채워지는 나라만. 4-3-3 고정(고르는 계산을 가볍게). */
@@ -40,6 +40,7 @@ const man = (c: Card, role: Man["role"]): Man => ({ id: c.id, name: c.name, role
 export function mySide(xi: Card[], form: Form, style: Style, tac?: Tac): Side { const S = slotsOf(form); return { name: "MY XI", color: "#ff4d5e", style, tac: tacOf({ style, tac }), bonus: links(xi).bonus, xi: xi.map((c, i) => man(c, S[i].role)) }; }
 /** 성향을 다이얼로 — 구단은 데이터(리그 안 순위), 재료가 없는 축과 국가 올스타는 선발 11명의 능력 분포에서. */
 const dress = (s: Side, dna?: Dna, cut?: Data["cuts"]): Side => { const tac = tacFrom(dna, s, cut); return { ...s, tac, style: styleOf(tac).style }; };
+export const clubAt = (d: Pick<Data, "clubs">, v: Pick<Rival, "name" | "league">): Club | undefined => d.clubs.find((x) => x.team === v.name && x.league === v.league) ?? d.clubs.find((x) => x.team === v.name);
 export function foeOf(d: Data, v: Rival): Foe | null {
   if (v.kind === "nemesis") {
     const n = v.set, xi = (n?.xi ?? []).flatMap((x) => { const c = d.byId.get(x); return c ? [c] : []; }); if (!n || xi.length !== 11) return null; const style = styleOf(n.tac).style;
@@ -49,10 +50,10 @@ export function foeOf(d: Data, v: Rival): Foe | null {
     const n = nations(d.cards).find((x) => x.name === v.name); if (!n) return null; const color = HUE[hash(v.name) % HUE.length], side = dress({ name: v.name, color, style: "balanced", bonus: 0, xi: n.xi.map((c, i) => man(c, FORMATIONS["4-3-3"][i].role)) });
     return { ...v, crest: "", color, formation: "4-3-3", ovr: Math.round(n.ovr * 10) / 10, style: side.style, tac: side.tac!, note: v.name === WORLD ? "전체 최고 11명" : "국가 최고 11명", xy: FORMATIONS["4-3-3"].map((s) => [s.x, s.y]), side };
   }
-  const c: Club | undefined = d.clubs.find((x) => x.team === v.name && x.league === v.league) ?? d.clubs.find((x) => x.team === v.name); if (!c) return null;
-  const by = d.byName, xi = c.xi.map((m): Man => { const k = by.get(`${m.name}|${c.team}`); return { id: k?.id, name: m.name, role: m.role, ovr: m.ovr, g: k?.g ?? 0.06, a: k?.a ?? 0.06, photo: m.photo, club: c.team, league: c.league, ...(k?.ab ? { ab: k.ab } : null) }; });
+  const c = clubAt(d, v); if (!c) return null;
+  const xi = c.xi.map((m): Man => { const k = (m.id ? d.byId.get(m.id) : undefined) ?? d.byName.get(`${m.name}|${c.team}`); return { id: k?.id, name: m.name, role: m.role, ovr: m.ovr, g: k?.g ?? 0.06, a: k?.a ?? 0.06, photo: m.photo, club: c.team, league: c.league, ...(k?.ab ? { ab: k.ab } : null) }; });
   const side = dress({ name: c.team, color: c.color, logo: c.logo, style: c.style, bonus: 0, xi }, c.dna, d.cuts);
-  return { ...v, league: c.league, crest: c.logo, color: c.color, formation: c.formation, ovr: c.ovr, style: side.style, tac: side.tac!, dna: c.dna, note: "이번 시즌 가장 자주 쓴 선발", xy: c.xi.map((m) => [m.x, m.y]), side };
+  return { ...v, league: c.league, crest: c.logo, color: c.color, formation: c.formation, ovr: c.ovr, style: side.style, tac: side.tac!, dna: c.dna, note: "이번 시즌 가장 자주 쓴 선발", xy: c.xi.map((m) => [m.x, m.y]), side, ...(c.bench ? { bench: c.bench } : null) };
 }
 /** 교체 — 그 자리에 들어온 선수의 그 자리 OVR. */
 export const swap = (s: Side, subs: [number, string][], d: Data): Side => ({ ...s, xi: s.xi.map((m, i): Man => { const id = subs.find((x) => x[0] === i)?.[1], c = id ? d.byId.get(id) : undefined; return c ? { id: c.id, name: c.name, role: m.role, ovr: slotOvr(c, m.role), g: c.g, a: c.a, photo: c.photo, club: c.club, league: c.lg, sub: true, ...(c.ab ? { ab: c.ab } : null) } : m; }) });
