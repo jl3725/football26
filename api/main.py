@@ -360,7 +360,7 @@ def _league_units(league: str) -> dict:
     홈(빅매치·결과 띠)과 Overview 가 70초 제한을 넘겼다(2026-10-15). 파일이 없거나 DB 가 바뀌었으면 즉석 계산."""
     from api.services.player_data import same_build  # noqa: PLC0415
     snap = _units_snapshot()
-    if (snap.get("season") == SEASON_START and same_build(snap.get("db_mtime"), snap.get("db_size"))
+    if (snap.get("season") == SEASON_START and same_build(snap.get("db_sha"))
             and league in snap.get("leagues", {})):
         return snap["leagues"][league]
     return _compute_league_units(league)
@@ -5772,6 +5772,16 @@ _ARENA_CACHE = "arena_body.pkl"
 _ARENA_BODY: dict = {"key": None, "body": None}
 
 
+def _arena_old() -> bytes | None:
+    """지금 DB 로 만든 것이 없을 때 운영 서버가 보낼 것 — 지난번에 만든 것 + 그 날짜. 아래 계산은 0.1 CPU 로 몇 분이고, 배포본에서 실패했다면 여기서도 실패한다.
+    로컬·클라우드는 늘 새로 계산한다(거기서 만들어 보낸다)."""
+    import arena_pool as ap  # noqa: PLC0415
+    import live_sync  # noqa: PLC0415
+    from api.services.player_data import disk_old  # noqa: PLC0415
+    got = disk_old(_ARENA_CACHE) if live_sync.enabled() else None
+    return ap.dated(*got) if got and ap.readable(got[0]) else None
+
+
 def _arena_clubs() -> list[dict]:
     """ARENA 상대 구단 — 베스트 XI 평균이 MIN_CLUB 이상인 구단의 실제 선발(이번 시즌 리그 최다 조합)과 성향.
     dna = 전술 성향 축(리그 안 순위, 재료가 있는 축만 — src/arena_pool.dna). style 은 옛 화면이 읽는 이름표로 남긴다."""
@@ -5836,7 +5846,7 @@ def arena():
     from api.services.player_data import _disk_get as disk_get  # noqa: PLC0415
     key = _db_mtime()
     if _ARENA_BODY["body"] is None or _ARENA_BODY["key"] != key:
-        body = disk_get(_ARENA_CACHE)
+        body = disk_get(_ARENA_CACHE) or _arena_old()
         if body is None:
             import arena_special as sp  # noqa: PLC0415
             rows, h0 = {}, f"{SEASON_START}-08-01"

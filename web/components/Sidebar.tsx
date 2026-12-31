@@ -8,6 +8,7 @@ import { TIER_LABEL, leagueInfo, leagueLabel, leagueName } from "@/lib/leagues";
 import { useLeagueGroups } from "@/lib/leagueMap";
 import { zoneList, zoneNote, zoneOf } from "@/lib/zones";
 import Info from "./Info";
+import { SkelRows } from "./Skeleton";
 
 // 다음 시즌 라벨 (현재 "YY/YY" → 한 해 뒤). 시즌 문구는 박아 두지 않는다 — scripts/check_season_literals.py
 function nextSeasonLabel(cur: string): string {
@@ -19,10 +20,10 @@ function nextSeasonLabel(cur: string): string {
 }
 
 export default function Sidebar({
-  teams, sel, onSelect, seasonLabel = "", next = null, atHome = false, onHome,
+  teams, wait, sel, onSelect, seasonLabel = "", next = null, atHome = false, onHome,
   league = "EPL", onLeague, phase, onPickTeam,
 }: {
-  teams: Team[]; sel: string; onSelect: (t: string) => void;
+  teams: Team[]; /** 목록을 받는 중 */ wait?: boolean; sel: string; onSelect: (t: string) => void;
   seasonLabel?: string; next?: NextSeason | null; phase?: Phase;
   atHome?: boolean; onHome?: () => void;
   league?: string; onLeague?: (l: string) => void;
@@ -159,7 +160,7 @@ export default function Sidebar({
                 {t.promoted && <span className="promo-badge">승격</span>}
               </button>
             ))}
-        {(seasonTab === "cur" ? curShown : nextShown).length === 0 && <div className="empty">검색 결과 없음</div>}
+        {(seasonTab === "cur" ? curShown : nextShown).length === 0 && (wait ? <SkelRows n={12} h={34} /> : <div className="empty">검색 결과 없음</div>)}
       </div>
 
       {seasonTab === "cur" && total > 0 && (

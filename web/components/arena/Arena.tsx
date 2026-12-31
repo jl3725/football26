@@ -9,7 +9,7 @@ import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
 import { NM } from "@/lib/arena/rivals";
-import { fresh3, type Drawn } from "@/lib/arena/store";
+import { fresh3, LATE, type Drawn } from "@/lib/arena/store";
 import { guest, useSave, type Acct } from "@/lib/arena/useSave";
 import { behind, parseNight, withOld, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data, type Sp } from "@/lib/arena/types";
@@ -98,7 +98,7 @@ export default function Arena({ login = null }: { login?: Config }) {
           {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
           {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
           {nem && play == null && save && d && <Nemesis save={save} d={d} run={run} onClose={() => setNem(false)} onPlay={(x) => { setLook(!!x); setPlay(NM); }} onSquad={() => { setNem(false); go("squad"); }} />}
-          {play != null && save && d && (full || fresh3(save.live) || fresh3(play === NM ? save.nm?.rep : save.games[play]?.rep)) && <Match key={play === NM ? "nm" : `${save.day}-${play}`} save={save} run={run} d={d} i={play} look={look} xi={xi as Card[]} onClose={() => { if (play === NM) setNem(true); setPlay(null); }} onSquad={() => { setPlay(null); setNem(false); go("squad"); }} onNext={setPlay} />}
+          {play != null && save && d && (full || play === LATE || fresh3(save.live) || fresh3(play === NM ? save.nm?.rep : save.games[play]?.rep)) && <Match key={play} save={save} run={run} d={d} i={play} look={look} xi={xi as Card[]} onClose={() => { if (play === NM) setNem(true); setPlay(null); }} onSquad={() => { setPlay(null); setNem(false); go("squad"); }} onNext={setPlay} />}
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}

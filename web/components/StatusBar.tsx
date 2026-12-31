@@ -24,8 +24,12 @@ export default function StatusBar({ accent, ctx, league = "EPL" }: { accent: str
   useEffect(() => {
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 15000);   // 분 단위 시계
-    getCalendar(league).then((d) => setEvents(d.events)).catch(() => {});
     return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    let a = true; setEvents([]);                              // 앞 리그의 D-day 가 새 리그 화면에 남지 않게
+    getCalendar(league).then((d) => a && setEvents(d.events)).catch(() => {});
+    return () => { a = false; };
   }, [league]);
   useEffect(() => {
     getOpsStatus().then((d) => {

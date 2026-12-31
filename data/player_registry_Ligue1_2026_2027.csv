@@ -51,7 +51,7 @@ Auxerre,pf:Auxerre:theo bair,Theo Bair,,Theo Bair,players_full,100
 Auxerre,pf:Auxerre:youssef khoudda,Youssef Khoudda,,Youssef Khoudda,players_full,100
 Brest,pf:Brest:axel camblan,Axel Camblan,,Axel Camblan,players_full,100
 Brest,tm805908,Bradley Locko,805908,Bradley Locko,players_full,100
-Brest,tm1200419,Djylian N'Guessan,1200419,Djylian N'Guessan,players_full,100
+Brest,pf:Brest:djylian nguessan,Djylian N'Guessan,,Djylian N'Guessan,players_full,100
 Brest,tm380744,Egil Selvik,380744,Egil Selvik,players_full,100
 Brest,tm249636,Gautier Lloris,249636,Gautier Lloris,players_full,100
 Brest,tm922685,Giovani Versini,922685,Giovani Versini,players_full,100
@@ -338,7 +338,7 @@ PSG,tm126664,Lucas Digne,126664,Lucas Digne,players_full,100
 PSG,tm281963,Lucas Hernández,281963,Lucas Hernández,players_full,100
 PSG,tm745200,Maghnes Akliouche,745200,Maghnes Akliouche,players_full,100
 PSG,tm181767,Marquinhos,181767,Marquinhos,players_full,100
-PSG,pf:PSG:matvei safonov,Matvei Safonov,,Matvei Safonov,players_full,100
+PSG,tm318470,Matvey Safonov,318470,Matvey Safonov,players_full,100
 PSG,tm748804,Mika Godts,748804,Mika Godts,players_full,100
 PSG,tm616341,Nuno Mendes,616341,Nuno Mendes,players_full,100
 PSG,tm288230,Ousmane Dembélé,288230,Ousmane Dembélé,players_full,100
@@ -446,7 +446,6 @@ Troyes,tm234802,Renaud Ripart,234802,Renaud Ripart,players_full,100
 Troyes,pf:Troyes:timothee nkada,Timothée Nkada,,Timothée Nkada,players_full,100
 Troyes,tm1523861,Yacouba Koné,1523861,Yacouba Koné,players_full,100
 Troyes,tm986299,Yvann Titi,986299,Yvann Titi,players_full,100
-PSG,pf:PSG:matvei safonov,Matvei Safonov,,Matvey Safonov,transfermarkt_contracts,80
 PSG,tm463600,Lucas Chevalier,463600,Lucas Chevalier,transfermarkt_contracts,100
 PSG,tm1074986,Alessandro Longoni,1074986,Alessandro Longoni,transfermarkt_contracts,100
 PSG,pf:PSG:illia zabarnyi,Illia Zabarnyi,659089,Ilya Zabarnyi,transfermarkt_contracts,100
@@ -469,19 +468,20 @@ Strasbourg,tm910541,Fabio Baldé,910541,Fábio Baldé,transfermarkt_contracts,99
 Strasbourg,tm1064871,Joaquín Panichelli,1064871,Joaquín Panichelli,transfermarkt_contracts,100
 Strasbourg,tm1082850,Deivid Washington,1082850,Deivid Washington,transfermarkt_contracts,100
 Strasbourg,tm557612,Sekou Mara,557612,Sékou Mara,transfermarkt_contracts,99
+Lille,pf:Lille:alexsandro ribeiro,Alexsandro Ribeiro,,Alexsandro,transfermarkt_contracts,60
+Lille,tm999886,Loun Srdanovic,999886,Loun Srdanovic,transfermarkt_contracts,100
+Lille,tm1016015,Ngal'Ayel Mukau,1016015,Ngal'ayel Mukau,transfermarkt_contracts,99
+Lille,tm836518,Ignacio Miramón,836518,Ignacio Miramón,transfermarkt_contracts,100
+Lille,pf:Lille:hakon haraldsson,Hákon Haraldsson,,Hákon Arnar Haraldsson,transfermarkt_contracts,85
+Lille,tm864112,Basar Onal,864112,Başar Önal,transfermarkt_contracts,99
+Lille,tm815652,Tiago Morais,815652,Tiago Morais,transfermarkt_contracts,100
+Lille,tm885445,Hamza Igamane,885445,Hamza Igamane,transfermarkt_contracts,100
 Lyon,tm802986,Justin Bengui,802986,Justin Bengui,transfermarkt_contracts,100
 Lyon,tm1071430,Lassine Diarra,1071430,Lassine Diarra,transfermarkt_contracts,100
 Lyon,tm1275040,Noham Kamara,1275040,Noham Kamara,transfermarkt_contracts,100
 Lyon,tm1119391,Steeve Kango,1119391,Steeve Kango,transfermarkt_contracts,100
 Lyon,tm429901,Paul Akouokou,429901,Paul Akouokou,transfermarkt_contracts,100
 Lyon,pf:Lyon:alejandro rodriguez,Alejandro Rodriguez,,Alejandro Gomes Rodríguez,transfermarkt_contracts,85
-Lille,pf:Lille:alexsandro ribeiro,Alexsandro Ribeiro,,Alexsandro,transfermarkt_contracts,60
-Lille,tm999886,Loun Srdanovic,999886,Loun Srdanovic,transfermarkt_contracts,100
-Lille,tm1016015,Ngal'Ayel Mukau,1016015,Ngal'ayel Mukau,transfermarkt_contracts,99
-Lille,pf:Lille:hakon haraldsson,Hákon Haraldsson,,Hákon Arnar Haraldsson,transfermarkt_contracts,85
-Lille,tm864112,Basar Onal,864112,Başar Önal,transfermarkt_contracts,99
-Lille,tm815652,Tiago Morais,815652,Tiago Morais,transfermarkt_contracts,100
-Lille,tm885445,Hamza Igamane,885445,Hamza Igamane,transfermarkt_contracts,100
 Rennes,tm977877,Ayanda Sishuba,977877,Ayanda Sishuba,transfermarkt_contracts,100
 Rennes,pf:Rennes:musa al taamari,Musa Al-Taamari,551505,Mousa Al-Tamari,transfermarkt_contracts,100
 Rennes,tm1227106,Elías Legendre Quiñónez,1227106,Elías Legendre Quiñónez,transfermarkt_contracts,100
@@ -633,6 +633,7 @@ Monaco,pf:Monaco:flavio nazinho,Flávio Nazinho,,Názinho,espn_lineups,100
 Rennes,tm239743,Przemysław Frankowski,239743,Przemyslaw Frankowski,espn_lineups,100
 Rennes,tm320748,Sebastian Szymański,320748,Sebastian Szymanski,espn_lineups,100
 Rennes,tm1227106,Elías Legendre Quiñónez,1227106,Elias Legendre,espn_lineups,100
+PSG,tm318470,Matvey Safonov,318470,Matvei Safonov,espn_lineups,80
 Lens,tm819566,Nidal Čelik,819566,Nidal Celik,espn_lineups,100
 Auxerre,tm917778,Rémy Labeau Lascary,917778,Remy Labeau Lascary,espn_lineups,100
 Auxerre,pf:Auxerre:theo bair,Theo Bair,,Thelonius Bair,espn_lineups,80

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, type CSSProperties } from "react";
 import { foeOf, NM } from "@/lib/arena/rivals";
-import { fresh3, fromCode, points, REWARD, toCode, type Save } from "@/lib/arena/store";
+import { airs, fresh3, fromCode, LATE, points, REWARD, seatOf, toCode, type Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { STYLE, type Card, type Data } from "@/lib/arena/types";
 import { leagueName } from "@/lib/leagues";
@@ -41,13 +41,13 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, onNemesis, 
   return (
     <>
       <Lobby save={save} run={run} d={d} xi={xi} go={go} onPack={onPack} onPlay={onPlay} onNemesis={onNemesis} night={night} edit={edit} />
-      <Mission save={save} run={run} d={d} go={(t) => (t === "club" ? setEdit((n) => n + 1) : t === "match" ? (fresh3(save.live) ? (save.live.i === NM ? onNemesis() : onPlay(save.live.i)) : ready && nextI >= 0 ? onPlay(nextI) : document.getElementById("arena-fixtures")?.scrollIntoView({ behavior: "smooth" })) : t === "form" || t === "month" ? go("form", t) : go(t))} />
+      <Mission save={save} run={run} d={d} go={(t) => (t === "club" ? setEdit((n) => n + 1) : t === "match" ? (fresh3(save.live) ? (seatOf(save.live) === NM ? onNemesis() : onPlay(seatOf(save.live))) : ready && nextI >= 0 ? onPlay(nextI) : document.getElementById("arena-fixtures")?.scrollIntoView({ behavior: "smooth" })) : t === "form" || t === "month" ? go("form", t) : go(t))} />
       <Growth save={save} d={d} onHistory={onHistory} />
       <section className={a.day} id="arena-fixtures">
         <header><h2>TODAY'S FIXTURES <span>{left ? `남은 경기 ${left}` : "오늘 경기 완료"}</span></h2>
-          <p className={a.rec}><small>SEASON {save.month.replace("-", ".")}</small><b>{r.w}승 {r.d}무 {r.l}패</b><span>승점 {points(r)}</span><Info label="시즌 기록"><p>한 달이 한 시즌. 이번 달 {n}경기 · 득점 {r.gf} · 실점 {r.ga}</p>{save.past.length > 0 && <ul>{save.past.slice(0, 6).map((p) => <li key={p.month}>{p.month.replace("-", ".")} — 승점 {points(p.rec)} · {p.rec.w}승 {p.rec.d}무 {p.rec.l}패</li>)}</ul>}</Info></p></header>
-          <ul>{foes.map((f, i) => { const g = save.games[i], live = save.live?.i === i && fresh3(save.live); if (!f) return null; const win = g ? (g.gf > g.ga ? "w" : g.gf === g.ga ? "d" : "l") : ""; return (
-          <li key={i}><button type="button" onClick={() => onPlay(i)} disabled={g ? !fresh3(g.rep) : (!ready && !live) || (fresh3(save.live) && !live)} data-r={win} style={{ "--c": clubBg(f.color) } as CSSProperties}>
+          <p className={a.rec}><small>SEASON {save.month.replace("-", ".")}</small><b>{r.w}승 {r.d}무 {r.l}패</b><span>승점 {points(r)}</span><Info label="시즌 기록"><p>한 달이 한 시즌. 이번 달 {n}경기 · 득점 {r.gf} · 실점 {r.ga}</p><p>자정을 넘긴 경기는 이어서 진행 가능, 전적은 시작한 달에 기록. 새 경기를 시작하면 앞 경기는 지금 지시대로 종료</p>{save.past.length > 0 && <ul>{save.past.slice(0, 6).map((p) => <li key={p.month}>{p.month.replace("-", ".")} — 승점 {points(p.rec)} · {p.rec.w}승 {p.rec.d}무 {p.rec.l}패</li>)}</ul>}</Info></p></header>
+          <ul>{foes.map((f, i) => { const g = save.games[i], live = airs(save, i); if (!f) return null; const win = g ? (g.gf > g.ga ? "w" : g.gf === g.ga ? "d" : "l") : ""; return (
+          <li key={i}><button type="button" onClick={() => onPlay(i)} disabled={g ? !fresh3(g.rep) : (!ready && !live) || (fresh3(save.live) && !live && !airs(save, LATE))} data-r={win} style={{ "--c": clubBg(f.color) } as CSSProperties}>
             {f.crest && <img className={a.ghost} src={f.crest} alt="" aria-hidden="true" />}
             <span className={a.lv} data-lv={i}>{REWARD[i].key}</span><Crest src={f.crest} name={f.name} color={f.color} size={58} /><b>{f.name}</b><small>{f.kind === "club" ? leagueName(f.league) : f.note}</small>
             <span className={a.meta}><i>OVR <b>{f.ovr.toFixed(1)}</b></i><i>{STYLE[f.style].ko}</i></span>
@@ -62,7 +62,7 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, onNemesis, 
           <Foil kind="daily" /><span><small>DAILY PACK</small><b>{save.free ? "내일 다시 도착" : "오늘의 무료 팩"}</b><i>{save.free ? "매일 자정에 하나" : "선수 카드 5장"}</i>{!save.free && <em>개봉</em>}</span></button>
         <NightBand save={save} d={d} go={() => go("tonight")} {...night} />
       </section>
-      <footer className={a.foot}><button type="button" onClick={onMove}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
+      <footer className={a.foot}><button type="button" onClick={onMove}>기록 옮기기</button><span>카드 OVR·포지션·소속은 SCOUT.AI 값 그대로, 매일 갱신{d.old && ` · 지금은 ${d.old.slice(5).replace("-", ".")} 값`}</span><Info label="ARENA 안내"><p>실제 선수 데이터로 만든 비공식 게임. 코인은 경기로만 얻으며 결제 기능 없음</p></Info></footer>
     </>
   );
 }

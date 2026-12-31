@@ -20,7 +20,7 @@ import { STYLE, type Card, type Data, type Style } from "./types";
 // 저장 — 로그인 없이 이 브라우저에만(localStorage 'arena:v1'). 아이폰 사파리는 7일 동안 안 들어오면 지울 수 있어 '기록 옮기기' 코드(코드로 내보내기·불러오기)를 같이 둔다.
 export type Own = { n: number; at: string; ovr: number; via?: "tn"; /** 성장 보상을 치른 가장 높은 OVR — 없으면 ovr(grow.ts) */ top?: number; p?: [number, number, number, number] };                                                  // n = 뽑힌 횟수(FINISH 가 이것으로 정해진다 — copies.ts) · at = 처음 뽑은 날 · ovr = 그때 OVR · via = TONIGHT 선정으로 받음 · p = 이 구단에서 [출전, 골, 도움, 최고 평점]
 export type Game = { opp: string; crest: string; gf: number; ga: number; coin: number; mom: string; rating: number; /** 오늘 끝난 경기를 다시 열어 볼 재료 */ rep?: Live };
-export type Live = { /** 경기 계산의 판(ENGINE) — 다르면 옛 엔진으로 시작한 경기(킥오프부터 다시) */ v?: number; i: number; seed: number; form: string; /** 직접 놓은 자리 */ xy?: XY[]; /** 킥오프 때의 두 팀 — 선발 · 자리 · 벤치 · 성향 · 체력까지 그때 그대로 */ me: Team; opp: Team; /** 교체를 벤치에 맡긴 경기 */ auto?: true; /** 이쪽 지시(bout.ts) — 시각 순서 */ cmd?: Cmd[]; /** 하프타임 지시 — 있으면 후반이 시작된 경기 */ plan?: Plan; /** 상대 감독의 하프타임 대응 */ ai?: { plan: Plan; tac: Tac } };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
+export type Live = { /** 경기 계산의 판(ENGINE) — 다르면 옛 엔진으로 시작한 경기(킥오프부터 다시) */ v?: number; /** 자정을 넘긴 경기 — 시작한 날. 그날의 칸은 이미 비워졌다(roll) */ day?: string; /** 주가 바뀐 뒤까지 이어진 THE NEMESIS — 그 주의 몇 번째 도전이었나 */ nth?: number; i: number; seed: number; form: string; /** 직접 놓은 자리 */ xy?: XY[]; /** 킥오프 때의 두 팀 — 선발 · 자리 · 벤치 · 성향 · 체력까지 그때 그대로 */ me: Team; opp: Team; /** 교체를 벤치에 맡긴 경기 */ auto?: true; /** 이쪽 지시(bout.ts) — 시각 순서 */ cmd?: Cmd[]; /** 하프타임 지시 — 있으면 후반이 시작된 경기 */ plan?: Plan; /** 상대 감독의 하프타임 대응 */ ai?: { plan: Plan; tac: Tac } };      // 시작한 경기 — 새로고침해도 같은 경기로 돌아온다
 /** 경기 계산의 판 — 저장본은 두 팀과 지시만 적고 경기는 다시 계산하므로, 엔진(sim.ts)의 답이 달라지면 하나 올린다. 안 올리면 끝난 경기를 다시 열 때 적힌 점수와 다른 경기가 나온다. 3 = 12/31 첫 본경기 · 4 = 성향의 득실과 실제 구단 기준 전술 균형 */
 export const ENGINE = 4;
 /** 지금 엔진으로 치른 경기인가 — 그 전에 시작한 경기는 이어 보거나 다시 열지 않고 킥오프부터. */
@@ -37,13 +37,18 @@ export const points = (r: Rec) => r.w * 3 + r.d;
 const owned = (s: Save, d: Data): Card[] => Object.keys(s.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; });
 
 /** 날이 바뀌면 — 무료 팩과 오늘의 세 경기. 상대는 그날 처음 들어왔을 때 가진 카드로 정해 두고 하루 동안 안 바꾼다(약한 팀을 세워 쉬운 상대를 고르지 못하게). */
-export function roll(s: Save, d: Data, day = today()): Save {
+function renew(s: Save, d: Data, day: string): Save {
   if (s.day === day) return s.start?.at ? s : { ...s, start: visit(s, day) };          // 방문을 세기 전의 저장본 — 오늘을 첫날로
   const m = day.slice(0, 7), turn = s.month !== m, g = growth(s, d, day);            // 가진 카드의 OVR 이 오른 만큼(GROWTH) — 하루 한 번
   // 한 주에 하나인 경기는 날이 바뀌어도 이어진다 — 주가 바뀌면 기록 한 줄로 남기고 새 상대
   const old = s.nm && s.nm.wk !== weekOf(day) ? s.nm : null, { nm: _, ...rest } = s, b: Save = old ? { ...rest, ...(old.games.length ? { nmLog: [[old.wk, beaten(old)] as [string, number], ...(s.nmLog ?? [])].slice(0, 26) } : null) } : s;
   return { ...b, ...(g ? { own: g.own, coins: s.coins + g.grow.coin } : null), grow: g?.grow, start: visit(s, day), day, free: false, games: [null, null, null], live: !old && s.live?.i === NM ? s.live : null, rivals: dayRivals(d, owned(s, d), day), month: m, rec: turn ? ZERO : s.rec, past: turn && s.rec.w + s.rec.d + s.rec.l ? [{ month: s.month, rec: s.rec }, ...s.past].slice(0, 24) : s.past };
 }
+/** 시작한 경기는 날이 바뀌어도 이어진다 — 오늘의 칸은 비워 새 세 경기를 주고, 경기에는 시작한 날을 적어 둔다. 이어서 끝내든 새 경기를 시작하든 그날 것으로 한 번만 끝난다(act.ts over). THE NEMESIS 는 주가 바뀔 때만 여기에 온다(같은 주 안에서는 renew 가 그대로 둔다). */
+export function roll(s: Save, d: Data, day = today()): Save { const x = renew(s, d, day), l = s.live; return !x.live && fresh3(l) ? { ...x, live: { ...l, day: l.day ?? s.day, ...(l.i === NM && !l.day && s.nm ? { nth: s.nm.games.length + 1 } : null) } } : x; }
+/** 화면의 경기 자리 — 0 · 1 · 2 는 오늘의 경기, LATE 는 자정을 넘긴 경기. */
+export const LATE = -1, seatOf = (l: Live) => (l.day ? LATE : l.i);
+export const airs = (s: Save, i: number) => fresh3(s.live) && seatOf(s.live) === i;
 export function begin(d: Data, now = Date.now()): { save: Save; cards: Card[] } {
   const cards = starter(d.cards, fresh()), day = today(now), form = bestShape(cards);
   const base: Save = { v: 1, key: Math.floor(fresh()() * 1e9).toString(36), coins: 0, own: Object.fromEntries(cards.map((c) => [c.id, { n: 1, at: day, ovr: c.ovr }])), fresh: [], form, xi: autoXI(cards, form), style: "balanced", miss: 0, packs: 0, day: "", free: false, rivals: [], games: [null, null, null], live: null, month: day.slice(0, 7), rec: ZERO, past: [] };

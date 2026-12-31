@@ -117,7 +117,52 @@ def _save_mark() -> None:
         pass
 
 
+# 서버 DB 의 지문 — 캐시(선수 표 등)가 '지금 DB 로 만든 것'인지 이것으로 가린다(api/services/player_data.same_build · page_shelf).
+# 예전엔 Render 에서 파일 크기만 봤는데, 값만 바뀐 날은 크기가 그대로라 옛 DB 의 캐시를 새 DB 의 것으로 믿었다(2026-12-31).
+# 138MB 를 0.1 CPU 로 다시 읽지 않게, 받을 때 맞춰 본 지문을 적어 두고 쓴다. 빌드한 폴더를 옮기며 파일 시각이 바뀔 수 있는 Render
+# 에서는 서버가 뜬 뒤 처음 볼 때만 크기로 이 기록을 믿는다 — DB 를 바꾸는 두 곳(sync_data · build_db.py)이 기록부터 지운다
+_DB_LOCK = threading.Lock()
+
+
+def _db() -> Path:
+    return ROOT / "data" / "football.db"
+
+
+def _db_note() -> Path:
+    return ROOT / "data" / "runtime_cache" / "db_sha.json"
+
+
+def _read_note(st: os.stat_result, first: bool) -> str | None:
+    try:
+        m = json.loads(_db_note().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if m.get("size") != st.st_size or (m.get("mtime_ns") != st.st_mtime_ns and not (first and os.getenv("RENDER"))):
+        return None
+    return m.get("sha") or None
+
+
+def _write_note(st: os.stat_result, sha: str) -> None:
+    try:
+        _db_note().parent.mkdir(parents=True, exist_ok=True)
+        _db_note().write_text(json.dumps({"sha": sha, "size": st.st_size, "mtime_ns": st.st_mtime_ns}), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def db_sha() -> str:
+    """지금 서버 DB 의 지문('' = DB 없음)."""
+    return _sha256(_db()) or ""
+
+
 def _sha256(p: Path) -> str | None:
+    if p == _db():
+        with _DB_LOCK:                                            # 여러 요청이 한꺼번에 138MB 를 읽지 않게
+            return _digest(p, noted=True)
+    return _digest(p)
+
+
+def _digest(p: Path, noted: bool = False) -> str | None:
     try:
         st = p.stat()
     except OSError:
@@ -125,12 +170,17 @@ def _sha256(p: Path) -> str | None:
     hit = _HASHES.get(str(p))
     if hit and hit[0] == st.st_mtime and hit[1] == st.st_size:
         return hit[2]
-    h = hashlib.sha256()
-    with p.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    _HASHES[str(p)] = (st.st_mtime, st.st_size, h.hexdigest())
-    return h.hexdigest()
+    sha = _read_note(st, first=not hit) if noted else None
+    if not sha:
+        h = hashlib.sha256()
+        with p.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        sha = h.hexdigest()
+        if noted:
+            _write_note(st, sha)
+    _HASHES[str(p)] = (st.st_mtime, st.st_size, sha)
+    return sha
 
 
 def warming(on: bool, sec: float | None = None) -> None:
@@ -250,8 +300,8 @@ def sync_data(get=requests.get, notify: bool = True) -> int:
     caches = man.get("code_sig") == _code_sig()
     if not caches:
         files = {p: h for p, h in files.items() if not p.startswith("data/runtime_cache/") and p != "data/team_units.json"}
-    db_path, db_sha = ROOT / "data" / "football.db", str(man.get("db_sha") or "")
-    db_needed = bool(db_sha) and _sha256(db_path) != db_sha
+    db_path, want = _db(), str(man.get("db_sha") or "")
+    db_needed = bool(want) and _sha256(db_path) != want
     if notify and db_needed and not caches and _swapped_within(CACHE_WAIT):
         STATE["swap_wait"] = "caches"                              # 이 서버 코드의 캐시가 올 때까지(최대 CACHE_WAIT)
         STATE["swaps_deferred"] += 1
@@ -283,13 +333,18 @@ def sync_data(get=requests.get, notify: bool = True) -> int:
                         fh.write(chunk)
             with gzip.open(gz, "rb") as src, tmp_db.open("wb") as dst:
                 shutil.copyfileobj(src, dst, 1 << 20)
-            if _sha256(tmp_db) != db_sha:
+            if _sha256(tmp_db) != want:
                 raise ValueError("DB 지문 다름")
             parts.append((tmp_db, db_path))            # DB 는 마지막 — 같은 DB 로 만든 캐시가 먼저 자리 잡게
         for tmp, dst in parts:                         # 2) 한꺼번에 바꿔 넣기
-            os.replace(tmp, dst)
-            if str(tmp) in _HASHES:                    # 방금 맞춰 본 지문을 새 자리 이름으로 — DB(100MB)를 다시 읽지 않게
-                _HASHES[str(dst)] = _HASHES.pop(str(tmp))
+            with _DB_LOCK:
+                if dst == db_path:
+                    _db_note().unlink(missing_ok=True)
+                os.replace(tmp, dst)
+                if str(tmp) in _HASHES:                # 방금 맞춰 본 지문을 새 자리 이름으로 — DB(100MB)를 다시 읽지 않게
+                    _HASHES[str(dst)] = _HASHES.pop(str(tmp))
+                if dst == db_path:
+                    _write_note(dst.stat(), want)
     finally:
         for tmp, _ in parts:
             Path(tmp).unlink(missing_ok=True)
@@ -311,6 +366,23 @@ def sync_data(get=requests.get, notify: bool = True) -> int:
     elif parts:
         print(f"[live-sync] 데이터 파일 {len(parts)}개 교체 {main_sha[:12]}", flush=True)
     return len(parts)
+
+
+def released(name: str, get=requests.get) -> tuple | None:
+    """지금 배포본(data-live)에 실린 캐시 하나 → (내용, 만든 시각). 새로 못 만든 것을 지난 배포본에서 이어 싣는다(scripts/precompute_team_units.py) —
+    클라우드는 매번 빈 폴더에서 시작해 지난번 것이 없다. 못 받거나 지문이 다르면 None."""
+    import pickle  # noqa: PLC0415
+    rel = f"data/runtime_cache/{name}"
+    try:
+        at = head(get=get) or DATA_BRANCH
+        man, body = get(_raw("manifest.json", at), timeout=30).json(), get(_raw(rel, at), timeout=60).content
+        if hashlib.sha256(body).hexdigest() != (man.get("files") or {}).get(rel):
+            return None
+        obj = pickle.loads(body)
+        return obj["data"], obj.get("at") or man["built_at"]
+    except Exception as e:  # noqa: BLE001 — 못 받으면 이번 배포본엔 없는 채로(예전과 같다)
+        print(f"[live-sync] 지난 배포본의 {name} 못 받음 {type(e).__name__}: {str(e)[:80]}", flush=True)
+        return None
 
 
 def _small_paths() -> list[str]:

@@ -43,6 +43,8 @@ export function row(a: Team, b: Team): number[] {
   // 전력 차 · 대형과 다이얼의 맞물림 — 같은 전술도 강한 팀이 쓸 때와 약한 팀이 쓸 때, 백3이 쓸 때와 백5가 쓸 때 값이 다르다(빠뜨리면 전력이 벌어진 경기의 예상이 어긋난다)
   const gap = (x[1] + x[2] + x[3] - y[1] - y[2] - y[3]) / 6, P = p.flat(); out.push(gap * gap, ...P.map((v) => v * gap), ...q.flat().map((v) => v * gap)); for (const s of [x[16], x[17], x[18], y[16]]) out.push(...P.map((v) => v * s)); return out;
 }
+/** 재료의 갈래와 칸 수 — row() 의 순서 그대로. 맞출 때 갈래마다 얼마나 줄여 믿을지를 따로 정한다(arena-fit.cjs). */
+export const PARTS: [string, number][] = (() => { const n = 2 * SUITS.reduce((t, [, , a, b]) => t + a.length + b.length, 0), h = HABIT.length + 4; return [["", 1], ["힘", H0], ["성향", h], ["힘", H0], ["성향", h], ["다이얼", 16], ["두 겹", 112], ["세 겹", 64], ["성향×다이얼", 2 * n], ["선수×다이얼", 48], ["전력 차", 17], ["대형", 32]]; })();
 const dot = (w: readonly number[], x: number[]) => { let n = 0; for (let i = 0; i < x.length; i++) n += w[i] * x[i]; return n; };
 /** 예상 — goals = 90분 기대 득점, ways = 공격 길마다의 기대 득점(중앙 · 측면 · 전환 · 세트피스). */
 export type Cast = { goals: [number, number]; ways: [Record<Route, number>, Record<Route, number>] };

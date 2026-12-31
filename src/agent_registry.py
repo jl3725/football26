@@ -242,7 +242,8 @@ AGENTS: tuple[Agent, ...] = (
               Feed("scout_answers", "Ask Scout 답 평가", ("scout_answers",), ("kg_reload",), "주 1회 · 화 12:00 KST", WEEK_H,
                    ("scout_answers.json",), added="2026-11-06"),
               # 데이터 배포본(서버 DB·캐시 → data-live, 운영 서버가 바뀐 파일만 받음) — 데이터 커밋 재배포 대신(2026-10-26)
-              Feed("publish_data", "운영 데이터 배포본(data-live)", ("build_db_live", "team_units_live", "publish_data", "publish_request"),
+              # arena_live = 그 안의 ARENA 카드·상대 구단(scripts/precompute_team_units.py) — 못 만들면 지난 배포본의 것이 실린다. 날짜·이유는 watchdog arena_data
+              Feed("publish_data", "운영 데이터 배포본(data-live)", ("build_db_live", "team_units_live", "arena_live", "publish_data", "publish_request"),
                    ("publish_data", "match_refresh"), "데이터 수집이 끝날 때마다", 30, added="2026-10-26"),
               # 백엔드 배포 — 자동 배포 대신 하루 한 번·수동, 코드가 바뀐 날만 실제 배포(scripts/deploy_backend.py, 2026-10-29)
               Feed("deploy", "백엔드 배포(Render · 코드 바뀐 날만)", ("deploy_backend",), ("deploy_backend",),

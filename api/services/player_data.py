@@ -83,24 +83,15 @@ _FRAME_CACHE: dict = {}
 
 # 배포 빌드에서 미리 만든 선수 표·출전 포지션 집계(scripts/precompute_team_units.py → data/runtime_cache/).
 # Render 무료(0.1 CPU)는 깰 때마다 8개 리그 × 두 시즌 표를 다시 만드느라(로컬 20~40초 → 운영 수 분)
-# 홈 빅매치·Overview 가 70초 제한을 넘겼다(2026-10-15). DB 파일 시각(스탬프)이 같을 때만 쓴다.
+# 홈 빅매치·Overview 가 70초 제한을 넘겼다(2026-10-15). 같은 DB(sha256)로 만든 것만 쓴다.
 RUNTIME_CACHE = ds.DB_PATH.parent / "runtime_cache"
 
 
-def _db_size() -> int:
-    try:
-        return ds.DB_PATH.stat().st_size
-    except OSError:
-        return -1
-
-
-def same_build(stamp, size) -> bool:
-    """캐시가 지금 DB 로 만든 것인가 — DB 파일 시각이 같으면 그렇다. Render 는 빌드한 DB 를 그대로 싣고
-    가는데 옮기면서 파일 시각이 바뀔 수 있어, Render(환경변수 RENDER)에서는 파일 크기가 같으면 같은 배포본으로 본다."""
-    import os  # noqa: PLC0415
-    if stamp == ds._db_mtime():
-        return True
-    return bool(os.environ.get("RENDER")) and size is not None and size == _db_size()
+def same_build(db_sha) -> bool:
+    """캐시가 지금 DB 로 만든 것인가 — 만들 때의 DB 지문(sha256)이 지금 DB 와 같을 때만. 파일 시각은 받거나 옮기면 바뀌고,
+    크기는 값만 바뀐 DB 와 같다(2026-12-31). 지문은 받을 때 적어 둔 것을 읽는다(src/live_sync.db_sha)."""
+    import live_sync  # noqa: PLC0415
+    return bool(db_sha) and db_sha == live_sync.db_sha()
 
 
 def _disk_get(name: str):
@@ -110,18 +101,35 @@ def _disk_get(name: str):
         if path.exists():
             with path.open("rb") as f:
                 obj = pickle.load(f)
-            if same_build(obj.get("stamp"), obj.get("size")):
+            if same_build(obj.get("db")):
                 return obj["data"]
     except Exception:  # noqa: BLE001 — 깨진·옛 캐시는 무시하고 다시 만든다
         return None
     return None
 
 
-def disk_put(name: str, data) -> None:
+def disk_old(name: str) -> tuple | None:
+    """(내용, 만든 시각) — 어느 DB 로 만든 것이든. 새로 만들지 못할 때 지난번 것을 날짜와 함께 쓰는 곳(ARENA)만 부른다."""
+    import datetime as dt  # noqa: PLC0415
     import pickle  # noqa: PLC0415
+    path = RUNTIME_CACHE / name
+    try:
+        obj = pickle.loads(path.read_bytes())
+        return obj["data"], obj.get("at") or dt.datetime.fromtimestamp(path.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds")
+    except Exception:  # noqa: BLE001 — 없거나 깨진 것
+        return None
+
+
+def disk_put(name: str, data, at: str = "") -> None:
+    """at = 지난번 것을 그대로 다시 싣는다(그때 만든 시각) — 지금 DB 의 것으로 읽히지 않게 지문은 비운다."""
+    import datetime as dt  # noqa: PLC0415
+    import pickle  # noqa: PLC0415
+
+    import live_sync  # noqa: PLC0415
     RUNTIME_CACHE.mkdir(parents=True, exist_ok=True)
     with (RUNTIME_CACHE / name).open("wb") as f:
-        pickle.dump({"stamp": ds._db_mtime(), "size": _db_size(), "data": data}, f, protocol=pickle.HIGHEST_PROTOCOL)
+        pickle.dump({"db": "" if at else live_sync.db_sha(), "at": at or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "data": data},
+                    f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
 def frame_cache_name(league: str, season: str | None) -> str:

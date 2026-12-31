@@ -5,7 +5,7 @@
 
 Render 무료(0.1 CPU · 512MB)에서는 서버가 깰 때마다 8개 리그 전 팀을 계산하느라 홈·Overview 첫 요청이
 70초를 넘겼다(2026-10-15). 빌드 머신에서 한 번 계산해 두면 서버는 파일을 읽기만 한다.
-스탬프(시즌 + DB 파일 시각)가 런타임 DB 와 다르면 API 가 무시하고 즉석 계산한다(안전).
+스탬프(시즌 + DB 지문)가 런타임 DB 와 다르면 API 가 무시하고 즉석 계산한다(안전).
 커밋하지 않는다(.gitignore) — 로컬에서 돌리면 로컬 DB 기준으로만 유효.
 
 사용: python scripts/build_db.py && python scripts/precompute_team_units.py
@@ -21,6 +21,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
+
+
+def _arena(M, P) -> None:
+    """ARENA(게임) 카드·상대 구단 — 구단별 선발까지라 서버에서 만들면 느리다. 못 만들면 지난번 것을 그때 날짜와 함께 그대로 싣는다: 게임 재료 때문에
+    데이터 배포가 멈추면 안 되고, 빠진 채로 보내면 운영 서버가 0.1 CPU 로 같은 계산을 하다 또 실패했다(2026-12-31). 결과는 실행 원장에
+    남아 DATA STATUS 와 매일 점검(watchdog arena_data)이 읽는다."""
+    import arena_pool as ap  # noqa: PLC0415
+    import live_sync  # noqa: PLC0415
+    import run_ledger  # noqa: PLC0415
+    t0, old, why = time.time(), P.disk_old(M._ARENA_CACHE), ""
+    (P.RUNTIME_CACHE / M._ARENA_CACHE).unlink(missing_ok=True)                # 지난번 것을 읽지 않고 새로 만들게
+    try:
+        body = M.arena().body
+        if not ap.readable(body):
+            raise ValueError("화면이 읽을 수 없는 모양")
+        P.disk_put(M._ARENA_CACHE, body)
+    except Exception as e:  # noqa: BLE001
+        why = f"{type(e).__name__}: {str(getattr(e, 'detail', '') or e)[:120]}"
+        fit = lambda x: x if x and ap.readable(x[0]) else None                # noqa: E731 — 지금 화면이 못 읽는 것은 잇지 않는다
+        old = fit(old) or fit(live_sync.released(M._ARENA_CACHE))
+        if old:
+            P.disk_put(M._ARENA_CACHE, old[0], at=old[1])
+            M._ARENA_BODY.update(key=M._db_mtime(), body=old[0])             # TONIGHT PACK 은 이 카드로 만든다
+        print(f"::warning title=ARENA 재료 실패::{why} — {f'{old[1][:10]} 것을 그대로 싣는다' if old else '지난번 것도 없음'}")
+    if os.getenv("GITHUB_ACTIONS"):
+        run_ledger.record(run_ledger.runner_name(), "arena_live", 1 if why else 0, time.time() - t0, note=why)
 
 
 def main() -> int:
@@ -45,19 +71,20 @@ def main() -> int:
             if f is not None:
                 P.disk_put(M._stat_frame_cache_name(lg, "blend", comps), f)
     P.disk_put(M._DATABASE_CACHE, M.database().body)
+    _arena(M, P)
     try:
-        P.disk_put(M._ARENA_CACHE, M.arena().body)                   # ARENA(게임) 카드·상대 구단 — 구단별 선발까지라 서버에서 만들면 느리다
         P.disk_put(M._TONIGHT_CACHE, M.tonight().body)               # TONIGHT PACK — 앞으로 사흘 경기와 끝난 경기 결과
         P.disk_put(M._TONIGHT_OLD_CACHE, M.tonight_old().body)       # 〃 오래된 결과(45일) — 두세 주 쉬었다 온 사람이 부를 때만
     except Exception as e:  # noqa: BLE001 — 게임 재료 때문에 데이터 배포가 멈추면 안 된다
-        print(f"::warning title=ARENA 재료 없음::{type(e).__name__}: {str(e)[:120]}")
+        print(f"::warning title=TONIGHT 재료 없음::{type(e).__name__}: {str(e)[:120]}")
     P.disk_put(M._PREV_PAIRS_CACHE, M._prev_lineup_pairs())          # NETWORK 전 소속 동료(지난 시즌 라인업 전부)
     print(f"[runtime_cache] 세부 지표 표·선수 DB 저장 ({time.time() - t0:.1f}s)")
     # 2) 리그별 팀 라인 전력
     leagues = {}
     for lg in M.ds.available_leagues():
         leagues[lg] = M._compute_league_units(lg)
-    out = {"season": M.SEASON_START, "db_mtime": M.ds._db_mtime(), "db_size": P._db_size(),
+    import live_sync  # noqa: PLC0415
+    out = {"season": M.SEASON_START, "db_sha": live_sync.db_sha(),
            "built": time.strftime("%Y-%m-%d %H:%M:%S"), "leagues": leagues}
     M._UNITS_FILE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     n = sum(len(v) for v in leagues.values())

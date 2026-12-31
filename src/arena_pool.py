@@ -7,7 +7,11 @@
 """
 from __future__ import annotations
 
+import datetime as dt
+import json
 import math
+
+import kst
 
 MIN_OVR = 72            # 카드로 나오는 가장 낮은 OVR
 MIN_CLUB = 72           # 상대로 나오는 가장 약한 구단(베스트 XI 평균)
@@ -31,6 +35,30 @@ AB_SPREAD = 0.16        # 백분위 1 차이 = OVR 0.16 (같은 포지션 무리
 AB_MAX = 7              # 한 능력이 OVR 에서 벗어나는 한도
 AB_NEED = 4             # 잴 수 있는 능력이 이보다 적으면 전부 OVR 그대로
 DNA_MIN = 5             # 경기 — 이보다 적게 치른 구단은 성향을 재지 않는다
+
+# 화면(web/lib/arena/types.ts)이 꼭 있어야 읽는 이름들 — 선택(?)으로 적힌 것은 없어도 된다. 지난번에 만든 것을 보내도 되는지 가린다
+NEED = {"card": ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a"),
+        "club": ("team", "league", "logo", "color", "formation", "ovr", "style", "xi"), "man": ("name", "role", "x", "y", "ovr", "photo"),
+        "issue": ("key", "kind", "tag", "from", "to", "at", "of", "cards")}
+LEAST = (300, 20)       # 카드 · 상대 구단 — 이보다 적으면 팩과 오늘의 경기가 안 만들어진다
+
+
+def readable(body: bytes) -> bool:
+    """/api/arena 본문을 지금 화면이 읽을 수 있나."""
+    try:
+        x = json.loads(body)
+        men = [m for c in x["clubs"] for m in c["xi"]]
+        return (set(NEED["card"]) <= set(x["fields"]) and len(x["players"]) >= LEAST[0] and len(x["clubs"]) >= LEAST[1] and isinstance(x["crests"], dict)
+                and all(len(r) >= len(x["fields"]) for r in x["players"]) and all(set(NEED["club"]) <= set(c) for c in x["clubs"])
+                and all(set(NEED["man"]) <= set(m) for m in men) and all(set(NEED["issue"]) <= set(i) for i in x.get("issues") or []))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def dated(body: bytes, at: str) -> bytes:
+    """지난번에 만든 본문 — 만든 날(한국 날짜)을 맨 앞에 적는다. 화면이 그 날짜를 보여 주고 매일 점검(watchdog)이 알아본다."""
+    day = kst.clock(dt.datetime.fromisoformat(at)).isoformat() if at else ""
+    return b'{"old":"' + day.encode() + b'",' + body[1:]
 
 
 def num(v) -> float | None:

@@ -13,3 +13,8 @@ export async function keepTrying<T>(f: () => Promise<T>, alive: () => boolean, s
     }
   }
 }
+/** 마지막에 보낸 요청의 답만 — 누를 때마다 보내는 화면에서, 늦게 온 앞 요청의 답이 지금 고른 것을 덮지 않게. const [last] = useState(latest) 로 하나 두고 last(요청).then(…) */
+export function latest() {
+  let n = 0;
+  return <T,>(p: Promise<T>): Promise<T> => { const me = ++n; return new Promise<T>((ok, no) => p.then((x) => { if (me === n) ok(x); }, (e) => { if (me === n) no(e); })); };
+}

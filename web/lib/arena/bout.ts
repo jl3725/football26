@@ -32,6 +32,8 @@ export function orders(l: Live): Order[] {
 export function answer(l: Live): NonNullable<Live["ai"]> { const [me, opp] = T(l), m = match(me, opp, l.seed, false, coach(l)); for (const o of orders({ ...l, ai: undefined })) if (o.t < HALF) m.order(o); m.start(1); m.run(HALF); return { plan: reply(m.score[1], m.score[0]), tac: rethink(opp, me, l.i, l.seed) }; }
 /** 경기 전체의 기록. */
 export const filmOf = (l: Live): Film => { const [me, opp] = T(l); return film(me, opp, l.seed, orders(l), coach(l)); };
+/** 킥오프 때 적어 둔 상대 — 시작한 뒤의 화면은 오늘의 상대가 아니라 이 경기의 상대를 그린다(자정을 넘겨도, 그 구단이 명단에서 빠져도). */
+export const foeIn = (l: Live): Foe => ({ kind: "club", name: l.opp.name, league: l.opp.xi[0].league, crest: l.opp.logo ?? "", color: l.opp.color, formation: "", ovr: 0, style: l.opp.style, tac: tacOf(l.opp), note: "", side: l.opp, xy: l.opp.xy ?? [] });
 
 /** 지금까지 쓴 교체. */
 export const used = (l: Live) => (l.cmd ?? []).flatMap((c) => (c.sub ? [c.sub] : []));

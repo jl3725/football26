@@ -348,7 +348,7 @@ Napoli,tm1005165,Giovane,1005165,Giovane,players_full,100
 Napoli,tm169880,Giovanni Di Lorenzo,169880,Giovanni Di Lorenzo,players_full,100
 Napoli,tm88755,Kevin De Bruyne,88755,Kevin De Bruyne,players_full,100
 Napoli,tm118689,Leonardo Spinazzola,118689,Leonardo Spinazzola,players_full,100
-Napoli,tm572265,Lorenzo Lucca,572265,Lorenzo Lucca,players_full,100
+Napoli,pf:Napoli:lorenzo lucca,Lorenzo Lucca,,Lorenzo Lucca,players_full,100
 Napoli,tm814446,Luca Marianucci,814446,Luca Marianucci,players_full,100
 Napoli,tm376514,Mathías Olivera,376514,Mathías Olivera,players_full,100
 Napoli,tm165895,Matteo Politano,165895,Matteo Politano,players_full,100
@@ -522,6 +522,7 @@ Venezia,tm488996,Þórir Jóhann Helgason,488996,Þórir Jóhann Helgason,player
 Inter,tm388516,Josep Martinez,388516,Josep Martínez,transfermarkt_contracts,99
 Inter,tm70580,Raffaele Di Gennaro,70580,Raffaele Di Gennaro,transfermarkt_contracts,100
 Inter,pf:Inter:yann aurel bisseck,Yann Aurel Bisseck,,Yann Bisseck,transfermarkt_contracts,85
+Inter,tm993645,Tomás Palacios,993645,Tomás Palacios,transfermarkt_contracts,100
 Inter,pf:Inter:francesco esposito,Francesco Esposito,930781,Pio Esposito,transfermarkt_contracts,100
 Como,tm88595,Mauro Vigorito,88595,Mauro Vigorito,transfermarkt_contracts,100
 Como,pf:Como:marc oliver kempf,Marc-Oliver Kempf,,Marc Oliver Kempf,transfermarkt_contracts,100
@@ -572,8 +573,10 @@ Fiorentina,tm135747,Luca Lezzerini,135747,Luca Lezzerini,transfermarkt_contracts
 Fiorentina,tm1186245,Victor Valdepeñas,1186245,Víctor Valdepeñas,transfermarkt_contracts,99
 Fiorentina,tm547985,Fabiano Parisi,547985,Fabiano Parisi,transfermarkt_contracts,100
 Fiorentina,pf:Fiorentina:joao mario lopes,João Mário Lopes,,João Mário,transfermarkt_contracts,85
+Fiorentina,tm831162,Gino Infantino,831162,Gino Infantino,transfermarkt_contracts,100
 Fiorentina,tm386455,Riccardo Sottil,386455,Riccardo Sottil,transfermarkt_contracts,100
 Fiorentina,tm1350478,Federico Croci,1350478,Federico Croci,transfermarkt_contracts,100
+Bologna,tm886152,Thomas Gillier,886152,Thomas Gillier,transfermarkt_contracts,100
 Bologna,tm1018026,Ukko Happonen,1018026,Ukko Happonen,transfermarkt_contracts,100
 Bologna,pf:Bologna:rahim bonkano,Rahim Bonkano,929899,Rahim Alhassane,transfermarkt_contracts,100
 Sassuolo,tm371021,Arijanet Muric,371021,Arijanet Murić,transfermarkt_contracts,99
@@ -597,6 +600,7 @@ Genoa,tm531957,Cody Drameh,531957,Cody Drameh,transfermarkt_contracts,100
 Genoa,pf:Genoa:hamed junior traore,Hamed Junior Traorè,,Hamed Traoré,transfermarkt_contracts,85
 Genoa,pf:Genoa:mikael ellertsson,Mikael Ellertsson,,Mikael Egill Ellertsson,transfermarkt_contracts,85
 Genoa,tm1355385,Robinho Junior,1355385,Robinho Júnior,transfermarkt_contracts,99
+Genoa,tm572265,Lorenzo Lucca,572265,Lorenzo Lucca,transfermarkt_contracts,100
 Genoa,tm1089770,Joi Nuredini,1089770,Joi Nuredini,transfermarkt_contracts,100
 Frosinone,tm567465,Sebastiano Desplanches,567465,Sebastiano Desplanches,transfermarkt_contracts,100
 Frosinone,tm168444,Matteo Pisseri,168444,Matteo Pisseri,transfermarkt_contracts,100
@@ -604,6 +608,7 @@ Frosinone,tm160241,Kevin Akpoguma,160241,Kevin Akpoguma,transfermarkt_contracts,
 Frosinone,pf:Frosinone:matteo chichella,Matteo Chichella,927905,Matteo Cichella,transfermarkt_contracts,100
 Frosinone,tm522681,Ben Lhassine Kone,522681,Ben Lhassine Kone,transfermarkt_contracts,100
 Frosinone,tm337811,Francesco Gelli,337811,Francesco Gelli,transfermarkt_contracts,100
+Frosinone,tm1063704,Damar Dixon,1063704,Damar Dixon,transfermarkt_contracts,100
 Frosinone,tm888738,Farés Ghedjemis,888738,Farès Ghedjemis,transfermarkt_contracts,99
 Frosinone,tm468192,Daniel Birligea,468192,Daniel Bîrligea,transfermarkt_contracts,99
 Frosinone,tm579289,Paulos Abraham,579289,Paulos Abraham,transfermarkt_contracts,100
@@ -616,6 +621,7 @@ Parma,pf:Parma:jose romero,José Romero,668512,David Romero,transfermarkt_contra
 Parma,tm1231230,Thomás de Martis,1231230,Thomás De Martis,transfermarkt_contracts,99
 Torino,tm492319,Franco Israel,492319,Franco Israel,transfermarkt_contracts,100
 Torino,tm942103,Lapo Siviero,942103,Lapo Siviero,transfermarkt_contracts,100
+Torino,tm983810,Senan Mullen,983810,Senan Mullen,transfermarkt_contracts,100
 Torino,tm124555,Cristiano Biraghi,124555,Cristiano Biraghi,transfermarkt_contracts,100
 Torino,tm1191921,Andrea Luongo,1191921,Andrea Luongo,transfermarkt_contracts,100
 Cagliari,tm304144,Alen Sherri,304144,Alen Sherri,transfermarkt_contracts,100
@@ -646,10 +652,12 @@ Venezia,tm487836,Simone Panada,487836,Simone Panada,transfermarkt_contracts,100
 Venezia,tm488996,Þórir Jóhann Helgason,488996,Thórir Jóhann Helgason,transfermarkt_contracts,99
 Venezia,tm184894,Alfred Duncan,184894,Alfred Duncan,transfermarkt_contracts,100
 Venezia,tm1130743,Lorenzo Berardi,1130743,Lorenzo Berardi,transfermarkt_contracts,100
+Venezia,tm936684,Saad El Haddad,936684,Saad El Haddad,transfermarkt_contracts,100
 Venezia,tm1148082,Kornel Lisman,1148082,Kornel Lisman,transfermarkt_contracts,100
 Lecce,tm215167,Marco Bleve,215167,Marco Bleve,transfermarkt_contracts,100
 Lecce,tm1084756,Plamen Penev,1084756,Plamen Penev,transfermarkt_contracts,100
 Lecce,tm667640,Alexandru Borbei,667640,Alexandru Borbei,transfermarkt_contracts,100
+Lecce,tm712911,Jasper Samooja,712911,Jasper Samooja,transfermarkt_contracts,100
 Lecce,pf:Lecce:kialonda gaspar,Kialonda Gaspar,,Gaspar,transfermarkt_contracts,60
 Lecce,tm1118086,Sebastian Esposito,1118086,Sebastian Esposito,transfermarkt_contracts,100
 Lecce,tm1105124,Elijah Scott,1105124,Elijah Scott,transfermarkt_contracts,100
