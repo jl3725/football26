@@ -1,7 +1,7 @@
 import { benchOf, into } from "./bench";
 import { PLAN, reply, SUBS, type Plan } from "./engine";
 import { manage, rethink } from "./odds";
-import { mySide, type Foe } from "./rivals";
+import { mySide, NM, type Foe } from "./rivals";
 import { slotsOf, type Form } from "./shape";
 import { match, type Order, type Team } from "./sim";
 import type { Live } from "./store";
@@ -18,9 +18,9 @@ export const HALF = 2700, END = 5400;
 /** 내 팀 — 선발 · 자리 · 벤치. */
 export const mine = (xi: Card[], form: Form, s: { style: Parameters<typeof mySide>[2]; tac?: Tac }, own: Card[], bench: (string | null)[] | undefined, d: Data): Team => dress(mySide(xi, form, s.style, s.tac), slotsOf(form).map((q) => [q.x, q.y]), d.byId, benchOf(own, xi.map((c) => c.id), bench));
 /** 상대 팀 — 구단은 그 구단의 남은 카드가, 국가 올스타는 그 나라의 남은 선수가 벤치에. */
-export const theirs = (f: Foe, d: Data): Team => dress(f.side, f.xy, d.byId, benchOf(f.kind === "club" ? squadOf(d.cards, f.name, f.league) : d.cards.filter((c) => f.name === c.nat || f.name === "World XI").slice(0, 60), f.side.xi.map((m) => m.id ?? null)));
-/** 상대 감독이 내 선발을 보고 다이얼을 고른 뒤의 상대. */
-export const ready = (me: Team, foe: Team, i: number, seed: number): { side: Team; reads: Read[] } => manage(foe, me, i, seed);
+export const theirs = (f: Foe, d: Data): Team => dress(f.side, f.xy, d.byId, f.kind === "nemesis" ? benchOf((f.set?.bench ?? []).flatMap((x) => { const c = d.byId.get(x); return c ? [c] : []; }), f.set!.xi, f.set!.bench) : benchOf(f.kind === "club" ? squadOf(d.cards, f.name, f.league) : d.cards.filter((c) => f.name === c.nat || f.name === "World XI").slice(0, 60), f.side.xi.map((m) => m.id ?? null)));
+/** 상대 감독이 내 선발을 보고 다이얼을 고른 뒤의 상대. THE NEMESIS 는 공개한 그대로 — 이쪽이 찾은 답이 통해야 한다(하프타임 대응만). */
+export const ready = (me: Team, foe: Team, i: number, seed: number): { side: Team; reads: Read[] } => (i === NM ? { side: foe, reads: [] } : manage(foe, me, i, seed));
 
 const T = (l: Live) => [l.me as Team, l.opp as Team] as const, coach = (l: Live) => [!!l.auto, true] as const;
 /** 저장된 지시 → 엔진의 지시. 들어갈 선수는 킥오프 때 적어 둔 벤치에서. */

@@ -3,7 +3,8 @@ import type { Cmd } from "./bout";
 import type { Team } from "./sim";
 import { openPack, DUP, PRICE, starter } from "./pack";
 import { fresh, hash, today } from "./rng";
-import { dayRivals, type Rival } from "./rivals";
+import { beaten, nmSeed, okNm, rivalOf, weekOf, type Nm, type NmLog, type Try } from "./nemesis";
+import { dayRivals, NM, type Rival } from "./rivals";
 import { autoXI, bestShape } from "./squad";
 import type { Ident } from "./club";
 import type { XY } from "./shape";
@@ -22,10 +23,10 @@ export type Live = { /** 경기 계산의 판 — 3 이 아니면 옛 엔진으�
 export const fresh3 = (l: Live | null | undefined): l is Live => l?.v === 3;
 export type Rec = { w: number; d: number; l: number; gf: number; ga: number };
 export type Save = { v: 1; key: string; coins: number; own: Record<string, Own>; fresh: string[]; form: string; /** 직접 놓은 열한 자리(shape.ts) — 없으면 포메이션 그대로 */ xy?: XY[]; xi: (string | null)[]; /** 정해 둔 벤치 — 없으면 자동(bench.ts) */ bench?: (string | null)[]; style: Style; /** 다이얼 — 없으면 style 의 기본값(전술 v2 전의 저장본) */ tac?: Tac; miss: number; packs: number;
-  day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[]; tn?: TN; off?: number; offer?: Offer; gift?: string[]; club?: Ident; xp?: number; start?: Start };      // tn = TONIGHT PACK(고른 카드·등급·AI 전적) · off = 관리자 시험용으로 넘긴 날 수 · offer = 열어 둔 특별판 팩의 세 장 · gift = 받았다고 아직 안 알린 특별판 · club = 정해 둔 구단 이름·문장 · xp = 구단 경험치(없으면 가진 카드·전적으로 센다 — 규칙은 act.ts) · start = 창단 목표와 방문 보상(mission.ts)
+  day: string; free: boolean; rivals: Rival[]; games: (Game | null)[]; live: Live | null; month: string; rec: Rec; past: { month: string; rec: Rec }[]; tn?: TN; off?: number; offer?: Offer; gift?: string[]; club?: Ident; xp?: number; start?: Start; /** 이번 주 THE NEMESIS */ nm?: Nm; nmLog?: NmLog };      // tn = TONIGHT PACK(고른 카드·등급·AI 전적) · off = 관리자 시험용으로 넘긴 날 수 · offer = 열어 둔 특별판 팩의 세 장 · gift = 받았다고 아직 안 알린 특별판 · club = 정해 둔 구단 이름·문장 · xp = 구단 경험치(없으면 가진 카드·전적으로 센다 — 규칙은 act.ts) · start = 창단 목표와 방문 보상(mission.ts)
 export type Drawn = { card: Card; isNew: boolean; coin: number };
 
-export const REWARD = [{ key: "EASY", w: 60, d: 25, l: 15 }, { key: "EVEN", w: 100, d: 40, l: 15 }, { key: "HARD", w: 180, d: 70, l: 20 }] as const;
+export const REWARD = [{ key: "EASY", w: 60, d: 25, l: 15 }, { key: "EVEN", w: 100, d: 40, l: 15 }, { key: "HARD", w: 180, d: 70, l: 20 }, { key: "NEMESIS", w: 400, d: 80, l: 30 }] as const;
 const ZERO: Rec = { w: 0, d: 0, l: 0, gf: 0, ga: 0 };
 export const points = (r: Rec) => r.w * 3 + r.d;
 const owned = (s: Save, d: Data): Card[] => Object.keys(s.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; });
@@ -34,7 +35,9 @@ const owned = (s: Save, d: Data): Card[] => Object.keys(s.own).flatMap((id) => {
 export function roll(s: Save, d: Data, day = today()): Save {
   if (s.day === day) return s.start?.at ? s : { ...s, start: visit(s, day) };          // 방문을 세기 전의 저장본 — 오늘을 첫날로
   const m = day.slice(0, 7), turn = s.month !== m;
-  return { ...s, start: visit(s, day), day, free: false, games: [null, null, null], live: null, rivals: dayRivals(d, owned(s, d), day), month: m, rec: turn ? ZERO : s.rec, past: turn && s.rec.w + s.rec.d + s.rec.l ? [{ month: s.month, rec: s.rec }, ...s.past].slice(0, 24) : s.past };
+  // 한 주에 하나인 경기는 날이 바뀌어도 이어진다 — 주가 바뀌면 기록 한 줄로 남기고 새 상대
+  const old = s.nm && s.nm.wk !== weekOf(day) ? s.nm : null, { nm: _, ...rest } = s, b: Save = old ? { ...rest, ...(old.games.length ? { nmLog: [[old.wk, beaten(old)] as [string, number], ...(s.nmLog ?? [])].slice(0, 26) } : null) } : s;
+  return { ...b, start: visit(s, day), day, free: false, games: [null, null, null], live: !old && s.live?.i === NM ? s.live : null, rivals: dayRivals(d, owned(s, d), day), month: m, rec: turn ? ZERO : s.rec, past: turn && s.rec.w + s.rec.d + s.rec.l ? [{ month: s.month, rec: s.rec }, ...s.past].slice(0, 24) : s.past };
 }
 export function begin(d: Data, now = Date.now()): { save: Save; cards: Card[] } {
   const cards = starter(d.cards, fresh()), day = today(now), form = bestShape(cards);
@@ -48,23 +51,27 @@ export function buy(s: Save, d: Data, premium: boolean): { save: Save; drawn: Dr
   const drawn = o.cards.map((card): Drawn => { const had = own[card.id], coin = had ? DUP[tierOf(card.ovr).key] : 0; own[card.id] = had ? { ...had, n: had.n + 1 } : { n: 1, at: day, ovr: card.ovr }; coins += coin; if (!had) news.push(card.id); return { card, isNew: !had, coin }; });
   return { save: { ...s, own, coins, miss: o.miss, packs: s.packs + 1, free: premium ? s.free : true, fresh: [...news, ...s.fresh].slice(0, 80) }, drawn };
 }
-export const seedOf = (s: Save, i: number) => hash(`${s.key}|${s.day}|${i}`);
+export const seedOf = (s: Save, i: number) => (i === NM && s.nm ? nmSeed(s.key, s.nm) : hash(`${s.key}|${s.day}|${i}`));
+/** 그 칸의 상대와, 그 칸에서 방금 끝난 경기 — 오늘의 세 경기와 THE NEMESIS 를 한 길로 읽는다. */
+export const rivalAt = (s: Save, i: number): Rival | undefined => (i === NM ? s.nm && rivalOf(s.nm) : s.rivals[i]);
+export const lastOf = (s: Save, i: number): { gf: number; ga: number; coin: number } | null => (i === NM ? s.nm?.games.at(-1) ?? null : s.games[i] ?? null);
 /** 끝난 경기의 재료 — 같은 씨앗과 두 팀이면 같은 경기가 다시 나온다. 사진 주소는 빼고 담는다(화면은 이름과 구단으로 찾는다). */
 export const report = (l: Live): Live => { const off = <T extends { photo: string }>(m: T): T => ({ ...m, photo: "" }), bare = (s: Team): Team => ({ ...s, xi: s.xi.map(off), ...(s.bench ? { bench: s.bench.map((b) => ({ ...b, m: off(b.m) })) } : null) }); return { ...l, me: bare(l.me), opp: bare(l.opp) }; };
 export type Line = { id: string; g: number; a: number; r: number };
 /** 경기 끝 — 코인·전적과, 뛴 카드마다 이 구단에서의 기록. */
-export function finish(s: Save, i: number, g: Omit<Game, "coin">, men: Line[] = []): { save: Save; coin: number } {
+export function finish(s: Save, i: number, g: Omit<Game, "coin">, men: Line[] = [], pick?: Try["pick"]): { save: Save; coin: number } {
   const own = { ...s.own }; for (const m of men) { const o = own[m.id]; if (o) { const p = o.p ?? [0, 0, 0, 0]; own[m.id] = { ...o, p: [p[0] + 1, p[1] + m.g, p[2] + m.a, Math.max(p[3], m.r)] }; } }
-  const r = REWARD[i], coin = g.gf > g.ga ? r.w : g.gf === g.ga ? r.d : r.l, rec = { w: s.rec.w + +(g.gf > g.ga), d: s.rec.d + +(g.gf === g.ga), l: s.rec.l + +(g.gf < g.ga), gf: s.rec.gf + g.gf, ga: s.rec.ga + g.ga };
+  const r = REWARD[i], coin = g.gf > g.ga ? r.w : g.gf === g.ga ? r.d : r.l; if (i === NM && s.nm) return { coin, save: { ...s, own, live: null, coins: s.coins + coin, nm: { ...s.nm, games: [...s.nm.games, { gf: g.gf, ga: g.ga, coin, day: s.day, ...(pick ? { pick } : null) }], ...(g.rep ? { rep: g.rep } : null) } } };      // 시즌 승점은 오늘의 세 경기만
+  const rec = { w: s.rec.w + +(g.gf > g.ga), d: s.rec.d + +(g.gf === g.ga), l: s.rec.l + +(g.gf < g.ga), gf: s.rec.gf + g.gf, ga: s.rec.ga + g.ga };
   return { coin, save: { ...s, own, live: null, coins: s.coins + coin, rec, games: s.games.map((x, k) => (k === i ? { ...g, coin } : x)) } };
 }
 
 const num = (x: unknown) => typeof x === "number" && Number.isFinite(x), obj = (x: unknown) => !!x && typeof x === "object" && !Array.isArray(x);
-export const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && (s.tn === undefined || (obj(s.tn) && obj(s.tn.vs) && obj(s.tn.best) && Array.isArray(s.tn.offers) && Array.isArray(s.tn.picks) && s.tn.picks.every((p) => Array.isArray(p?.trio) && p.trio.length === 3))) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr) && (o.p === undefined || (Array.isArray(o.p) && o.p.length === 4 && o.p.every(num)))) && (s.offer === undefined || (obj(s.offer) && Array.isArray(s.offer.ids))) && (s.gift === undefined || Array.isArray(s.gift)) && (s.xp === undefined || (num(s.xp) && s.xp >= 0)) && (s.start === undefined || okStart(s.start)) && (s.club === undefined || (obj(s.club) && typeof s.club.name === "string" && s.club.name.length <= 64 && obj(s.club.badge))) && s.form in FORMATIONS && s.style in STYLE && (s.tac === undefined || okTac(s.tac)) && (s.xy === undefined || Array.isArray(s.xy)) && (s.bench === undefined || (Array.isArray(s.bench) && s.bench.every((x) => x === null || typeof x === "string"))) && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
+export const good = (x: unknown): x is Save => { const s = x as Save; return obj(s) && (s.tn === undefined || (obj(s.tn) && obj(s.tn.vs) && obj(s.tn.best) && Array.isArray(s.tn.offers) && Array.isArray(s.tn.picks) && s.tn.picks.every((p) => Array.isArray(p?.trio) && p.trio.length === 3))) && s.v === 1 && num(s.coins) && s.coins >= 0 && num(s.miss) && num(s.packs) && typeof s.key === "string" && typeof s.day === "string" && typeof s.month === "string" && obj(s.own) && Object.values(s.own).every((o) => obj(o) && num(o.n) && num(o.ovr) && (o.p === undefined || (Array.isArray(o.p) && o.p.length === 4 && o.p.every(num)))) && (s.offer === undefined || (obj(s.offer) && Array.isArray(s.offer.ids))) && (s.gift === undefined || Array.isArray(s.gift)) && (s.xp === undefined || (num(s.xp) && s.xp >= 0)) && (s.start === undefined || okStart(s.start)) && (s.nm === undefined || okNm(s.nm)) && (s.nmLog === undefined || (Array.isArray(s.nmLog) && s.nmLog.every((x) => Array.isArray(x) && typeof x[0] === "string" && num(x[1])))) && (s.club === undefined || (obj(s.club) && typeof s.club.name === "string" && s.club.name.length <= 64 && obj(s.club.badge))) && s.form in FORMATIONS && s.style in STYLE && (s.tac === undefined || okTac(s.tac)) && (s.xy === undefined || Array.isArray(s.xy)) && (s.bench === undefined || (Array.isArray(s.bench) && s.bench.every((x) => x === null || typeof x === "string"))) && Array.isArray(s.xi) && s.xi.length === 11 && [s.games, s.rivals, s.fresh, s.past].every(Array.isArray) && obj(s.rec) && Object.values(s.rec).every(num); };
 const b64 = (u: Uint8Array) => { let t = ""; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
 const pipe = async (u: Uint8Array, t: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([u as BlobPart]).stream().pipeThrough(t as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)).arrayBuffer());
 /** 저장본 ↔ 글자 코드 — 다른 기기로 옮기거나 보관. 진행 중인 경기는 빼고 담는다. */
-export async function toCode(s: Save): Promise<string> { return `ARENA1.${b64(await pipe(new TextEncoder().encode(JSON.stringify({ ...s, live: null, games: s.games.map((g) => (g ? { ...g, rep: undefined } : g)) })), new CompressionStream("deflate-raw")))}`; }
+export async function toCode(s: Save): Promise<string> { return `ARENA1.${b64(await pipe(new TextEncoder().encode(JSON.stringify({ ...s, live: null, games: s.games.map((g) => (g ? { ...g, rep: undefined } : g)), ...(s.nm ? { nm: { ...s.nm, rep: undefined } } : null) })), new CompressionStream("deflate-raw")))}`; }
 export async function fromCode(code: string): Promise<Save | null> {
   try { const t = code.replace(/\s+/g, ""); if (!t.startsWith("ARENA1.")) return null; const u = Uint8Array.from(atob(t.slice(7)), (c) => c.charCodeAt(0)), x = JSON.parse(new TextDecoder().decode(await pipe(u, new DecompressionStream("deflate-raw")))); return good(x) ? x : null; } catch { return null; }
 }

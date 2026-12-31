@@ -7,7 +7,11 @@ import { styleOf, tacFrom, tacOf, type Tac } from "./tactics";
 import type { Card, Club, Data, Dna, Style } from "./types";
 
 /** 오늘의 상대 — club = 실제 구단의 이번 시즌 최다 선발, stars = 그 나라 최고 선수 11명(구단 전력을 넘어선 스쿼드의 HARD 상대). */
-export type Rival = { kind: "club" | "stars"; name: string; league: string };
+export type Rival = { kind: "club" | "stars" | "nemesis"; name: string; league: string; /** THE NEMESIS 의 준비 — 전부 이쪽 카드(nemesis.ts) */ set?: { form: string; xi: string[]; bench: string[]; tac: Tac } };
+/** 경기 칸 번호 — 0 · 1 · 2 는 오늘의 세 경기, 3 은 한 주에 하나인 THE NEMESIS. */
+export const NM = 3;
+/** 이쪽 카드로 짠 상대의 모습 — 실제 구단이 아니라 색과 문장을 정해 둔다. */
+export const DARK = { color: "#c6d0e0", crest: "/arena/nemesis.svg", note: "보유 카드로 짠 팀" } as const;
 export type Foe = Rival & { crest: string; color: string; formation: string; ovr: number; style: Style; note: string; side: Side; xy: [number, number][]; /** 구단 성향(데이터) — 국가 올스타는 없다 */ dna?: Dna; tac: Tac };
 const HUE = ["#c8102e", "#1f5fbf", "#0b7a4b", "#d98a1f", "#7a3fb0", "#0e7c86", "#b8336a", "#4a5a78"], NATS = 14, GAP = [-4, 0, 4], WORLD = "World XI";
 
@@ -37,6 +41,10 @@ export function mySide(xi: Card[], form: Form, style: Style, tac?: Tac): Side { 
 /** 성향을 다이얼로 — 구단은 데이터(리그 안 순위), 재료가 없는 축과 국가 올스타는 선발 11명의 능력 분포에서. */
 const dress = (s: Side, dna?: Dna, cut?: Data["cuts"]): Side => { const tac = tacFrom(dna, s, cut); return { ...s, tac, style: styleOf(tac).style }; };
 export function foeOf(d: Data, v: Rival): Foe | null {
+  if (v.kind === "nemesis") {
+    const n = v.set, xi = (n?.xi ?? []).flatMap((x) => { const c = d.byId.get(x); return c ? [c] : []; }); if (!n || xi.length !== 11) return null; const style = styleOf(n.tac).style;
+    return { ...v, crest: DARK.crest, color: DARK.color, formation: n.form, ovr: Math.round(mean(xi, n.form) * 10) / 10, style, tac: n.tac, note: DARK.note, xy: slotsOf(n.form).map((s) => [s.x, s.y]), side: { ...mySide(xi, n.form, style, n.tac), name: v.name, color: DARK.color, logo: DARK.crest } };
+  }
   if (v.kind === "stars") {
     const n = nations(d.cards).find((x) => x.name === v.name); if (!n) return null; const color = HUE[hash(v.name) % HUE.length], side = dress({ name: v.name, color, style: "balanced", bonus: 0, xi: n.xi.map((c, i) => man(c, FORMATIONS["4-3-3"][i].role)) });
     return { ...v, crest: "", color, formation: "4-3-3", ovr: Math.round(n.ovr * 10) / 10, style: side.style, tac: side.tac!, note: v.name === WORLD ? "전체 최고 11명" : "국가 최고 11명", xy: FORMATIONS["4-3-3"].map((s) => [s.x, s.y]), side };

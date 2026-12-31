@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { act, carried, dayOf, record, type Act } from "@/lib/arena/act";
-import { good, type Save } from "@/lib/arena/store";
+import { good, lastOf, type Save } from "@/lib/arena/store";
 import { parseNight, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data } from "@/lib/arena/types";
 import { isAdmin, store, type Daily, type Profile, type User } from "@/lib/account/server";
@@ -31,7 +31,7 @@ async function withKept(d: Data, s: Save | null): Promise<{ d: Data; extra: Card
 }
 const key = (p: Pick) => `${p.day}/${p.round}/${p.grade ?? ""}`;
 function daily(a: Act, was: Save | null, now: Save, coin: number): Daily {
-  const paid = (s: Save | null) => (s?.tn?.picks ?? []).reduce((n, p) => n + (p.grade ? p.coin ?? 0 : 0), 0), g = a.t === "full" ? now.games[was?.live?.i ?? 0] : null;
+  const paid = (s: Save | null) => (s?.tn?.picks ?? []).reduce((n, p) => n + (p.grade ? p.coin ?? 0 : 0), 0), g = a.t === "full" ? lastOf(now, was?.live?.i ?? 0) : null;
   return { visits: was?.day !== now.day ? 1 : 0, packs: a.t === "pack" || (a.t === "form" && !was?.offer) ? 1 : 0, premium: (a.t === "pack" && a.premium) || (a.t === "form" && !was?.offer) ? 1 : 0, games: g ? 1 : 0, wins: g && g.gf > g.ga ? 1 : 0, earned: coin + Math.max(0, paid(now) - paid(was)), coins: now.coins };
 }
 async function play(u: User, p: Profile, slot: Slot, a: Act) {

@@ -45,11 +45,11 @@ export function Scout({ me, foe, opp, reads, level }: { me: Team; foe: Foe; opp:
       <h3>SCOUT REPORT <span>상대 분석</span>{TACTIC_RULES}</h3>
       <div className={a.sgrid}>
         <div>
-          <h4>{foe.name} <span>{has ? "이번 시즌 성향 · 리그 안 순위" : "선발 11명 능력 분포로 정한 성향"}</span></h4>
+          <h4>{foe.name} <span>{has ? "이번 시즌 성향 · 리그 안 순위" : foe.kind === "nemesis" ? "공개 당시 선발에 맞춰 고른 전술" : "선발 11명 능력 분포로 정한 성향"}</span></h4>
           {has && <ul className={a.dna}>{DNA.map(([k, ko]) => { const v = dna![k]; if (v == null) return null; return <li key={k}><small>{ko}</small><span><i style={{ width: `${v}%` }} /></span><b>{pctMeaning(v).label}</b></li>; })}</ul>}
           <h4>이 경기 전술 <span>{STYLE[styleOf(t).style].ko}{styleOf(t).exact ? "" : " 바탕"}</span></h4>
           <Dials tac={t} was={foe.tac} />
-          <p className={a.reads}>{reads.length ? reads.map((r) => <span key={r.dial}><b>{DIALS[r.dial].ko} {DIALS[r.dial].steps[r.from]} → {DIALS[r.dial].steps[r.to]}</b>{WHY[r.why]}</span>) : <span><b>감독 조정 없음</b>{READS[level]?.n ? "읽힌 약점 없음" : "EASY · 성향 그대로"}</span>}</p>
+          <p className={a.reads}>{reads.length ? reads.map((r) => <span key={r.dial}><b>{DIALS[r.dial].ko} {DIALS[r.dial].steps[r.from]} → {DIALS[r.dial].steps[r.to]}</b>{WHY[r.why]}</span>) : <span><b>감독 조정 없음</b>{foe.kind === "nemesis" ? "공개한 전술 그대로 · 하프타임에만 대응" : READS[level]?.n ? "읽힌 약점 없음" : "EASY · 성향 그대로"}</span>}</p>
         </div>
         <div><h4 data-k="up">WHAT WORKS <span>통하는 점</span></h4><Pts xs={ex.works} none="뚜렷한 우위 없음" /></div>
         <div><h4 data-k="down">WATCH OUT <span>위험한 점</span></h4><Pts xs={ex.risks} none="뚜렷한 위험 없음" /></div>

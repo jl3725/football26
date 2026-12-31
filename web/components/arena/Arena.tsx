@@ -7,6 +7,7 @@ import type { Act } from "@/lib/arena/act";
 import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
+import { NM } from "@/lib/arena/rivals";
 import { fresh3, type Drawn } from "@/lib/arena/store";
 import { guest, useSave, type Acct } from "@/lib/arena/useSave";
 import { parseNight, type Night } from "@/lib/arena/tonight";
@@ -20,6 +21,7 @@ import Form, { FormPack, Scouted } from "./Form";
 import History from "./History";
 import Home, { Move } from "./Home";
 import Match from "./Match";
+import Nemesis from "./Nemesis";
 import { Foil, PackOpen } from "./Pack";
 import Shop from "./Shop";
 import Squad from "./Squad";
@@ -40,7 +42,7 @@ const tidy = () => { const u = new URL(window.location.href); if (u.searchParams
 const read = (): Tab => { const h = window.location.hash.slice(1).split("/")[0]; return TABS.some((t) => t[0] === h) ? (h as Tab) : "home"; }, series = (): Sp["kind"] => (window.location.hash === "#form/month" ? "month" : "form");
 
 export default function Arena({ login = null }: { login?: Config }) {
-  const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false);
+  const [d, setD] = useState<Data | null>(null), [err, setErr] = useState(false), [tab, setTab] = useState<Tab>("home"), [pack, setPack] = useState<{ xs: Drawn[]; premium: boolean; n: number } | null>(null), [play, setPlay] = useState<number | null>(null), [start, setStart] = useState<Drawn[] | null>(null), [move, setMove] = useState(false), [nem, setNem] = useState(false), [look, setLook] = useState(false);
   const [night, setNight] = useState<Night | null>(null), [nerr, setNerr] = useState(false), [tn, setTn] = useState<"play" | "result" | "practice" | null>(null), acc = useAccount(login), [who, setWho] = useState(false), [test, setTest] = useState(false), [note, setNote] = useState(""), [hist, setHist] = useState(""), [eng, setEng] = useState(false), [trio, setTrio] = useState<false | "new" | "back">(false), [lab0, setLab0] = useState(false), [snd, setSnd] = useState(false), [door, setDoor] = useState(LAB), [kind, setKind] = useState<Sp["kind"]>("form");
   const acct = useMemo<Acct | null | undefined>(() => (acc.state === "wait" ? undefined : acc.state === "in" && acc.me ? { id: acc.me.id, slot: test && acc.me.admin ? "test" : "main", act: (x: Act) => acc.act(test && acc.me!.admin ? "test" : "main", x) } : null), [acc.state, acc.me, acc.act, test]);
   // 로그인 없는 시험 모드(lib/arena/lab.ts) — 단추를 연 브라우저에서, 아무도 로그인하지 않았을 때만. 로그인하면 계정의 시험용 기록(관리자)이 그대로 맡는다
@@ -84,14 +86,15 @@ export default function Arena({ login = null }: { login?: Config }) {
                   <div><h1>ARENA</h1><p>실제 선수 카드로 짜는 열한 명</p><ul><li><b>18</b>처음 받는 선수</li><li><b>1</b>매일 무료 팩</li><li><b>3</b>하루 경기</li></ul><button type="button" className={a.cta} onClick={first}>STARTER PACK 받기</button><button type="button" className={a.link} onClick={() => setMove(true)}>기록 코드로 이어하기</button><small>{d.cards.length.toLocaleString()}명 · OVR은 SCOUT.AI 값 그대로 · 결제 없음</small></div></section>
               : tab === "tonight" ? <NightTab save={save} d={d} {...nt} />
               : tab === "form" ? <Form save={save} d={d} run={run} kind={kind} onKind={(k) => { window.history.replaceState(window.history.state, "", k === "month" ? "#form/month" : "#form"); setKind(k); }} onHistory={setHist} onPack={(k) => void special(k)} />
-              : tab === "squad" ? <Squad save={save} run={run} d={d} />
+              : tab === "squad" ? <Squad save={save} run={run} d={d} onNemesis={() => setNem(true)} />
               : tab === "cards" ? <Cards save={save} d={d} onHistory={setHist} go={go} />
               : tab === "packs" ? <Shop save={save} d={d} night={nt} onPack={open} onSpecial={(k) => void special(k)} go={go} />
-              : <Home save={save} run={run} onMove={() => setMove(true)} d={d} xi={xi} go={go} onPack={open} onPlay={setPlay} night={nt} />}
+              : <Home save={save} run={run} onMove={() => setMove(true)} d={d} xi={xi} go={go} onPack={open} onPlay={setPlay} onNemesis={() => setNem(true)} night={nt} />}
           </main>
           {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
           {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
-          {play != null && save && d && (full || fresh3(save.live) || fresh3(save.games[play]?.rep)) && <Match key={`${save.day}-${play}`} save={save} run={run} d={d} i={play} xi={xi as Card[]} onClose={() => setPlay(null)} onSquad={() => { setPlay(null); go("squad"); }} onNext={setPlay} />}
+          {nem && play == null && save && d && <Nemesis save={save} d={d} run={run} onClose={() => setNem(false)} onPlay={(x) => { setLook(!!x); setPlay(NM); }} onSquad={() => { setNem(false); go("squad"); }} />}
+          {play != null && save && d && (full || fresh3(save.live) || fresh3(play === NM ? save.nm?.rep : save.games[play]?.rep)) && <Match key={play === NM ? "nm" : `${save.day}-${play}`} save={save} run={run} d={d} i={play} look={look} xi={xi as Card[]} onClose={() => { if (play === NM) setNem(true); setPlay(null); }} onSquad={() => { setPlay(null); setNem(false); go("squad"); }} onNext={setPlay} />}
           {tn === "play" && save && d && <NightPlay save={save} run={run} d={d} onClose={() => setTn(null)} />}
           {tn === "result" && save && d && <NightResult picks={unseen(save.tn)} d={d} onSeen={seen} onClose={() => setTn(null)} />}
           {tn === "practice" && night && d && <NightPractice n={night} d={d} onClose={() => setTn(null)} />}

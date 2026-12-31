@@ -23,7 +23,7 @@ def _people(extra=None):
 
 
 def test_new_field_is_last_and_old_order_kept():
-    assert ap.FIELDS[-1] == "st" and ap.FIELDS[:14] == ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab")
+    assert ap.FIELDS[:16] == ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st")      # 새 칸은 늘 이 뒤에
 
 
 def test_more_full_games_more_stamina_and_centred():

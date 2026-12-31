@@ -5,6 +5,7 @@ import { COLORS, MARKS, PATTERNS, SHAPES, type Badge } from "@/lib/arena/club";
 import { units } from "@/lib/arena/engine";
 import { PRICE } from "@/lib/arena/pack";
 import { ready as rewards } from "@/lib/arena/mission";
+import { open, TRIES } from "@/lib/arena/nemesis";
 import { mySide } from "@/lib/arena/rivals";
 import { formOf, shownOf, slotsOf } from "@/lib/arena/shape";
 import { SERIES } from "@/lib/arena/special";
@@ -65,7 +66,7 @@ function ClubEdit({ save, run, onClose }: { save: Save; run: Run; onClose: () =>
 
 type Tab = "tonight" | "form" | "squad" | "packs" | "cards";
 type Next = { en: string; ko: string; cta: string; run: () => void; quiet?: boolean };
-export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edit: ask = 0 }: { /** 밖에서 구단 편집을 열라고 누른 횟수 */ edit?: number; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: Tab, k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void } }) {
+export default function Lobby({ save, run, d, xi, go, onPack, onPlay, onNemesis, night, edit: ask = 0 }: { onNemesis: () => void; /** 밖에서 구단 편집을 열라고 누른 횟수 */ edit?: number; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: Tab, k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void } }) {
   const form = useMemo(() => formOf(save), [save.form, save.xy]);                     // eslint-disable-line react-hooks/exhaustive-deps
   const ready = xi.length === 11 && xi.every(Boolean), holes = xi.filter((c) => !c).length, side = useMemo(() => (ready ? mySide(xi as Card[], form, save.style) : null), [xi, ready, form, save.style]), own = useMemo(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [save.own, d]), best = useMemo(() => better(own, xi, form), [own, xi, form]);
   const club = useMemo(() => clubOf(save), [save]), xp = xpOf(save), L = levelOf(xp), [edit, setEdit] = useState(false), power = side ? units(side).all.toFixed(1) : "";
@@ -86,6 +87,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, night, edi
     : !save.free ? { en: "DAILY PACK", ko: "오늘의 무료 팩 · 선수 카드 5장", cta: "개봉", run: () => onPack(false) }
     : !ready ? { en: "STARTING XI", ko: `선발 빈 자리 ${holes}`, cta: "선발 채우기", run: () => go("squad") }
     : nextI >= 0 ? { en: `${REWARD[nextI].key} FIXTURE`, ko: `${save.rivals[nextI].name} · 오늘 ${played + 1}번째 경기`, cta: "경기 시작", run: () => onPlay(nextI) }
+    : !save.nm || open(save.nm, save.day) ? { en: "THE NEMESIS", ko: save.nm ? `이번 주 상대 · 남은 도전 ${TRIES - save.nm.games.length}` : "보유 카드로 짠 이번 주 상대", cta: save.nm ? "도전" : "상대 공개", run: onNemesis }
     : todo ? { en: "TONIGHT PACK", ko: `오늘 밤 카드 ${todo}장 선택 가능`, cta: "카드 고르기", run: night.onPlay }
     : save.coins >= PRICE ? { en: "STAR PACK", ko: `82 이상 한 장 확정 · ${PRICE.toLocaleString()} 코인`, cta: "개봉", run: () => onPack(true) }
     : { en: "ALL DONE", ko: "자정에 새 경기·무료 팩 도착", cta: "보유 카드", run: () => go("cards"), quiet: true };
