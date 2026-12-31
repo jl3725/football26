@@ -58,3 +58,14 @@ def test_trend_hidden_until_history_rebased_to_current_model(monkeypatch, tmp_pa
     pd.DataFrame([{"date": "2026-10-01", "squad": "A", "player": "P", "norm_key": "p", "pid": "tm1", "ovr": 80, "form": 70,
                    "pot": 85, "model": rv3.MODEL_VERSION}]).to_csv(path, index=False)
     assert rh.trend_baseline("EPL", days=14)["tm1"]["ovr"] == 80
+
+
+def test_hold_anchor_survives_compatible_version(tmp_path, monkeypatch) -> None:
+    # v3.18 → v3.19: 상한·키퍼만 바뀌어 다른 선수의 버티기 기준은 이어 쓴다. 더 옛 버전은 쓰지 않는다
+    import rating_history as rh
+    import ratings_v3 as rv3
+    path = tmp_path / "h.csv"
+    monkeypatch.setattr(rh, "history_path", lambda lg: path)
+    row = {"date": "2026-12-30", "pid": "tm1", "squad": "A", "player": "P", "norm_key": "p", "ovr": 85, "form": 80, "pot": 85}
+    pd.DataFrame([{**row, "model": rv3.HOLD_COMPAT[0]}, {**row, "pid": "tm2", "model": "v3.1"}]).to_csv(path, index=False)
+    assert rh.anchors("EPL") == {"tm1": 85}
