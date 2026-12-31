@@ -180,6 +180,20 @@ def hold(before, raw: float) -> int:
     return b if abs(raw - b) < 0.5 + HOLD else r
 
 
+def limit(res: dict, common: float, top) -> dict:
+    """이번 시즌 활약의 끝(rv3.season_top) — 자리 지표 몫까지 더한 값도 그 위로 가지 않게(이미 그 위면 공통 OVR). 다른 자리는 같은 폭으로.
+    상승 몫만 막으면 자리 지표 +0.7 로 반 헤케가 86 ↔ 87 을 오갔다. 상승 몫이 있든 없든 똑같이 걸어 끊기는 곳이 없다(2026-12-31)."""
+    if top is None or top != top or res["raw"] <= max(common, top):
+        return res
+    raw = float(max(common, top))
+    d = res["raw"] - raw
+    vals = {r: v - d for r, v in res["vals"].items()}
+    by = {r: min(int(round(raw)), int(round(v))) for r, v in vals.items()}
+    if res["main"]:
+        by[res["main"]] = int(round(raw))
+    return {**res, "raw": raw, "ovr": int(round(raw)), "vals": vals, "by_role": by}
+
+
 def held(res: dict, before) -> dict:
     """choose 결과에 표시값 버티기 — 대표 OVR 은 hold, 다른 자리는 대표와의 차이를 그대로(대표보다 높지 않게)."""
     shown = hold(before, res["raw"])

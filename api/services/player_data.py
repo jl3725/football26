@@ -459,6 +459,12 @@ def _build_frame(league: str, season: str | None = None):
         # 대표팀 경기(nt_*) — OVR 경기력에만(폼·세부 지표는 클럽 경기). 2026-10-27 사용자: 국대 활약도 넣자
         frame = acs.attach_x(frame, acs.nt_tables(rd, f"{y0}_{y0 + 1}", ver), acs.nt_tables(rd, f"{y0 - 1}_{y0}", ver),
                              names=("nt", "prev_nt"))
+        # 키퍼 큰 무대 몫(rv3 gk_stage) — 지난 시즌 기록을 모으지 않은 리그에서 뛰었거나 표 밖에서 온 선수는 '안 뛴 것'이 아니라 '모름'.
+        # 지난 시즌 표엔 그 전 시즌이 통째로 없다
+        got = acs.x_leagues(rd, f"{y0 - 1}_{y0}", ver)
+        pl = frame["prev_league"] if "prev_league" in frame.columns else pd.Series(None, index=frame.index, dtype=object)
+        frame["_prev_x_known"] = [bool(p in got) for p in pl]
+        frame["_prev_nt_known"] = season is None
     except Exception as e:  # noqa: BLE001 — 경기별 기록이 없으면 리그 평점만
         print(f"[allcomp] {league} {season or ''}: 건너뜀 {type(e).__name__}: {e}")
     # 나이·세부 포지션 빈칸 — FotMob 팀 명단(src/fotmob_squads.py)으로. 'Mahdi Jazuli MF 0세'(TM 은 'Mahdi Nicoll-Jazuli'라
@@ -504,4 +510,7 @@ def _build_frame(league: str, season: str | None = None):
         frame["_team_games"] = frame["squad"].astype(str).map(lambda t: resid.get(t, (None, None))[1])
         frame["_ovr_raw"] = [rv3.ovr_of_row(r, exact=True) for _, r in frame.iterrows()]
     frame["_ovr"] = [int(round(v)) for v in frame["_ovr_raw"]]
+    # 이번 시즌 활약의 끝 — 자리 지표 몫도 그 위로 올리지 않게(api _position_table → position_ovr.limit)
+    frame["_season_top"] = pd.Series([rv3.season_top(r) if v >= rv3.RISE_ELITE - 3 else None for v, (_, r) in zip(frame["_ovr_raw"], frame.iterrows())],
+                                   index=frame.index, dtype="float64")
     return frame

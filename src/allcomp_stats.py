@@ -48,7 +48,7 @@ MAP = {
     "dribble_success_pct": ("p", "drib_won", "drib_tot"), "crosses_per90": ("n", "cross_tot"),
     "cross_acc_pct": ("p", "cross_acc", "cross_tot"), "tackles_won_per90_ss": ("n", "tackles"),
     "interceptions_per90_ss": ("n", "ints"), "recoveries_per90": ("n", "recov"), "clearances_per90": ("n", "clear"),
-    "blocked_shots_per90": ("n", "blocks"), "aerial_won_per90": ("n", "aer_won"),
+    "outfielder_blocks_per90": ("n", "blocks"), "aerial_won_per90": ("n", "aer_won"),
     "aerial_won_pct": ("p", "aer_won", "aer_tot"), "ground_duels_won_per90": ("n", "grd_won"),
     "ground_duels_won_pct": ("p", "grd_won", "grd_tot"), "total_duels_won_pct": ("p2", "duel_won", "duel_lost"),
     "fouls_per90": ("n", "fouls"), "gk_saves_per90": ("n", "saves"), "gk_save_pct": ("p2", "saves", "conceded"),
@@ -525,6 +525,22 @@ def x_tables(read, season: str, version=None) -> tuple[dict, dict]:
     # 상대 Elo 는 이번 시즌만 캐시(세부 지표 표가 다시 씀) — 지난 시즌 것은 평점 표를 만든 뒤 쓸 데가 없다(2026-11-09)
     cur = season == f"{SEASON_START}_{SEASON_START + 1}"
     out = rating_table(season_rows(read, season, version if cur else None, _rating_source))
+    if version is not None:
+        _put(key, out)
+    return out
+
+
+def x_leagues(read, season: str, version=None) -> set[str]:
+    """그 시즌 유럽·컵 경기별 기록을 모은 리그 — 없는 리그(25/26 쉬페르리그·MLS·오스트리아·덴마크·스위스)는 '0분'이 아니라 '모름'."""
+    key = ("lgs", season, version)
+    if version is not None and key in _CACHE:
+        return _CACHE[key]
+    from leagues import LEAGUES  # noqa: PLC0415
+    out = set()
+    for lg in LEAGUES:
+        t = _rating_source(read, lg, season)
+        if t is not None and not t.empty and (t["comp_code"].map(kind) != "league").any():
+            out.add(lg)
     if version is not None:
         _put(key, out)
     return out
