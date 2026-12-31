@@ -13,6 +13,7 @@ import type { Swap } from "@/lib/arena/sim";
 import type { Tape } from "@/lib/arena/v3";
 import type { Data } from "@/lib/arena/types";
 import { keepSpeed, mark, SPEEDS, speedOf } from "@/lib/arena/view";
+import { still } from "@/lib/motion";
 import { surname } from "@/lib/names";
 import { inkOn } from "../player/format";
 import { Face } from "../v2/kit";
@@ -88,12 +89,13 @@ export default function Play({ k, sides, cs, prev, evs, old, from, to, start, po
   // 교체 자막은 들어온 뒤 화면 몇 초만 — 시계가 건너뛰는 동안 들어왔으면 다음 대목이 열리고 나서부터 센다
   const got = came.length, begun = sec0 > 0, end0 = gap?.b ?? 0; useEffect(() => { if (!tape || !begun) return; const ws = came.filter((w) => w.t > (sub0.current < 0 ? Math.max(0, sec - 100) : sub0.current)); if (ws.length) setIns({ at: Math.max(sec0, end0), ws }); sub0.current = sec; }, [got, begun]); // eslint-disable-line react-hooks/exhaustive-deps
   const put = (ws: Swap[]) => (ws.length > 1 ? `투입 ${ws.map((w) => surname(w.in.name)).join(" · ")}` : `${surname(ws[0].out.name)} 대신 ${surname(ws[0].in.name)} 투입`);
-  const back = () => { setDesk(false); setPicks([]); setStop(false); }, shut = useRef(back), change = async () => { if (picks.length) await squad?.onSub?.((min1 + 1) * 60, picks); back(); }, news = !rep && !act && fresh.length > 0, side1 = news ? fresh[fresh.length - 1].side : side, C1 = k.colors[side1]; shut.current = back;
+  // 휴대폰에서는 교체 창이 경기장 아래로 길게 열린다 — 닫으면 경기장이 화면 밖에 남은 채 경기가 다시 돌던 것을, 경기장이 보이는 데까지 되올린다
+  const view = useRef<HTMLDivElement>(null), back = () => { if (desk) setTimeout(() => { const e = view.current; if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); }, 30); setDesk(false); setPicks([]); setStop(false); }, shut = useRef(back), change = async () => { if (picks.length) await squad?.onSub?.((min1 + 1) * 60, picks); back(); }, news = !rep && !act && fresh.length > 0, side1 = news ? fresh[fresh.length - 1].side : side, C1 = k.colors[side1]; shut.current = back;
   // 교체 창이 열려 있으면 Esc 는 그 창만 닫는다
   useEffect(() => { if (!desk) return; const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); shut.current(); } }; window.addEventListener("keydown", esc, true); return () => window.removeEventListener("keydown", esc, true); }, [desk]);
   return (
     <div className={m.live} data-only={only ? "1" : undefined}>
-      <div className={m.box}>
+      <div className={m.box} ref={view}>
         <div className={m.stage} data-goal={goal && !rep ? goal.side : undefined} data-rep={rep ? "1" : undefined}>
           <Pitch sides={sides} cast={cast} xy={k.xy} kits={k.kits} colors={k.colors} names={k.names} chances={cs} evs={evs} show={show} poss={poss} score={sc0} from={from} to={to} start={start} seed={seed} speed={stop ? 0 : speed} only={only} tape={tape} ctl={ctl} bar={bar}
             on={{ onMin: (v, q) => { setMin(v); setSec0(q); last.current = v; if (!now.current) save(v); }, onGap: setGap, onEnd: () => { blown.current = true; play(to === 90 ? "full" : "whistle"); setEnded(true); }, onAct: (x) => { now.current = x; setAct(x); setHit(false); if (x) { if (!tape) setMin(x.chance.min); last.current = x.chance.min; } else save(Math.min(to, last.current + 1)); }, onSay: setSay, onHit: () => { setHit(true); const r = now.current?.chance.result; if (r) play(r === "goal" ? "goal" : "miss"); }, onReplay: setRep, onSeen: setN, onCall: setCall, onDone: over }} />
