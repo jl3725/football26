@@ -5853,7 +5853,7 @@ def arena():
             except Exception as e:  # noqa: BLE001 — 출전 기록을 못 읽으면 체력은 전원 자리 평균(화면은 추정으로 적는다)
                 print(f"[arena] 체력 없음 {type(e).__name__}: {e}")
                 runs = None
-            habit, legs = {}, {}
+            habit, legs, sheets = {}, {}, []
             for lg in ds.available_leagues():
                 full = _pf(lg)
                 if full is None or "player" not in full.columns:
@@ -5864,7 +5864,8 @@ def arena():
                 past = _arena_past(lg, h0)
                 try:
                     import position_templates as ptpl  # noqa: PLC0415
-                    abil = ap.abilities(_stat_frame(lg), ptpl)
+                    sheets.append(_stat_frame(lg))
+                    abil = ap.abilities(sheets[-1], ptpl)
                 except Exception as e:  # noqa: BLE001 — 세부 기록을 못 읽으면 능력은 전부 OVR 그대로
                     print(f"[arena] {lg}: 능력 없음 {type(e).__name__}: {e}")
                     abil = {}
@@ -5887,10 +5888,15 @@ def arena():
             except Exception as e:  # noqa: BLE001
                 print(f"[arena] 체력 채점 실패 {type(e).__name__}: {e}")
                 legs = {}
+            try:
+                level = ap.levels(sheets, ptpl)
+            except Exception as e:  # noqa: BLE001 — 못 재면 화면이 갖고 있는 표를 쓴다
+                print(f"[arena] 자리 차이 없음 {type(e).__name__}: {e}")
+                level = {}
             pool = sorted(([*e, style.get(e[0]) or 0, legs.get(e[0]) or 0] for e in rows.values()), key=lambda e: (-e[4], e[1]))
             issues = sp.public()
             crests = {c: [tm.team_logo(c), tm.team_color(c)] for c in sorted({e[2] for e in pool} | {c[k] for i in issues for c in i["cards"] for k in ("club", "opp")})}
-            body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests, "h0": h0, "issues": issues}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            body = json.dumps({"fields": ap.FIELDS, "players": pool, "clubs": _arena_clubs(), "crests": crests, "h0": h0, "issues": issues, "lv": level}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         _ARENA_BODY.update(key=key, body=body)
     return Response(content=_ARENA_BODY["body"], media_type="application/json")
 

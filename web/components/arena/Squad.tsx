@@ -4,6 +4,7 @@ import { benchOf } from "@/lib/arena/bench";
 import { mySide } from "@/lib/arena/rivals";
 import { SUBS } from "@/lib/arena/engine";
 import { autoXI, better, LINK, links, mean, slotOvr } from "@/lib/arena/squad";
+import { abilities } from "@/lib/arena/style";
 import { AB, DIALS, profile, tacOf } from "@/lib/arena/tactics";
 import { atOf, formOf, LEAST, same, shownOf, slotsAt, spotsOf, type XY } from "@/lib/arena/shape";
 import type { Save } from "@/lib/arena/store";
@@ -62,7 +63,7 @@ export default function Squad({ save, run, d }: { save: Save; run: Run; d: Data 
         {full && <section><h3>STAMINA <span>체력 · 필드 선수 평균 {(legs.reduce((n, x) => n + x.v, 0) / 10).toFixed(0)}</span>{LEGS_RULES}</h3>
           <ul className={a.prof} data-legs="1">{legs.map((x) => <li key={x.c.id}><small>{x.r} {surname(x.c.name)}</small><span><i style={{ width: `${x.v}%` }} /></span><b data-est={x.est ? "1" : undefined}>{x.est ? "≈" : ""}{x.v}</b></li>)}</ul></section>}
         <section className={a.pool} data-pick={sel != null ? "1" : undefined}><h3>{role ? `${role} 자리` : off != null ? `벤치 ${off + 1}` : "MY CARDS"} <span>{pick ? `지금 ${surname(pick.name)} ${role ? slotOvr(pick, role) : pick.ovr}` : sel ? "빈 자리" : `보유 ${own.length}명`}</span>{sel != null && <button type="button" onClick={() => setSel(null)}>닫기</button>}</h3>
-          {pick && role && <ul className={a.abil} aria-label={`${pick.name} 능력`}>{AB.map((x, k) => { const dv = (pick.ab || [])[k] ?? 0; return <li key={x.k} data-d={dv >= 2 ? "up" : dv <= -2 ? "down" : undefined}><small>{x.ko}</small><b>{slotOvr(pick, role) + dv}</b></li>; })}</ul>}
+          {pick && role && pick.pos !== "GK" && <ul className={a.abil} aria-label={`${pick.name} 능력`}>{abilities(pick, d).map((v, k) => <li key={AB[k].k} data-d={v >= pick.ovr - 3 ? "up" : v < pick.ovr - 20 ? "low" : undefined}><small>{AB[k].ko}</small><b>{v}</b></li>)}</ul>}
           {pick && <p className={t.line}><b>STYLE</b><Traits id={pick.id} pct /></p>}
           {pick && <Legs c={pick} />}
           <ul>{list.slice(0, more).map(({ c, v }) => { const w = where(c); return <li key={c.id}><button type="button" onClick={() => place(c)} aria-pressed={!!w && w !== "벤치"} aria-label={`${c.name} ${v}${w ? ` ${w === "벤치" ? w : "선발"}` : ""} ${traitText(c, d)}`}><PCard c={c} v={role ? v : undefined} role={role ?? undefined} quiet tag={w || undefined} /><span className={t.under}><Traits id={c.id} n={1} /></span></button></li>; })}</ul>

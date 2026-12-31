@@ -1,4 +1,5 @@
 import { KEEPER, TRAIT } from "./dna";
+import { abilOf } from "./tactics";
 import { pidOf, type Card, type Data } from "./types";
 
 // PLAYER STYLE — 성향 숫자(카드의 dna)를 읽는 말로 바꾸는 곳. 스쿼드·교체 화면·카드 기록이 전부 여기서 같은 답을 받는다(서버·점검에서도 돈다).
@@ -69,4 +70,12 @@ export function signature(c: Who, pool: Pool, n = 3): Habit[] {
   if (k > 0) top.unshift(...top.splice(k, 1)); return top.slice(0, n);
 }
 /** 대표 성향이 없을 때의 말 — 기록이 없는 것과 고른 것은 다르다. */
+/** 화면에 적는 능력 여섯 — 특별판은 발행 때 자리가 지금과 달라도 지금 자리로(능력을 잰 무리가 지금 자리다). */
+export const abilities = (c: Card, d: Pick<Data, "byId" | "lv">): number[] => { const live = liveOf(c, d); return abilOf({ ovr: c.ovr, pos: live.pos, ab: live.ab }, d); };
+/** 같은 포지션 카드들의 능력 평균 — 카드 기록의 세로선. 카드표마다 한 번만 센다. */
+const usual = new WeakMap<readonly Card[], Map<string, number[]>>();
+export function abilMean(pos: Card["pos"], d: Pick<Data, "cards" | "lv">): number[] {
+  let m = usual.get(d.cards); if (!m) { const s = new Map<string, number[][]>(); for (const c of d.cards) if (c.ab && c.pos !== "GK") { const k = groupOf(c.pos); s.set(k, [...(s.get(k) ?? []), abilOf(c, d)]); } usual.set(d.cards, m = new Map([...s].map(([k, v]) => [k, v[0].map((_, i) => v.reduce((n, x) => n + x[i], 0) / v.length)]))); }
+  return m.get(groupOf(pos)) ?? [];
+}
 export const plain = (c: Who) => (known(c) ? "고른 성향" : "기록 부족");

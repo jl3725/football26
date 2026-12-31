@@ -10,9 +10,9 @@ export type Style = "press" | "possession" | "counter" | "balanced";
 /** 구단 성향 — 리그 안 순위 1~99. 재료가 없는 축은 빠져 있다(src/arena_pool.dna). */
 export type Dna = Partial<Record<"poss" | "press" | "line" | "direct" | "wide" | "set", number>>;
 export type Club = { team: string; league: string; logo: string; color: string; formation: string; ovr: number; style: Style; dna?: Dna; xi: { name: string; role: Role; x: number; y: number; ovr: number; photo: string }[] };
-export type Data = { cards: Card[]; byId: Map<string, Card>; byName: Map<string, Card>; clubs: Club[]; /** 성향 → 다이얼 경계(상대로 나오는 구단끼리) */ cuts?: Cuts; crests: Record<string, [string, string]>; /** 특별판 — 새 호가 앞 */ issues: Issue[]; /** Card.h 의 0일 */ h0: string };
+export type Data = { cards: Card[]; byId: Map<string, Card>; byName: Map<string, Card>; clubs: Club[]; /** 성향 → 다이얼 경계(상대로 나오는 구단끼리) */ cuts?: Cuts; crests: Record<string, [string, string]>; /** 특별판 — 새 호가 앞 */ issues: Issue[]; /** Card.h 의 0일 */ h0: string; /** 능력의 자리 차이(tactics.AB 순서) — 서버가 실제 기록으로 잰 값 */ lv?: Partial<Record<Role, number[]>> };
 type RawSp = Omit<Sp, "kind" | "issue" | "tag" | "from" | "to" | "pid" | "base"> & { id: string; name: string; club: string; lg: string; pos: Role; at: Card["at"]; age: number; nat: string; photo: string; ovr: number };
-type Raw = { fields: string[]; players: unknown[][]; clubs: Club[]; crests: Data["crests"]; h0?: string; issues?: (Omit<Issue, "cards"> & { cards: RawSp[] })[] };
+type Raw = { fields: string[]; players: unknown[][]; clubs: Club[]; crests: Data["crests"]; h0?: string; lv?: Data["lv"]; issues?: (Omit<Issue, "cards"> & { cards: RawSp[] })[] };
 /** 카드 번호 → 선수. 특별판은 '호:선수' — 같은 선수는 한 경기에 한 장만 나선다. */
 export const pidOf = (id: string) => id.slice(id.indexOf(":") + 1);
 /** 특별판 — 발행 때 숫자(그때 OVR + 더한 값)는 그대로, 지금 OVR 이 더 높으면 지금 값. 90분당 득점·도움은 지금 선수의 것. */
@@ -24,7 +24,7 @@ function special({ cards: _, ...i }: Omit<Issue, "cards"> & { cards: RawSp[] }, 
 export function parse(x: Raw): Data {
   const cards = x.players.map((r) => Object.fromEntries(x.fields.map((f, i) => [f, r[i]])) as unknown as Card);
   const byId = new Map(cards.map((c) => [c.id, c])), issues = (x.issues ?? []).map((i): Issue => ({ ...i, cards: i.cards.map((c) => special(i, c, byId.get(c.id))) })).sort((a, b) => b.to.localeCompare(a.to)); for (const i of issues) for (const c of i.cards) byId.set(c.id, c);
-  return { cards, clubs: x.clubs, cuts: cutsOf(x.clubs ?? []), crests: x.crests ?? {}, issues, h0: x.h0 ?? "", byId, byName: new Map(cards.map((c) => [`${c.name}|${c.club}`, c])) };
+  return { cards, clubs: x.clubs, cuts: cutsOf(x.clubs ?? []), crests: x.crests ?? {}, issues, h0: x.h0 ?? "", ...(x.lv && Object.keys(x.lv).length ? { lv: x.lv } : null), byId, byName: new Map(cards.map((c) => [`${c.name}|${c.club}`, c])) };
 }
 
 export const STYLE: Record<Style, { en: string; ko: string; beats?: Style }> = {

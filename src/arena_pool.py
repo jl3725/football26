@@ -19,6 +19,11 @@ FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo",
 # 카드 능력 6가지 — 같은 포지션 템플릿 안 백분위(src/position_templates.M 의 지표 묶음). 화면 web/lib/arena/tactics.ts 의 AB 와 순서가 같다
 ABIL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib", "dribp"), "DEF": ("tkl", "int", "rec", "clr", "blk", "press"),
         "PHY": ("aerp", "aer", "grdp", "duelp"), "FIN": ("npxg", "npg", "shots", "sot")}
+# 포지션 사이의 차이를 재는 지표 — 모든 필드 선수를 한 줄로 세워 견준다. 성공률은 맞서는 상대가 자리마다 달라(공격수는 늘 센터백과 다툰다) 드리블·경합은 횟수만 쓴다
+LEVEL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib",), "DEF": ("tkl", "int", "rec", "clr", "blk"), "PHY": ("aer",), "FIN": ("npxg", "npg", "shots", "sot")}
+LEVEL_PT = 0.5          # 백분위 1 차이 = 0.5점 (그 자리가 가장 잘하는 능력 = 0, 가장 못하는 능력이 약 −30)
+LEVEL_MIN = 40          # 명 — 한 자리에 이만큼은 있어야 잰다
+TPL_ROLES = {"FB": ("LB", "RB"), "W": ("LW", "RW")}
 AB_POOL = 450           # 분 — 견줄 무리에 드는 최소 출전
 AB_FULL = 1200.0        # 분 — 이만큼 뛰어야 차이를 다 인정(그 아래는 0 쪽으로)
 AB_SPREAD = 0.16        # 백분위 1 차이 = OVR 0.16 (같은 포지션 무리에서 맨 끝과 가운데가 약 ±8)
@@ -115,6 +120,43 @@ def lineup_of(placements: list[dict], bench: list[dict], gone: set[str] | None =
     return out
 
 
+def _metric(k: str, frame, ptpl) -> tuple:
+    """지표 이름 → (열, 적을수록 좋은가, 시도 규칙). 블록은 수비 블록(outfielder_blocks) — Sofascore 의 blockedShots 는 '자기 슛이 막힌 횟수'라 공격수가 높게 나온다."""
+    _label, c, inv, rule = ptpl.M[k]
+    if k == "blk" and "outfielder_blocks_per90" in frame.columns and frame["outfielder_blocks_per90"].notna().any():
+        c = "outfielder_blocks_per90"
+    return c, inv, rule
+
+
+def levels(frames, ptpl) -> dict[str, list[int]]:
+    """자리 → 능력 6개의 높낮이(점). 리그마다 모든 필드 선수를 한 줄로 세운 백분위의 자리 평균에서, 그 자리가 가장 잘하는 능력을 뺀 값 × LEVEL_PT.
+    abilities() 는 같은 자리 안의 차이만 말하므로, 화면에 능력을 적을 때 이 값을 더해야 공격수의 수비와 센터백의 수비가 같은 눈금이 된다."""
+    import pandas as pd  # noqa: PLC0415
+    parts = []
+    for f in frames:
+        if f is None or f.empty or not {"_template", "minutes"} <= set(f.columns):
+            continue
+        t = f["_template"].astype(str)
+        x = f[(pd.to_numeric(f["minutes"], errors="coerce") >= AB_POOL) & ~t.isin(["GK", "", "nan", "None"])]
+        if len(x) < LEVEL_MIN:
+            continue
+        row = {"_t": x["_template"].astype(str)}
+        for a, keys in LEVEL.items():
+            cols = [c for c, _inv, _rule in (_metric(k, x, ptpl) for k in keys) if c in x.columns]
+            row[a] = pd.concat([pd.to_numeric(x[c], errors="coerce").rank(pct=True) * 100 for c in cols], axis=1).mean(axis=1) if cols else float("nan")
+        parts.append(pd.DataFrame(row))
+    if not parts:
+        return {}
+    g = pd.concat(parts, ignore_index=True).groupby("_t")
+    out = {}
+    for t, m in g.mean().iterrows():
+        if len(g.get_group(t)) < LEVEL_MIN or m.isna().any():
+            continue
+        for r in TPL_ROLES.get(t, (t,)):
+            out[r] = [int(round((v - m.max()) * LEVEL_PT)) for v in m]
+    return out
+
+
 def abilities(frame, ptpl) -> dict:
     """선수 줄(frame 의 index) → 능력 6개가 OVR 에서 벗어난 정도(ABIL 순서의 작은 정수). frame = 세부 지표 표(api.main._stat_frame).
     같은 포지션 템플릿 안 백분위에서 그 선수 자신의 평균을 뺀다 — 수준은 OVR 이 이미 말하므로 여기는 '무엇을 더 잘하나'만 남긴다(합이 0 근처).
@@ -141,7 +183,7 @@ def abilities(frame, ptpl) -> dict:
         for j, keys in enumerate(ABIL.values()):
             acc, cnt = np.zeros(n), np.zeros(n)
             for k in keys:
-                _label, c, inv, rule = ptpl.M[k]
+                c, inv, rule = _metric(k, frame, ptpl)
                 if c not in frame.columns:
                     continue
                 v = col(c)
