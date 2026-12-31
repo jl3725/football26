@@ -24,8 +24,9 @@ def _effects(s: str):
 
 
 def _late_effects(s: str) -> list[int]:
+    # 답을 받아 쓰는 것만 — then(() => …) 처럼 답을 안 읽으면 늦게 와도 앞 것이 보일 수 없다(TONIGHT 의 새 후보 알림)
     return [s[:i].count("\n") + 1 for i, _, body, dep in _effects(s)
-            if dep and re.search(r"\.then\(\s*(set[A-Z]|\(?\w*\)? =>[^\n]*set[A-Z])", body) and not DROP.search(body)]
+            if dep and re.search(r"\.then\(\s*(set[A-Z]|\(?\w+\)? =>[^\n]*set[A-Z])", body) and not DROP.search(body)]
 
 
 def _late_clicks(s: str) -> list[int]:
@@ -49,4 +50,5 @@ def test_the_scan_sees_the_old_mistakes():
     assert _late_effects("useEffect(() => {\n getTeams().then(setTeams).catch(() => {});\n}, [league]);")
     assert _late_effects("useEffect(() => {\n getCalendar(league).then((d) => setEvents(d.events));\n}, [league]);")
     assert not _late_effects("useEffect(() => {\n let a = true; getX(t).then((d) => a && setD(d));\n return () => { a = false; };\n}, [t]);")
+    assert not _late_effects("useEffect(() => {\n if (gone) void run({ t: 'sync' }).then(() => { setSel(null); });\n}, [gone]);")
     assert _late_clicks("const go = () => { getFit(p, r).then(setRes); };") and not _late_clicks("const go = () => { last(getFit(p, r)).then(setRes); };")
