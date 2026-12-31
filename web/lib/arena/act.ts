@@ -19,7 +19,9 @@ export type Adm = { do: "day" } | { do: "grade"; grade?: Grade } | { do: "card";
 export type Act = { t: "begin" } | { t: "sync" } | { t: "pack"; premium: boolean } | { t: "xi"; form: string; xi: (string | null)[]; /** 직접 놓은 자리 — 없으면 포메이션 그대로 */ xy?: XY[]; /** 벤치도 함께 바꿀 때(선발과 벤치를 맞바꿈) */ bench?: (string | null)[] } | { t: "bench"; /** null = 자동 */ bench: (string | null)[] | null } | { t: "style"; style: Style } | { t: "tac"; tac: Tac }
   | { t: "start"; i: number; /** 교체를 벤치에 맡김 */ auto?: boolean } | { t: "sub"; /** 경기 시각(초) — 그 뒤 공이 멈출 때 */ at: number; subs: [number, string][] } | { t: "second"; plan: Plan; subs: [number, string][]; tac?: Tac } | { t: "full" } | { t: "choose"; round: number; me: number } | { t: "seen"; /** 오래된 것부터 이만큼만 — 없으면 전부 */ n?: number } | { t: "form"; issue: string } | { t: "take"; i: number } | { t: "gift" } | { t: "claim"; /** 창단 목표·방문 보상의 이름 */ id: string } | { t: "club"; name: string; badge: Badge } | ({ t: "adm" } & Adm);
 export type Env = { now: number; night: Night | null; test?: boolean };            // test = 관리자의 시험용 저장본(코인 무한, 날짜 넘기기)
-export type Out = { save: Save; drawn?: Drawn[]; cards?: Card[]; coin?: number; xp?: number };      // xp = 이번 행동으로 오른 구단 경험치
+export type Out = { save: Save; drawn?: Drawn[]; cards?: Card[]; coin?: number; xp?: number; end?: End };      // xp = 이번 행동으로 오른 구단 경험치
+/** 이번 행동으로 끝난, 자정을 넘긴 경기 — 오늘의 칸(games)에는 남지 않아 따로 알린다. */
+export type End = { i: number; opp: string; gf: number; ga: number; coin: number };
 export type No = { err: string; save?: Save };                                    // save = 거절했지만 저장본은 새것(킥오프가 지나 후보가 바뀐 때)
 export const RICH = 999_999;
 const DAY = 864e5, int = (x: unknown, lo: number, hi: number): x is number => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
@@ -65,7 +67,7 @@ export function act(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
 }
 /** 경험치 — 이번 행동으로 새로 생긴 카드와 끝난 경기만큼. 어느 길로 얻은 카드든 여기 한 곳에서 센다. 처음부터 다시(관리자 초기화)면 0 에서. */
 function grown(s0: Save | null, o: Out | No, a: Act): Out | No {
-  if ("err" in o) return o; const s = o.save, was = s0 && s0.key === s.key ? s0 : null; let n = 0;
+  if ("err" in o) return o; const s = o.save, was = s0 && s0.key === s.key ? s0 : null; let n = o.end ? gameXp(o.end.i, o.end.gf, o.end.ga) : 0;
   if (was?.own !== s.own) for (const id of Object.keys(s.own)) if (!was?.own[id]) n += cardXp(s.own[id].ovr);
   const i = a.t === "full" ? was?.live?.i : undefined, g = i == null ? null : s.games[i]; if (g && !was!.games[i!]) n += gameXp(i!, g.gf, g.ga);
   return n ? { ...o, xp: n, save: { ...s, xp: (was ? xpOf(was) : 0) + n } } : o;
@@ -73,7 +75,10 @@ function grown(s0: Save | null, o: Out | No, a: Act): Out | No {
 function one(s0: Save | null, d: Data, a: Act, e: Env): Out | No {
   if (a.t === "begin") { if (s0) return { err: "이미 시작한 기록" }; const b = begin(d, e.now); return { save: night(b.save, d, e), cards: b.cards }; }
   if (!s0) return { err: "시작하지 않은 기록" };
-  const s = roll(s0, d, dayOf(s0, e.now)), own = (id: unknown): id is string => typeof id === "string" && !!s.own[id] && d.byId.has(id);
+  const s = roll(s0, d, dayOf(s0, e.now)), own = (id: unknown): id is string => typeof id === "string" && !!s.own[id] && d.byId.has(id), late = fresh3(s.live) && s.live.day ? s.live : null;
+  // 자정을 넘긴 경기 — 이어서 끝내거나, 새 경기를 시작하면 지금까지의 지시로 끝난다(진행 중인 경기는 늘 하나). 며칠이 지나도 같다: 결과는 씨앗과 지시로 이미 정해져 있어 미뤄 얻는 것이 없다
+  if (late && a.t === "full") return late.plan ? over(s, late) : { err: "끝나지 않은 경기" };
+  if (late && a.t === "start") { let x: Out; try { x = over(s, late); } catch { x = { save: { ...s, live: null } }; } const o = one(x.save, d, a, e); return "err" in o ? o : { ...x, save: o.save }; }            // 읽지 못하는 옛 경기가 새 경기를 막지 않게
   switch (a.t) {
     case "sync": return { save: night(s, d, e) };
     case "pack": { const r = buy(s, d, a.premium === true); return r ? { save: r.save, drawn: r.drawn } : { err: a.premium ? "코인 부족" : "오늘의 무료 팩은 이미 개봉" }; }
@@ -127,9 +132,15 @@ function night(s0: Save, d: Data, e: Env): Save { if (!e.night) return scouted(s
 export function played(l: Live) {
   const f = filmOf(l), men: Line[] = f.rated.flatMap((x) => (x.side === 0 && x.id ? [{ id: x.id, g: x.goals, a: x.assists, r: x.rating }] : [])); return { men, gf: f.score[0], ga: f.score[1], mom: [...f.rated].sort((p, q) => q.rating - p.rating)[0] };
 }
+/** 자정을 넘긴 경기의 끝 — 그날의 칸은 없으니 코인 · 시작한 달의 전적 · 선수 기록만. 하프타임 지시를 안 낸 경기는 그대로 후반까지. */
+function over(s: Save, l: Live): Out {
+  const x = l.plan ? l : rally(l, "keep", [], undefined) as Live, m = played(x), mon = l.day!.slice(0, 7), now = mon === s.month, rec0 = now ? s.rec : s.past.find((p) => p.month === mon)?.rec ?? { w: 0, d: 0, l: 0, gf: 0, ga: 0 };
+  const g = { opp: l.opp.name, gf: m.gf, ga: m.ga }, r = finish({ ...s, rec: rec0, games: [] }, l.i, { ...g, crest: l.opp.logo ?? "", mom: m.mom.name, rating: m.mom.rating }, m.men), rec = r.save.rec;
+  return { coin: r.coin, end: { i: l.i, ...g, coin: r.coin }, save: { ...r.save, games: s.games, ...(now ? null : { rec: s.rec, past: [{ month: mon, rec }, ...s.past.filter((p) => p.month !== mon)].sort((p, q) => q.month.localeCompare(p.month)).slice(0, 24) }) } };
+}
 /** 시험 도구 — 하루 넘기기 · 봉인 카드 등급 바로 확정(가짜 경기 기록) · 카드 추가 · 처음부터. */
 function adm(s: Save, d: Data, a: Adm, e: Env): Out | No {
-  if (a.do === "day") { const x = { ...s, off: (s.off ?? 0) + 1, live: null }; return { save: night(roll(x, d, dayOf(x, e.now)), d, e) }; }
+  if (a.do === "day") { const x = { ...s, off: (s.off ?? 0) + 1 }; return { save: night(roll(x, d, dayOf(x, e.now)), d, e) }; }
   if (a.do === "reset") return one(null, d, { t: "begin" }, { ...e });
   if (a.do === "card") { const c = d.byId.get(a.id); if (!c) return { err: "없는 카드" }; return { save: s.own[c.id] ? s : { ...s, own: { ...s.own, [c.id]: { n: 1, at: s.day, ovr: c.ovr } }, fresh: [c.id, ...s.fresh].slice(0, 80) } }; }
   const t = s.tn; if (!t?.picks.some((p) => !p.grade)) return { err: "봉인 카드 없음" }; if (a.grade && !GRADES.some((g) => g.key === a.grade)) return { err: "없는 등급" };

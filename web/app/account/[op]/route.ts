@@ -41,7 +41,7 @@ async function play(u: User, p: Profile, slot: Slot, a: Act) {
     const o = act(was, d, a, { now: Date.now(), night: n, test }), save = o.save ?? null;
     if (save && save !== was) {
       const seen = new Set((was?.tn?.picks ?? []).map(key)), picks = test ? [] : (save.tn?.picks ?? []).filter((x) => !x.guest && !seen.has(key(x))).map(record), coin = "err" in o ? 0 : (o.coin ?? 0) + (o.drawn ?? []).reduce((x, c) => x + c.coin, 0);
-      if (!(await st.commit(u.id, slot, row?.rev ?? 0, save, picks, save.day || dayOf(save, Date.now()), test ? {} : daily(a, was, save, coin)))) continue;           // 다른 기기에서 먼저 바꿈 — 새로 읽어 다시
+      if (!(await st.commit(u.id, slot, row?.rev ?? 0, save, picks, save.day || dayOf(save, Date.now()), test ? {} : { ...daily(a, was, save, coin), ...(!("err" in o) && o.end ? { games: 1, wins: +(o.end.gf > o.end.ga) } : null) }))) continue;           // 다른 기기에서 먼저 바꿈 — 새로 읽어 다시
     }
     return NextResponse.json({ ...o, save, extra });
   }
