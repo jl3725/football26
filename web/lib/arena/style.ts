@@ -63,20 +63,20 @@ export function habits(c: Who, pool: Pool): Habit[] {
   if (!known(c)) return []; const gk = c.pos === "GK", line = pool.get(groupOf(c.pos)), en = EN[gk ? 1 : 0];
   return wordsOf(gk).map((w, i) => { const v = c.dna[i] ?? 0, p = rarity(v, line?.[i]), clear = Math.abs(v) >= CLEAR && p <= RARE, no = clear && v < 0, own = !!w.own; return { k: w.k, i, ph: w.ph, v, p, clear, own, ko: no ? w.no : clear ? w.yes ?? w.ko : w.ko, en: no ? w.noEn : en[i].en, pct: `${v < 0 && !own ? "하위" : "상위"} ${Math.max(1, Math.round(p * 100))}%` }; });
 }
-/** 성향이 살아나는 경기와 힘을 못 쓰는 경기 — 엔진에서 잰 것 가운데 뚜렷한 것만(승−패로 알맞은 쪽 +4%p 이상 벌어짐). me = 이쪽 다이얼, foe = 상대 다이얼 [압박 0 · 라인 1 · 템포 2 · 방향 3, 단계].
+/** 성향이 살아나는 경기와 힘을 못 쓰는 경기 — 엔진에서 잰 것 가운데 뚜렷한 것만(성향 +15 일 때 승−패로 유리는 +3%p 이상, 불리는 −1%p 아래). 손해가 뚜렷하지 않은 성향은 불리를 적지 않는다(off 없음). me = 이쪽 다이얼, foe = 상대 다이얼 [압박 0 · 라인 1 · 템포 2 · 방향 3, 단계].
  *  말과 엔진이 어긋나면 scripts/arena-check.cjs 가 멈춘다. 적은 쪽(음수)은 거꾸로다. */
 type When = { ko: string; me?: [number, number]; foe?: [number, number] };
-export const SUIT: { k: string; at: readonly Card["pos"][]; on: When; off: When }[] = [
+export const SUIT: { k: string; at: readonly Card["pos"][]; on: When; off?: When }[] = [
   { k: "run", at: ["ST", "LW", "RW"], on: { ko: "빠르게 직접 푸는 전술", me: [2, 2] }, off: { ko: "짧게 푸는 전술", me: [2, 0] } },
   { k: "key", at: ["AM", "CM", "DM"], on: { ko: "빠르게 직접 푸는 전술", me: [2, 2] }, off: { ko: "짧게 푸는 전술", me: [2, 0] } },
   { k: "cross", at: ["LW", "RW", "LB", "RB"], on: { ko: "내려선 상대", foe: [1, 0] }, off: { ko: "라인을 올린 상대", foe: [1, 2] } },
   { k: "long", at: ["CB", "LB", "RB"], on: { ko: "라인을 올린 상대", foe: [1, 2] }, off: { ko: "내려선 상대", foe: [1, 0] } },
-  { k: "press", at: ["ST", "LW", "RW"], on: { ko: "짧게 푸는 상대", foe: [2, 0] }, off: { ko: "빠르게 직접 푸는 상대", foe: [2, 2] } },
-  { k: "air", at: ["ST", "LW", "RW"], on: { ko: "측면 공격 전술", me: [3, 2] }, off: { ko: "중앙 공격 전술", me: [3, 0] } },
+  { k: "press", at: ["ST", "LW", "RW"], on: { ko: "짧게 푸는 상대", foe: [2, 0] } },
+  { k: "air", at: ["ST", "LW", "RW"], on: { ko: "측면 공격 전술", me: [3, 2] } },
   { k: "sweep", at: ["GK"], on: { ko: "빠르게 직접 푸는 상대", foe: [2, 2] }, off: { ko: "짧게 푸는 상대", foe: [2, 0] } },
   { k: "long", at: ["GK"], on: { ko: "라인을 올린 상대", foe: [1, 2] }, off: { ko: "내려선 상대", foe: [1, 0] } }];
-/** 이 선수의 이 성향이 [유리한 경기, 불리한 경기] — 뚜렷하지 않은 짝은 없다(null). */
-export function suitOf(h: Habit, pos: Card["pos"]): [string, string] | null { const s = SUIT.find((x) => x.k === h.k && x.at.includes(pos)); return s ? (h.v < 0 ? [s.off.ko, s.on.ko] : [s.on.ko, s.off.ko]) : null; }
+/** 이 선수의 이 성향이 [유리한 경기, 불리한 경기] — 뚜렷하지 않은 쪽은 없다(null). 적은 쪽(음수)은 거꾸로. */
+export function suitOf(h: Habit, pos: Card["pos"]): [string | null, string | null] | null { const s = SUIT.find((x) => x.k === h.k && x.at.includes(pos)); return s ? (h.v < 0 ? [s.off?.ko ?? null, s.on.ko] : [s.on.ko, s.off?.ko ?? null]) : null; }
 /** 대표 성향 — 뚜렷하고 드문 것부터 셋까지. 적은 쪽은 세 배 흔한 것으로 쳐서(하는 일이 그 선수를 더 잘 말한다) 정말 드물 때만 오르고,
  *  '적음'이 맨 앞에 서지 않게 하는 일 하나를 앞으로 뺀다. 같은 카드면 늘 같은 답. */
 export function signature(c: Who, pool: Pool, n = 3): Habit[] {

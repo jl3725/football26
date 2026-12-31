@@ -51,6 +51,9 @@ export function beatAt(l: Beat[], sec: number): number { let lo = 0, hi = l.leng
 /** 경기가 멈추지 않고 이어지는 토막의 앞뒤 끝. */
 export function span(t: Tape, sec: number, gap = 6.6): [number, number] { const l = kept.get(t)!.beats, a = beatAt(l, sec); let i = a, j = a; while (i > 0 && l[i].a - l[i - 1].b < gap) i--; while (j + 1 < l.length && l[j + 1].a - l[j].b < gap) j++; return [l[i].a, Math.min(l[j].b + 1.6, l[j + 1]?.a ?? t.to)]; }
 
+/** 그 일(번호)이 속한 토막의 첫 시각 — 시각으로 찾으면 스로인과 패스처럼 같은 순간에 적힌 일에서 앞 토막을 집어, 멈춘 시간까지 한 대목에 들어간다. */
+const headOf = (l: Beat[], j: number, gap = 6.6): number => { let i = j; while (i > 0 && l[i].a - l[i - 1].b < gap) i--; return l[i].a; };
+
 /** 지금 몸으로 하고 있는 일 전부 — 앞 0.8초부터 뒤 3.6초까지. tv = 대목의 화면 시각, foot[k] = 왼발잡이인가, until = 여기까지만(슛 뒤의 일은 장면이 따로 그린다). */
 export function actsAt(f: Flow, tv: number, foot: boolean[], out: Act[], until = f.j1): Act[] {
   const l = f.x.beats; out.length = 0; for (let j = until; j >= f.j0; j--) {
@@ -125,18 +128,18 @@ export function reel(t: Tape, cs: Chance[], show: Set<Chance>, evs: Ev[], from: 
   const feel = (e: Beat): number => { const s = at(e.a), d = s[e.side] - s[1 - e.side], late = cl((e.a - 2700) / 2700, 0, 1); return (1 + 0.25 * cl(heat(e.a, e.side), -1, 1)) * (d < 0 ? 1 + 0.35 * late * (d > -3 ? 1 : 0.4) : 1); };
   const put = (i: number, a: number, lead: number, v0: number, e: Stop, loose = false) => { const len = lead + shown(x, e.t) - shown(x, a) + e.rest, inside_ = big.filter((q) => q.e.a >= a - 0.01 && q.j < e.j); if (inside_.some((q) => q.e.chance!.result === "goal") || (!loose && !e.ch && (len < (e.end === "foul" && e.v >= 5 ? 4.5 : 8) || len - e.rest > 25)) || (e.ch && len - e.rest > 25)) return; const play_ = len - e.rest; all.push({ a, b: e.t, lead, rest: e.rest, len, end: e.end, ch: e.ch, must: inside_.length + (e.ch ? 1 : 0), v: ((e.ch ? 1.5 : e.v) + v0 + worth(x, i, e.j)) * feel(l[e.j]) - (play_ < 15 && !e.ch ? (15 - play_) * 0.4 : 0) - (e.ch && play_ < 10 && !lead ? (10 - play_) * 0.25 : 0) - (e.ch ? 0 : 2.4) - (loose ? 1 : 0) }); };
   let p = 0; for (const e of E) {
-    while (p < S.length && x.sa[S[p].j] < x.sa[e.j] - 28) p++; const [lo] = span(t, l[e.j].a - 0.01), n0 = all.length; for (let q = p; q < S.length && S[q].j <= e.j; q++) { const s = S[q]; if (s.t < lo - 0.01 || s.t >= e.t || (s.j === e.j && !e.ch) || (s.j === 0 && s.t > t.from + 1)) continue; put(s.j, s.t, s.lead, s.v, e); }
+    while (p < S.length && x.sa[S[p].j] < x.sa[e.j] - 28) p++; const lo = headOf(l, e.j), n0 = all.length; for (let q = p; q < S.length && S[q].j <= e.j; q++) { const s = S[q]; if (s.t < lo - 0.01 || s.t >= e.t || (s.j === e.j && !e.ch) || (s.j === 0 && s.t > t.from + 1)) continue; put(s.j, s.t, s.lead, s.v, e); }
     if ((e.ch || (e.end === "foul" && e.v >= 5)) && !all.slice(n0).some((c) => c.ch === e.ch)) { const a = Math.max(lo, logged(x, x.sa[e.j] - 9)), i = beatAt(l, a); put(i, a <= lo + 0.01 && LEAD[l[i].k] != null ? lo : a, a <= lo + 0.01 ? LEAD[l[i].k] ?? 0 : 0, 0, e, true); }                       // 스물다섯 초 안에 시작할 만한 곳이 없던 장면 — 슛 9초 앞부터
   }
   if (!all.length) return []; for (const k of ["foul", "offside"] as const) { let m: (typeof all)[number] | null = null; for (const c of all) if (c.end === k && (!m || c.v > m.v)) m = c; if (m) { const b_ = m.b; for (const c of all) if (c.end === k && c.b === b_) c.v += 2.4; } }                       // 휘슬이 울린 대목은 반마다 가장 볼 만한 것 하나씩
   all.sort((q, r) => q.a - r.a || q.b - r.b); const n = all.length, best = new Float64Array(n), back = new Int32Array(n), T = GOAL_T(goals.length, big.length - goals.length), kick0 = Math.min(...all.map((c) => c.a));
-  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? (c.ch ? (c.ch.rec.start === "pen" ? -14 : -3) : -0.5) : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 0.5;
+  const gap = (g: number, c: Cut): number => (g < NEXT ? (c.lead ? (c.ch ? (c.ch.rec.start === "pen" ? -14 : -3) : -0.5) : 1.6) : g < 110 ? 0.6 : 0) + Math.max(0, g - 325) / 40 + Math.max(0, g - LEAP) * 1.5;
   const solve = (w: number): Cut[] => { let top = -1e18, z = -1; for (let i = 0; i < n; i++) { const c = all[i], own_ = c.v + c.must * 1000 - w * (c.len + DIP); let m = c.a <= kick0 + 0.5 ? 0 : -1e4 - c.a, b = -1; for (let k = 0; k < i; k++) { const g = c.a - all[k].b; if (g < 0.5) continue; const v = best[k] - gap(g, c) - (g >= NEXT ? w * (SHIFT - DIP) : 0); if (v > m) { m = v; b = k; } } best[i] = own_ + m; back[i] = b; const f = best[i] - ((t.to - c.b) / 45) ** 2 * 0.6; if (f > top) { top = f; z = i; } } const out: Cut[] = []; for (; z >= 0; z = back[z]) out.unshift(all[z]); return out; };
   let lo = -0.4, hi = 1.2, got = solve(0), near = 1e9; for (let i = 0; i < 11; i++) { const w = (lo + hi) / 2, r = solve(w), d = lengthOf(r) - T; if (Math.abs(d) < near) { near = Math.abs(d); got = r; } if (d > 0) lo = w; else hi = w; } return got;
 }
 /** 골 장면만 잇달아 볼 때 — 장면마다 하나씩, 시작할 만한 곳부터(없으면 슛 9초 앞부터). 기록에서 찾지 못한 장면은 빠진다. */
 export function solo(t: Tape, cs: Chance[]): Cut[] {
-  const x = index(t, cs), l = x.beats, S = starts(x); return l.flatMap((e, j): Cut[] => { if (!e.chance || !cs.includes(e.chance)) return []; const [lo] = span(t, e.a - 0.01), s = S.filter((q) => q.j <= j && q.t >= lo - 0.01 && q.t < e.b && x.sa[j] - x.sa[q.j] < 15 && (q.lead > 0 || x.sa[j] - x.sa[q.j] > 3)).shift(), a = s ? s.t : Math.max(lo, logged(x, x.sa[j] - 9)), lead = s?.lead ?? 0, rest = afterOf(e.chance, (e.b - e.a) / RATE); return [{ a, b: e.b, lead, rest, len: lead + shown(x, e.b) - shown(x, a) + rest, end: "scene", ch: e.chance, v: 0 }]; });
+  const x = index(t, cs), l = x.beats, S = starts(x); return l.flatMap((e, j): Cut[] => { if (!e.chance || !cs.includes(e.chance)) return []; const lo = headOf(l, j), s = S.filter((q) => q.j <= j && q.t >= lo - 0.01 && q.t < e.b && x.sa[j] - x.sa[q.j] < 15 && (q.lead > 0 || x.sa[j] - x.sa[q.j] > 3)).shift(), a = s ? s.t : Math.max(lo, logged(x, x.sa[j] - 9)), lead = s?.lead ?? 0, rest = afterOf(e.chance, (e.b - e.a) / RATE); return [{ a, b: e.b, lead, rest, len: lead + shown(x, e.b) - shown(x, a) + rest, end: "scene", ch: e.chance, v: 0 }]; });
 }
 /** 시계가 건너뛴 동안 있었던 일 — 이쪽 점유율, 두 팀의 슛과 코너킥. */
 export function spell(t: Tape, a: number, b: number): { poss: number; shots: [number, number]; corners: [number, number] } {
