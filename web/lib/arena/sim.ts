@@ -39,18 +39,19 @@ const VW = 54, VH = 36, LV = (() => { const a = new Float64Array(VW * VH); for (
 const lv = (x: number, y: number) => LV[(cl(x, 0, 106) >> 1) * VH + (cl(y + 35, 0, 70) >> 1)];
 /** 조정한 값 — 전부 여기. scripts/arena-sim.cjs 가 실제 통계와 견주고, 시험할 때는 이 표만 바꿔 넣는다. */
 export const TUNE = {
-  skill: 0.35,                                                    // 두 선수의 OVR 차 10 이 승산(로그)에 주는 크기
+  skill: 0.7,                                                    // 두 선수의 OVR 차 10 이 승산(로그)에 주는 크기
   fin: 0.2, gk: 0.3,                                              // 슛: 결정력 10 · 골키퍼 10 의 크기
-  pass0: 2.9, passD: 0.047, passP: 1.0, lane: 1.4, tight: 0.8, // 패스 성공: 바탕 · 거리(m) · 눌림 · 길목 · 받는 선수의 마크
-  safe: 4.4, gain: 1.7,                                          // 고르기: 안전을 따지는 정도 · 앞으로 가려는 정도
-  take: 0.05, carry: 0.45, shot: 0.8, shotG: 1.35, cross: 0.9, through: 0.028, clear: 0.5, long: 4,   // 고르기의 바탕 무게
-  hold: 2.9,                                                      // 받아서 다음 동작까지(초)
-  mark: 0.62, room0: 0.1, room: 0.09, roomW: 0.08, duel: 0.07, foul: 0.4,
-  lineK: 0.6, line0: 4.5, lineU: 4, lineL: 4, len: 29, reach: 58, reachL: 14, reachU: 18, tSafe: 0.07, tGain: 0.1, tHold: 0.1,   // 다이얼 한 칸의 크기: 수비 줄(m) · 누르기 시작하는 곳(m) · 템포
-  out: 2, brk: 0.15, brkRun: 2.2, own: 1.4, third: -0.1, xg0: 0.35, xgD: 0.142, airL: 0.45, sprint: 4, tire: 0.024, lazy: 5, outlet: 44, race: 80, crs: -0.2, sot: 0.58, beat: 5, airC: 0.6, airH: 0, back: 0.35, fwd: 0, front: 0, loft: 1.9, late: 0.75, midbox: 0.25, stq: 0.82, pen: 0.075, reb: 0.42, home: 1.4, calm: 1.7, rear: 29,
+  pass0: 2.53, passD: 0.0664, passP: 0.668, lane: 2.07, tight: 0.974, // 패스 성공: 바탕 · 거리(m) · 눌림 · 길목 · 받는 선수의 마크
+  safe: 1.82, gain: 4.36,                                          // 고르기: 안전을 따지는 정도 · 앞으로 가려는 정도
+  take: 0.0161, carry: 0.345, shot: 0.135, shotG: 1.51, cross: 8.19, through: 0.003, clear: 0.577, long: 4.94,   // 고르기의 바탕 무게
+  hold: 4.18,                                                      // 받아서 다음 동작까지(초)
+  mark: 0.941, room0: 0.0387, room: 0.12, roomW: 0.165, duel: 0.0642, foul: 0.4,
+  lineK: 0.501, line0: 4.55, lineU: 1.8, lineL: 1.89, len: 47.3, reach: 59.6, reachL: 4, reachU: 4, tSafe: 0.09, tGain: 0.102, tHold: 0.0799,   // 다이얼 한 칸의 크기: 수비 줄(m) · 누르기 시작하는 곳(m) · 템포
+  out: 2.11, brk: 0.08, brkRun: 4.4, own: 1.55, third: -0.164, xg0: -0.05, xgD: 0.142, airL: 0.29, sprint: 5.29, tire: 0.0228, lazy: 5.33, outlet: 37.6, race: 51.1, crs: 0.138, sot: 0.553, beat: 5, airC: 0.444, airH: 0.0963, back: 1.61, fwd: -0.586, front: 0.663, loft: 4.4, late: 0.712, midbox: 0.363, stq: 0.565, pen: 0.075, reb: 0.358, home: 1.13, calm: 1.62, rear: 20.5,
+  nTake: 0.2, nCross: 0.15, nLong: 0.35, nBox: 0.04,                // 성향의 득실 맞추기: 자주 하는 일은 상대도 알아차린다 — 성향은 길을 바꿀 뿐 그 자체로 이득이 되지 않게
   // 자리마다 다른 기본 습관(로그) — 공을 받는 빈도 · 슛 · 1대1. 8개 리그 포지션별 90분 기록에 맞췄고, 선수의 성향(dna)은 여기서 벗어난 정도다
-  touch: { GK: 0, LB: 0, CB: 0, RB: 0, DM: 0, CM: 0, AM: 0, LW: 0, RW: 0, ST: 0 } as Record<Role, number>, shoot: { GK: 0, LB: 0, CB: 0, RB: 0, DM: 0, CM: 0, AM: 0, LW: 0, RW: 0, ST: 0 } as Record<Role, number>, dare: { GK: 0, LB: 0, CB: 0, RB: 0, DM: 0, CM: 0, AM: 0, LW: 0, RW: 0, ST: 0 } as Record<Role, number>,
-  pLazy: 0.7, body: 0.34, crowd: 0, blk: 0.13, pRun: 0, pTop: -3, cov: 0.2, cov0: 7.5 };
+  touch: { GK: 2.8, LB: 0.95, CB: 1.44, RB: 1.01, DM: 0.34, CM: -0.1, AM: -1.06, LW: -1.13, RW: -1.18, ST: -3.08 } as Record<Role, number>, shoot: { GK: 0, LB: 3, CB: 3, RB: 3, DM: 3, CM: 1.84, AM: 0.93, LW: 0.39, RW: 0.96, ST: -1.58 } as Record<Role, number>, dare: { GK: 0, LB: 2.49, CB: 2.05, RB: 2.15, DM: 1.55, CM: 0.77, AM: 0.46, LW: 1.15, RW: 1.17, ST: -1.46 } as Record<Role, number>,
+  pLazy: 1.83, body: 0.469, crowd: 0.323, blk: 0.203, pRun: 0.87, pTop: -6, cov: 0.288, cov0: 7.5 };
 /** 슛 하나의 기대 득점(보통 슈터 · 보통 골키퍼) — 거리, 각도, 눌린 정도, 머리로 맞혔나, 골문까지 사이에 선 수비수 수. */
 export function xgOf(x: number, y: number, press: number, head: boolean, body = 1.6): number { const g = LX - x, d = Math.sqrt(g * g + y * y), a = Math.abs(y) / (g + 1.5); return sg(TUNE.xg0 + 0.55 - TUNE.body * (body - 1.6) - 0.544 - TUNE.xgD * d - 0.62 * Math.max(0, a - 0.45) - 0.95 * press - (head ? 0.75 : 0)); }
 
@@ -92,7 +93,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
           if (G[i] === 3) d = 0.84 + 0.18 * d; else if (G[i] === 2) d = 0.06 + d * 0.98; if (G[i] !== 1) d += 0.05 * pl; let tx = back + (front - back) * cl(d, 0, 1.02), ty = sy * (wide ? 1.32 : 1.12) * (1 + 0.08 * (w - 1)) * (1 + 0.07 * D[WIDE][i]) + y * 0.13;
           if (G[i] === 3 && !wide) tx -= Math.max(0, D[TOUCH][i]) * 2.2 * (x < 70 ? 1 : 0.4);                                                 // 관여가 많은 공격수는 내려와 받는다
           if (G[i] === 3 && wide && w === 0) ty *= 0.8;
-          if (deep && (G[i] === 3 || i === late[k] || (SX[i] > 0.4 && !wide)) && !(sy * y > 0 && wide && i !== late[k])) { const q = ((i === late[k] ? T.late : G[i] === 3 ? T.stq : SX[i] > 0.6 ? 0.4 : T.midbox) + 0.12 * D[BOX][i]) * cl((x - 58) / 16, 0, 1); tx += (cl(93 + 2 * D[BOX][i], 88, 98) - tx) * cl(q, 0, 0.9); ty += ((far ? -Math.sign(y) * 2.5 : 0) + sy * 0.26 - ty) * cl(q, 0, 0.9); }
+          if (deep && (G[i] === 3 || i === late[k] || (SX[i] > 0.4 && !wide)) && !(sy * y > 0 && wide && i !== late[k])) { const q = ((i === late[k] ? T.late : G[i] === 3 ? T.stq : SX[i] > 0.6 ? 0.4 : T.midbox) + T.nBox * D[BOX][i]) * cl((x - 58) / 16, 0, 1); tx += (cl(93 + 1.2 * D[BOX][i], 88, 98) - tx) * cl(q, 0, 0.9); ty += ((far ? -Math.sign(y) * 2.5 : 0) + sy * 0.26 - ty) * cl(q, 0, 0.9); }
           TX[i] = Math.min(tx, G[i] === 1 && !wide ? 62 : 101); TY[i] = cl(ty, -32.5, 32.5); V[i] = 5.6; E[i] = 1;
         }
       } else {
@@ -166,9 +167,9 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
   /** 박스로 올린 공 — 문전의 한 명과 그를 잡는 수비가 겨룬다. 이기면 슛(또는 떨궈 준 공), 지면 걷어내기 · 골키퍼 · 코너킥. */
   function delivery(i: number, from: "open" | "break" | "corner" | "setpiece") {
     const k = s, o: 0 | 1 = k ? 0 : 1, set = from === "corner" || from === "setpiece", gk = gkOf[o]; let j = -1, bw = 0;
-    for (let q = k * N; q < k * N + N; q++) { if (q === i || !G[q]) continue; const x = ox(k, X[q]), y = oy(k, Y[q]); if (!set && (x < 82 || Math.abs(y) > 17)) continue; const w = (set ? (G[q] === 1 ? (Math.abs(SY[q]) > 15 ? 0.25 : 1.5) : G[q] === 3 ? 1 : 0.6) : 1) * Math.exp(0.5 * D[AIR][q] + 0.35 * PHY[q] + 0.2 * D[BOX][q]); bw += w; if (r() * bw < w) j = q; }
-    const claim = 0.075 * Math.exp(0.35 * D[CLAIM][gk]) * (set ? 1 : 0.9), good = sg(T.crs + 0.8 * T.skill * (CRE[i] - F[i]) - 0.5 * press + (set ? 0.35 : 0) + 0.04 * bw), n = st[k]; if (!set) { n.cross++; }
-    if (r() < claim) { put(KIND.cross, i, -1, bx, by, k ? 4 : LX - 4, 0, false, good, 1.4); turn(gk, k ? 4 : LX - 4, 0, KIND.claim, i); move(3, gk); return; }
+    for (let q = k * N; q < k * N + N; q++) { if (q === i || !G[q]) continue; const x = ox(k, X[q]), y = oy(k, Y[q]); if (!set && (x < 80 || Math.abs(y) > 20)) continue; const w = (set ? (G[q] === 1 ? (Math.abs(SY[q]) > 15 ? 0.25 : 1.5) : G[q] === 3 ? 1 : 0.6) : G[q] === 3 && Math.abs(SY[q]) < 12 ? 1 : 1.6) * Math.exp(0.5 * D[AIR][q] + 0.35 * PHY[q] + T.nBox * D[BOX][q]); bw += w; if (r() * bw < w) j = q; }
+    const claim = 0.075 * Math.exp(0.35 * D[CLAIM][gk]) * (set ? 1 : 0.9), good = sg(T.crs - T.nCross * D[CROSS][i] + 0.8 * T.skill * (CRE[i] - F[i]) - 0.5 * press + (set ? 0.35 : 0) + 0.04 * bw), n = st[k]; if (!set) { n.cross++; }
+    if (r() < claim) { const cx = X[gk] + cl((k ? 5 : LX - 5) - X[gk], -8, 8), cy = Y[gk] + cl(-Y[gk], -6, 6); put(KIND.cross, i, -1, bx, by, cx, cy, false, good, 1.4); turn(gk, cx, cy, KIND.claim, i); move(3, gk); return; }
     if (j < 0 || r() > good) { const c = nearest(o, k ? 9 : LX - 9, 0); put(KIND.cross, i, j, bx, by, X[c], Y[c], false, good, 1.4); st[o].clear++; if (r() < 0.17) { corner(k); return; } loose(k, o, k ? 26 + r() * 8 : LX - 26 - r() * 8, (r() - 0.5) * 34, c); return; }
     const jx = ox(k, X[j]), jy = oy(k, Y[j]), tx = cl(91.5 + r() * 8, jx - 5, jx + 8), ty = cl((r() - 0.5) * 13, jy - 6, jy + 6), x2 = k ? LX - tx : tx, y2 = k ? -ty : ty, m = nearest(o, x2, y2), headed = r() < (set ? 0.8 : 0.62), wins = headed ? air(j, m, -0.35) : r() < sg(-0.1 + T.skill * (FIN[j] - DEF[m]) * 0.7);
     if (!set) { if (wins) n.crossOk++; } put(KIND.cross, i, j, bx, by, x2, y2, wins, good, 1.4); X[m] += (x2 - X[m]) * 0.6; Y[m] += (y2 - Y[m]) * 0.6; t += 1.4;
@@ -176,7 +177,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
     own(j, x2, y2); squeeze(); press = Math.max(press, 0.35); last = i; via = "cross"; if (from === "open" || from === "break") wideAt = t; if (r() < (headed ? 0.3 : 0.22)) { move(0.9, j); return; } shoot(j, headed, from === "open" ? (quick() ? "break" : "open") : from);
   }
   /** 걷어낸 공·떨어진 공 — 더 가까운 쪽이 대체로 줍는다. */
-  function loose(att: 0 | 1, def: 0 | 1, x: number, y: number, by0: number) { const i = nearest(att, x, y), j = nearest(def, x, y); let di = Math.hypot(X[i] - x, Y[i] - y), dj = Math.hypot(X[j] - x, Y[j] - y);  put(KIND.clear, by0, -1, X[by0], Y[by0], x, y, true, 0, 1.6, def); if (r() < T.airL * 0.8) { if (air(i, j)) dj += 6; else di += 6; } if (r() < sg((dj - di) * 0.28 + 0.1)) { s = att; bx = x; by = y; move(1.6, i); own(i, x, y); last = -1; via = ""; squeeze(); } else { s = def; bx = x; by = y; move(1.6, j); turn(j, x, y, KIND.loose, -1); } }
+  function loose(att: 0 | 1, def: 0 | 1, x: number, y: number, by0: number) { const i = nearest(att, x, y), j = nearest(def, x, y); let di = Math.hypot(X[i] - x, Y[i] - y), dj = Math.hypot(X[j] - x, Y[j] - y);  put(KIND.clear, by0, -1, X[by0], Y[by0], x, y, true, 0, 1.6, def); if (r() < T.airL * 0.8) { if (air(i, j)) dj += 6; else di += 6; } if (r() < sg((dj - di) * 0.28 + 0.1)) { s = att; bx = x; by = y; move(Math.max(1.6, Math.hypot(X[i] - x, Y[i] - y) / 7), i); own(i, x, y); last = -1; via = ""; squeeze(); } else { s = def; bx = x; by = y; move(Math.max(1.6, Math.hypot(X[j] - x, Y[j] - y) / 7), j); turn(j, x, y, KIND.loose, -1); } }
   /** 문전에 모인다 — 센터백까지 올라간다. 걷어내면 그대로 역습에 노출된다. */
   function pack(k: 0 | 1) {
     const o = k ? 0 : 1; let q = 0; for (let i = k * N; i < k * N + N; i++) { if (!G[i]) { X[i] = k ? LX - 14 : 14; Y[i] = 0; continue; } const up = !(G[i] === 1 && Math.abs(SY[i]) > 15) && !(G[i] === 2 && SX[i] < 0.42), v = up ? 92 + (q % 3) * 3 : 64 + (q % 2) * 6, h = up ? -8 + (q * 3.4) % 17 : SY[i] * 0.4; q++; X[i] = k ? LX - v : v; Y[i] = k ? -h : h; }
@@ -207,7 +208,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
     const A = T.safe * (x < 40 ? 1 : 1 - T.tSafe * (tm - 1)) * (1 - 0.1 * pl) * (x < 24 ? T.calm : x < 35 ? 1.15 : 1), B = T.gain * (1 + T.tGain * (tm - 1)) * (1 + 0.1 * pl) * (brk ? 1 + T.brk * tm : 1); let sum = 0;
     // 1) 패스 — 동료 열 명 각각: 거리, 길목의 상대, 받는 선수가 얼마나 비었나
     const b0 = o * N; for (let q = 0; q < N; q++) { RX[q] = OUT[b0 + q] > t ? 1e4 : X[b0 + q] - bx; RY[q] = Y[b0 + q] - by; }
-    const skl = T.skill * (PAS[i] - fr) + T.pass0 - T.passP * press + (x < 24 ? T.own + T.home : x < 34 ? T.own : x < 52 ? T.own * 0.5 : x > 72 ? T.third : 0) + (gk ? 0.12 * D[FEET][i] : 0), far = T.long * [0.45, 1, 1.7][tm] * Math.exp((gk ? D[KLONG][i] : D[LONG][i]) * 0.45), kill = Math.exp(0.22 * D[KEY][i]), wing = [0.62, 1, 1.5][wd], mid = [1.2, 1, 0.84][wd];
+    const skl = T.skill * (PAS[i] - fr) + T.pass0 - T.passP * press + (x < 24 ? T.own + T.home : x < 34 ? T.own : x < 52 ? T.own * 0.5 : x > 72 ? T.third : 0) + (gk ? 0.12 * D[FEET][i] : 0), far = T.long * [0.45, 1, 1.7][tm] * Math.exp((gk ? D[KLONG][i] : D[LONG][i]) * 0.34), kill = Math.exp(0.22 * D[KEY][i]), wing = [0.62, 1, 1.5][wd], mid = [1.2, 1, 0.84][wd];
     for (let j = 0; j < N; j++) {
       const m = k * N + j; W[j] = 0; if (m === i) continue; const dx = X[m] - bx, dy = Y[m] - by, D2 = dx * dx + dy * dy; if (D2 < 9 || D2 > 3600) continue; const d = Math.sqrt(D2), mx = ox(k, X[m]), my = oy(k, Y[m]), high = d > 31, ay = my < 0 ? -my : my; let z = skl - (d > 7 ? T.passD * (d - 7) : 0) + (mx < x - 4 ? T.back : mx > x + 4 ? -T.fwd * (mx - x) * 0.1 : 0) - (high ? T.loft : 0);
       const g = B * (lv(mx, my) - now); let f = x > 40 ? (ay > 17 ? wing : mid) : 1; if (high) f *= far * (x < 38 ? 1 + T.out * press * (0.5 + 0.5 * tm) : 1); if (!G[m]) f *= x < 40 ? 1 : 0.12; f *= TCH[m]; if (mx > 78 && ay < 20) f *= kill; if (m === last) f *= 0.7;
@@ -218,13 +219,13 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
       if (T.crowd && mx > 74 && ay < 22) { let c = 0; for (let q = 0; q < N; q++) { const fx = RX[q] - dx, fy = RY[q] - dy; if (fx * fx + fy * fy < 100) c++; } z -= T.crowd * (c - 2.5); } ZP[j] = z; LK[j] = lk >= 0 && lane > tight * 0.6 ? b0 + lk : rk < 0 ? -1 : b0 + rk; const w = f * Math.exp(A * lp(z) + g); W[j] = w; sum += w;
     }
     // 2) 침투 패스 — 수비 줄 뒤로. 줄이 높을수록 넓고, 뛰는 선수의 성향만큼 자주
-    let run = -1, rz = 0; if (!gk && x > (brk ? 16 : 28) && line < 90) { let bw = 0; for (let m = k * N; m < k * N + N; m++) { if (m === i || G[m] < 2 || (G[m] === 2 && SX[m] < 0.5)) continue; const mx = ox(k, X[m]), d = Math.hypot(X[m] - bx, Y[m] - by); if (mx < line - 13 || mx < x + 2 || d > (brk ? 50 : 42)) continue; const w = Math.exp(0.42 * D[RUN][m]) * (G[m] === 3 ? 1 : 0.45); bw += w; if (r() * bw < w) run = m; }
+    let run = -1, rz = 0; if (!gk && x > (brk ? 16 : 28) && line < 90) { let bw = 0; for (let m = k * N; m < k * N + N; m++) { if (m === i || G[m] < 2 || (G[m] === 2 && SX[m] < 0.5)) continue; const mx = ox(k, X[m]), d = Math.hypot(X[m] - bx, Y[m] - by); if (mx < line - 13 || mx < x + 2 || d > (brk ? 50 : 42)) continue; const w = Math.exp(0.42 * D[RUN][m]) * (G[m] === 3 ? (Math.abs(SY[m]) > 12 ? 1.6 : 1) : 0.6); bw += w; if (r() * bw < w) run = m; }
       if (run >= 0) { const c = nearest(o, X[run], Y[run]), room = LX - line; let cov = 0; for (let m = o * N; m < o * N + N; m++) if (G[m] && OUT[m] <= t && ox(k, X[m]) > x) cov++;                       // 공보다 골문 쪽에 남은 상대 — 적을수록 뒷공간이 진짜로 비어 있다
         rz = T.room0 + T.room * (room - 38) + T.cov * (T.cov0 - cov) + T.skill * (0.85 * (CRE[i] - fr) + 0.6 * (DRI[run] - F[run] - DEF[c] + F[c])) - 0.85 * press - 0.016 * Math.max(0, Math.hypot(X[run] - bx, Y[run] - by) - 14) - 0.14 * D[SWEEP][gkOf[o]] * (room > 35 ? 1 : 0.3); W[11] = T.through * Math.exp(T.roomW * (room - 38)) * (1 + 0.3 * (tm - 1)) * Math.exp(0.55 * A * 0.2 * lp(rz) + B * (lv(Math.min(line + 9, 95), oy(k, Y[run]) * 0.7) - now) * 0.8 + 0.25 * D[KEY][i] + 0.25 * D[RUN][run]) * (brk ? T.brkRun : 1); } else W[11] = 0; } else W[11] = 0;
     sum += W[11];
     // 3) 크로스 · 1대1 · 몰고 가기 · 슛 · 걷어내기
     const cx = !gk && x > 70 && Math.abs(y) > 13; let inbox = 0; if (cx) for (let m = k * N; m < k * N + N; m++) if (m !== i && ox(k, X[m]) > 82 && Math.abs(Y[m]) < 17) inbox++; W[12] = cx ? T.cross * [0.7, 1, 1.4][wd] * Math.exp(0.5 * D[CROSS][i]) * (x > 84 ? 2 : 1) * Math.min(inbox, 4) * 0.4 : 0;
-    const tz = near >= 0 ? -0.12 + T.skill * 1.5 * (DRI[i] - fr - DEF[near] + F[near]) : 0; W[13] = !gk && dn < 6.5 && x > 25 ? T.take * TKE[i] * Math.exp(0.6 * B * (lv(Math.min(x + 8, 101), y * 0.94) - now)) * (x > 60 ? 1.5 : 0.7) : 0;
+    const tz = near >= 0 ? -0.12 - T.nTake * D[TAKE][i] + T.skill * 1.5 * (DRI[i] - fr - DEF[near] + F[near]) : 0; W[13] = !gk && dn < 6.5 && x > 25 ? T.take * TKE[i] * Math.exp(0.6 * B * (lv(Math.min(x + 8, 101), y * 0.94) - now)) * (x > 60 ? 1.5 : 0.7) : 0;
     W[14] = !gk && dn > 5 && x < 92 ? T.carry * cl((dn - 4) / 6, 0, 1.6) * Math.exp(0.5 * B * (lv(Math.min(x + 9, 101), y) - now)) * (brk ? 1.7 : 1) : 0;
     const gd = Math.hypot(LX - x, y); let xg = 0; if (!gk && x > 66 && gd < 34) { xg = xgOf(x, y, press, false, bodies(k, x, y)); W[15] = T.shot * SHT[i] * Math.exp(T.shotG * (Math.log(xg) - Math.max(now, -3.6)) + (gd > 18 ? 0.4 * D[RANGE][i] : -0.1 * D[RANGE][i])) * (gd < 17 ? 1 : 0.8); } else W[15] = 0;
     W[16] = x < 34 && press > 0.4 ? T.clear * press * [0.6, 1, 1.4][tm] * (x < 18 ? 2 : 1) * sum * 0.12 : 0; sum += W[12] + W[13] + W[14] + W[15] + W[16];
@@ -232,7 +233,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
     const hold = T.hold * (1 - T.tHold * (tm - 1)) * (0.75 + 0.5 * r()) * (brk ? 0.72 : 1) * (1 - 0.25 * press);
 
     if (c < N) {
-      const m = k * N + c, d = Math.hypot(X[m] - bx, Y[m] - by), z = ZP[c], h = r(), f = h < 0.5 ? 0.45 + 0.4 * r() : 1, q0 = LK[c] >= 0 ? LK[c] : nearest(o, X[m], Y[m]), ex = bx + (X[m] - bx) * f, ey = by + (Y[m] - by) * f, astray = Math.abs(oy(k, ey)) > 22, hit = r() < sg(z), fl = d / 15.5 + 0.25, ok = hit || (!astray && Math.hypot(X[q0] - ex, Y[q0] - ey) > 2.5 + 6.5 * fl), x0 = bx, y0 = by, long = d > 31; me.pass++; lines[i].pass++; if (long) me.long++;
+      const m = k * N + c, d = Math.hypot(X[m] - bx, Y[m] - by), long = d > 31, z = ZP[c] + (long ? T.nLong * D[LONG][i] : 0), h = r(), f = h < 0.5 ? 0.45 + 0.4 * r() : 1, q0 = LK[c] >= 0 ? LK[c] : nearest(o, X[m], Y[m]), ex = bx + (X[m] - bx) * f, ey = by + (Y[m] - by) * f, astray = Math.abs(oy(k, ey)) > 22, hit = r() < sg(z), fl = d / 15.5 + 0.25, ok = hit || (!astray && Math.hypot(X[q0] - ex, Y[q0] - ey) > 2.5 + 6.5 * fl), x0 = bx, y0 = by; me.pass++; lines[i].pass++; if (long) me.long++;
       if (ok) {
         if (long && r() < T.airC) { const q = nearest(o, X[m], Y[m]); if (Math.hypot(X[q] - X[m], Y[q] - Y[m]) < 6 && !air(m, q, T.airH)) { put(KIND.pass, i, m, x0, y0, X[m], Y[m], false, sg(z), fl); const hx = X[m], hy = Y[m]; bx = hx; by = hy; move(fl, q); turn(q, hx, hy, KIND.loose, i); move(0.8, q); return; } }
         me.passOk++; lines[i].passOk++; if (long) me.longOk++; if (ox(k, X[m]) > 70) me.f3++; put(KIND.pass, i, m, x0, y0, X[m], Y[m], true, sg(z), fl); const tx = X[m], ty = Y[m]; last = i; via = ""; bx = tx; by = ty; own(m, tx, ty); broke(k, x); move(fl + hold, m); return;
@@ -245,7 +246,7 @@ export function match(a: Team, b: Team, seed: number, trace = false) {
       me.through++; me.pass++; lines[i].pass++; const off = r() < 0.17 * Math.exp(0.3 * D[RUN][run]) * (0.65 + 0.35 * TAC[o][1]) , tx = Math.min(line + 5 + r() * 9, 97), ty = oy(k, Y[run]) * (0.55 + 0.25 * r()), x2 = k ? LX - tx : tx, y2 = k ? -ty : ty, d = Math.hypot(x2 - bx, y2 - by), fl = d / 14 + 0.2;
       if (off) { me.offside++; put(KIND.offside, run, i, bx, by, X[run], Y[run], false, 0, fl); const q = nearest(o, X[run], Y[run], -1, true); rest(o, q, X[run], Y[run], KIND.free, 16); return; }
       if (r() < sg(rz)) { me.throughOk++; me.passOk++; lines[i].passOk++; if (tx > 70) me.f3++; put(KIND.through, i, run, bx, by, x2, y2, true, sg(rz), fl); bx = x2; by = y2; move(fl, run); own(run, x2, y2); last = i; via = "through"; chase(run, nearest(o, x2, y2)); return; }
-      const g = gkOf[o], q = r() < 0.3 + 0.12 * D[SWEEP][g] ? g : nearest(o, x2, y2); put(KIND.through, i, run, bx, by, x2, y2, false, sg(rz), fl); bx = x2; by = y2; move(fl); if (q !== g) st[o].cut++; turn(q, x2, y2, q === g ? KIND.claim : KIND.cut, i); move(1.6, q); return;
+      const g = gkOf[o], q = r() < 0.3 + 0.12 * D[SWEEP][g] ? g : nearest(o, x2, y2); put(KIND.through, i, run, bx, by, x2, y2, false, sg(rz), fl); bx = x2; by = y2; move(Math.max(fl, Math.hypot(X[q] - x2, Y[q] - y2) / 7), q); if (q !== g) st[o].cut++; turn(q, x2, y2, q === g ? KIND.claim : KIND.cut, i); move(1.6, q); return;
     }
     if (c === 12) { delivery(i, quick() ? "break" : "open"); return; }
     if (c === 13) {
