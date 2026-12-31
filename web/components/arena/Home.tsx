@@ -11,6 +11,7 @@ import { Face } from "../v2/kit";
 import { Foil } from "./Pack";
 import { FormBand } from "./Form";
 import Lobby from "./Lobby";
+import Growth from "./Growth";
 import Mission from "./Mission";
 import { NemesisBand } from "./Nemesis";
 import { NightBand } from "./Tonight";
@@ -33,7 +34,7 @@ export function Move({ save, put, onClose }: { save?: Save; put?: (s: Save) => v
       {msg && <p role="status">{msg}</p>}</div></Full>
   );
 }
-export default function Home({ save, run, d, xi, go, onPack, onPlay, onNemesis, night, onMove }: { onNemesis: () => void; onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards", k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
+export default function Home({ save, run, d, xi, go, onPack, onPlay, onNemesis, onHistory, night, onMove }: { onNemesis: () => void; onHistory: (id: string) => void; onMove: () => void; night: { n: Night | null; err: boolean; onPlay: () => void; onResult: () => void; onPractice: () => void }; save: Save; run: Run; d: Data; xi: (Card | null)[]; go: (t: "tonight" | "form" | "squad" | "packs" | "cards", k?: "form" | "month") => void; onPack: (premium: boolean) => void; onPlay: (i: number) => void }) {
   const ready = xi.every(Boolean), foes = useMemo(() => save.rivals.map((r) => foeOf(d, r)), [d, save.rivals]), left = save.games.filter((g) => !g).length, r = save.rec, n = r.w + r.d + r.l;
   // 로비(구단·지금 할 일·MY XI) → 오늘의 경기 → 특별판 → 무료로 받는 팩 둘. 유료 팩과 확률은 PACKS 탭, 시즌 기록은 경기 제목 줄에
   const [edit, setEdit] = useState(0), nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]);
@@ -41,6 +42,7 @@ export default function Home({ save, run, d, xi, go, onPack, onPlay, onNemesis, 
     <>
       <Lobby save={save} run={run} d={d} xi={xi} go={go} onPack={onPack} onPlay={onPlay} onNemesis={onNemesis} night={night} edit={edit} />
       <Mission save={save} run={run} d={d} go={(t) => (t === "club" ? setEdit((n) => n + 1) : t === "match" ? (fresh3(save.live) ? (save.live.i === NM ? onNemesis() : onPlay(save.live.i)) : ready && nextI >= 0 ? onPlay(nextI) : document.getElementById("arena-fixtures")?.scrollIntoView({ behavior: "smooth" })) : t === "form" || t === "month" ? go("form", t) : go(t))} />
+      <Growth save={save} d={d} onHistory={onHistory} />
       <section className={a.day} id="arena-fixtures">
         <header><h2>TODAY'S FIXTURES <span>{left ? `남은 경기 ${left}` : "오늘 경기 완료"}</span></h2>
           <p className={a.rec}><small>SEASON {save.month.replace("-", ".")}</small><b>{r.w}승 {r.d}무 {r.l}패</b><span>승점 {points(r)}</span><Info label="시즌 기록"><p>한 달이 한 시즌. 이번 달 {n}경기 · 득점 {r.gf} · 실점 {r.ga}</p>{save.past.length > 0 && <ul>{save.past.slice(0, 6).map((p) => <li key={p.month}>{p.month.replace("-", ".")} — 승점 {points(p.rec)} · {p.rec.w}승 {p.rec.d}무 {p.rec.l}패</li>)}</ul>}</Info></p></header>

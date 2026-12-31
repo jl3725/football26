@@ -1,5 +1,5 @@
 import { LINE } from "../xi";
-import { DUP } from "./pack";
+import { stack } from "./copies";
 import { hash, rng, weighted, type Rng } from "./rng";
 import { tierOf, type Card, type Data, type Tier } from "./types";
 
@@ -146,8 +146,8 @@ type Bag = { coins: number; own: Record<string, { n: number; at: string; ovr: nu
 /** 고르기 — 카드는 바로 내 것(선발에도 쓸 수 있다), 등급만 봉인. */
 export function choose<S extends Bag>(s: S, d: Data, round: number, me: number, day: string): S | null {
   const t = s.tn ?? emptyTN, o = t.offers[round], c = o && d.byId.get(o[me].id); if (!o || !c || t.picks.some((p) => p.day === day && p.round === round)) return null;
-  const had = s.own[c.id], pick: Pick = { day, round, trio: o, me, ai: aiOf(o), ovr: c.ovr, isNew: !had };
-  return { ...s, coins: s.coins + (had ? DUP[tierOf(c.ovr).key] : 0), own: { ...s.own, [c.id]: had ? { ...had, n: had.n + 1 } : { n: 1, at: day, ovr: c.ovr } }, fresh: had ? s.fresh : [c.id, ...s.fresh].slice(0, 80), tn: { ...t, picks: trim([...t.picks, pick]) } };
+  const own = { ...s.own }, x = stack(own, c, () => ({ n: 1, at: day, ovr: c.ovr })), pick: Pick = { day, round, trio: o, me, ai: aiOf(o), ovr: c.ovr, isNew: !x.had };            // 이미 가진 카드면 장수가 오른다(FINISH)
+  return { ...s, coins: s.coins + x.coin, own, fresh: x.had ? s.fresh : [c.id, ...s.fresh].slice(0, 80), tn: { ...t, picks: trim([...t.picks, pick]) } };
 }
 /** 봉인한 뒤 첫 경기의 기록 — 그 경기 번호이거나(날짜가 당겨져도) 그 뒤 due 전까지의 경기. least = 이만큼은 뛴 경기만(0 분은 '시간 모름'이라 센다). */
 const resOf = (n: Night, s: Seal, least: number, due: number): Res | null => n.by.get(s.id)?.find((x) => (x.eid === s.eid || Date.parse(x.ko) >= Date.parse(s.ko) - HOUR) && Date.parse(x.ko) < due && (!x.res.min || x.res.min >= least))?.res ?? null;

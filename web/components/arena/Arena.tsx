@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { play as beep, setSound, soundOn } from "@/lib/arena/sfx";
 import { mountHolo } from "@/lib/holo";
 import type { Act } from "@/lib/arena/act";
+import { prints } from "@/lib/arena/copies";
 import { LAB, labDoor, labOn, labSet } from "@/lib/arena/lab";
 import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
@@ -26,7 +27,7 @@ import { Foil, PackOpen } from "./Pack";
 import Shop from "./Shop";
 import Squad from "./Squad";
 import { NightPlay, NightPractice, NightResult, NightTab, NightWord, unseen } from "./Tonight";
-import { Coin, Crests, Marks, PCard } from "./ui";
+import { Coin, Crests, Marks, PCard, Prints } from "./ui";
 import type { Got } from "./card";
 import { Deck } from "./Traits";
 import a from "./arena.module.css";
@@ -61,7 +62,7 @@ export default function Arena({ login = null }: { login?: Config }) {
   // 처음 로그인하면 닉네임·동의 창부터
   useEffect(() => { if (acc.state === "join") setWho(true); if (acc.state !== "in") setTest(false); }, [acc.state]);
   const marks = useMemo(() => { const m = new Map<string, Got>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed", at: p.trio[p.me].ko }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r, at: b.at }); return m; }, [save?.tn]);
-  const seen = useCallback((p: Pick) => void run({ t: "seen", of: [p.day, p.round] }), [run]);
+  const fins = useMemo(() => prints(save?.own ?? {}), [save?.own]), seen = useCallback((p: Pick) => void run({ t: "seen", of: [p.day, p.round] }), [run]);
   const nt = { n: night, err: nerr, onPlay: () => setTn("play"), onResult: () => setTn("result"), onPractice: () => setTn("practice") };
   const go = useCallback((t: Tab, k: Sp["kind"] = "form") => { const h = t === "home" ? "" : t === "form" && k === "month" ? "form/month" : t; if (h !== window.location.hash.slice(1)) window.location.hash = h; setTab(t); setKind(k); window.scrollTo({ top: 0 }); }, []);
   const xi = useMemo(() => (save && d ? save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)) : []), [save, d]);
@@ -70,7 +71,7 @@ export default function Arena({ login = null }: { login?: Config }) {
   const first = async () => { const o = await run({ t: "begin" }); if ("err" in o) setNote(o.err); else if (o.cards) setStart(o.cards.map((card) => ({ card, isNew: true, coin: 0 }))); };
   const full = xi.length === 11 && xi.every(Boolean);
   return (
-    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}><Deck.Provider value={d}>
+    <Crests.Provider value={d?.crests ?? {}}><Marks.Provider value={marks}><Prints.Provider value={fins}><Deck.Provider value={d}>
       <PeekProvider onOpenPlayer={(club, lg, p) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club, tab: "player", player: p })}`; }} onOpenTeam={(club, lg) => { window.location.href = `/?${new URLSearchParams({ league: lg, team: club })}`; }}>
         <div className={a.arena}>
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
@@ -92,7 +93,7 @@ export default function Arena({ login = null }: { login?: Config }) {
               : tab === "squad" ? <Squad save={save} run={run} d={d} onNemesis={() => setNem(true)} />
               : tab === "cards" ? <Cards save={save} d={d} onHistory={setHist} go={go} />
               : tab === "packs" ? <Shop save={save} d={d} night={nt} onPack={open} onSpecial={(k) => void special(k)} go={go} />
-              : <Home save={save} run={run} onMove={() => setMove(true)} d={d} xi={xi} go={go} onPack={open} onPlay={setPlay} onNemesis={() => setNem(true)} night={nt} />}
+              : <Home save={save} run={run} onMove={() => setMove(true)} d={d} xi={xi} go={go} onPack={open} onPlay={setPlay} onNemesis={() => setNem(true)} onHistory={setHist} night={nt} />}
           </main>
           {start && save && d && <PackOpen kind="starter" drawn={start} save={save} d={d} run={run} onClose={() => setStart(null)} />}
           {pack && save && d && <PackOpen key={pack.n} kind={pack.premium ? "star" : "daily"} drawn={pack.xs} save={save} d={d} run={run} onClose={() => setPack(null)} onAgain={() => open(true)} />}
@@ -109,6 +110,6 @@ export default function Arena({ login = null }: { login?: Config }) {
           {who && <AccountBox acc={acc} local={guest()} test={test} setTest={setTest} onClose={() => setWho(false)} />}
         </div>
       </PeekProvider>
-    </Deck.Provider></Marks.Provider></Crests.Provider>
+    </Deck.Provider></Prints.Provider></Marks.Provider></Crests.Provider>
   );
 }
