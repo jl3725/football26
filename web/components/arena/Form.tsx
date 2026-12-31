@@ -5,6 +5,7 @@ import { sweep } from "@/lib/holo";
 import { better } from "@/lib/arena/squad";
 import { formOf } from "@/lib/arena/shape";
 import type { Save } from "@/lib/arena/store";
+import { stack } from "@/lib/arena/copies";
 import { GAP, onSale, priceOf, SERIES, SHELF } from "@/lib/arena/special";
 import { pidOf, tierOf, type Card, type Data, type Issue, type Sp } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
@@ -12,6 +13,7 @@ import { surname } from "@/lib/names";
 import Info from "../Info";
 import { FieldGround, XITV } from "../v2/field";
 import { deed } from "./card";
+import { Raised } from "./Finish";
 import Fx, { FX_IN } from "./Fx";
 import { PackArt, PackIntro } from "./Pack";
 import { Back, Coin, Crest, Full, PCard, useCrest } from "./ui";
@@ -78,7 +80,7 @@ export default function Form({ save, d, run, kind: ask, onKind, onHistory, onPac
 }
 /** 특별판 팩 — 세 장이 차례로 뒤집히고, 한 장을 고른다. 닫아도 세 장은 그대로 남는다. */
 export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data; run: Run; /** 방금 산 팩 — 팩이 열리는 장면부터. 이어서 여는 팩은 세 장이 바로 보인다 */ intro?: boolean; onClose: () => void }) {
-  const [offer] = useState(save.offer), cs = useMemo(() => (offer?.ids ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [offer, d]), [own] = useState(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; })), [xi] = useState(() => save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)));
+  const [offer] = useState(save.offer), cs = useMemo(() => (offer?.ids ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), [offer, d]), [had] = useState(save.own), [own] = useState(() => Object.keys(save.own).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; })), [xi] = useState(() => save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)));
   const gain = useMemo(() => { const f = formOf(save), b = better(own, xi, f).gain; return cs.map((c) => better([...own, c], xi, f).gain - b); }, [cs, own, xi, save.form, save.xy]), calm = still(), [pre, setPre] = useState(!!intro && !calm), [n, setN] = useState(calm || !intro ? 3 : 0), [me, setMe] = useState<number | null>(null), [got, setGot] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false), i = d.issues.find((x) => x.key === offer?.issue);
   const shut = useCallback(() => setPre(false), []), box = useRef<HTMLSpanElement>(null);
   useEffect(() => { if (pre || n >= cs.length) return; const t = setTimeout(() => setN(n + 1), n ? 460 : 560); return () => clearTimeout(t); }, [pre, n, cs.length]);
@@ -88,7 +90,7 @@ export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data
     <Full label={`${SERIES[i.kind].en} 팩`} onClose={onClose} className={f.pack} style={{ "--glow": i.kind === "form" ? "255 32 56" : "255 214 130" } as CSSProperties}>
       {pre && <PackIntro kind={i.kind} tag={i.tag} m={+i.to.slice(5, 7)} onEnd={shut} />}
       <h2>{SERIES[i.kind].en} PACK <span>{i.tag} · {got ? "내 카드로 추가" : "한 장 선택"}</span></h2>
-      {win && c && <><div className={f.mine} data-kind={i.kind} style={{ "--in": `${calm ? 0 : FX_IN[fx]}ms` } as CSSProperties}><span ref={box}><PCard c={c} /></span><p><b>{c.name}</b><span>{why(c.sp!).join(" · ")}</span>{gain[me!] >= .05 && <em>선발 평균 +{gain[me!].toFixed(1)}</em>}</p></div><Fx kind={fx} card={box} /></>}
+      {win && c && <><div className={f.mine} data-kind={i.kind} style={{ "--in": `${calm ? 0 : FX_IN[fx]}ms` } as CSSProperties}><span ref={box}><PCard c={c} /></span><p><b>{c.name}</b><span>{why(c.sp!).join(" · ")}</span>{gain[me!] >= .05 && <em>선발 평균 +{gain[me!].toFixed(1)}</em>}</p><Raised x={stack({ ...had }, c, () => ({ n: 1, at: "", ovr: c.ovr }))} /></div><Fx kind={fx} card={box} /></>}
       {!win && <div className={f.focus} aria-hidden="true">{c ? <span key={c.id}><PCard c={c} /></span> : n >= cs.length ? "눌러서 크게 보기" : ""}</div>}
       {!pre && !win && <ul data-n={cs.length}>{cs.map((x, k) => <li key={x.id} data-me={me === k ? "1" : undefined} data-out={me != null && me !== k ? "1" : undefined}><button type="button" disabled={k >= n || got} aria-pressed={me === k} onClick={() => setMe(k)} aria-label={k < n ? `${x.name} ${x.ovr}` : "뒤집는 중"}>
         <span className={f.turn} data-on={k < n ? "1" : undefined} ref={(e) => { if (k < n && e && !e.dataset.lit) { e.dataset.lit = "1"; setTimeout(() => sweep(e.querySelector<HTMLElement>("[data-holo]")), 420); } }}><span><Back glow={tierOf(x.ovr).key} kind={i.kind} /></span><span>{k < n && <PCard c={x} />}</span></span></button>
@@ -100,7 +102,7 @@ export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data
 /** TONIGHT 에서 고른 선수가 그 경기로 베스트에 뽑힌 날. */
 export function Scouted({ save, d, run }: { save: Save; d: Data; run: Run }) {
   const cs = (save.gift ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), done = () => void run({ t: "gift" }); if (!cs.length) return null;
-  return <Full label="SCOUTED" onClose={done} className={f.pack} style={{ "--glow": "255 32 56" } as CSSProperties}><h2>SCOUTED <span>TONIGHT에서 고른 선수의 {SERIES.form.en} 선정</span></h2><ul data-n={cs.length}>{cs.map((c) => <li key={c.id}><PCard c={c} /><p data-on="1"><b>{surname(c.name)}</b><span>{why(c.sp!)[0]}</span></p></li>)}</ul><footer><button type="button" className={a.cta} onClick={done}>카드 받기</button></footer></Full>;
+  return <Full label="SCOUTED" onClose={done} className={f.pack} style={{ "--glow": "255 32 56" } as CSSProperties}><h2>SCOUTED <span>실제 경기로 고른 선수의 {SERIES.form.en} 선정</span></h2><ul data-n={cs.length}>{cs.map((c) => <li key={c.id}><PCard c={c} /><p data-on="1"><b>{surname(c.name)}</b><span>{why(c.sp!)[0]}</span></p></li>)}</ul><footer><button type="button" className={a.cta} onClick={done}>카드 받기</button></footer></Full>;
 }
 /** 홈의 특별판 한 칸 — 가장 새 호에서 가장 높은 세 장. */
 export function FormBand({ kind, save, d, go }: { kind: Sp["kind"]; save: Save; d: Data; go: () => void }) {

@@ -1,5 +1,5 @@
 import { LINE } from "../xi";
-import { BOX, CROSS, HIGH, KEY, LONG, PRESS, RANGE, RUN, SHOOT, TAKE, TOUCH } from "./dna";
+import { AIR, BITE, BOX, CLAIM, CROSS, FEET, HIGH, KEY, KLONG, LONG, PRESS, RANGE, RUN, SHOOT, SWEEP, TAKE, TOUCH, WIDE } from "./dna";
 import { RETHINK, type Plan, type Side } from "./engine";
 import { FIT } from "./fit";
 import { hash, rng } from "./rng";
@@ -11,14 +11,22 @@ import { DIALS, manage as scan, ROUTES, tacOf, type Point, type Read, type Route
 //   엔진의 상수(TUNE)를 바꾸면 다시 맞춰야 한다. scripts/arena-check.cjs 가 어긋남을 잡는다.
 const mean = (xs: number[], none = 0) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : none), AXES = [0, 1, 2, 3] as const;
 /** 성향 가운데 경기 결과를 조금이라도 바꾸는 것 — [줄, dna 차례] */
-const HABIT: [string, number][] = [["ATT", RUN], ["ATT", SHOOT], ["ATT", RANGE], ["ATT", TAKE], ["ATT", BOX], ["ATT", TOUCH], ["ATT", PRESS], ["MID", SHOOT], ["MID", RANGE], ["MID", KEY], ["MID", BOX], ["MID", HIGH], ["DEF", CROSS], ["DEF", LONG], ["DEF", HIGH], ["DEF", TOUCH]];
+const HABIT: [string, number][] = [["ATT", RUN], ["ATT", SHOOT], ["ATT", RANGE], ["ATT", TAKE], ["ATT", BOX], ["ATT", TOUCH], ["ATT", PRESS], ["ATT", AIR], ["WING", CROSS], ["WING", WIDE], ["MID", SHOOT], ["MID", RANGE], ["MID", KEY], ["MID", BOX], ["MID", HIGH], ["MID", PRESS], ["MID", BITE], ["MID", LONG], ["FULL", CROSS], ["DEF", LONG], ["FULL", HIGH], ["DEF", TOUCH], ["DEF", BITE], ["CB", AIR], ["GK", CLAIM], ["GK", SWEEP], ["GK", KLONG], ["GK", FEET]];
+/** 줄보다 좁은 자리 — 윙 · 풀백 · 센터백. 둘을 기준으로 센다(윙이 없는 대형이면 0) */
+const ZONE: Record<string, readonly string[]> = { WING: ["LW", "RW"], FULL: ["LB", "RB"], CB: ["CB"] };
+/** 성향이 어떤 전술에서 살고 죽나 — [줄, dna 차례, 자기 다이얼(압박 0 · 라인 1 · 템포 2 · 방향 3), 상대 다이얼]. 엔진에서 잰 것 가운데 뚜렷한 짝만 */
+const SUITS: [string, number, number[], number[]][] = [["ATT", RUN, [0, 1, 2, 3], [1, 2, 3]], ["ATT", TAKE, [3], [0]], ["ATT", PRESS, [0], [2]], ["ATT", AIR, [0, 3], [0]], ["WING", CROSS, [3], [1, 3]], ["ATT", BOX, [2, 3], [1]], ["MID", KEY, [1, 2, 3], [1, 2, 3]], ["MID", PRESS, [0, 2], [2]], ["MID", BITE, [0], [2]], ["MID", LONG, [2], [1]],
+  ["DEF", LONG, [2], [1, 3]], ["FULL", CROSS, [3], [1]], ["CB", AIR, [0], [2]], ["FULL", HIGH, [3], [1]], ["GK", SWEEP, [0, 1], [1, 2, 3]], ["GK", CLAIM, [], [2, 3]], ["GK", KLONG, [2], [1]], ["GK", FEET, [2], []]];
+const AT = SUITS.map(([l, k]) => HABIT.findIndex((h) => h[0] === l && h[1] === k));
 /** 한 팀의 재료 — L = 두 팀 평균 OVR. 순서는 맞춤 식과 짝이라 바꾸면 다시 맞춘다. */
 function team(s: Team, L: number): number[] {
   const of = (l: string) => s.xi.filter((m) => LINE[m.role] === l), ov = (ms: Side["xi"]) => mean(ms.map((m) => (m.ovr + s.bonus - L) / 10)), ab = (ms: Side["xi"], k: number) => mean(ms.map((m) => (m.ab?.[k] ?? 0) / 10));
   const D = of("DEF"), M = of("MID"), A = of("ATT"), G = of("GK"), all = ov(s.xi), xy = seatsOf(s).filter((_, i) => s.xi[i].role !== "GK"), bench = (s.bench ?? []).map((b) => (b.m.ovr + s.bonus - L) / 10).sort((p, q) => q - p).slice(0, 5);
   return [ov(G), D.length ? ov(D) : all, M.length ? ov(M) : all, A.length ? ov(A) : all, ab(D, 0), ab(D, 3), ab(D, 4), ab(M, 0), ab(M, 1), ab(M, 2), ab(M, 3), ab(A, 1), ab(A, 2), ab(A, 4), ab(A, 5), ab(G, 0),
-    (D.length - 4) / 2, (A.length - 3) / 2, mean(xy.map((p) => (50 - p[1]) / 30)), mean(xy.map((p) => Math.abs(p[0] - 50) / 25)) - 1, mean(s.xi.map((m) => ((m.st ?? 50) - 50) / 50)), ...HABIT.map(([l, k]) => mean(of(l).map((m) => (m.dna?.[k] ?? 0) / 10))), A.filter((m) => m.role === "ST").length - 1, M.filter((m) => m.role === "DM").length - 1, M.filter((m) => m.role === "AM").length - 0.5, bench.length ? mean(bench) - all : -0.6];
+    (D.length - 4) / 2, (A.length - 3) / 2, mean(xy.map((p) => (50 - p[1]) / 30)), mean(xy.map((p) => Math.abs(p[0] - 50) / 25)) - 1, mean(s.xi.map((m) => ((m.st ?? 50) - 50) / 50)), ...HABIT.map(([l, k]) => { const ms = ZONE[l] ? s.xi.filter((m) => ZONE[l].includes(m.role)) : of(l), n = ms.reduce((t, m) => t + (m.dna?.[k] ?? 0) / 10, 0); return n / (ZONE[l] ? 2 : ms.length || 1); }), A.filter((m) => m.role === "ST").length - 1, M.filter((m) => m.role === "DM").length - 1, M.filter((m) => m.role === "AM").length - 0.5, bench.length ? mean(bench) - all : -0.6];
 }
+/** 성향이 시작하는 칸 — team() 의 줄 전력 4 · 능력 12 · 대형 4 · 체력 1 다음 */
+const H0 = 21;
 /** 맞출 때의 엔진 상수 표식 — 상수가 바뀌면 값이 달라진다. */
 export const keyOf = () => hash(JSON.stringify(TUNE)).toString(36);
 const hot = (v: number) => [v === 0 ? 1 : 0, v === 2 ? 1 : 0], cross = (p: number[], q: number[]) => p.flatMap((x) => q.map((y) => x * y));
@@ -27,8 +35,15 @@ export function row(a: Team, b: Team): number[] {
   const avg = (s: Side) => mean(s.xi.map((m) => m.ovr)) + s.bonus, L = (avg(a) + avg(b)) / 2, x = team(a, L), y = team(b, L), t = tacOf(a), u = tacOf(b), p = AXES.map((i) => hot(t[i])), q = AXES.map((i) => hot(u[i])), out = [1, ...x, ...y, ...p.flat(), ...q.flat()];
   for (const i of AXES) for (const j of AXES) { if (j > i) out.push(...cross(p[i], p[j]), ...cross(q[i], q[j])); out.push(...cross(p[i], q[j])); }
   // 다이얼과 선수의 맞물림 — 빠른 앞줄, 배급 좋은 뒷줄, 막는 쪽 뒷줄의 수비
-  const mix = [x[3] - x[1], x[4], x[12], y[1] - y[3], y[5], y[4]]; for (const i of AXES) for (const v of [t[i] - 1, u[i] - 1]) for (const m of mix) out.push(v * m); return out;
+  const suit = (z: number[], own: number[][], foe: number[][]) => SUITS.forEach(([, , a, b], n) => { const v = z[H0 + AT[n]]; for (const i of a) out.push(v * own[i][0], v * own[i][1]); for (const i of b) out.push(v * foe[i][0], v * foe[i][1]); });
+  suit(x, p, q); suit(y, q, p);
+  const mix = [x[3] - x[1], x[4], x[12], y[1] - y[3], y[5], y[4]]; for (const i of AXES) for (const v of [t[i] - 1, u[i] - 1]) for (const m of mix) out.push(v * m);
+  // 전력 차 · 대형과 다이얼의 맞물림 — 같은 전술도 강한 팀이 쓸 때와 약한 팀이 쓸 때, 백3이 쓸 때와 백5가 쓸 때 값이 다르다(빠뜨리면 전력이 벌어진 경기의 예상이 어긋난다)
+  const gap = (x[1] + x[2] + x[3] - y[1] - y[2] - y[3]) / 6, P = p.flat(); out.push(gap * gap, ...P.map((v) => v * gap), ...q.flat().map((v) => v * gap)); const Q = q.flat(); for (const s of [x[16], x[17], x[18], x[19], y[16], y[17], y[18], y[19]]) out.push(...P.map((v) => v * s), ...Q.map((v) => v * s));
+  return out;
 }
+/** 재료의 갈래와 칸 수 — row() 의 순서 그대로. 맞출 때 갈래마다 얼마나 줄여 믿을지를 따로 정한다(arena-fit.cjs). */
+export const PARTS: [string, number][] = (() => { const n = 2 * SUITS.reduce((t, [, , a, b]) => t + a.length + b.length, 0), h = HABIT.length + 4; return [["", 1], ["힘", H0], ["성향", h], ["힘", H0], ["성향", h], ["다이얼", 16], ["두 겹", 112], ["성향×다이얼", 2 * n], ["선수×다이얼", 48], ["전력 차", 17], ["대형", 128]]; })();
 const dot = (w: readonly number[], x: number[]) => { let n = 0; for (let i = 0; i < x.length; i++) n += w[i] * x[i]; return n; };
 /** 예상 — goals = 90분 기대 득점, ways = 공격 길마다의 기대 득점(중앙 · 측면 · 전환 · 세트피스). */
 export type Cast = { goals: [number, number]; ways: [Record<Route, number>, Record<Route, number>] };

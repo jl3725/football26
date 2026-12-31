@@ -81,7 +81,7 @@ function returnTo(y?: number) {
 // 리그 목록·기본 팀·이름은 lib/leagues.ts 한 곳
 
 export default function Page() {
-  const [teams, setTeams] = useState<Team[]>([]);
+  const [teams, setTeams] = useState<Team[] | null>(null);  // null = 이 리그의 구단 목록을 받는 중
   const [nextS, setNextS] = useState<NextSeason | null>(null);
   const [sel, setSel] = useState<string>("Arsenal");
   const [tab, setTab] = useState<TabKey>("overview");
@@ -186,10 +186,13 @@ export default function Page() {
 
   useEffect(() => {
     if (!urlReady) return;
+    let alive = true;                                       // 리그를 빨리 바꾸면 늦게 온 앞 리그의 답이 새 리그 이름 아래 구단 목록을 덮었다(2026-12-31)
     setActiveLeague(league); // 모든 fetcher 기본 리그 갱신
-    getTeams().then(setTeams).catch(() => {});
-    getNextTeams().then(setNextS).catch(() => {});
+    setTeams(null); setNextS(null);
+    getTeams().then((x) => alive && setTeams(x)).catch(() => alive && setTeams([]));
+    getNextTeams().then((x) => alive && setNextS(x)).catch(() => {});
     getContext().then(setCtx).catch(() => {});
+    return () => { alive = false; };
   }, [league, urlReady]);
   // Recruit 탭의 무거운 계산(추천·탐색)은 그 탭에 마우스를 올리거나 포커스·터치할 때 미리 요청 — 누르는 사이 서버가 계산.
   // 예전엔 팀 화면마다 2.5초 뒤 무조건 보내서, 배포 직후 빈 캐시에서 Overview 요청들과 0.1 CPU 를 다퉈
@@ -222,7 +225,7 @@ export default function Page() {
   }, [sel, urlReady, ovTry, home]);
 
   // 팀 색은 팀 화면에서만 — 전체·리그 홈은 브랜드 색(예전엔 홈도 마지막 팀(아스날) 빨강으로 물들었다)
-  const teamColor = ov?.color ?? teams.find((t) => t.name === sel)?.color ?? got?.d.color;      // 팀을 옮기는 동안 앞 팀 색·순위가 남지 않게
+  const teamColor = ov?.color ?? teams?.find((t) => t.name === sel)?.color ?? got?.d.color;      // 팀을 옮기는 동안 앞 팀 색·순위가 남지 않게
   const accent = !home && teamColor ? toAccent(teamColor) : "#ff4d5e";
   const tracking = useTracking(home ? "" : sel);   // Inbox 탭 숫자 = 읽지 않은 영입 후보 소식(Signals 맨 위 TRACKING 과 같은 응답)
   const meta = TABS.find((t) => t.key === tab)!;
@@ -324,7 +327,7 @@ export default function Page() {
       <CrestFilter />
       <div className="app-atmosphere" aria-hidden="true" />
       <button className="nav-scrim" aria-label="메뉴 닫기" onClick={() => setNavOpen(false)} />
-      <Sidebar teams={teams} sel={home ? "" : sel}
+      <Sidebar teams={teams ?? []} wait={!teams} sel={home ? "" : sel}
         onSelect={(t) => { const go = () => { setSel(t); if (t !== sel) setUrlPlayer(""); setNavOpen(false); if (home) { setHome(false); setTab("overview"); } }; if (t === sel && !home) go(); else toTeam(t, go); }}
         seasonLabel={seasonLabel} next={nextS} phase={ctx?.window?.phase} atHome={home && homeView === "league"} onHome={() => {
           setHome(true);

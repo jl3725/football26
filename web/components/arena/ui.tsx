@@ -4,7 +4,7 @@ import { still } from "@/lib/motion";
 import a from "./arena.module.css";
 
 // ARENA 공용 부품 — 코인·구단 문장·전체 화면 창. 선수 카드는 card.tsx
-export { Crests, Marks, PCard, useCrest, type Mark } from "./card";
+export { Crests, Marks, PCard, Prints, useCrest, type Mark } from "./card";
 export const Coin = ({ n, big, plus }: { n: number; big?: boolean; plus?: boolean }) => <span className={a.coin} data-big={big ? "1" : undefined}><i aria-hidden="true" /><b>{plus && n > 0 ? "+" : ""}{Number.isFinite(n) ? n.toLocaleString() : "∞"}</b><span className={a.sr}>코인</span></span>;
 export const Crest = ({ src, name, size = 40, color }: { src?: string; name: string; size?: number; color?: string }) => (src ? <img className={a.crest} src={src} alt="" width={size} height={size} style={{ width: size, height: size }} /> : <span className={a.star} style={{ width: size, height: size, "--c": color ?? "#4a5a78" } as CSSProperties} aria-hidden="true">{name.slice(0, 3).toUpperCase()}</span>);
 

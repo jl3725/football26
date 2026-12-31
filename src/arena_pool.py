@@ -1,13 +1,17 @@
 """ARENA(게임) 재료 — 카드로 나오는 선수와 상대 구단. 화면 /arena 가 한 번 받아 브라우저에서 전부 계산한다(팩·스쿼드·경기).
 
 카드 OVR 은 사이트 OVR 그대로다(폼·대회 활약이 이미 들어 있어 게임용 보정을 따로 더하지 않는다). 카드는 MIN_OVR 이상만 —
-전체 7천 명을 다 쓰면 91% 가 76 이하라 팩이 낯선 이름으로만 찬다(2026-12-28 분포).
+전체 7천 명을 다 쓰면 91% 가 76 이하라 팩이 낯선 이름으로만 찬다(2026-12-28 분포). 경기에는 그 아래 선수도 선다 — 따로 둔 출전 명단(src/arena_men.py).
 상대 구단 = 그 구단이 이번 시즌 리그에서 가장 자주 쓴 선발(부상자는 자리 순서대로 벤치가 대신) — 지어낸 팀이 아니다.
 무거운 계산(구단별 선발)이라 배포본을 만들 때 미리 해 둔다(scripts/precompute_team_units.py).
 """
 from __future__ import annotations
 
+import datetime as dt
+import json
 import math
+
+import kst
 
 MIN_OVR = 72            # 카드로 나오는 가장 낮은 OVR
 MIN_CLUB = 72           # 상대로 나오는 가장 약한 구단(베스트 XI 평균)
@@ -15,16 +19,46 @@ SHRINK = 700.0          # 분 — 적게 뛴 선수의 90분당 기록은 같은
 # 자리별 90분당 득점·도움 기대 — 기록이 적을 때의 바탕(대략의 리그 평균)
 PRIOR = {"GK": (0.0, 0.0), "CB": (0.04, 0.02), "LB": (0.03, 0.09), "RB": (0.03, 0.09), "DM": (0.05, 0.06), "CM": (0.09, 0.11),
          "AM": (0.20, 0.20), "LW": (0.27, 0.18), "RW": (0.27, 0.18), "ST": (0.42, 0.11)}
-FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st")      # dna = 성향(src/arena_dna) · st = 체력(src/arena_stamina, [값, 잰 선발 수, 끝까지 뛴 수]) — entry 다음에 붙는다. 새 칸은 늘 맨 뒤에(옛 화면은 뒤를 안 읽는다)
+FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st", "lv")      # dna = 성향(src/arena_dna) · st = 체력(src/arena_stamina, [값, 잰 선발 수, 끝까지 뛴 수]) · lv = 능력의 포지션 차이(levels) — entry 다음에 붙는다. 새 칸은 늘 맨 뒤에(옛 화면은 뒤를 안 읽는다)
 # 카드 능력 6가지 — 같은 포지션 템플릿 안 백분위(src/position_templates.M 의 지표 묶음). 화면 web/lib/arena/tactics.ts 의 AB 와 순서가 같다
 ABIL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib", "dribp"), "DEF": ("tkl", "int", "rec", "clr", "blk", "press"),
         "PHY": ("aerp", "aer", "grdp", "duelp"), "FIN": ("npxg", "npg", "shots", "sot")}
+# 포지션 사이의 차이를 재는 지표 — 모든 필드 선수를 한 줄로 세워 견준다. 성공률은 맡은 일과 맞서는 상대가 자리마다 달라(센터백은 쉬운 패스가 많고
+# 공격수는 늘 센터백과 다툰다) 횟수만 쓴다
+LEVEL = {"PAS": ("f3",), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib",), "DEF": ("tkl", "int", "rec", "clr", "blk"), "PHY": ("aer",), "FIN": ("npxg", "npg", "shots", "sot")}
+LEVEL_PT = 0.6          # 백분위 1 차이 = 0.6점 (그 능력을 가장 잘하는 자리의 평균 = 0)
+LEVEL_OWN = ("PAS", "CRE", "DRI", "FIN")      # 공을 다루는 능력 — 자리 평균을 넘는 기록이면 그 선수는 그만큼 덜 깎는다. 수비·공중볼 횟수는 맡은 일의 양이라 자리 평균 그대로
+LEVEL_MIN = 40          # 명 — 한 자리(또는 한 리그)에 이만큼은 있어야 잰다
 AB_POOL = 450           # 분 — 견줄 무리에 드는 최소 출전
 AB_FULL = 1200.0        # 분 — 이만큼 뛰어야 차이를 다 인정(그 아래는 0 쪽으로)
 AB_SPREAD = 0.16        # 백분위 1 차이 = OVR 0.16 (같은 포지션 무리에서 맨 끝과 가운데가 약 ±8)
 AB_MAX = 7              # 한 능력이 OVR 에서 벗어나는 한도
 AB_NEED = 4             # 잴 수 있는 능력이 이보다 적으면 전부 OVR 그대로
 DNA_MIN = 5             # 경기 — 이보다 적게 치른 구단은 성향을 재지 않는다
+
+# 화면(web/lib/arena/types.ts)이 꼭 있어야 읽는 이름들 — 선택(?)으로 적힌 것은 없어도 된다. 지난번에 만든 것을 보내도 되는지 가린다
+NEED = {"card": ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a"),
+        "club": ("team", "league", "logo", "color", "formation", "ovr", "style", "xi"), "man": ("name", "role", "x", "y", "ovr", "photo"),
+        "issue": ("key", "kind", "tag", "from", "to", "at", "of", "cards")}
+LEAST = (300, 20)       # 카드 · 상대 구단 — 이보다 적으면 팩과 오늘의 경기가 안 만들어진다
+
+
+def readable(body: bytes) -> bool:
+    """/api/arena 본문을 지금 화면이 읽을 수 있나."""
+    try:
+        x = json.loads(body)
+        men = [m for c in x["clubs"] for m in c["xi"]]
+        return (set(NEED["card"]) <= set(x["fields"]) and len(x["players"]) >= LEAST[0] and len(x["clubs"]) >= LEAST[1] and isinstance(x["crests"], dict)
+                and all(len(r) >= len(x["fields"]) for r in x["players"]) and all(set(NEED["club"]) <= set(c) for c in x["clubs"])
+                and all(set(NEED["man"]) <= set(m) for m in men) and all(set(NEED["issue"]) <= set(i) for i in x.get("issues") or []))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def dated(body: bytes, at: str) -> bytes:
+    """지난번에 만든 본문 — 만든 날(한국 날짜)을 맨 앞에 적는다. 화면이 그 날짜를 보여 주고 매일 점검(watchdog)이 알아본다."""
+    day = kst.clock(dt.datetime.fromisoformat(at)).isoformat() if at else ""
+    return b'{"old":"' + day.encode() + b'",' + body[1:]
 
 
 def num(v) -> float | None:
@@ -94,24 +128,95 @@ def styles(vals: list[tuple[float | None, float | None]]) -> list[str]:
     return out
 
 
+_NEAR = {"LB": ("CB", "LW"), "RB": ("CB", "RW"), "CB": ("LB", "RB", "DM"), "DM": ("CM", "CB"), "CM": ("DM", "AM"), "AM": ("CM", "LW", "RW", "ST"),
+         "LW": ("RW", "AM", "ST", "LB"), "RW": ("LW", "AM", "ST", "RB"), "ST": ("AM", "LW", "RW")}
+_LINE = {"GK": "GK", "LB": "D", "CB": "D", "RB": "D", "DM": "M", "CM": "M", "AM": "M", "LW": "F", "RW": "F", "ST": "F"}
+
+
+def slot_ovr(at: dict, pos: str, ovr: int, role: str) -> int:
+    """그 자리에 섰을 때의 OVR — 화면(web/lib/arena/squad.ts slotOvr)과 같은 규칙: 뛰어 본 자리는 포지션별 OVR, 아니면 멀수록 깎는다."""
+    if at.get(role) is not None:
+        return at[role]
+    if role == "GK" or pos == "GK":
+        return ovr - 40
+    return ovr - (6 if role in _NEAR.get(pos, ()) else 8 if _LINE.get(pos) == _LINE.get(role) else 12)
+
+
 def lineup_of(placements: list[dict], bench: list[dict], gone: set[str] | None = None) -> list[dict]:
-    """선발 11명 — 빈 칸·결장 선수는 벤치에서 같은 라인의 OVR 높은 선수로."""
-    line = {"GK": "GK", "LB": "D", "CB": "D", "RB": "D", "DM": "M", "CM": "M", "AM": "M", "LW": "F", "RW": "F", "ST": "F"}
+    """선발 11명 — 빈 칸·결장 선수는 벤치에서 그 자리 OVR 이 가장 높은 선수로(자리별 OVR 을 모르는 벤치면 같은 라인에서 OVR 이 높은 선수)."""
     grp = {"GK": "GK", "DF": "D", "MF": "M", "FW": "F"}
+
+    def there(b: dict, role: str) -> int:
+        return slot_ovr(b["at"], b["main"], b["ovr"], role) if b.get("at") else b["ovr"]
+
+    def able(b: dict, want: str) -> bool:
+        return (b["main"] == "GK") == (want == "GK") if b.get("at") else grp.get(str(b.get("pos") or "")[:2]) == want
     used = {p["player"] for p in placements if p.get("player") and not p.get("injured")}
     out = []
     for p in placements:
         who = p
         if not p.get("player") or p.get("player") == "—" or p.get("injured") or (gone and p["player"] in gone):
-            want = line.get(p.get("role") or "", "M")
-            sub = next((b for b in bench if b["player"] not in used and grp.get(str(b.get("pos") or "")[:2]) == want), None)
+            want = _LINE.get(p.get("role") or "", "M")
+            sub = max((b for b in bench if b["player"] not in used and able(b, want)), key=lambda b: there(b, p.get("role") or "CM"), default=None)
             if sub:
                 used.add(sub["player"])
-                who = {**p, "player": sub["player"], "ovr": sub["ovr"], "photo": sub.get("photo") or ""}
+                who = {**p, "player": sub["player"], "ovr": there(sub, p.get("role") or "CM"), "photo": sub.get("photo") or ""}
             elif not p.get("player") or p.get("player") == "—":
                 continue
         out.append({"name": who["player"], "role": p.get("role") or "CM", "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1),
                     "ovr": int(who.get("ovr") or 70), "photo": who.get("photo") or ""})
+    return out
+
+
+def _metric(k: str, ptpl) -> tuple:
+    """지표 이름 → (열, 적을수록 좋은가, 시도 규칙). 블록은 수비 블록(outfielder_blocks) — Sofascore 의 blockedShots 는 '자기 슛이 막힌 횟수'다."""
+    _label, c, inv, rule = ptpl.M[k]
+    return ("outfielder_blocks_per90" if k == "blk" else c), inv, rule
+
+
+def levels(frames, ptpl) -> list[dict]:
+    """표마다 {선수 줄 → 능력 6개의 포지션 차이(0 이하의 점수)}. abilities() 는 같은 포지션 안의 차이만 말하므로, 화면에 능력을 적을 때 이 값을 더해야
+    공격수의 수비와 센터백의 수비가 같은 눈금이 된다. 리그마다 모든 필드 선수를 한 줄로 세운 백분위에서, 그 능력을 가장 잘하는 포지션의 평균에 못 미치는 만큼 × LEVEL_PT."""
+    import numpy as np  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
+    sheets = []
+    for f in frames:
+        if f is None or f.empty or not {"_template", "minutes"} <= set(f.columns):
+            sheets.append(None)
+            continue
+        t = f["_template"].astype(str)
+        t = t.where(~t.isin(["GK", "", "nan", "None"]))
+        mins = pd.to_numeric(f["minutes"], errors="coerce").fillna(0)
+        eff = pd.to_numeric(f["_eff_minutes"], errors="coerce").fillna(0) if "_eff_minutes" in f.columns else mins
+        pool, row = (mins >= AB_POOL) & t.notna(), {"_t": t, "_w": (eff / AB_FULL).clip(0, 1)}
+        for a, keys in LEVEL.items():
+            got = []
+            for c in (_metric(k, ptpl)[0] for k in keys):
+                v = pd.to_numeric(f[c], errors="coerce") if c in f.columns else None
+                srt = np.sort(v[pool].dropna()) if v is not None else ()
+                if len(srt) >= LEVEL_MIN:
+                    got.append(((np.searchsorted(srt, v, "left") + np.searchsorted(srt, v, "right")) / 2 / len(srt) * 100 + v * 0))      # 값이 없으면 NaN 그대로
+            row[a] = pd.concat(got, axis=1).mean(axis=1) if got else np.nan
+        sheets.append(pd.DataFrame(row).assign(_pool=pool))
+    real = [s for s in sheets if s is not None]
+    if not real:
+        return [{} for _ in frames]
+    g = pd.concat([s[s["_pool"]] for s in real], ignore_index=True).groupby("_t")
+    base = g[list(LEVEL)].mean()[g.size() >= LEVEL_MIN].dropna()
+    if base.empty:
+        return [{} for _ in frames]
+    top, out = base.max(), []
+    for s in sheets:
+        s = s[s["_t"].isin(base.index)] if s is not None else None
+        if s is None or s.empty:
+            out.append({})
+            continue
+        cols = []
+        for a in LEVEL:
+            m = s["_t"].map(base[a])
+            own = m + s["_w"] * (s[a].fillna(m) - m) if a in LEVEL_OWN else m
+            cols.append(((np.maximum(m, own).clip(upper=top[a]) - top[a]) * LEVEL_PT).round().astype(int))
+        out.append(dict(zip(s.index, np.column_stack(cols).tolist())))
     return out
 
 
@@ -141,7 +246,7 @@ def abilities(frame, ptpl) -> dict:
         for j, keys in enumerate(ABIL.values()):
             acc, cnt = np.zeros(n), np.zeros(n)
             for k in keys:
-                _label, c, inv, rule = ptpl.M[k]
+                c, inv, rule = _metric(k, ptpl)
                 if c not in frame.columns:
                     continue
                 v = col(c)

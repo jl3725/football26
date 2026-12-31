@@ -1,7 +1,7 @@
 import type { Role } from "../xi";
 import type { Man, Side } from "./engine";
 import { rng } from "./rng";
-import type { Dna, Style } from "./types";
+import type { Card, Dna, Style } from "./types";
 
 // ARENA 전술 — 다이얼 네 개(압박 · 수비 라인 · 템포 · 공격 방향)와 선수 능력 여섯 가지로 '어느 길로 공격하고 어디서 막히는가'를 잰다.
 // 데이터에서 온 값: 선수 능력(같은 포지션 안 백분위, src/arena_pool.abilities) · 구단 성향(리그 안 순위, src/arena_pool.dna).
@@ -9,6 +9,10 @@ import type { Dna, Style } from "./types";
 
 /** 능력 여섯 가지 — 카드의 ab 배열 순서(서버 ABIL 과 같다). 값 = OVR 에서 벗어난 정도. */
 export const AB = [{ k: "PAS", ko: "배급" }, { k: "CRE", ko: "창조" }, { k: "DRI", ko: "운반" }, { k: "DEF", ko: "수비" }, { k: "PHY", ko: "경합" }, { k: "FIN", ko: "결정력" }] as const;
+/** 능력의 포지션 차이 — 카드마다 서버(src/arena_pool.levels)가 잰 Card.lv 를 쓴다. 이 표는 그 값이 없을 때만(2026-12-31 에 같은 식으로 잰 포지션 평균). */
+export const LEVEL: Partial<Record<Role, readonly number[]>> = { CB: [-15, -34, -35, 0, 0, -36], LB: [-6, -13, -18, -3, -17, -33], RB: [-6, -13, -18, -3, -17, -33], DM: [-3, -22, -23, -2, -14, -31], CM: [-1, -12, -15, -7, -19, -22], AM: [0, 0, -6, -16, -24, -9], LW: [-7, -1, 0, -18, -25, -9], RW: [-7, -1, 0, -18, -25, -9], ST: [-23, -13, -14, -27, -3, 0] };
+/** 화면에 적는 능력 — OVR + 같은 포지션 안의 강점·약점(ab) + 포지션 차이(lv). 카드의 것이라 어느 자리에 놓아도 그대로다. */
+export const abilOf = (c: Pick<Card, "ovr" | "pos" | "ab" | "lv">): number[] => { const lv = c.lv || LEVEL[c.pos]; return AB.map((_, k) => Math.max(1, Math.min(99, Math.round(c.ovr + ((c.ab || [])[k] ?? 0) + (lv?.[k] ?? 0))))); };
 const PAS = 0, CRE = 1, DRI = 2, DEF = 3, PHY = 4, FIN = 5;
 /** 다이얼 — [압박, 수비 라인, 템포, 공격 방향] 각 0 · 1 · 2. */
 export type Tac = [number, number, number, number];

@@ -1,7 +1,7 @@
 import { benchOf, into } from "./bench";
 import { PLAN, reply, SUBS, type Plan } from "./engine";
 import { manage, rethink } from "./odds";
-import { mySide, type Foe } from "./rivals";
+import { mySide, NM, type Foe } from "./rivals";
 import { slotsOf, type Form } from "./shape";
 import { match, type Order, type Team } from "./sim";
 import type { Live } from "./store";
@@ -17,10 +17,13 @@ export const HALF = 2700, END = 5400;
 
 /** 내 팀 — 선발 · 자리 · 벤치. */
 export const mine = (xi: Card[], form: Form, s: { style: Parameters<typeof mySide>[2]; tac?: Tac }, own: Card[], bench: (string | null)[] | undefined, d: Data): Team => dress(mySide(xi, form, s.style, s.tac), slotsOf(form).map((q) => [q.x, q.y]), d.byId, benchOf(own, xi.map((c) => c.id), bench));
-/** 상대 팀 — 구단은 그 구단의 남은 카드가, 국가 올스타는 그 나라의 남은 선수가 벤치에. */
-export const theirs = (f: Foe, d: Data): Team => dress(f.side, f.xy, d.byId, benchOf(f.kind === "club" ? squadOf(d.cards, f.name, f.league) : d.cards.filter((c) => f.name === c.nat || f.name === "World XI").slice(0, 60), f.side.xi.map((m) => m.id ?? null)));
-/** 상대 감독이 내 선발을 보고 다이얼을 고른 뒤의 상대. */
-export const ready = (me: Team, foe: Team, i: number, seed: number): { side: Team; reads: Read[] } => manage(foe, me, i, seed);
+/** 상대 팀 — 구단은 서버가 고른 일곱 명이(못 받은 선수가 있으면 그 구단의 남은 카드로 채운다), 국가 올스타는 그 나라의 남은 선수가 벤치에. */
+export const theirs = (f: Foe, d: Data): Team => {
+  const xi = f.side.xi.map((m) => m.id ?? null), ids = f.kind === "nemesis" ? f.set?.bench : f.bench, men = (ids ?? []).flatMap((x) => { const c = d.byId.get(x); return c ? [c] : []; });
+  return dress(f.side, f.xy, d.byId, f.kind === "nemesis" ? benchOf(men, f.set!.xi, ids) : f.kind === "club" ? benchOf(ids && men.length === ids.length ? men : [...men, ...squadOf(d.cards, f.name, f.league)], xi, ids) : benchOf(d.cards.filter((c) => f.name === c.nat || f.name === "World XI").slice(0, 60), xi));
+};
+/** 상대 감독이 내 선발을 보고 다이얼을 고른 뒤의 상대. THE NEMESIS 는 공개한 그대로 — 이쪽이 찾은 답이 통해야 한다(하프타임 대응만). */
+export const ready = (me: Team, foe: Team, i: number, seed: number): { side: Team; reads: Read[] } => (i === NM ? { side: foe, reads: [] } : manage(foe, me, i, seed));
 
 const T = (l: Live) => [l.me as Team, l.opp as Team] as const, coach = (l: Live) => [!!l.auto, true] as const;
 /** 저장된 지시 → 엔진의 지시. 들어갈 선수는 킥오프 때 적어 둔 벤치에서. */
@@ -32,6 +35,8 @@ export function orders(l: Live): Order[] {
 export function answer(l: Live): NonNullable<Live["ai"]> { const [me, opp] = T(l), m = match(me, opp, l.seed, false, coach(l)); for (const o of orders({ ...l, ai: undefined })) if (o.t < HALF) m.order(o); m.start(1); m.run(HALF); return { plan: reply(m.score[1], m.score[0]), tac: rethink(opp, me, l.i, l.seed) }; }
 /** 경기 전체의 기록. */
 export const filmOf = (l: Live): Film => { const [me, opp] = T(l); return film(me, opp, l.seed, orders(l), coach(l)); };
+/** 킥오프 때 적어 둔 상대 — 시작한 뒤의 화면은 오늘의 상대가 아니라 이 경기의 상대를 그린다(자정을 넘겨도, 그 구단이 명단에서 빠져도). */
+export const foeIn = (l: Live): Foe => ({ kind: "club", name: l.opp.name, league: l.opp.xi[0].league, crest: l.opp.logo ?? "", color: l.opp.color, formation: "", ovr: 0, style: l.opp.style, tac: tacOf(l.opp), note: "", side: l.opp, xy: l.opp.xy ?? [] });
 
 /** 지금까지 쓴 교체. */
 export const used = (l: Live) => (l.cmd ?? []).flatMap((c) => (c.sub ? [c.sub] : []));

@@ -18,6 +18,7 @@
   ratings   평점 자체 검증(data/eval/rating_audit.json, daily_data 가 매일 생성) — 사용자 기준(golden) 위반,
             스카우트 기준표 3 이상 이탈, 자동 점검(한 시즌 급등·급락·고평점 이상치) 한도 초과
   names     선수 이름 레지스트리(data/eval/name_audit.json) 3일 내 갱신, 기준 명단 밖 선발 3경기+ 이름 30개 이하
+  arena_data  ARENA 카드·상대 구단을 새로 못 만들어 지난 자료로 제공 중인가, 능력·성향·체력이 비었는가
   ovr       OVR 검증(data/eval/ovr_audit.json) — 같은 선수 OVR 이 화면마다 같은가
   xg        Understat 리그에서 출전은 있는데 xG 합이 0 인 팀(팀 이름 매칭 실패)
   expectations  전문가 기대치(영향력·주장·포지션·유사 선수·누적 스탯) — data/eval/expectations_audit.json
@@ -540,13 +541,33 @@ def check_arena_special() -> list[str]:
     return arena_special.audit(NOW.date())
 
 
+def check_arena_data() -> list[str]:
+    """ARENA 카드·상대 구단(/api/arena) — 새로 못 만들어 지난 자료로 버티는 중인지, 능력·성향·체력이 통째로 비었는지. 게임은 그대로 열려서
+    사람 눈에는 안 보인다(scripts/precompute_team_units.py, 2026-12-31)."""
+    import arena_pool
+    import kst
+    import run_ledger
+    last = next((e for e in reversed(run_ledger.read_all()) if e.get("step") == "arena_live"), {})
+    why = "" if last.get("ok", True) else f" · 이유 {last.get('note') or '기록 없음'}"
+    r = requests.get(f"{BACKEND}/api/arena", timeout=120)
+    if r.status_code != 200 or not arena_pool.readable(r.content):
+        return [f"ARENA 카드 자료를 읽을 수 없음(응답 {r.status_code}) — 게임이 안 열림{why}"]
+    x, out = r.json(), []
+    if why or (x.get("old") or "9") < kst.clock(NOW).isoformat():
+        out.append(f"ARENA 카드 자료를 새로 못 만들어 {x.get('old') or '지난'} 자료로 제공 중{why} — publish_data 로그의 'ARENA 재료 실패' 확인")
+    empty = [ko for f, ko in (("ab", "능력"), ("dna", "성향"), ("st", "체력")) if f in x["fields"] and not any(p[x["fields"].index(f)] for p in x["players"])]
+    if empty:
+        out.append(f"ARENA 선수 {'·'.join(empty)} 값이 전원 비어 있음 — 경기 계산이 자리 평균으로만 돎(publish_data 로그의 [arena] 줄 확인)")
+    return out
+
+
 def check_agents() -> list[str]:
     """에이전트 레지스트리 × 실행 원장 — 허용 지연을 넘긴 feed(DATA STATUS 화면과 같은 계산)."""
     import ops_status
     return ops_status.late_feeds(ops_status.build_status(now=NOW))
 
 
-CHECKS = {"ovr": check_ovr, "arena_special": check_arena_special, "transfer_news": check_transfer_news, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
+CHECKS = {"ovr": check_ovr, "arena_special": check_arena_special, "arena_data": check_arena_data, "transfer_news": check_transfer_news, "season": check_season, "hub": check_hub, "frontend": check_frontend, "backend": check_backend,
           "workflows": check_workflows, "news": check_news, "tm_agent": check_tm_agent,
           "coverage": check_coverage, "rating_history": check_rating_history, "ratings": check_ratings,
           "names": check_names, "xg": check_xg, "agents": check_agents, "expectations": check_expectations, "screen": check_screen, "squads": check_squads,

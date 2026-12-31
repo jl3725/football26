@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { getManagerSim, type ManagerSim } from "@/lib/api";
+import { latest } from "@/lib/retry";
 import { hexA } from "@/lib/ui";
 import { idxMeaning, scoreMeaning, TONE, type Meaning } from "@/lib/meaning";
 import { MeaningTag } from "./Meaning";
@@ -41,12 +42,12 @@ function Tags({ tags, accent, outline }: { tags: string[]; accent: string; outli
 export default function ManagerSimPanel({ team, accent }: { team: string; accent: string }) {
   const [text, setText] = useState(""), [best, setBest] = useState<Hit | null>(null), [mgr, setMgr] = useState("");      // mgr = 고른 감독·구단
   const [res, setRes] = useState<ManagerSim | null>(null);
-  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false);
+  const [loading, setLoading] = useState(false), [fail, setFail] = useState(false), [last] = useState(latest);
 
   const run = (m = mgr) => {
     if (!m.trim()) return;
     setLoading(true); setRes(null); setFail(false);
-    getManagerSim(team, m.trim()).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
+    last(getManagerSim(team, m.trim())).then(setRes).catch(() => setFail(true)).finally(() => setLoading(false));
   };
 
   const take = (h: Hit | null) => { const v = h?.kind === "coach" ? h.m.name : h?.kind === "club" ? h.c.club : ""; if (v) { setText(v); setMgr(v); run(v); } };

@@ -15,7 +15,7 @@ import b from "./board.module.css";
 
 // 전술판 — 다이얼을 돌리면 압박 구역·수비 라인·공격 길·상대 약점이 잔디 위에서 바로 움직인다. 길의 비중과 우위는 새 엔진으로 맞춘 예상(odds.forecast).
 const word = (d: number) => (d >= 4 ? "뚜렷한 우위" : d >= 1.5 ? "우위" : d > -1.5 ? "비슷" : d > -4 ? "열세" : "뚜렷한 열세");
-const useTall = () => { const [t, set] = useState(false); useEffect(() => { const m = matchMedia("(max-width: 760px)"), f = () => set(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []); return t; };
+export const useTall = () => { const [t, set] = useState(false); useEffect(() => { const m = matchMedia("(max-width: 760px)"), f = () => set(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []); return t; };
 
 export default function Board({ me, opp, form, foe, mine, theirs, view, onView }: { me: Team; opp: Team; form: Form; foe: Foe; mine: string; /** 상대 유니폼 색 — 이쪽과 겹치면 원정색 */ theirs?: string; view: Phase; onView: (v: Phase) => void }) {
   const tall = useTall(), F = tall ? MIDTV : TV, at = view === "attack", tm = tacOf(me), to = tacOf(opp), c = useMemo(() => forecast(me, opp), [me, opp]), A = useMemo(() => lanes(c, at ? 0 : 1), [c, at]), who = at ? tm : to, col = theirs ?? clubBg(foe.color);

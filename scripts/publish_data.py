@@ -10,7 +10,7 @@ data-live 트리
   manifest.json          main 커밋 · 만든 시각 · 파일별 sha256 · DB 묶음(football.db 의 sha256)
   data/…                 데이터 파일(main 에서 추적하는 것 — 서버가 따로 받는 뉴스·운영 기록 제외)
   data/football.db.gz    서버 DB(압축)
-  data/team_units.json · data/runtime_cache/*.pkl   같은 DB·코드로 만든 캐시 — DB 나 코드 지문(manifest code_sig,
+  data/team_units.json · data/runtime_cache/*.pkl · arena_men.db   같은 DB·코드로 만든 캐시 — DB 나 코드 지문(manifest code_sig,
                          src/code_sig.py)이 바뀔 때만 새로(아니면 이전 것 그대로). 2026-10-27: 모델만 바뀐 날 옛 OVR 캐시가 갔다
   data/runtime_cache/pages.db   미리 만든 팀 화면 응답(src/page_shelf.py) — 한국 날짜가 들어 있어 올릴 때마다 새것. DB·코드가 그대로여도
                          날짜(manifest pages_date)가 바뀌었으면 올린다
@@ -41,6 +41,7 @@ DB_GZ = "data/football.db.gz"
 EXCLUDE_PREFIX = ("data/ops/", "data/ai/usage_")
 EXCLUDE = {"data/news_db.ref.json", "data/ai/news_digest.json", "data/news_claims.csv", "data/news_reliability.csv"}
 PAGES = "data/runtime_cache/pages.db"
+MEN = "data/runtime_cache/arena_men.db"       # ARENA 출전 명단(src/arena_men.py)
 VERCEL_SKIP = '{\n  "git": {"deploymentEnabled": false},\n  "ignoreCommand": "exit 0"\n}\n'
 
 
@@ -70,7 +71,7 @@ def data_files() -> list[str]:
 def db_group() -> list[str]:
     """DB 와 같이 가야 하는 캐시(같은 DB 로 만든 것만 서버가 쓴다 — api/services/player_data.same_build)."""
     files = ["data/team_units.json"] if (ROOT / "data" / "team_units.json").exists() else []
-    files += [PAGES] if (ROOT / PAGES).exists() else []
+    files += [p for p in (PAGES, MEN) if (ROOT / p).exists()]
     return files + sorted(f"data/runtime_cache/{p.name}" for p in (ROOT / "data" / "runtime_cache").glob("*.pkl"))
 
 

@@ -1,12 +1,12 @@
 // 카드 공개의 빛 — 화면 전체에 얹는 WebGL 한 장. 카드 등급마다 다른 장면이고, 그림 파일은 쓰지 않는다.
-//   prime·star·elite = 한 번 훑고 지나가는 빛(은·청·금) · hot = 카드 둘레에서 타오르는 불과 잔불 · phenom = 모였다 터져 카드를 도는 보라 입자와 주사선 · historic·world = 암전 뒤 조명 하나와 금박
+//   prime·star·elite = 한 번 훑고 지나가는 빛(옥·청·금) · hot = 카드 둘레에서 타오르는 불과 잔불 · phenom = 모였다 터져 카드를 도는 보라 입자와 주사선 · historic·world = 암전 뒤 조명 하나와 금박
 // 카드보다 앞에 놓이므로 카드 안쪽은 비워 두고(가장자리에만 빛), 뒤로 도는 입자는 카드에 가려진다. WebGL 이 없으면 아무것도 그리지 않는다.
 export type FxKind = "prime" | "hot" | "phenom" | "historic" | "star" | "elite" | "world";
 /** 카드 앞면이 나오는 때(ms) — 화면(CSS)의 뒤집기도 이 값을 쓴다. */
 export const FX_IN: Record<FxKind, number> = { prime: 120, star: 80, elite: 160, hot: 320, phenom: 760, historic: 1750, world: 1250 };
 type Look = { k: "SWEEP" | "FIRE" | "PLASMA" | "SPOT"; a: number[]; b: number[]; n: number; on?: number; prism?: number };
 const LOOK: Record<FxKind, Look> = {
-  prime: { k: "SWEEP", a: [.8, .9, 1.08], b: [.5, .62, .86], n: 420 }, star: { k: "SWEEP", a: [.46, .7, 1.2], b: [.16, .34, .9], n: 320 }, elite: { k: "SWEEP", a: [1.15, .78, .3], b: [.8, .4, .1], n: 700 },
+  prime: { k: "SWEEP", a: [.6, 1.06, .86], b: [.2, .66, .48], n: 420 }, star: { k: "SWEEP", a: [.46, .7, 1.2], b: [.16, .34, .9], n: 320 }, elite: { k: "SWEEP", a: [1.15, .78, .3], b: [.8, .4, .1], n: 700 },
   hot: { k: "FIRE", a: [1, .34, .08], b: [.8, .08, .06], n: 900 }, phenom: { k: "PLASMA", a: [.58, .24, 1.2], b: [.2, .72, 1.2], n: 1900 },
   historic: { k: "SPOT", a: [1.12, .8, .36], b: [.95, .55, .16], n: 1100 }, world: { k: "SPOT", a: [1.05, .95, .76], b: [.9, .68, .36], n: 1100, prism: 1 },
 };
