@@ -1,6 +1,3 @@
-{"t": "2026-12-17T12:52:11+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 7.0, "run": "50057061814"}
-{"t": "2026-12-17T12:54:04+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 113.0, "run": "50057061814"}
-{"t": "2026-12-17T12:54:17+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 13.0, "run": "50057061814"}
 {"t": "2026-12-17T16:44:56+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 7.0, "run": "50104684624"}
 {"t": "2026-12-17T16:46:44+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 108.0, "run": "50104684624"}
 {"t": "2026-12-17T16:46:58+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 14.0, "run": "50104684624"}
@@ -717,3 +714,7 @@
 {"t": "2026-12-31T08:57:37+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 34.1, "run": "52935050964"}
 {"t": "2026-12-31T09:02:32+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 406.0, "run": "52935050964"}
 {"t": "2026-12-31T09:02:49+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 16.0, "run": "52935050964"}
+{"t": "2026-12-31T13:41:09+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 18.0, "run": "52974851888"}
+{"t": "2026-12-31T13:43:08+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 35.3, "run": "52974851888"}
+{"t": "2026-12-31T13:48:32+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 443.0, "run": "52974851888"}
+{"t": "2026-12-31T13:48:52+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 20.0, "run": "52974851888"}
