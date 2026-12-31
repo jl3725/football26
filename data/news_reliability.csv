@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,392,328,0.837,0.837,3933,agreed:95/109 denied:7/10 done:123/131 interest:59/83 talks:44/59,False
+all,ALL,392,328,0.837,0.837,3956,agreed:95/109 denied:7/10 done:123/131 interest:59/83 talks:44/59,False
 journalist,Fabrizio Romano,2,2,1.0,0.891,0,agreed:1/1 done:1/1,True
 journalist,Rafa Cala,2,2,1.0,0.891,0,agreed:1/1 talks:1/1,True
 journalist,Charles Erb,1,1,1.0,0.869,0,done:1/1,True
@@ -7,14 +7,14 @@ journalist,Jack Patmore,1,1,1.0,0.869,0,agreed:1/1,True
 journalist,Paula Lerín,1,1,1.0,0.869,0,done:1/1,True
 journalist,The Athletic,1,0,0.0,0.669,0,interest:0/1,True
 outlet,Pasión Fútbol,7,7,1.0,0.941,33,agreed:1/1 done:1/1 interest:5/5,False
-outlet,Tu Futbolero,6,6,1.0,0.935,77,agreed:1/1 done:4/4 interest:1/1,False
-outlet,懂球帝,6,6,1.0,0.935,367,done:3/3 interest:1/1 talks:2/2,False
+outlet,Tu Futbolero,6,6,1.0,0.935,78,agreed:1/1 done:4/4 interest:1/1,False
+outlet,懂球帝,6,6,1.0,0.935,371,done:3/3 interest:1/1 talks:2/2,False
 outlet,MLSsoccer.com,5,5,1.0,0.927,7,done:4/4 talks:1/1,False
-outlet,Tribuna.com,3,3,1.0,0.907,109,done:2/2 interest:1/1,False
+outlet,Tribuna.com,3,3,1.0,0.907,110,done:2/2 interest:1/1,False
 outlet,jadwallive.com,3,3,1.0,0.907,11,interest:1/1 talks:2/2,False
 outlet,Marca,33,30,0.909,0.901,0,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
 outlet,Estadio Deportivo,2,2,1.0,0.891,17,agreed:1/1 talks:1/1,True
-outlet,KarloBag.eu,2,2,1.0,0.891,17,agreed:1/1 interest:1/1,True
+outlet,KarloBag.eu,2,2,1.0,0.891,18,agreed:1/1 interest:1/1,True
 outlet,Scarves and Spikes,2,2,1.0,0.891,3,done:2/2,True
 outlet,Sky.de,2,2,1.0,0.891,2,done:2/2,True
 outlet,TechnoSports Media Group,2,2,1.0,0.891,0,agreed:2/2,True
@@ -29,10 +29,10 @@ outlet,Dailysports,1,1,1.0,0.869,12,agreed:1/1,True
 outlet,Dosya Haber,1,1,1.0,0.869,3,done:1/1,True
 outlet,Foot Mercato,1,1,1.0,0.869,3,interest:1/1,True
 outlet,Foot-Africa.com,1,1,1.0,0.869,5,done:1/1,True
-outlet,Get German Football News,1,1,1.0,0.869,4,done:1/1,True
+outlet,Get German Football News,1,1,1.0,0.869,5,done:1/1,True
 outlet,Head Topics,1,1,1.0,0.869,31,done:1/1,True
 outlet,Irish Examiner,1,1,1.0,0.869,0,interest:1/1,True
-outlet,L'Équipe,1,1,1.0,0.869,4,interest:1/1,True
+outlet,L'Équipe,1,1,1.0,0.869,5,interest:1/1,True
 outlet,La Vanguardia,1,1,1.0,0.869,0,done:1/1,True
 outlet,Ligaportal,1,1,1.0,0.869,0,done:1/1,True
 outlet,Minnesota United FC,1,1,1.0,0.869,0,done:1/1,True
