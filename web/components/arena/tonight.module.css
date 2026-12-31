@@ -1,4 +1,4 @@
-/* TONIGHT PACK — 밤과 검은 포일. 등급 색: 봉인(검정) · PRIME(은백) · HOT(불) · PHENOMENAL(보라) · HISTORIC(검정·금). 카드 테두리는 arena.module.css [data-g]. */
+/* TONIGHT PACK — 밤과 검은 포일. 등급 색: 봉인(검정) · PRIME(옥빛) · HOT(불) · PHENOMENAL(보라) · HISTORIC(검정·금). 카드 테두리는 arena.module.css [data-g]. */
 .night.night { background: radial-gradient(60vmax 44vmax at 50% -6%, #26356a66, transparent 70%), radial-gradient(80vmax 50vmax at 50% 112%, #0f3b2a88, transparent 70%), #05070c; }
 
 /* 가린 카드 */
@@ -9,6 +9,12 @@
 .hints { position: absolute; left: 8%; right: 8%; bottom: 13%; display: grid; gap: 2.4cqw; } .hints > span { display: grid; grid-template-columns: minmax(0, auto) 44%; align-items: center; justify-content: space-between; gap: 6px; } .hints i { font: 600 max(11px, 6cqw)/1.1 var(--font-ui); font-style: normal; color: var(--w1); white-space: nowrap; } /* ui-ok */
 .hints u { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; text-decoration: none; } .hints s { height: 2.6cqw; min-height: 5px; border-radius: 1px; background: rgb(255 255 255 / .13); } .hints s[data-on="1"], .hints s[data-on="2"] { background: #7f8ca3; } .hints s[data-on="3"] { background: #c9d4e6; } .hints s[data-on="4"] { background: #8fd8b2; } .hints s[data-on="5"] { background: #4cf0a0; } /* ui-ok */
 .bf { position: absolute; left: 8%; right: 8%; bottom: 4%; font: 600 max(11px, 6cqw)/1.2 var(--font-num); color: var(--ink2); white-space: nowrap; } /* ui-ok */
+
+/* 팩이 열리는 동안 — 언제의 경기인지 */
+.date { position: fixed; left: 0; right: 0; bottom: max(9vh, 40px); z-index: 6; display: grid; justify-items: center; gap: 9px; font: 600 var(--t4)/1.2 var(--font-ui); color: var(--w1); pointer-events: none; animation: rise .3s both; } .date b { font: 800 var(--t5)/1 var(--font-display); letter-spacing: .06em; color: var(--night); }
+/* 등급 사다리 — 이 라운드의 기준 */
+.ladder { display: grid; grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 860px; list-style: none; } .ladder li { --g: var(--g-base); display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 6px 8px; padding: 10px 12px; border-top: 2px solid var(--g); background: linear-gradient(color-mix(in srgb, var(--g) 15%, transparent), rgb(255 255 255 / .03)); min-width: 0; } .ladder [data-g="prime"] { --g: var(--g-prime); } .ladder [data-g="hot"] { --g: var(--g-hot); } .ladder [data-g="phenom"] { --g: var(--g-phenom); } .ladder [data-g="historic"] { --g: var(--g-historic); }
+.ladder b { grid-column: 1 / -1; font: 800 var(--t3)/1 var(--font-display); letter-spacing: .02em; color: var(--g); white-space: nowrap; } .ladder li > span:not([class]) { grid-column: 1; font: 700 var(--t3)/1.1 var(--font-num); color: var(--txt); white-space: nowrap; } .ladder li > span i { margin-left: 7px; font: 600 var(--t2)/1 var(--font-ui); font-style: normal; color: var(--ink2); } .ladder li > span[data-gk] { font-size: var(--t2); color: var(--ink2); } .ladder li > span[class] { grid-column: 2; grid-row: 2; font-size: var(--t2); }
 
 /* 고르기 */
 .play { display: grid; align-content: center; justify-items: center; gap: 26px; width: min(1000px, 100%); min-height: 100%; padding: 60px 20px 34px; } .play header { display: grid; justify-items: center; gap: 9px; text-align: center; } .play header small { font: 700 var(--t3)/1 var(--font-display); letter-spacing: .08em; color: var(--night); } .night .play header h2 { font-size: clamp(36px, 5vw, 64px); } .play header h2 span { font: 600 var(--t3)/1 var(--font-ui); } .play header p { min-height: 1.4em; font-size: var(--t3); color: var(--w1); }
@@ -27,7 +33,7 @@
 
 /* 홈의 띠 */
 .band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 40px; margin-bottom: 30px; padding: 26px 34px; border: 1px solid rgb(157 182 255 / .28); border-radius: var(--r-cut); background: radial-gradient(60% 130% at 88% 50%, rgb(74 104 220 / .3), transparent 70%), radial-gradient(50% 120% at 0 0, rgb(120 150 255 / .16), transparent 70%), #080b14; } .band[data-news] { border-color: rgb(255 214 102 / .5); background: radial-gradient(60% 130% at 88% 50%, rgb(255 190 70 / .26), transparent 70%), #0d0a06; }
-.band > div { display: grid; justify-items: start; gap: 11px; } .band small { font: 700 var(--t3)/1 var(--font-display); letter-spacing: .06em; color: var(--night); } .band[data-news] small { color: var(--warning); } .band h2 { display: flex; align-items: center; gap: 8px; font: 800 clamp(36px, 4.4vw, 60px)/.92 var(--font-display) !important; } .band p { font-size: var(--t3); color: var(--w1); } .band > div > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 8px; }
+.band > div { display: grid; justify-items: start; gap: 11px; } .band small { font: 700 var(--t3)/1.2 var(--font-display); letter-spacing: .06em; color: var(--night); } .band small span { margin-left: 7px; font: 600 var(--t3)/1.2 var(--font-ui); letter-spacing: 0; color: var(--txt); } .band[data-news] small { color: var(--warning); } .band h2 { display: flex; align-items: center; gap: 8px; font: 800 clamp(36px, 4.4vw, 60px)/.92 var(--font-display) !important; } .band p { font-size: var(--t3); color: var(--w1); } .band > div > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 8px; }
 .band > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; }
 
 /* 결과 공개 */

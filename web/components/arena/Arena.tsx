@@ -9,7 +9,7 @@ import { useAccount } from "@/lib/account/client";
 import type { Config } from "@/lib/account/types";
 import { fresh3, type Drawn } from "@/lib/arena/store";
 import { guest, useSave, type Acct } from "@/lib/arena/useSave";
-import { parseNight, type Night } from "@/lib/arena/tonight";
+import { behind, parseNight, withOld, type Night, type Pick } from "@/lib/arena/tonight";
 import { parse, type Card, type Data, type Sp } from "@/lib/arena/types";
 import Icon from "../Icon";
 import { PeekProvider } from "../PlayerPeek";
@@ -23,7 +23,7 @@ import Match from "./Match";
 import { Foil, PackOpen } from "./Pack";
 import Shop from "./Shop";
 import Squad from "./Squad";
-import { NightPlay, NightPractice, NightResult, NightTab, unseen } from "./Tonight";
+import { NightPlay, NightPractice, NightResult, NightTab, NightWord, unseen } from "./Tonight";
 import { Coin, Crests, Marks, PCard } from "./ui";
 import type { Got } from "./card";
 import a from "./arena.module.css";
@@ -32,7 +32,7 @@ const Engine = dynamic(() => import("./Engine"), { ssr: false });               
 
 // ARENA — 분석 사이트와 떨어진 메뉴(주소 /arena). 카드는 사이트 OVR 그대로, 결과는 브라우저가 계산하고 이 기기에만 저장한다.
 type Tab = "home" | "tonight" | "form" | "squad" | "packs" | "cards";
-const TABS: [Tab, string, string, string][] = [["home", "ARENA", "홈", "trophy"], ["tonight", "TONIGHT", "오늘 밤", "zap"], ["form", "HOT FORM", "주간 베스트", "flame"], ["squad", "SQUAD", "스쿼드", "users"], ["packs", "PACKS", "카드팩", "plus"], ["cards", "CARDS", "보유 카드", "inbox"]];
+const TABS: [Tab, string, string, string][] = [["home", "ARENA", "홈", "trophy"], ["tonight", "TONIGHT", "실제 경기", "zap"], ["form", "HOT FORM", "주간 베스트", "flame"], ["squad", "SQUAD", "스쿼드", "users"], ["packs", "PACKS", "카드팩", "plus"], ["cards", "CARDS", "보유 카드", "inbox"]];
 /** 주소의 ?test 는 한 번 읽고 지운다 — 주소를 복사해 보내도 받는 사람 화면에 시험 단추가 생기지 않게. */
 const tidy = () => { const u = new URL(window.location.href); if (u.searchParams.has("test")) { u.searchParams.delete("test"); window.history.replaceState(window.history.state, "", u); } };
 /** 주소 — #탭 또는 #form/month(월간 베스트). */
@@ -52,10 +52,13 @@ export default function Arena({ login = null }: { login?: Config }) {
     if (!d) return; let at = 0, on = true; const get = () => { if (Date.now() - at < 6e5) return; at = Date.now(); fetch("/api/tonight").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) { setNight(parseNight(x)); setNerr(false); } }).catch(() => { at = 0; if (on) setNerr(true); }); };
     get(); const vis = () => { if (document.visibilityState === "visible") get(); }; document.addEventListener("visibilitychange", vis); return () => { on = false; document.removeEventListener("visibilitychange", vis); };
   }, [d]);
+  // 두세 주 쉬었다 온 사람 — 봉인한 경기가 자료(열흘)보다 오래됐을 때만 오래된 결과까지 받는다. 로그인 기록은 서버가 같은 일을 한다
+  const lost = !!night && behind(save?.tn, night);
+  useEffect(() => { if (!lost || !night) return; let on = true; fetch("/api/tonight/old").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => { if (on) setNight(withOld(night, x)); }).catch(() => {}); return () => { on = false; }; }, [lost, night]);
   // 처음 로그인하면 닉네임·동의 창부터
   useEffect(() => { if (acc.state === "join") setWho(true); if (acc.state !== "in") setTest(false); }, [acc.state]);
   const marks = useMemo(() => { const m = new Map<string, Got>(); for (const p of save?.tn?.picks ?? []) if (!p.grade || !p.seen) m.set(p.trio[p.me].id, { g: "sealed", at: p.trio[p.me].ko }); for (const [id, b] of Object.entries(save?.tn?.best ?? {})) if (!unseen(save?.tn).some((p) => p.trio[p.me].id === id)) m.set(id, { g: b.g, r: b.r, at: b.at }); return m; }, [save?.tn]);
-  const seen = useCallback(() => void run({ t: "seen", n: 1 }), [run]);
+  const seen = useCallback((p: Pick) => void run({ t: "seen", of: [p.day, p.round] }), [run]);
   const nt = { n: night, err: nerr, onPlay: () => setTn("play"), onResult: () => setTn("result"), onPractice: () => setTn("practice") };
   const go = useCallback((t: Tab, k: Sp["kind"] = "form") => { const h = t === "home" ? "" : t === "form" && k === "month" ? "form/month" : t; if (h !== window.location.hash.slice(1)) window.location.hash = h; setTab(t); setKind(k); window.scrollTo({ top: 0 }); }, []);
   const xi = useMemo(() => (save && d ? save.xi.map((id) => (id ? d.byId.get(id) ?? null : null)) : []), [save, d]);
@@ -69,7 +72,7 @@ export default function Arena({ login = null }: { login?: Config }) {
         <div className={a.arena}>
           <CrestFilter /><div className={a.sky} aria-hidden="true" />
           <header className={a.head}><a className={a.home} href="/" aria-label="SCOUT.AI로 돌아가기">‹ <span>SCOUT.AI</span></a><strong>ARENA</strong>
-            {save && <nav aria-label="ARENA 메뉴">{TABS.map(([k, en, ko, icon]) => <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={20} color="currentColor" /><b>{en === "ARENA" ? "HOME" : en}</b><span>{ko}</span>{k === "packs" && !save.free && <i aria-label="무료 팩 도착" />}{k === "tonight" && unseen(save.tn).length > 0 && <i aria-label="등급 확정" />}</button>)}</nav>}
+            {save && <nav aria-label="ARENA 메뉴">{TABS.map(([k, en, ko, icon]) => <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={20} color="currentColor" />{k === "tonight" ? <NightWord tn={save.tn} n={night} /> : <><b>{en === "ARENA" ? "HOME" : en}</b><span>{ko}</span></>}{k === "packs" && !save.free && <i aria-label="무료 팩 도착" />}{k === "tonight" && unseen(save.tn).length > 0 && <i aria-label="등급 확정" />}</button>)}</nav>}
             {acc.state !== "off" && <button type="button" className={ac.who} data-new={acc.state === "join" ? "1" : undefined} onClick={() => setWho(true)}>{acc.me ? acc.me.nick : acc.state === "wait" ? "확인 중" : "로그인"}</button>}
             {door && free && <button type="button" className={ac.lab} aria-pressed={lab} onClick={() => swap(!lab)}><b>TEST<i> MODE</i></b><span>{lab ? "켜짐 · 끝내기" : "시험용 기록"}</span></button>}<button type="button" className={a.sound} aria-pressed={snd} aria-label={snd ? "효과음 끄기" : "효과음 켜기"} title={snd ? "효과음 켜짐" : "효과음 꺼짐"} onClick={() => { setSound(!snd); setSnd(!snd); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5Z" />{snd ? <path data-w="1" d="M15.5 9Q17.4 12 15.5 15M18 6.6Q21.4 12 18 17.4" /> : <path data-w="1" d="M16 9.4L21 14.6M21 9.4L16 14.6" />}</svg></button>{save && <Coin n={tester ? Infinity : save.coins} />}</header>
           <main className={a.main}>
