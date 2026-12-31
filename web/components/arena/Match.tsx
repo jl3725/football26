@@ -7,13 +7,13 @@ import { clubOf, levelOf, offOf, xpOf, type Act } from "@/lib/arena/act";
 import type { Ident } from "@/lib/arena/club";
 import { feats as featsOf, type Feat } from "@/lib/arena/feats";
 import { kits as kitsOf } from "@/lib/arena/kit";
+import { formOf, slotsOf } from "@/lib/arena/shape";
 import { REWARD, seedOf, type Live, type Save } from "@/lib/arena/store";
 import type { Run } from "@/lib/arena/useSave";
 import { pidOf, STYLE, type Card, type Data } from "@/lib/arena/types";
 import { mark, seenTo } from "@/lib/arena/view";
 import { surname } from "@/lib/names";
 import type { Phase } from "@/lib/arena/board";
-import { FORMATIONS } from "@/lib/xi";
 import Info from "../Info";
 import { clubBg, inkOn } from "../player/format";
 import { Face } from "../v2/kit";
@@ -53,7 +53,7 @@ function Pre({ me, foe, opp, reads, i, mine, theirs, save, run, onGo, onSquad }:
         <ul className={a.facts}><li><small>상대 전술</small><b>{tacName(opp).ko}</b></li><li><small>상대 핵심</small><b>{surname(best.name)} {best.ovr}</b></li><li><small>승리 보상</small><b><Coin n={REWARD[i].w} /></b></li></ul>
       </div>
       <section className={a.gplan}><h3>GAME PLAN <span>이 경기 전술 · 고치는 대로 전술판과 예상 결과에 반영</span>{TACTIC_RULES}</h3>
-        <div className={a.gp}><Board me={me} opp={opp} form={save.form} foe={foe} mine={mine} theirs={theirs} view={view} onView={setView} /><TacticPad style={save.style} tac={save.tac} onStyle={(s) => void run({ t: "style", style: s })} onTac={(t) => { const was = tacOf(save), k = t.findIndex((v, j) => v !== was[j]); if (k >= 0) setView(k < 2 ? "defend" : "attack"); void run({ t: "tac", tac: t }); }} /></div></section>
+        <div className={a.gp}><Board me={me} opp={opp} form={formOf(save)} foe={foe} mine={mine} theirs={theirs} view={view} onView={setView} /><TacticPad style={save.style} tac={save.tac} onStyle={(s) => void run({ t: "style", style: s })} onTac={(t) => { const was = tacOf(save), k = t.findIndex((v, j) => v !== was[j]); if (k >= 0) setView(k < 2 ? "defend" : "attack"); void run({ t: "tac", tac: t }); }} /></div></section>
       <Scout me={me} foe={foe} opp={opp} reads={reads} level={i} />
       <div className={a.fix}>
         <div className={a.odds}><h3>EXPECTED RESULT <span>예상 결과{gap ? "" : " · 지금 전술로 400경기"}</span>{gap !== 0 && <em data-tone={gap > 0 ? "up" : "down"}>승 {gap > 0 ? "+" : "−"}{Math.abs(gap)}%p</em>}{RULES}</h3>
@@ -66,17 +66,18 @@ function Pre({ me, foe, opp, reads, i, mine, theirs, save, run, onGo, onSquad }:
 
 export default function Match({ save, run: act, d, i, xi, onClose, onSquad, onNext }: { save: Save; run: Run; d: Data; i: number; xi: Card[]; onClose: () => void; onSquad: () => void; /** 남은 경기 열기 */ onNext: (i: number) => void }) {
   // 이어 하던 경기 · 끝난 경기 다시 보기(rep) · 새 경기
-  const [live] = useState<Live | null>(save.live?.i === i ? save.live : save.games[i]?.rep ?? null), [old] = useState(() => save.live?.i !== i && !!save.games[i]), [run, setRun] = useState<Live | null>(live), rv: Rival = save.rivals[i], rk = JSON.stringify(rv), foe = useMemo(() => foeOf(d, rv), [d, rk]), pre = useMemo(() => (live ? live.me : mySide(xi, save.form, save.style, save.tac)), [live, xi, save.form, save.style, save.tac]), plan0 = useMemo(() => (foe && !old ? manage(foe.side, pre, i, seedOf(save, i)) : null), [foe, pre, i, old, save.key, save.day]);          // eslint-disable-line react-hooks/exhaustive-deps
-  const [at] = useState(() => (live && !old ? seenTo(live.seed) : 0)), [phase, setPhase] = useState<"pre" | "h1" | "ht" | "h2" | "ft">(old ? "ft" : live ? (live.plan ? "h2" : at >= 45 ? "ht" : "h1") : "pre"), me = run?.me ?? pre, opp = run?.opp ?? plan0?.side ?? pre, seed = run?.seed ?? 0, base = useRef(save), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), form = run?.form ?? save.form, won = useRef<{ coin: number; xp?: { got: number; now: number }; feats: Feat[] } | null>(old ? { coin: save.games[i]!.coin, feats: [] } : null);
+  const [live] = useState<Live | null>(save.live?.i === i ? save.live : save.games[i]?.rep ?? null), [old] = useState(() => save.live?.i !== i && !!save.games[i]), [run, setRun] = useState<Live | null>(live), rv: Rival = save.rivals[i], rk = JSON.stringify(rv), foe = useMemo(() => foeOf(d, rv), [d, rk]), pre = useMemo(() => (live ? live.me : mySide(xi, formOf(save), save.style, save.tac)), [live, xi, save.form, save.xy, save.style, save.tac]), plan0 = useMemo(() => (foe && !old ? manage(foe.side, pre, i, seedOf(save, i)) : null), [foe, pre, i, old, save.key, save.day]);          // eslint-disable-line react-hooks/exhaustive-deps
+  const [at] = useState(() => (live && !old ? seenTo(live.seed) : 0)), [phase, setPhase] = useState<"pre" | "h1" | "ht" | "h2" | "ft">(old ? "ft" : live ? (live.plan ? "h2" : at >= 45 ? "ht" : "h1") : "pre"), me = run?.me ?? pre, opp = run?.opp ?? plan0?.side ?? pre, seed = run?.seed ?? 0, base = useRef(save), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), form = useMemo(() => formOf(run ?? save), [run, save.form, save.xy]), won = useRef<{ coin: number; xp?: { got: number; now: number }; feats: Feat[] } | null>(old ? { coin: save.games[i]!.coin, feats: [] } : null);
   const h1 = useMemo(() => playHalf(1, me, opp, seed), [me, opp, seed]), g1 = [goals(h1.chances, 0), goals(h1.chances, 1)], plan = run?.plan ?? "keep", after = useMemo(() => run?.after ?? swap(me, run?.subs ?? [], d), [me, run?.after, run?.subs, d]), opp2 = useMemo(() => rethink(opp, me, run?.i ?? i, seed), [opp, me, run?.i, i, seed]), ai = reply(g1[1], g1[0]), h2 = useMemo(() => playHalf(2, after, opp2, seed, [plan, ai]), [after, opp2, seed, plan, ai]);
   const rated = useMemo(() => ratings(after, opp, [...h1.chances, ...h2.chances], seed, run ? offOf(run) : []), [after, opp, h1, h2, seed, run]), sides1 = useMemo<[Side, Side]>(() => [me, opp], [me, opp]), sides2 = useMemo<[Side, Side]>(() => [after, opp2], [after, opp2]), club = clubOf(save), key = JSON.stringify(club);
-  const k = useMemo<Kits | null>(() => { if (!foe) return null; const w = kitsOf(club.badge, clubBg(foe.color)); return { foe, club, lv: levelOf(xpOf(save)).lv, kits: w.kit, colors: w.color, names: [club.name || "MY XI", foe.name], xy: [FORMATIONS[form].map((s) => [s.x, s.y]), foe.xy], d }; }, [foe, key, form, d]);          // eslint-disable-line react-hooks/exhaustive-deps
+  const k = useMemo<Kits | null>(() => { if (!foe) return null; const w = kitsOf(club.badge, clubBg(foe.color)); return { foe, club, lv: levelOf(xpOf(save)).lv, kits: w.kit, colors: w.color, names: [club.name || "MY XI", foe.name], xy: [slotsOf(form).map((s) => [s.x, s.y]), foe.xy], d }; }, [foe, key, form, d]);          // eslint-disable-line react-hooks/exhaustive-deps
   if (!foe || !k) return null;
   const send = async (x: Act, ok: (s: Save, coin: number, xp: number) => void) => { if (busy) return; setBusy(true); setMsg(""); const o = await act(x); setBusy(false); if ("err" in o) setMsg(o.err); else { base.current = o.save; ok(o.save, o.coin ?? 0, o.xp ?? 0); } };
   const go = () => void send({ t: "start", i }, (s) => { if (s.live) mark(s.live.seed, 0); setRun(s.live); setPhase("h1"); });
   const second = (p: Plan, subs: [number, string][], tac?: Tac) => void send({ t: "second", plan: p, subs, ...(tac ? { tac } : null) }, (s) => { setRun(s.live); setPhase("h2"); });
   const full = () => { if (won.current) { setPhase("ft"); return; } const was = base.current.own; void send({ t: "full" }, (s, coin, xp) => { won.current = { coin, xp: { got: xp, now: xpOf(s) }, feats: featsOf(was, rated) }; setPhase("ft"); }); };
-  const bench = Object.keys(base.current.own).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => pidOf(m.id ?? "") === pidOf(id)) ? [c] : []; }), nx = save.games.findIndex((g, j) => !g && j !== i && !!save.rivals[j]), close = phase === "pre" || phase === "ft" || !!msg;          // 저장이 안 되면 닫을 수 있게 — 진행 중인 경기는 남아 있다
+  // 벤치 = 킥오프 때 적어 둔 일곱 명(이 규칙 전에 시작한 경기는 가진 카드 전부)
+  const bench = (run?.bench ?? Object.keys(base.current.own)).flatMap((id) => { const c = d.byId.get(id); return c && !me.xi.some((m) => pidOf(m.id ?? "") === pidOf(id)) ? [c] : []; }), nx = save.games.findIndex((g, j) => !g && j !== i && !!save.rivals[j]), close = phase === "pre" || phase === "ft" || !!msg;          // 저장이 안 되면 닫을 수 있게 — 진행 중인 경기는 남아 있다
   // 하프타임에 무엇이 바뀌었는지 — 후반 기록 첫머리에
   const t0 = tacOf(me), t1 = tacOf(after), o0 = tacOf(opp), o1 = tacOf(opp2), diff = (p: Tac, q: Tac) => DIALS.flatMap((x, j) => (p[j] !== q[j] ? [`${x.ko} ${x.steps[q[j]]}`] : [])), say = (p: Plan, xs: string[]) => [p === "keep" ? "" : PLAN[p].ko, ...xs].filter(Boolean).join(" · "), note = run?.plan ? [{ min: 45.5, tag: k.names[1], ko: say(ai, diff(o0, o1)) }, { min: 45.5, tag: k.names[0], ko: say(plan, [...diff(t0, t1), ...(run.subs ?? []).map(([j]) => `${surname(me.xi[j].name)} → ${surname(after.xi[j].name)}`)]) }].filter((x) => x.ko) : [];
   return (

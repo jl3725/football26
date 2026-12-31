@@ -3,17 +3,24 @@ import { surname } from "../names";
 import { LINE } from "../xi";
 import type { Chance, Ev, Half, Man, Rated, Side } from "./engine";
 import type { Card } from "./types";
+import { subOf } from "./bench";
 import type { Move, Setup, Step, XY } from "./play";
-import { KIND, match, type Line, type Order, type Play, type Shot, type Stat, type Team } from "./sim";
+import { KIND, match, type Line, type Order, type Play, type Shot, type Stat, type Swap, type Team, TUNE } from "./sim";
 
 // 엔진 v3 의 기록(lib/arena/sim)을 화면이 쓰는 모양으로 옮긴다 — 여기서 새로 정하는 것은 없다. 골 · 패스 · 22명의 자리는 전부 기록 그대로.
 /** 한 반의 기록 — log[i] 가 시작될 때 22명의 자리가 snap[i](경기장 X, 가운데가 0 인 Y). */
-export type Tape = { log: Play[]; snap: Float32Array[]; shots: Shot[]; from: number; to: number };
+export type Tape = { log: Play[]; snap: Float32Array[]; shots: Shot[]; from: number; to: number; /** 분마다 22명의 지친 정도 */ cond: Float32Array[] };
 export type Half3 = Half & { tape: Tape; stat: [Stat, Stat] };
-export type Film = { halves: [Half3, Half3]; stat: [Stat, Stat]; rated: Rated[]; /** rated 와 같은 차례의 선수 기록 */ lines: Line[]; score: [number, number] };
+export type Film = { halves: [Half3, Half3]; stat: [Stat, Stat]; rated: Rated[]; /** rated 와 같은 차례의 선수 기록 */ lines: Line[]; score: [number, number]; swaps: Swap[]; /** 그 초에 뛰고 있던 두 팀 */ cast: (sec: number) => [Side, Side] };
 
-/** 경기에 나갈 팀 — 카드의 성향을 선수에게 붙이고 포메이션 자리를 함께 넘긴다(지금 쓰는 엔진의 Side 는 그대로). */
-export const dress = (s: Side, xy: [number, number][] | undefined, byId: Map<string, Card>): Team => ({ ...s, xy, xi: s.xi.map((m) => { const z = m.id ? byId.get(m.id)?.dna : 0; return z ? { ...m, dna: z } : m; }) });
+/** 경기에 나갈 팀 — 카드의 성향과 체력을 선수에게 붙이고 자리와 벤치를 함께 넘긴다(지금 쓰는 엔진의 Side 는 그대로). */
+export const dress = (s: Side, xy: [number, number][] | undefined, byId: Map<string, Card>, bench?: (Card | null)[]): Team => ({ ...s, xy, ...(bench ? { bench: bench.flatMap((c) => (c ? [subOf(c)] : [])) } : null), xi: s.xi.map((m) => { const c = m.id ? byId.get(m.id) : undefined; return c?.dna || c?.st ? { ...m, ...(c.dna ? { dna: c.dna } : null), ...(c.st ? { st: c.st[0] } : null) } : m; }) });
+/** 지친 정도 → 화면의 컨디션(%) — 보통 선수가 90분을 다 뛰면 60 안팎. */
+export const condOf = (wear: number) => Math.round(Math.max(0, Math.min(1, 1 - wear * 1.6)) * 100);
+/** 지쳐서 깎인 능력(OVR 점수) — 새로 들어온 선수와 견주는 값. 엔진은 여기서 그 시각의 보통 선수 몫을 똑같이 뺀다. */
+export const wearOff = (wear: number, gk = false) => 10 * (wear + (gk ? 0 : TUNE.heavy * Math.max(0, wear - TUNE.worn)));
+/** 구단의 벤치 — 선발에 없는 그 구단 카드에서. */
+export const squadOf = (cards: Card[], club: string, league: string) => cards.filter((c) => c.club === club && c.lg === league);
 const nm = (s: Side, i: number) => surname(s.xi[i]?.name ?? ""), copy = (s: Stat): Stat => ({ ...s, route: { ...s.route }, rGoals: { ...s.rGoals } });
 const less = (a: Stat, b: Stat): Stat => { const o = copy(a) as unknown as Record<string, unknown>, q = b as unknown as Record<string, unknown>; for (const k in o) if (typeof o[k] === "number") o[k] = (o[k] as number) - (q[k] as number); for (const k of ["route", "rGoals"]) { const x = o[k] as Record<string, number>, y = q[k] as Record<string, number>; for (const r in x) x[r] -= y[r]; } return o as unknown as Stat; };
 
@@ -21,7 +28,7 @@ const less = (a: Stat, b: Stat): Stat => { const o = copy(a) as unknown as Recor
 function chanceOf(s: Shot, n: number, sides: [Side, Side]): Chance {
   const me = sides[s.side], op = sides[1 - s.side], shooter = me.xi[s.who], helper = s.help >= 0 ? me.xi[s.help] : null, base = n === 1 ? 1 : 46, min = Math.min(base + 44, Math.max(base, Math.floor(s.t / 60) + 1)), left = shooter.role === "LW" || shooter.role === "LB", pen = s.from === "pen", bit = Math.floor(s.t * 7) % 10;
   const rec: GoalRec = { id: `${s.side}-${Math.round(s.t * 10)}`, minute: `${min}'`, side: s.side ? "away" : "home", scorer: shooter.name, assist: helper?.name ?? "", how: s.head ? "header" : pen ? "right" : (left ? bit < 6 : bit < 3) ? "left" : "right", start: s.from, via: s.via, shot: pen ? [0, 11] : [s.y, 105 - s.x], end: [s.ex, s.ez], place: s.result === "goal" ? `${s.ex < 0 ? "왼쪽" : "오른쪽"} ${s.ez > 1.3 ? "위" : "아래"}` : "", from: null, miss: s.result === "goal" ? undefined : s.result === "block" ? "save" : s.result };
-  return { min, side: s.side, xg: s.xg, result: s.result, shooter, helper, route: s.route, keeper: op.xi.find((m) => m.role === "GK")?.name ?? "", rec };
+  return { min, side: s.side, xg: s.xg, result: s.result, shooter, helper, slot: s.who, route: s.route, keeper: op.xi.find((m) => m.role === "GK")?.name ?? "", rec };
 }
 const WON = new Set<number>([KIND.tackle, KIND.cut]), evOf = (e: Play, n: number, sides: [Side, Side], i: number): Ev | null => {
   const base = n === 1 ? 1 : 46, min = Math.min(base + 44, Math.max(base, Math.floor(e.t / 60) + 1)), who = sides[e.side].xi[e.who]?.name ?? "", own = e.side ? 105 - e.x : e.x, id = `${n}${e.side}${i}`;
@@ -35,15 +42,19 @@ function rate(m: Man, x: Line, side: 0 | 1, score: [number, number], out = false
 }
 const cap = (v: number, k: number) => Math.max(-k, Math.min(k, v));
 
-/** 경기 하나를 끝까지 돌려 화면 재료로 — orders 로 하프타임(또는 아무 때나) 지시를 넣는다. */
-export function film(a: Team, b: Team, seed: number, orders: Order[] = []): Film {
-  const g = match(a, b, seed, true), sides: [Side, Side] = [a, b]; for (const o of orders) g.order(o);
+/** 경기 하나를 끝까지 돌려 화면 재료로 — orders 로 하프타임(또는 아무 때나) 지시와 교체를 넣는다. coach = 벤치를 규칙대로 쓰는 쪽. 어느 시각의 지시든 그 앞의 경기는 바뀌지 않는다. */
+export function film(a: Team, b: Team, seed: number, orders: Order[] = [], coach?: readonly [boolean, boolean]): Film {
+  const g = match(a, b, seed, true, coach), casts: [Side, Side][] = [[a, b]]; for (const o of orders) g.order(o);
+  const cast = (sec: number): [Side, Side] => { let n = 0; while (n < g.swaps.length && g.swaps[n].t <= sec) n++; while (casts.length <= n) { const w = g.swaps[casts.length - 1], was = casts[casts.length - 1]; casts.push(was.map((s, k) => (k === w.side ? { ...s, xi: s.xi.map((m, i) => (i === w.slot ? w.in : m)) } : s)) as [Side, Side]); } return casts[n]; };
   const part = (n: 1 | 2, was: [Stat, Stat] | null): Half3 => {
-    const l0 = g.log.length, s0 = g.shots.length; g.start(n); g.run(n * 2700); const now = (n === 2 ? [{ ...a, xi: g.men.slice(0, 11) }, { ...b, xi: g.men.slice(11) }] : sides) as [Side, Side], log = g.log.slice(l0), shots = g.shots.slice(s0).map((x) => ({ ...x, ev: x.ev - l0 })), stat = ([0, 1] as const).map((k) => (was ? less(g.stat[k], was[k]) : copy(g.stat[k]))) as [Stat, Stat];
-    return { chances: shots.map((x) => chanceOf(x, n, now)), lambda: [stat[0].xg, stat[1].xg], poss: Math.round((100 * stat[0].ball) / Math.max(1, stat[0].ball + stat[1].ball)), events: log.flatMap((e, i) => { const v = evOf(e, n, now, i); return v ? [v] : []; }), tape: { log, snap: g.snap.slice(l0), shots, from: (n - 1) * 2700, to: n * 2700 }, stat };
+    const l0 = g.log.length, s0 = g.shots.length; g.start(n); g.run(n * 2700); const log = g.log.slice(l0), shots = g.shots.slice(s0).map((x) => ({ ...x, ev: x.ev - l0 })), stat = ([0, 1] as const).map((k) => (was ? less(g.stat[k], was[k]) : copy(g.stat[k]))) as [Stat, Stat];
+    return { chances: shots.map((x) => chanceOf(x, n, cast(x.t))), lambda: [stat[0].xg, stat[1].xg], poss: Math.round((100 * stat[0].ball) / Math.max(1, stat[0].ball + stat[1].ball)), events: log.flatMap((e, i) => { const v = evOf(e, n, cast(e.t), i); return v ? [v] : []; }), tape: { log, snap: g.snap.slice(l0), shots, from: (n - 1) * 2700, to: n * 2700, cond: g.cond }, stat };
   };
   const h1 = part(1, null), h2 = part(2, h1.stat), score = [...g.score] as [number, number];
-  return { halves: [h1, h2], stat: [copy(g.stat[0]), copy(g.stat[1])], score, lines: g.lines, rated: g.men.map((m, i) => rate(m, g.lines[i], i < 11 ? 0 : 1, score)) };
+  // 평점은 뛴 동안의 점수로 — 교체로 들어온 선수는 그 뒤의 골과 실점, 나간 선수는 그 앞의 것만
+  const during = (from: number, to: number) => ([0, 1] as const).map((k) => g.shots.filter((s) => s.side === k && s.result === "goal" && s.t >= from && s.t < to).length) as [number, number], came = (i: number) => g.swaps.filter((w) => w.side * 11 + w.slot === i).pop()?.t ?? 0;
+  const off = g.swaps.map((w, j) => ({ w, from: g.swaps.slice(0, j).filter((x) => x.side === w.side && x.slot === w.slot).pop()?.t ?? 0 }));
+  return { halves: [h1, h2], stat: [copy(g.stat[0]), copy(g.stat[1])], score, swaps: g.swaps, cast, lines: [...g.lines, ...off.map((x) => x.w.line)], rated: [...g.men.map((m, i) => rate(m, g.lines[i], i < 11 ? 0 : 1, during(came(i), 1e9))), ...off.map(({ w, from }) => rate(w.out, w.line, w.side, during(from, w.t), true))] };
 }
 
 /** 그 시각 22명의 자리 [X 0~105, Y 0~68] — 기록된 두 순간 사이를 잇는다. */

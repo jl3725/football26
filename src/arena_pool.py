@@ -15,7 +15,7 @@ SHRINK = 700.0          # 분 — 적게 뛴 선수의 90분당 기록은 같은
 # 자리별 90분당 득점·도움 기대 — 기록이 적을 때의 바탕(대략의 리그 평균)
 PRIOR = {"GK": (0.0, 0.0), "CB": (0.04, 0.02), "LB": (0.03, 0.09), "RB": (0.03, 0.09), "DM": (0.05, 0.06), "CM": (0.09, 0.11),
          "AM": (0.20, 0.20), "LW": (0.27, 0.18), "RW": (0.27, 0.18), "ST": (0.42, 0.11)}
-FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna")      # dna = 성향(src/arena_dna) — entry 다음에 붙는다
+FIELDS = ("id", "name", "club", "lg", "ovr", "pos", "at", "age", "nat", "photo", "g", "a", "h", "ab", "dna", "st")      # dna = 성향(src/arena_dna) · st = 체력(src/arena_stamina, [값, 잰 선발 수, 끝까지 뛴 수]) — entry 다음에 붙는다. 새 칸은 늘 맨 뒤에(옛 화면은 뒤를 안 읽는다)
 # 카드 능력 6가지 — 같은 포지션 템플릿 안 백분위(src/position_templates.M 의 지표 묶음). 화면 web/lib/arena/tactics.ts 의 AB 와 순서가 같다
 ABIL = {"PAS": ("pass", "long", "f3"), "CRE": ("kp", "xa", "bigc"), "DRI": ("drib", "dribp"), "DEF": ("tkl", "int", "rec", "clr", "blk", "press"),
         "PHY": ("aerp", "aer", "grdp", "duelp"), "FIN": ("npxg", "npg", "shots", "sot")}
