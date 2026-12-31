@@ -30,20 +30,21 @@ def _arena(M, P) -> None:
     import arena_pool as ap  # noqa: PLC0415
     import live_sync  # noqa: PLC0415
     import run_ledger  # noqa: PLC0415
-    t0, old, why = time.time(), P.disk_old(M._ARENA_CACHE), ""
-    (P.RUNTIME_CACHE / M._ARENA_CACHE).unlink(missing_ok=True)                # 지난번 것을 읽지 않고 새로 만들게
+    from api.routers import arena as A  # noqa: PLC0415
+    t0, old, why = time.time(), P.disk_old(A._ARENA_CACHE), ""
+    (P.RUNTIME_CACHE / A._ARENA_CACHE).unlink(missing_ok=True)                # 지난번 것을 읽지 않고 새로 만들게
     try:
-        body = M.arena().body
+        body = A.arena().body
         if not ap.readable(body):
             raise ValueError("화면이 읽을 수 없는 모양")
-        P.disk_put(M._ARENA_CACHE, body)
+        P.disk_put(A._ARENA_CACHE, body)
     except Exception as e:  # noqa: BLE001
         why = f"{type(e).__name__}: {str(getattr(e, 'detail', '') or e)[:120]}"
         fit = lambda x: x if x and ap.readable(x[0]) else None                # noqa: E731 — 지금 화면이 못 읽는 것은 잇지 않는다
-        old = fit(old) or fit(live_sync.released(M._ARENA_CACHE))
+        old = fit(old) or fit(live_sync.released(A._ARENA_CACHE))
         if old:
-            P.disk_put(M._ARENA_CACHE, old[0], at=old[1])
-            M._ARENA_BODY.update(key=M._db_mtime(), body=old[0])             # TONIGHT PACK 은 이 카드로 만든다
+            P.disk_put(A._ARENA_CACHE, old[0], at=old[1])
+            A._ARENA_BODY.update(key=M._db_mtime(), body=old[0])             # TONIGHT PACK 은 이 카드로 만든다
         print(f"::warning title=ARENA 재료 실패::{why} — {f'{old[1][:10]} 것을 그대로 싣는다' if old else '지난번 것도 없음'}")
     if os.getenv("GITHUB_ACTIONS"):
         run_ledger.record(run_ledger.runner_name(), "arena_live", 1 if why else 0, time.time() - t0, note=why)
@@ -52,6 +53,7 @@ def _arena(M, P) -> None:
 def main() -> int:
     t0 = time.time()
     import api.main as M  # noqa: PLC0415
+    from api.routers import arena as A  # noqa: PLC0415
     from api.services import player_data as P  # noqa: PLC0415
     # 1) 선수 표(이번·지난 시즌) · 출전 포지션 집계 → data/runtime_cache/*.pkl (같은 DB 일 때만 런타임이 씀)
     prev = f"{M.SEASON_START - 1}_{M.SEASON_START}"
@@ -73,8 +75,8 @@ def main() -> int:
     P.disk_put(M._DATABASE_CACHE, M.database().body)
     _arena(M, P)
     try:
-        P.disk_put(M._TONIGHT_CACHE, M.tonight().body)               # TONIGHT PACK — 앞으로 사흘 경기와 끝난 경기 결과
-        P.disk_put(M._TONIGHT_OLD_CACHE, M.tonight_old().body)       # 〃 오래된 결과(45일) — 두세 주 쉬었다 온 사람이 부를 때만
+        P.disk_put(A._TONIGHT_CACHE, A.tonight().body)               # TONIGHT PACK — 앞으로 사흘 경기와 끝난 경기 결과
+        P.disk_put(A._TONIGHT_OLD_CACHE, A.tonight_old().body)       # 〃 오래된 결과(45일) — 두세 주 쉬었다 온 사람이 부를 때만
     except Exception as e:  # noqa: BLE001 — 게임 재료 때문에 데이터 배포가 멈추면 안 된다
         print(f"::warning title=TONIGHT 재료 없음::{type(e).__name__}: {str(e)[:120]}")
     P.disk_put(M._PREV_PAIRS_CACHE, M._prev_lineup_pairs())          # NETWORK 전 소속 동료(지난 시즌 라인업 전부)

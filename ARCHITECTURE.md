@@ -45,6 +45,7 @@ api/bootstrap.py                src 모듈 경로 부트스트랩
 api/routers/meta.py             상태·시즌·리그
 api/routers/teams.py            현재/다음 시즌 팀 카탈로그
 api/routers/world_cup.py        월드컵 HTTP 경계
+api/routers/arena.py            ARENA(게임)·TONIGHT PACK 재료 — 사이트 계산은 api.main 것을 불러 묶기만
 api/services/player_data.py     선수 로딩·사진·숫자 공통 처리
 api/services/world_cup.py       월드컵 집계·FIFA 예상 랭킹
 ```

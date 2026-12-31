@@ -152,7 +152,7 @@ def materials() -> tuple[pd.DataFrame, pd.DataFrame, dict, pd.DataFrame]:
 
 def the_pool() -> list[dict]:
     sys.path.insert(0, str(ROOT))
-    import api.main as m  # noqa: PLC0415
+    from api.routers import arena as m  # noqa: PLC0415  (ARENA 재료 — 사이트 계산은 부를 때 api.main 에서 찾는다)
     x = json.loads(m.arena().body)
     return [dict(zip(x["fields"], r)) for r in x["players"]]
 
