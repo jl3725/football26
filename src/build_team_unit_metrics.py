@@ -38,7 +38,7 @@ MULTI = {
     "midfield_control_raw": ("m", ["pass_pct", "final_third_passes_per90", "xg_chain_p90", "long_ball_pct"]),
     "midfield_creativity_raw": ("m", ["xa_p90", "kp_p90", "key_passes_per90", "big_chances_created_per90",
                                       "final_third_passes_per90"]),
-    "def_blocks_raw": ("dm", ["blocked_shots_per90", "outfielder_blocks_per90"]),
+    "def_blocks_raw": ("dm", ["outfielder_blocks_per90"]),          # blocked_shots 는 자기 슛이 막힌 수 — 수비 지표가 아님(2026-12-31)
     "defense_box_aerial_raw": ("d", ["clearances_per90", "aerial_won_per90", "aerial_won_pct",
                                      "gk_saves_per90", "gk_high_claims_per90"]),
 }

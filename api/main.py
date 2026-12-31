@@ -3119,7 +3119,7 @@ def _position_table() -> dict:
                 listed[(s_, ps.norm_name(p_))] = pos
         common = common_of(f)
         cdf = contrib[lg]
-        shown = rh.anchors(lg)
+        shown, gk_shown = rh.anchors(lg), rh.anchors(lg, compat=False)     # 키퍼는 v3.19 에서 식이 통째로 바뀌어 옛 숫자에 버티지 않는다
         career = {}                       # tm id → TM 프로필 대표·그 밖의 포지션(src/fetch_tm_positions.py)
         tp = ds.read_table("tm_positions", league=lg)
         if tp is not None and not tp.empty and "tm_player_id" in tp.columns:
@@ -3131,7 +3131,8 @@ def _position_table() -> dict:
         for idx, c, rec, row_c in zip(f.index, common, recs, cdf.to_dict("records")):
             if c != c:
                 continue
-            if rv3.line_of_row(rec) == "GK":
+            gk = rv3.line_of_row(rec) == "GK"
+            if gk:
                 res = po.choose(float(c), {}, {})
             else:
                 # 지금 쓰이는 자리 = FotMob 첫 포지션 + TM 대표 포지션(나머지 FotMob 목록은 후보 아님 — 실제 선발로만)
@@ -3142,7 +3143,8 @@ def _position_table() -> dict:
                 car = career.get(str(int(float(tid))), []) if tid is not None and tid == tid else []
                 starts = ps.as_second_striker(ps.lookup(counts, name), tmp if isinstance(tmp, str) else None)   # 투톱 + TM 2선 = AM
                 res = po.choose(float(c), po.experience(starts, prim, car), row_c, prim, car)
-            out[idx] = po.held(res, shown.get(rh.pid(rec)))
+            res = po.limit(res, float(c), rec.get("_season_top"))      # 이번 시즌 활약(상승 + 자리 지표)의 끝 — 엘리트 문턱 근처·위만
+            out[idx] = po.held(res, (gk_shown if gk else shown).get(rh.pid(rec)))
         table[lg] = out
         # 세부 지표 표(캐시 객체)도 같은 숫자로 — 인덱스는 _pf 그대로
         if "_ovr_common" not in f.columns:
