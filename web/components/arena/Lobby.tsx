@@ -12,12 +12,12 @@ import { SERIES } from "@/lib/arena/special";
 import { better, slotOvr } from "@/lib/arena/squad";
 import { stand } from "@/lib/arena/stand";
 import { fresh3, REWARD, type Save } from "@/lib/arena/store";
-import { emptyTN, left, type Night } from "@/lib/arena/tonight";
+import { emptyTN, stage, type Night } from "@/lib/arena/tonight";
 import { STYLE, TIERS, type Card, type Data } from "@/lib/arena/types";
 import type { Run } from "@/lib/arena/useSave";
 import Info from "../Info";
 import ClubBadge from "./Badge";
-import { unseen } from "./Tonight";
+import { unseen, useNow } from "./Tonight";
 import { Full, PCard } from "./ui";
 import a from "./arena.module.css";
 import l from "./lobby.module.css";
@@ -76,7 +76,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, onNemesis,
   const was = useRef({ key: save.key, xp }), [gain, setGain] = useState<{ n: number; up: boolean } | null>(null);
   useEffect(() => { const w = was.current; was.current = { key: save.key, xp }; if (w.key !== save.key || xp <= w.xp) return; setGain({ n: xp - w.xp, up: levelOf(xp).lv > levelOf(w.xp).lv }); const t = setTimeout(() => setGain(null), 7000); return () => clearTimeout(t); }, [xp, save.key]);
 
-  const tn = save.tn ?? emptyTN, news = unseen(tn).length, todo = night.n ? left(tn).length : 0, played = save.games.filter(Boolean).length, nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]), fresh = !save.club && !save.packs && !played && !save.past.length && save.rec.w + save.rec.d + save.rec.l === 0;
+  const tn = save.tn ?? emptyTN, news = unseen(tn).length, st = stage(tn, night.n, useNow()), todo = st.k === "pick" ? st.n : 0, played = save.games.filter(Boolean).length, nextI = save.games.findIndex((g, i) => !g && !!save.rivals[i]), fresh = !save.club && !save.packs && !played && !save.past.length && save.rec.w + save.rec.d + save.rec.l === 0;
   const can = rewards(save);
   // 지금 할 일 하나 — 위에서부터 먼저 걸리는 것
   const next: Next = fresh3(save.live) ? { en: "MATCH IN PLAY", ko: `${save.rivals[save.live.i]?.name ?? save.live.opp.name} · 경기 진행 중`, cta: "이어서 보기", run: () => onPlay(save.live!.i) }
@@ -88,7 +88,7 @@ export default function Lobby({ save, run, d, xi, go, onPack, onPlay, onNemesis,
     : !ready ? { en: "STARTING XI", ko: `선발 빈 자리 ${holes}`, cta: "선발 채우기", run: () => go("squad") }
     : nextI >= 0 ? { en: `${REWARD[nextI].key} FIXTURE`, ko: `${save.rivals[nextI].name} · 오늘 ${played + 1}번째 경기`, cta: "경기 시작", run: () => onPlay(nextI) }
     : !save.nm || open(save.nm, save.day) ? { en: "THE NEMESIS", ko: save.nm ? `이번 주 상대 · 남은 도전 ${TRIES - save.nm.games.length}` : "보유 카드로 짠 이번 주 상대", cta: save.nm ? "도전" : "상대 공개", run: onNemesis }
-    : todo ? { en: "TONIGHT PACK", ko: `오늘 밤 카드 ${todo}장 선택 가능`, cta: "카드 고르기", run: night.onPlay }
+    : todo ? { en: st.pack, ko: `${st.w ? `${st.w.ko} 경기 · ` : ""}카드 ${todo}장 선택 가능`, cta: "카드 고르기", run: night.onPlay }
     : save.coins >= PRICE ? { en: "STAR PACK", ko: `82 이상 한 장 확정 · ${PRICE.toLocaleString()} 코인`, cta: "개봉", run: () => onPack(true) }
     : { en: "ALL DONE", ko: "자정에 새 경기·무료 팩 도착", cta: "보유 카드", run: () => go("cards"), quiet: true };
   return (

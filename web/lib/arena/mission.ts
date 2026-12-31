@@ -12,7 +12,7 @@ export const GOALS: Goal[] = [
   { id: "xi", en: "PICK YOUR XI", ko: "스쿼드에서 선발이나 포메이션 바꾸기", coin: 50, need: 1, at: (s) => +!!s.start?.xi, to: "squad" },
   { id: "win", en: "FIRST WIN", ko: "첫 승리", coin: 100, need: 1, at: (s) => games(s).w, to: "match" },
   { id: "three", en: "THREE MATCHES", ko: "경기 세 번 치르기", coin: 150, need: 3, at: (s) => games(s).n, to: "match" },
-  { id: "night", en: "TONIGHT TRIO", ko: "TONIGHT 카드 세 장 고르기", coin: 100, need: 3, at: (s) => s.tn?.picks.length ?? 0, to: "tonight" },
+  { id: "night", en: "MATCHDAY TRIO", ko: "실제 경기 카드 세 장 고르기", coin: 100, need: 3, at: (s) => s.tn?.picks.length ?? 0, to: "tonight" },
 ];
 export const VISITS: { id: string; day: number; kind: Sp["kind"] }[] = [{ id: "v3", day: 3, kind: "form" }, { id: "v7", day: 7, kind: "month" }];
 export const startOf = (s: Save): Start => s.start ?? { got: [], days: 0, at: "" };

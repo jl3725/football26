@@ -54,7 +54,7 @@ export default function History({ id, save, d, onClose }: { /** 누른 카드 �
             {rec && v.key !== "open" && <p className={f.own}><span>받은 날 <b>{dot(rec.at)}</b></span>{rec.p ? <><span>출전 <b>{rec.p[0]}</b></span><span>골 <b>{rec.p[1]}</b></span><span>도움 <b>{rec.p[2]}</b></span></> : <span>이 카드 출전 <b>0</b></span>}</p>}</section>
           <PlayerStyle c={v.key === "open" && live ? live : v.c} d={d} />
           <section><h3>STAMINA <span>체력 · 같은 포지션 평균 50</span>{LEGS_RULES}</h3><Legs c={live ?? v.c} bare /></section>
-          <section><h3>MY CLUB <span>이 구단에서의 기록</span></h3><dl className={f.club}><div><dt>출전</dt><dd>{sum[0]}</dd></div><div><dt>골</dt><dd>{sum[1]}</dd></div><div><dt>도움</dt><dd>{sum[2]}</dd></div><div><dt>최고 평점</dt><dd>{sum[3] ? sum[3].toFixed(1) : "–"}</dd></div><div><dt>첫 영입</dt><dd>{first ? dot(first.at).slice(2) : "–"}</dd></div><div><dt>TONIGHT</dt><dd>{best ? gradeInfo(best.g).en : "–"}</dd></div></dl></section>
+          <section><h3>MY CLUB <span>이 구단에서의 기록</span></h3><dl className={f.club}><div><dt>출전</dt><dd>{sum[0]}</dd></div><div><dt>골</dt><dd>{sum[1]}</dd></div><div><dt>도움</dt><dd>{sum[2]}</dd></div><div><dt>최고 평점</dt><dd>{sum[3] ? sum[3].toFixed(1) : "–"}</dd></div><div><dt>첫 영입</dt><dd>{first ? dot(first.at).slice(2) : "–"}</dd></div><div><dt>경기 등급</dt><dd>{best ? gradeInfo(best.g).en : "–"}</dd></div></dl></section>
         </div>
       </div>
       <section className={f.graph}><h3>OVR <span>{live ? `${live.h?.[0]?.[1] ?? live.ovr} → ${live.ovr}` : "현재 명단에 없음"}{last ? ` · 마지막 특별판 ${last.ko}` : ""}</span></h3><Line vs={vs} d={d} live={live} /><p className={f.key}><i data-k="live" />LIVE<i data-k="form" />HOT FORM{vs.some((x) => x.c.sp?.kind === "month") && <><i data-k="month" />MONTHLY</>}</p></section>

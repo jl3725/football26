@@ -100,7 +100,7 @@ export function FormPack({ save, d, run, intro, onClose }: { save: Save; d: Data
 /** TONIGHT 에서 고른 선수가 그 경기로 베스트에 뽑힌 날. */
 export function Scouted({ save, d, run }: { save: Save; d: Data; run: Run }) {
   const cs = (save.gift ?? []).flatMap((id) => { const c = d.byId.get(id); return c ? [c] : []; }), done = () => void run({ t: "gift" }); if (!cs.length) return null;
-  return <Full label="SCOUTED" onClose={done} className={f.pack} style={{ "--glow": "255 32 56" } as CSSProperties}><h2>SCOUTED <span>TONIGHT에서 고른 선수의 {SERIES.form.en} 선정</span></h2><ul data-n={cs.length}>{cs.map((c) => <li key={c.id}><PCard c={c} /><p data-on="1"><b>{surname(c.name)}</b><span>{why(c.sp!)[0]}</span></p></li>)}</ul><footer><button type="button" className={a.cta} onClick={done}>카드 받기</button></footer></Full>;
+  return <Full label="SCOUTED" onClose={done} className={f.pack} style={{ "--glow": "255 32 56" } as CSSProperties}><h2>SCOUTED <span>실제 경기로 고른 선수의 {SERIES.form.en} 선정</span></h2><ul data-n={cs.length}>{cs.map((c) => <li key={c.id}><PCard c={c} /><p data-on="1"><b>{surname(c.name)}</b><span>{why(c.sp!)[0]}</span></p></li>)}</ul><footer><button type="button" className={a.cta} onClick={done}>카드 받기</button></footer></Full>;
 }
 /** 홈의 특별판 한 칸 — 가장 새 호에서 가장 높은 세 장. */
 export function FormBand({ kind, save, d, go }: { kind: Sp["kind"]; save: Save; d: Data; go: () => void }) {

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { act, carried, dayOf, record, type Act } from "@/lib/arena/act";
 import { good, lastOf, type Save } from "@/lib/arena/store";
-import { parseNight, type Night, type Pick } from "@/lib/arena/tonight";
+import { behind, parseNight, withOld, type Night, type Pick, type RawOld } from "@/lib/arena/tonight";
 import { parse, type Card, type Data } from "@/lib/arena/types";
 import { isAdmin, store, type Daily, type Profile, type User } from "@/lib/account/server";
 import { NICK, RESERVED, type Slot } from "@/lib/account/types";
@@ -13,11 +13,11 @@ const API = process.env.API_BASE!, FRESH = 6e5, MAX = 400_000;            // 백
 let pool: { at: number; d: Data; n: Night | null } | null = null, busy: Promise<void> | null = null;
 const no = (err: string, status = 400) => NextResponse.json({ err }, { status });
 
+const got = async (p: string) => { const r = await fetch(`${API}${p}`, { cache: "no-store", signal: AbortSignal.timeout(25_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); };
 /** 카드·경기 정보 — 10분 동안 같은 것. 다시 받지 못하면 갖고 있던 것으로. */
 async function data(): Promise<{ d: Data; n: Night | null }> {
   if (!pool || Date.now() - pool.at > FRESH) {
     busy ??= (async () => {
-      const got = async (p: string) => { const r = await fetch(`${API}${p}`, { cache: "no-store", signal: AbortSignal.timeout(25_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); };
       const [a, t] = await Promise.all([got("/api/arena"), got("/api/tonight").catch(() => null)]), d = parse(a); if (d.cards.length < 300) throw new Error("cards"); pool = { at: Date.now(), d, n: t ? parseNight(t) : pool?.n ?? null };
       await store()?.keepCards(new Date().toISOString().slice(0, 10), d.cards).catch(() => {});
     })().finally(() => { busy = null; });
@@ -25,6 +25,9 @@ async function data(): Promise<{ d: Data; n: Night | null }> {
   }
   return pool!;
 }
+/** 두세 주 쉬었다 온 사람 — 봉인한 경기가 열흘치 자료보다 오래됐을 때만 오래된 결과를 더한다. 못 받으면 봉인은 그대로, 다음 요청에서 다시. */
+let late: { at: number; x: RawOld } | null = null;
+async function nightOf(s: Save | null, n: Night | null): Promise<Night | null> { if (!n || !behind(s?.tn, n)) return n; try { if (!late || Date.now() - late.at > 6 * FRESH) late = { at: Date.now(), x: await got("/api/tonight/old") }; return withOld(n, late.x); } catch { return n; } }
 /** 명단에서 빠진 카드를 가진 사람 — 보관해 둔 마지막 모습을 더한다. 다른 사람 요청과 섞이지 않게 새 표로. */
 async function withKept(d: Data, s: Save | null): Promise<{ d: Data; extra: Card[] }> {
   const miss = Object.keys(s?.own ?? {}).filter((id) => !d.byId.has(id)); if (!miss.length) return { d, extra: [] }; const old = await store()!.cards(), extra = miss.flatMap((id) => (old[id] ? [old[id]] : [])); const byId = new Map(d.byId); for (const c of extra) byId.set(c.id, c); return { d: { ...d, byId }, extra };
@@ -38,7 +41,7 @@ async function play(u: User, p: Profile, slot: Slot, a: Act) {
   const st = store()!, { d: d0, n } = await data();
   for (let k = 0; k < 4; k++) {
     const row = await st.load(u.id, slot), was = row?.save ?? null, { d, extra } = await withKept(d0, was), test = slot === "test";
-    const o = act(was, d, a, { now: Date.now(), night: n, test }), save = o.save ?? null;
+    const o = act(was, d, a, { now: Date.now(), night: await nightOf(was, n), test }), save = o.save ?? null;
     if (save && save !== was) {
       const seen = new Set((was?.tn?.picks ?? []).map(key)), picks = test ? [] : (save.tn?.picks ?? []).filter((x) => !x.guest && !seen.has(key(x))).map(record), coin = "err" in o ? 0 : (o.coin ?? 0) + (o.drawn ?? []).reduce((x, c) => x + c.coin, 0);
       if (!(await st.commit(u.id, slot, row?.rev ?? 0, save, picks, save.day || dayOf(save, Date.now()), test ? {} : daily(a, was, save, coin)))) continue;           // 다른 기기에서 먼저 바꿈 — 새로 읽어 다시

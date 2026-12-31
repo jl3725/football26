@@ -5906,6 +5906,33 @@ def arena():
 
 _TONIGHT_CACHE = "tonight_body.pkl"
 _TONIGHT_BODY: dict = {"key": None, "body": None}
+_TONIGHT_OLD_CACHE = "tonight_old_body.pkl"
+
+
+def _tonight_rows() -> tuple[list[dict], list[str], pd.DataFrame, pd.DataFrame]:
+    """TONIGHT PACK 의 재료 — 카드 선수 · 리그 · 경기별 평점 · 일정."""
+    x = json.loads(arena().body)
+    pool = [dict(zip(x["fields"], r)) for r in x["players"]]
+    lgs, cols = sorted({p["lg"] for p in pool}), ["squad", "player", "date", "minutes", "rating", "goals", "assists", "fotmob_id"]      # fotmob_id = 시즌 중 옮긴 선수의 옛 구단 경기를 잇는 열쇠
+    rt = [t[[c for c in cols if c in t.columns]] for lg in lgs if (t := _match_rows(lg)) is not None and not t.empty]
+    sc = [t for lg in lgs if (t := ds.read_table("schedule_full", league=lg)) is not None and "kickoff" in t.columns]
+    if not rt or not sc:
+        raise HTTPException(404, "no matches")
+    return pool, lgs, pd.concat(rt, ignore_index=True), pd.concat(sc, ignore_index=True)
+
+
+@app.get("/api/tonight/old")
+def tonight_old():
+    """TONIGHT PACK — 열흘보다 오래된 결과(45일까지). 두세 주 쉬었다 온 사람의 봉인을 풀 때만 화면이 부른다. 배포본에 미리 만들어 두고, 서버 메모리에는 들고 있지 않는다."""
+    import tonight as tn  # noqa: PLC0415
+    from api.services.player_data import _disk_get as disk_get  # noqa: PLC0415
+    body = disk_get(_TONIGHT_OLD_CACHE)
+    if body is None:
+        if os.getenv("RENDER"):                     # 배포본에 없는 동안(새 코드 + 옛 배포본) 서버가 직접 만들면 메모리가 넘친다 — 화면은 봉인을 그대로 두고 다음에 다시 부른다
+            raise HTTPException(404, "not built")
+        pool, _, rt, sc = _tonight_rows()
+        body = json.dumps(tn.older(pool, rt, sc, datetime.datetime.now(datetime.timezone.utc)), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return Response(content=body, media_type="application/json")
 
 
 @app.get("/api/tonight")
@@ -5918,17 +5945,11 @@ def tonight():
     if _TONIGHT_BODY["body"] is None or _TONIGHT_BODY["key"] != key:
         body = disk_get(_TONIGHT_CACHE)
         if body is None:
-            x = json.loads(arena().body)
-            pool = [dict(zip(x["fields"], r)) for r in x["players"]]
-            lgs = sorted({p["lg"] for p in pool})
-            rt = [t[["squad", "player", "date", "minutes", "rating", "goals", "assists"]] for lg in lgs if (t := _match_rows(lg)) is not None and not t.empty]
-            sc = [t for lg in lgs if (t := ds.read_table("schedule_full", league=lg)) is not None and "kickoff" in t.columns]
-            if not rt or not sc:
-                raise HTTPException(404, "no matches")
+            pool, lgs, rt, sc = _tonight_rows()
             import positions as ps  # noqa: PLC0415
             gone = {(str(s), ps.norm_name(p)) for lg in lgs if (t := _injuries_table(lg)) is not None and "squad" in t.columns for s, p in zip(t["squad"], t["player"])}
             power = {c: v for lg in lgs for c, v in _club_abs(lg).items()}
-            body = json.dumps(tn.build(pool, pd.concat(rt, ignore_index=True), pd.concat(sc, ignore_index=True), gone, power,
+            body = json.dumps(tn.build(pool, rt, sc, gone, power,
                                        datetime.datetime.now(datetime.timezone.utc), ps.norm_name), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         _TONIGHT_BODY.update(key=key, body=body)
     return Response(content=_TONIGHT_BODY["body"], media_type="application/json")
