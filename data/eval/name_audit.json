@@ -2,7 +2,7 @@
  "EPL 2026_2027": {
   "wiki_squads": {
    "total": 745,
-   "exact": 549,
+   "exact": 550,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -144,10 +144,10 @@
   },
   "espn_lineups_cups": {
    "total": 561,
-   "exact": 519,
+   "exact": 520,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 42,
+   "orphan": 41,
    "orphans": [
     {
      "squad": "Arsenal",
@@ -333,7 +333,7 @@
  "LaLiga 2026_2027": {
   "wiki_squads": {
    "total": 620,
-   "exact": 512,
+   "exact": 513,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -673,10 +673,10 @@
   },
   "espn_lineups": {
    "total": 507,
-   "exact": 458,
+   "exact": 457,
    "rule": 19,
    "ambiguous": 0,
-   "orphan": 30,
+   "orphan": 31,
    "orphans": [
     {
      "squad": "Stuttgart",
@@ -755,6 +755,11 @@
     },
     {
      "squad": "Schalke 04",
+     "name": "Finn Porath",
+     "starts": 0
+    },
+    {
+     "squad": "Schalke 04",
      "name": "Jean-Paul N'Diaye",
      "starts": 0
     },
@@ -796,11 +801,6 @@
     {
      "squad": "Bayern Munich",
      "name": "Bastian Assomo",
-     "starts": 0
-    },
-    {
-     "squad": "Bayern Munich",
-     "name": "David Podar-Stiube",
      "starts": 0
     }
    ]
@@ -954,9 +954,9 @@
  },
  "SerieA 2026_2027": {
   "wiki_squads": {
-   "total": 891,
-   "exact": 604,
-   "rule": 4,
+   "total": 892,
+   "exact": 603,
+   "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
@@ -1282,7 +1282,7 @@
  "Ligue1 2026_2027": {
   "wiki_squads": {
    "total": 566,
-   "exact": 477,
+   "exact": 476,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -1290,8 +1290,8 @@
   },
   "espn_lineups": {
    "total": 519,
-   "exact": 461,
-   "rule": 17,
+   "exact": 460,
+   "rule": 18,
    "ambiguous": 0,
    "orphan": 41,
    "orphans": [
@@ -1608,7 +1608,7 @@
  "LigaPortugal 2026_2027": {
   "wiki_squads": {
    "total": 596,
-   "exact": 502,
+   "exact": 501,
    "rule": 17,
    "ambiguous": 0,
    "orphan": 0,
@@ -1616,10 +1616,10 @@
   },
   "espn_lineups": {
    "total": 585,
-   "exact": 508,
+   "exact": 507,
    "rule": 26,
    "ambiguous": 0,
-   "orphan": 51,
+   "orphan": 52,
    "orphans": [
     {
      "squad": "Gil Vicente FC",
@@ -1649,6 +1649,11 @@
     {
      "squad": "Casa Pia",
      "name": "Raúl Blanco",
+     "starts": 0
+    },
+    {
+     "squad": "Casa Pia",
+     "name": "Kaique Rocha",
      "starts": 0
     },
     {
@@ -1739,11 +1744,6 @@
     {
      "squad": "Porto",
      "name": "Tiago Silva",
-     "starts": 0
-    },
-    {
-     "squad": "Braga",
-     "name": "Jónatas Noro",
      "starts": 0
     }
    ]
@@ -1852,8 +1852,8 @@
    "minutes": 2
   },
   "s365_ratings": {
-   "total": 455,
-   "exact": 450,
+   "total": 456,
+   "exact": 451,
    "rule": 4,
    "ambiguous": 0,
    "orphan": 0,
@@ -2362,9 +2362,9 @@
    "minutes": 4
   },
   "s365_ratings": {
-   "total": 445,
+   "total": 447,
    "exact": 394,
-   "rule": 2,
+   "rule": 4,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": [],
@@ -2516,10 +2516,10 @@
   },
   "espn_lineups_cups": {
    "total": 595,
-   "exact": 558,
+   "exact": 559,
    "rule": 8,
    "ambiguous": 0,
-   "orphan": 29,
+   "orphan": 28,
    "orphans": [
     {
      "squad": "Lincoln City",
@@ -2612,11 +2612,6 @@
      "starts": 0
     },
     {
-     "squad": "Preston North End",
-     "name": "Max Wilson",
-     "starts": 0
-    },
-    {
      "squad": "Bolton Wanderers",
      "name": "Charlie Warren",
      "starts": 0
@@ -2644,6 +2639,11 @@
     {
      "squad": "Queens Park Rangers",
      "name": "Philip Sanyaolu",
+     "starts": 0
+    },
+    {
+     "squad": "Middlesbrough",
+     "name": "Seny Dieng",
      "starts": 0
     }
    ]
@@ -2687,7 +2687,7 @@
   "wiki_squads": {
    "total": 636,
    "exact": 512,
-   "rule": 9,
+   "rule": 10,
    "ambiguous": 1,
    "orphan": 0,
    "orphans": []
@@ -3063,10 +3063,10 @@
   },
   "espn_lineups": {
    "total": 378,
-   "exact": 350,
+   "exact": 349,
    "rule": 11,
    "ambiguous": 0,
-   "orphan": 17,
+   "orphan": 18,
    "orphans": [
     {
      "squad": "Viborg",
@@ -3111,6 +3111,11 @@
     {
      "squad": "OB",
      "name": "Noah Lassen",
+     "starts": 0
+    },
+    {
+     "squad": "Viborg",
+     "name": "Osman Addo",
      "starts": 0
     },
     {
@@ -3453,19 +3458,19 @@
  },
  "MLS 2026_2027": {
   "wiki_squads": {
-   "total": 919,
-   "exact": 872,
-   "rule": 24,
+   "total": 914,
+   "exact": 848,
+   "rule": 31,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
   },
   "espn_lineups": {
    "total": 1147,
-   "exact": 1063,
+   "exact": 1060,
    "rule": 37,
    "ambiguous": 0,
-   "orphan": 47,
+   "orphan": 50,
    "orphans": [
     {
      "squad": "Red Bull New York",
@@ -3483,8 +3488,8 @@
      "starts": 1
     },
     {
-     "squad": "Sporting Kansas City",
-     "name": "Zamir Loyo Reynaga",
+     "squad": "St. Louis City",
+     "name": "Christian Olivares",
      "starts": 0
     },
     {
@@ -3500,11 +3505,6 @@
     {
      "squad": "Houston Dynamo FC",
      "name": "Chibuike Ukaegbu",
-     "starts": 0
-    },
-    {
-     "squad": "Philadelphia Union",
-     "name": "Kellan LeBlanc",
      "starts": 0
     },
     {
@@ -3588,8 +3588,13 @@
      "starts": 0
     },
     {
-     "squad": "Colorado Rapids",
-     "name": "Nathan Tchoumba",
+     "squad": "Atlanta United",
+     "name": "Andrew Jardines",
+     "starts": 0
+    },
+    {
+     "squad": "Columbus Crew",
+     "name": "Christopher Rogers",
      "starts": 0
     }
    ]
@@ -3628,13 +3633,13 @@
    "minutes": 0
   },
   "s365_ratings": {
-   "total": 859,
-   "exact": 805,
-   "rule": 21,
+   "total": 863,
+   "exact": 802,
+   "rule": 27,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": [],
-   "minutes": 8
+   "minutes": 9
   }
  },
  "EPL 2025_2026": {
