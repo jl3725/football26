@@ -28,8 +28,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 100,
-   "match_rate": 0.3
+   "items": 0,
+   "match_rate": 0.0
   },
   "https://football365.com/rss": {
    "outlet": "Football365",
@@ -38,8 +38,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 35,
-   "match_rate": 0.91
+   "items": 34,
+   "match_rate": 0.94
   },
   "https://www.90min.com/feed": {
    "outlet": "90min",
@@ -59,7 +59,7 @@
    "fail": 0,
    "ok": "2027-01-01",
    "items": 10,
-   "match_rate": 0.9
+   "match_rate": 0.7
   },
   "https://teamtalk.com/rss": {
    "outlet": "TEAMtalk",
@@ -78,8 +78,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 9,
-   "match_rate": 0.89
+   "items": 8,
+   "match_rate": 0.88
   },
   "https://www.standard.co.uk/sport/football/rss": {
    "outlet": "Evening Standard",
@@ -88,7 +88,7 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 22,
+   "items": 19,
    "match_rate": 1.0
   },
   "https://www.tuttomercatoweb.com/rss/": {
@@ -99,7 +99,7 @@
    "fail": 0,
    "ok": "2027-01-01",
    "items": 20,
-   "match_rate": 0.75
+   "match_rate": 0.65
   },
   "https://feeds.footballco.com/calcio/feed/g8r5n1czq4mw7v2k": {
    "outlet": "Calciomercato.com",
@@ -138,8 +138,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 157,
-   "match_rate": 0.27
+   "items": 158,
+   "match_rate": 0.26
   },
   "https://www.estadiodeportivo.com/sitemaps/rss.xml": {
    "outlet": "Estadio Deportivo",
@@ -148,8 +148,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 81,
-   "match_rate": 0.65
+   "items": 78,
+   "match_rate": 0.63
   },
   "https://www.bild.de/feed/sport.xml": {
    "outlet": "BILD",
@@ -178,8 +178,8 @@
    "added": "2026-10-21",
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 240,
-   "match_rate": 0.4
+   "items": 215,
+   "match_rate": 0.43
   },
   "https://maisfutebol.iol.pt/rss.xml": {
    "outlet": "Maisfutebol",
@@ -200,7 +200,7 @@
    "fail": 0,
    "ok": "2027-01-01",
    "items": 24,
-   "match_rate": 0.62
+   "match_rate": 0.83
   },
   "https://feeds.footballco.com/vz/feed/ce3iomiqfw9iej21": {
    "outlet": "Voetbalzone",
@@ -240,7 +240,7 @@
    "fail": 0,
    "ok": "2027-01-01",
    "items": 30,
-   "match_rate": 0.8
+   "match_rate": 0.87
   },
   "https://nieuwsblad.be/sport/rss": {
    "outlet": "Het Nieuwsblad",
@@ -260,7 +260,7 @@
    "fail": 0,
    "ok": "2027-01-01",
    "items": 180,
-   "match_rate": 0.49
+   "match_rate": 0.51
   },
   "https://www.dhnet.be/arc/outboundfeeds/rss/section/sports?outputType=xml": {
    "outlet": "DH Les Sports+",
@@ -277,7 +277,7 @@
    "country": "England",
    "via": "discover",
    "added": "2026-10-21",
-   "match_rate": 0.22,
+   "match_rate": 0.42,
    "fail": 0,
    "ok": "2027-01-01",
    "items": 50
@@ -297,10 +297,10 @@
    "country": "England",
    "via": "discover",
    "added": "2026-11-04",
-   "match_rate": 0.88,
+   "match_rate": 0.89,
    "fail": 0,
    "ok": "2027-01-01",
-   "items": 156
+   "items": 178
   },
   "https://portofrotterdam.com/rss.xml": {
    "outlet": "Port of Rotterdam",
@@ -327,7 +327,7 @@
    "country": "Netherlands",
    "via": "discover",
    "added": "2026-11-11",
-   "match_rate": 0.5,
+   "match_rate": 0.54,
    "fail": 0,
    "ok": "2027-01-01",
    "items": 24
@@ -358,7 +358,7 @@
    "via": "discover",
    "added": "2026-11-18",
    "match_rate": 0.33,
-   "fail": 0,
+   "fail": 1,
    "ok": "2027-01-01",
    "items": 12
   },
@@ -377,7 +377,7 @@
    "country": "England",
    "via": "discover",
    "added": "2026-12-02",
-   "match_rate": 0.4,
+   "match_rate": 0.8,
    "fail": 0,
    "ok": "2027-01-01",
    "items": 10
@@ -417,10 +417,10 @@
    "country": "England",
    "via": "discover",
    "added": "2026-12-16",
-   "match_rate": 0.4,
-   "fail": 4,
+   "match_rate": 0.34,
+   "fail": 0,
    "ok": "2027-01-01",
-   "items": 30
+   "items": 32
   }
  },
  "rejected": {
