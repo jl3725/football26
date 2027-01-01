@@ -803,3 +803,8 @@
 {"t": "2027-01-01T11:59:50+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 13.0, "run": "53134623611"}
 {"t": "2027-01-01T11:59:52+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "53134623611"}
 {"t": "2027-01-01T12:00:00+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 8.0, "run": "53134623611"}
+{"t": "2027-01-01T12:36:18+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 393.0, "run": "53138555800"}
+{"t": "2027-01-01T12:36:20+00:00", "runner": "daily_news", "step": "news_verify", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "53138555800"}
+{"t": "2027-01-01T12:36:32+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "53138555800"}
+{"t": "2027-01-01T12:36:33+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "53138555800"}
+{"t": "2027-01-01T12:36:38+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "53138555800"}
