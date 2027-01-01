@@ -1,18 +1,3 @@
-{"t": "2026-12-18T20:16:16+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 7.0, "run": "50379734851"}
-{"t": "2026-12-18T20:18:14+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 118.0, "run": "50379734851"}
-{"t": "2026-12-18T20:18:30+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 16.0, "run": "50379734851"}
-{"t": "2026-12-18T20:33:02+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "50382587141"}
-{"t": "2026-12-18T20:34:49+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 107.0, "run": "50382587141"}
-{"t": "2026-12-18T20:35:06+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 17.0, "run": "50382587141"}
-{"t": "2026-12-18T21:17:53+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "50390222488"}
-{"t": "2026-12-18T21:19:16+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 83.0, "run": "50390222488"}
-{"t": "2026-12-18T21:19:30+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 14.0, "run": "50390222488"}
-{"t": "2026-12-18T21:33:35+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "50392762393"}
-{"t": "2026-12-18T21:34:46+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 70.0, "run": "50392762393"}
-{"t": "2026-12-18T21:35:02+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 16.0, "run": "50392762393"}
-{"t": "2026-12-18T22:16:44+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "50399783935"}
-{"t": "2026-12-18T22:17:56+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 72.0, "run": "50399783935"}
-{"t": "2026-12-18T22:18:11+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 15.0, "run": "50399783935"}
 {"t": "2026-12-18T22:31:37+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 7.0, "run": "50402134773"}
 {"t": "2026-12-18T22:33:32+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 115.0, "run": "50402134773"}
 {"t": "2026-12-18T22:33:47+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 15.0, "run": "50402134773"}
@@ -718,3 +703,7 @@
 {"t": "2027-01-01T20:08:01+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 51.8, "run": "53192238374"}
 {"t": "2027-01-01T20:11:10+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 362.0, "run": "53192238374"}
 {"t": "2027-01-01T20:11:27+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 16.0, "run": "53192238374"}
+{"t": "2027-01-01T22:25:34+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 9.0, "run": "53209027107"}
+{"t": "2027-01-01T22:27:05+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 27.6, "run": "53209027107"}
+{"t": "2027-01-01T22:29:18+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 224.0, "run": "53209027107"}
+{"t": "2027-01-01T22:29:33+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 15.0, "run": "53209027107"}
