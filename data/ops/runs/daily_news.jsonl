@@ -1,6 +1,3 @@
-{"t": "2026-12-18T10:39:17+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 414.0, "run": "50276826641"}
-{"t": "2026-12-18T10:39:18+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "50276826641"}
-{"t": "2026-12-18T10:39:24+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "50276826641"}
 {"t": "2026-12-18T12:41:26+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 457.0, "run": "50294894357"}
 {"t": "2026-12-18T12:41:28+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "50294894357"}
 {"t": "2026-12-18T12:41:34+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 6.0, "run": "50294894357"}
@@ -801,3 +798,8 @@
 {"t": "2027-01-01T10:10:31+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 10.0, "run": "53122919912"}
 {"t": "2027-01-01T10:10:32+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 1.0, "run": "53122919912"}
 {"t": "2027-01-01T10:10:37+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 5.0, "run": "53122919912"}
+{"t": "2027-01-01T11:59:34+00:00", "runner": "daily_news", "step": "news", "league": null, "ok": true, "code": 0, "sec": 386.0, "run": "53134623611"}
+{"t": "2027-01-01T11:59:36+00:00", "runner": "daily_news", "step": "news_verify", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "53134623611"}
+{"t": "2027-01-01T11:59:50+00:00", "runner": "daily_news", "step": "kg_transfers", "league": null, "ok": true, "code": 0, "sec": 13.0, "run": "53134623611"}
+{"t": "2027-01-01T11:59:52+00:00", "runner": "daily_news", "step": "news_digest", "league": null, "ok": true, "code": 0, "sec": 2.0, "run": "53134623611"}
+{"t": "2027-01-01T12:00:00+00:00", "runner": "daily_news", "step": "news_vectors", "league": null, "ok": true, "code": 0, "sec": 8.0, "run": "53134623611"}
