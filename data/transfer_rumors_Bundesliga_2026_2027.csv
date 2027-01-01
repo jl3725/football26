@@ -7,8 +7,8 @@ Augsburg,Oluwajimi Adetokunbo-Adelenu,Right-Back,18,Hertha BSC II,200000.0,,01/1
 Augsburg,Jan Reichert,Goalkeeper,25,1.FC Nuremberg,1800000.0,,10/11/2026
 Augsburg,Robert Deziel Jr.,Centre-Back,21,Legia Warszawa,3000000.0,,27/10/2026
 Augsburg,Aleksandr Maksimenko,Goalkeeper,28,Spartak Moscow,3500000.0,,20/10/2026
-Bayern Munich,Rio Ngumoha,Left Winger,18,Liverpool FC,75000000.0,34,31/12/2026
-Bayern Munich,Nick Woltemade,Centre-Forward,24,Juventus FC,50000000.0,30,31/12/2026
+Bayern Munich,Rio Ngumoha,Left Winger,18,Liverpool FC,75000000.0,36,31/12/2026
+Bayern Munich,Nick Woltemade,Centre-Forward,24,Juventus FC,50000000.0,36,31/12/2026
 Bayern Munich,Igor Matanović,Centre-Forward,23,SC Freiburg,40000000.0,,31/12/2026
 Bayern Munich,Marcus Rashford,Left Winger,29,Manchester United,25000000.0,47,27/12/2026
 Bayern Munich,Joshua Zirkzee,Centre-Forward,25,Manchester United,18000000.0,24,20/12/2026
@@ -32,6 +32,7 @@ Bayern Munich,Ruben van Bommel,Left Winger,22,PSV Eindhoven,25000000.0,62,07/12/
 Bayern Munich,Eduardo Pape,Central Midfield,17,Cruzeiro EC U20,,,06/12/2026
 Bayern Munich,Pio Esposito,Centre-Forward,21,Inter Milan,70000000.0,,04/12/2026
 Bayern Munich,Linus Güther,Left Winger,16,1.FC Union Berlin,5000000.0,,04/12/2026
+Dortmund,Modou Kéba Cissé,Centre-Back,21,Aston Villa,6000000.0,,01/01/2027
 Dortmund,Matteo Palma,Centre-Back,18,Udinese Calcio,8000000.0,,31/12/2026
 Dortmund,Steven Nador,Centre-Back,24,Modena FC,5500000.0,,28/12/2026
 Dortmund,Reda Belahyane,Defensive Midfield,22,SS Lazio,20000000.0,4,28/12/2026
@@ -56,7 +57,6 @@ Dortmund,Gabriel Kulla,Centre-Forward,18,Sassuolo Primavera,1400000.0,,26/11/202
 Dortmund,Santiago Sandoval,Attacking Midfield,19,Deportivo Guadalajara,7500000.0,,26/11/2026
 Dortmund,Linus Gechter,Centre-Back,22,Hertha BSC,7000000.0,,22/11/2026
 Dortmund,Alexios Kalogeropoulos,Centre-Back,22,1.FC Nuremberg,3000000.0,,19/11/2026
-Dortmund,Fynn Otto,Centre-Back,24,1.FC Nuremberg,2500000.0,,19/11/2026
 Frankfurt,Fabio Andrea Ruggeri,Centre-Back,22,Carrarese Calcio 1908,1800000.0,30,29/12/2026
 Frankfurt,Harry Amass,Left-Back,19,Manchester United,3500000.0,49,23/12/2026
 Frankfurt,Georgios Vagiannidis,Right-Back,25,Sporting CP,6000000.0,31,20/12/2026
@@ -70,7 +70,8 @@ Freiburg,Beni Pöttschacher,Right Winger,16,AKA Burgenland U18,,,27/12/2026
 Freiburg,Armando León,Centre-Forward,26,NK Osijek,1500000.0,23,21/12/2026
 Freiburg,Souleymane Keita,Left Winger,21,USL Dunkerque,800000.0,,09/12/2026
 Freiburg,Oliver Månsson,Central Midfield,17,IFK Göteborg,4500000.0,,29/10/2026
-Gladbach,Martin Vitík,Centre-Back,23,Bologna FC 1909,12000000.0,82,30/12/2026
+Gladbach,Martin Vitík,Centre-Back,23,Bologna FC 1909,12000000.0,77,01/01/2027
+Gladbach,Tariqkani Hayato Okabe,Centre-Back,20,Toyo University,,,01/01/2027
 Gladbach,Max Moerstedt,Centre-Forward,20,TSG 1899 Hoffenheim,7000000.0,23,22/12/2026
 Gladbach,Remus Gutea,Left Winger,20,FC Voluntari,850000.0,,11/12/2026
 Gladbach,Hiroki Ito,Centre-Back,27,FC Bayern Munich,15000000.0,,08/12/2026
@@ -132,8 +133,9 @@ RB Leipzig,Andrija Bulatović,Central Midfield,20,RC Lens,8000000.0,,06/10/2026
 SC Paderborn,Péter Baráth,Defensive Midfield,24,SK Sigma Olomouc,4000000.0,,16/12/2026
 SC Paderborn,Lovis Bierschenk,Left Winger,21,SV Waldhof Mannheim,800000.0,,07/10/2026
 SV Elversberg,Eryk Kozłowski,Defensive Midfield,20,Jagiellonia Bialystok,3000000.0,,30/12/2026
+Schalke 04,Arthylio Nadé,Centre-Forward,19,USL Dunkerque,300000.0,,01/01/2027
+Schalke 04,Václav Černý,Right Winger,29,Beşiktaş JK,6000000.0,62,01/01/2027
 Schalke 04,Dorgeles Nene,Right Winger,24,Fenerbahce,18000000.0,,31/12/2026
-Schalke 04,Václav Černý,Right Winger,29,Beşiktaş JK,6000000.0,61,30/12/2026
 Schalke 04,Milan Zonneveld,Centre-Forward,23,Sparta Rotterdam,3000000.0,26,21/12/2026
 Schalke 04,Mika Biereth,Centre-Forward,23,AS Monaco,10000000.0,,21/12/2026
 Schalke 04,Joel Grodowski,Centre-Forward,29,Arminia Bielefeld,1200000.0,25,17/12/2026
@@ -155,6 +157,7 @@ Stuttgart,Arne Engels,Central Midfield,23,West Ham United,25000000.0,,19/11/2026
 Stuttgart,Aidan Morris,Central Midfield,25,Middlesbrough FC,15000000.0,,19/11/2026
 Stuttgart,Panagiotis Retsos,Centre-Back,28,Olympiacos Piraeus,8000000.0,,13/10/2026
 Stuttgart,Malik Jakupović,Centre-Forward,17,Philadelphia Union,5000000.0,,12/10/2026
+Union Berlin,Davie Selke,Centre-Forward,31,Basaksehir FK,1000000.0,78,01/01/2027
 Union Berlin,Max Moerstedt,Centre-Forward,20,TSG 1899 Hoffenheim,7000000.0,,22/12/2026
 Union Berlin,Kristian Strømland Lien,Centre-Forward,25,Djurgårdens IF,7000000.0,,22/12/2026
 Union Berlin,Ianis Stoica,Left Winger,24,CF Estrela Amadora,5000000.0,,12/12/2026
