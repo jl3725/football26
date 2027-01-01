@@ -1,5 +1,5 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,410,346,0.844,0.844,4116,agreed:100/114 denied:7/10 done:125/133 interest:66/90 talks:48/63,False
+all,ALL,410,346,0.844,0.844,4121,agreed:100/114 denied:7/10 done:125/133 interest:66/90 talks:48/63,False
 journalist,Fabrizio Romano,3,3,1.0,0.911,0,agreed:2/2 done:1/1,False
 journalist,Rafa Cala,2,2,1.0,0.896,0,agreed:1/1 talks:1/1,True
 journalist,Alessandro Di Gioia,1,1,1.0,0.875,0,agreed:1/1,True
@@ -11,7 +11,7 @@ journalist,Sam Wilson,1,1,1.0,0.875,0,done:1/1,True
 journalist,Susy Campanale,1,1,1.0,0.875,0,talks:1/1,True
 journalist,The Athletic,1,0,0.0,0.675,0,interest:0/1,True
 outlet,Tu Futbolero,8,8,1.0,0.948,81,agreed:3/3 done:4/4 interest:1/1,False
-outlet,懂球帝,8,8,1.0,0.948,420,agreed:1/1 done:3/3 interest:2/2 talks:2/2,False
+outlet,懂球帝,8,8,1.0,0.948,421,agreed:1/1 done:3/3 interest:2/2 talks:2/2,False
 outlet,Pasión Fútbol,7,7,1.0,0.943,37,agreed:1/1 done:1/1 interest:5/5,False
 outlet,MLSsoccer.com,5,5,1.0,0.931,7,done:4/4 talks:1/1,False
 outlet,Tribuna.com,4,4,1.0,0.922,109,done:2/2 interest:1/1 talks:1/1,False
@@ -27,7 +27,7 @@ outlet,Sky.de,2,2,1.0,0.896,2,done:2/2,True
 outlet,TechnoSports Media Group,2,2,1.0,0.896,0,agreed:2/2,True
 outlet,ESPN,54,48,0.889,0.886,17,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
 outlet,Atlanta United FC,1,1,1.0,0.875,0,done:1/1,True
-outlet,BBC,1,1,1.0,0.875,2,done:1/1,True
+outlet,BBC,1,1,1.0,0.875,3,done:1/1,True
 outlet,BVM Sports,1,1,1.0,0.875,1,done:1/1,True
 outlet,Betsuites,1,1,1.0,0.875,0,done:1/1,True
 outlet,Bulinews,1,1,1.0,0.875,32,done:1/1,True
