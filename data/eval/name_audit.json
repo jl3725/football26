@@ -1294,11 +1294,11 @@
    "orphans": []
   },
   "espn_lineups": {
-   "total": 519,
+   "total": 520,
    "exact": 460,
    "rule": 18,
    "ambiguous": 0,
-   "orphan": 41,
+   "orphan": 42,
    "orphans": [
     {
      "squad": "Nice",
@@ -1429,10 +1429,10 @@
   },
   "espn_lineups_cups": {
    "total": 422,
-   "exact": 395,
+   "exact": 396,
    "rule": 2,
    "ambiguous": 0,
-   "orphan": 25,
+   "orphan": 24,
    "orphans": [
     {
      "squad": "Le Mans",
@@ -1525,11 +1525,6 @@
      "starts": 0
     },
     {
-     "squad": "Brest",
-     "name": "Samba Hane Diop",
-     "starts": 0
-    },
-    {
      "squad": "Le Mans",
      "name": "Enzo Kost",
      "starts": 0
@@ -1562,9 +1557,9 @@
    ]
   },
   "espn_subs": {
-   "total": 400,
+   "total": 401,
    "exact": 395,
-   "rule": 4,
+   "rule": 5,
    "ambiguous": 0,
    "orphan": 1,
    "orphans": [
@@ -1577,8 +1572,8 @@
   },
   "espn_subs_cups": {
    "total": 143,
-   "exact": 141,
-   "rule": 2,
+   "exact": 142,
+   "rule": 1,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
