@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T16:10:29+00:00",
+ "checked": "2027-01-02T14:53:49+00:00",
  "results": {
   "ovr": [],
   "arena_special": [],
@@ -10,7 +10,7 @@
   "frontend": [],
   "backend": [],
   "workflows": [
-   "match_refresh.yml 최근 실행 failure (2027-01-01T03:45) https://github.com/jl3725/football26/actions/runs/53084088707"
+   "daily_data.yml 최근 실행 failure (2027-01-02T11:42) https://github.com/jl3725/football26/actions/runs/53292441611"
   ],
   "news": [],
   "tm_agent": [],
@@ -22,8 +22,9 @@
   "names": [],
   "xg": [],
   "agents": [
-   "STATS · xG 계열(Understat) — 성공 기록 없음(허용 36시간, match_refresh)",
-   "ANALYST · 팬 투표 — 마지막 성공 41시간 전(허용 24시간, local-fanvote)"
+   "STATS · Sofascore 평점 — 마지막 성공 61시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "STATS · Sofascore 경기별 평점·팀 xG(14개 리그 + 컵·유럽) — 마지막 성공 61시간 전(허용 48시간, local-sofascore-daily, local-season-weekly)",
+   "ANALYST · 팬 투표 — 마지막 성공 64시간 전(허용 24시간, local-fanvote)"
   ],
   "expectations": [],
   "screen": [],
@@ -31,13 +32,8 @@
   "identity": [],
   "fair_price": [],
   "progress": [
-   "EPL Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 18경기(가운데 값 9경기 늦음)",
-   "LaLiga Understat xG(understat_players) 늦음: 팀당 11경기분 · 일정 17경기(가운데 값 6경기 늦음)",
    "LaLiga StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 14경기분 · 일정 17경기(가운데 값 3경기 늦음)",
-   "Bundesliga Understat xG(understat_players) 늦음: 팀당 8경기분 · 일정 14경기(가운데 값 6경기 늦음)",
-   "SerieA Understat xG(understat_players) 늦음: 팀당 10경기분 · 일정 16경기(가운데 값 6경기 늦음)",
-   "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 16경기(가운데 값 9경기 늦음)",
-   "Ligue1 Understat xG(understat_players) 늦음: 팀당 9경기분 · 일정 14경기(가운데 값 5경기 늦음)"
+   "SerieA StatBunker 팀 통계(statbunker_team_stats) 늦음: 팀당 7경기분 · 일정 16경기(가운데 값 9경기 늦음)"
   ],
   "digest": [],
   "managers": [
@@ -45,22 +41,46 @@
   ],
   "scout_answers": []
  },
- "ai_cause": "- 외부 데이터 소스(Fotmob) 및 내부 플레이어 데이터 연동 단계에서 코드 75번 오류가 반복 발생하고 있어, API 연결 제한이나 데이터 응답 지연 가능성이 높습니다 (daily_data: fotmob_ratings, fotmob_injuries, fotmob_squads 등).\n- 동일한 코드 75번이 여러 러너(match_refresh, daily_data)에서 동시다발적으로 발생하므로, 데이터베이스 접근 권한이나 네트워크 타임아웃 설정을 먼저 확인해야 합니다 (추정: 모든 failed_steps).",
+ "ai_cause": "**STATS · Sofascore 평점 및 경기별 평점·팀 xG**\n- `daily_data` 러너의 여러 단계(`lite_league`, `fotmob_ratings` 등)에서 코드 75번 오류가 반복 발생하여 데이터 수집 프로세스 전체가 중단된 것으로 추정됩니다. (related_failed_steps의 모든 단계)\n- 코드 75번 오류가 발생한 각 단계의 실행 로그를 확인하여 외부 API 연결 문제나 데이터 파싱 오류가 있는지 먼저 점검해야 합니다. (추정: 모든 failed_steps)\n**workflows (daily_data.yml)**\n- 원장에 관련 실패 없음 — 예약 실행이 늦거나 안 돌았을 가능성(Actions 실행 기록 확인)",
  "seen": {
+  "workflows|daily_data.yml 최근 실행 failure (#)": {
+   "first": "2027-01-02",
+   "last": "2027-01-02"
+  },
+  "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
+   "first": "2026-12-24",
+   "last": "2027-01-02"
+  },
+  "agents|stats · sofascore 평점 — 마지막 성공 #시간 전(허용 #시간, local-sofascore-daily, local-season-weekly)": {
+   "first": "2027-01-02",
+   "last": "2027-01-02"
+  },
+  "agents|stats · sofascore 경기별 평점·팀 xg(#개 리그 + 컵·유럽) — 마지막 성공 #시간 전(허용 #시간, local-sofascore-daily, local-season-weekly)": {
+   "first": "2027-01-02",
+   "last": "2027-01-02"
+  },
+  "agents|analyst · 팬 투표 — 마지막 성공 #시간 전(허용 #시간, local-fanvote)": {
+   "first": "2027-01-01",
+   "last": "2027-01-02"
+  },
+  "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2027-01-02"
+  },
+  "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
+   "first": "2026-12-24",
+   "last": "2027-01-02"
+  },
+  "managers|감독이 떠났는데 후임을 못 찾은 팀 # sturm graz fabio ingolitsch, lommel lee johnson, lecce antonio calabro, kasımpaşa alfred schreuder, çorum fk burak yılmaz": {
+   "first": "2026-12-31",
+   "last": "2027-01-02"
+  },
   "workflows|match_refresh.yml 최근 실행 failure (#)": {
    "first": "2026-12-29",
    "last": "2027-01-01"
   },
-  "ratings|스카우트 기준 이탈: jeremy doku # (기대 #~#)": {
-   "first": "2026-12-24",
-   "last": "2027-01-01"
-  },
   "agents|stats · xg 계열(understat) — 성공 기록 없음(허용 #시간, match_refresh)": {
    "first": "2026-12-29",
-   "last": "2027-01-01"
-  },
-  "agents|analyst · 팬 투표 — 마지막 성공 #시간 전(허용 #시간, local-fanvote)": {
-   "first": "2027-01-01",
    "last": "2027-01-01"
   },
   "progress|epl understat xg(understat_players) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
@@ -71,10 +91,6 @@
    "first": "2026-12-29",
    "last": "2027-01-01"
   },
-  "progress|laliga statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
-   "first": "2026-12-24",
-   "last": "2027-01-01"
-  },
   "progress|bundesliga understat xg(understat_players) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-29",
    "last": "2027-01-01"
@@ -83,16 +99,8 @@
    "first": "2026-12-29",
    "last": "2027-01-01"
   },
-  "progress|seriea statbunker 팀 통계(statbunker_team_stats) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
-   "first": "2026-12-24",
-   "last": "2027-01-01"
-  },
   "progress|ligue# understat xg(understat_players) 늦음: 팀당 #경기분 · 일정 #경기(가운데 값 #경기 늦음)": {
    "first": "2026-12-29",
-   "last": "2027-01-01"
-  },
-  "managers|감독이 떠났는데 후임을 못 찾은 팀 # sturm graz fabio ingolitsch, lommel lee johnson, lecce antonio calabro, kasımpaşa alfred schreuder, çorum fk burak yılmaz": {
-   "first": "2026-12-31",
    "last": "2027-01-01"
   },
   "workflows|transfer_watch.yml 최근 실행 cancelled (#)": {
@@ -102,10 +110,6 @@
   "managers|감독이 떠났는데 후임을 못 찾은 팀 # sturm graz fabio ingolitsch, lommel lee johnson, lecce antonio calabro, çorum fk burak yılmaz": {
    "first": "2026-12-29",
    "last": "2026-12-30"
-  },
-  "backend|운영 서버 메모리 #mb / #mb — #mb 넘음(넘치면 재시작). src/memtrim.py · 큰 캐시(_memo·_stat_frame·transfer_fit 풀) 확인": {
-   "first": "2026-12-29",
-   "last": "2026-12-29"
   }
  }
 }
