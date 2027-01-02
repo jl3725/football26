@@ -1,73 +1,79 @@
 kind,name,n,hits,rate,score,pending,by_stage,few
-all,ALL,430,366,0.851,0.851,4320,agreed:100/114 denied:7/10 done:140/148 interest:68/92 talks:51/66,False
-journalist,Fabrizio Romano,3,3,1.0,0.915,0,agreed:2/2 done:1/1,False
-journalist,Rafa Cala,2,2,1.0,0.901,0,agreed:1/1 talks:1/1,True
-journalist,Alessandro Di Gioia,1,1,1.0,0.881,0,agreed:1/1,True
-journalist,Charles Erb,1,1,1.0,0.881,0,done:1/1,True
-journalist,Gianluca Minchiotti,1,1,1.0,0.881,0,interest:1/1,True
-journalist,Jack Patmore,1,1,1.0,0.881,0,agreed:1/1,True
-journalist,Paula Lerín,1,1,1.0,0.881,0,done:1/1,True
-journalist,Rune Gjerulff,1,1,1.0,0.881,0,done:1/1,True
-journalist,Sam Wilson,1,1,1.0,0.881,0,done:1/1,True
-journalist,Susy Campanale,1,1,1.0,0.881,0,talks:1/1,True
-journalist,The Athletic,1,0,0.0,0.681,0,interest:0/1,True
-outlet,Tu Futbolero,13,13,1.0,0.965,87,agreed:3/3 done:7/7 interest:2/2 talks:1/1,False
-outlet,懂球帝,13,13,1.0,0.965,464,agreed:1/1 done:8/8 interest:2/2 talks:2/2,False
-outlet,Pasión Fútbol,7,7,1.0,0.946,37,agreed:1/1 done:1/1 interest:5/5,False
-outlet,MLSsoccer.com,5,5,1.0,0.934,7,done:4/4 talks:1/1,False
-outlet,Tribuna.com,4,4,1.0,0.926,109,done:2/2 interest:1/1 talks:1/1,False
-outlet,TuttoMercatoWeb,4,4,1.0,0.926,70,interest:1/1 talks:3/3,False
-outlet,jadwallive.com,4,4,1.0,0.926,12,done:1/1 interest:1/1 talks:2/2,False
-outlet,Bulinews,3,3,1.0,0.915,32,done:2/2 talks:1/1,False
-outlet,Sky.de,3,3,1.0,0.915,1,done:2/2 talks:1/1,False
+all,ALL,441,377,0.855,0.855,4318,agreed:100/114 denied:7/10 done:144/152 interest:75/99 talks:51/66,False
+journalist,Fabrizio Romano,3,3,1.0,0.917,0,agreed:2/2 done:1/1,False
+journalist,Rafa Cala,2,2,1.0,0.903,0,agreed:1/1 talks:1/1,True
+journalist,Alessandro Di Gioia,1,1,1.0,0.884,0,agreed:1/1,True
+journalist,Charles Erb,1,1,1.0,0.884,0,done:1/1,True
+journalist,Gianluca Minchiotti,1,1,1.0,0.884,0,interest:1/1,True
+journalist,Jack Patmore,1,1,1.0,0.884,0,agreed:1/1,True
+journalist,Paula Lerín,1,1,1.0,0.884,0,done:1/1,True
+journalist,Rune Gjerulff,1,1,1.0,0.884,0,done:1/1,True
+journalist,Sam Wilson,1,1,1.0,0.884,0,done:1/1,True
+journalist,Susy Campanale,1,1,1.0,0.884,0,talks:1/1,True
+journalist,The Athletic,1,0,0.0,0.684,0,interest:0/1,True
+outlet,Tu Futbolero,16,16,1.0,0.971,84,agreed:3/3 done:10/10 interest:2/2 talks:1/1,False
+outlet,懂球帝,13,13,1.0,0.966,464,agreed:1/1 done:8/8 interest:2/2 talks:2/2,False
+outlet,Pasión Fútbol,7,7,1.0,0.947,37,agreed:1/1 done:1/1 interest:5/5,False
+outlet,MLSsoccer.com,5,5,1.0,0.936,7,done:4/4 talks:1/1,False
+outlet,Tribuna.com,4,4,1.0,0.927,109,done:2/2 interest:1/1 talks:1/1,False
+outlet,TuttoMercatoWeb,4,4,1.0,0.927,70,interest:1/1 talks:3/3,False
+outlet,jadwallive.com,4,4,1.0,0.927,12,done:1/1 interest:1/1 talks:2/2,False
+outlet,Bulinews,3,3,1.0,0.917,32,done:2/2 talks:1/1,False
+outlet,Sky.de,3,3,1.0,0.917,1,done:2/2 talks:1/1,False
+outlet,Yahoo Sports,3,3,1.0,0.917,223,done:1/1 interest:2/2,False
 outlet,Marca,33,30,0.909,0.903,1,agreed:15/18 done:11/11 interest:1/1 talks:3/3,False
-outlet,Calciomercato.com,2,2,1.0,0.901,100,agreed:1/1 interest:1/1,True
-outlet,Estadio Deportivo,2,2,1.0,0.901,19,agreed:1/1 talks:1/1,True
-outlet,Football Italia,2,2,1.0,0.901,101,done:1/1 talks:1/1,True
-outlet,KarloBag.eu,2,2,1.0,0.901,18,agreed:1/1 interest:1/1,True
-outlet,Scarves and Spikes,2,2,1.0,0.901,4,done:2/2,True
-outlet,TechnoSports Media Group,2,2,1.0,0.901,2,agreed:2/2,True
-outlet,Yahoo Sports,2,2,1.0,0.901,223,done:1/1 interest:1/1,True
-outlet,ESPN,54,48,0.889,0.886,18,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
-outlet,AfricaSoccer.com,1,1,1.0,0.881,60,done:1/1,True
-outlet,AllFootball,1,1,1.0,0.881,8,done:1/1,True
-outlet,Atlanta United FC,1,1,1.0,0.881,0,done:1/1,True
-outlet,BBC,1,1,1.0,0.881,3,done:1/1,True
-outlet,BVM Sports,1,1,1.0,0.881,1,done:1/1,True
-outlet,Betsuites,1,1,1.0,0.881,0,done:1/1,True
-outlet,Burgundy Wave,1,1,1.0,0.881,0,done:1/1,True
-outlet,DAZN,1,1,1.0,0.881,0,interest:1/1,True
-outlet,Dailysports,1,1,1.0,0.881,13,agreed:1/1,True
-outlet,Dosya Haber,1,1,1.0,0.881,3,done:1/1,True
-outlet,FC VIKTORIA Plzeň,1,1,1.0,0.881,0,interest:1/1,True
-outlet,Fanatik,1,1,1.0,0.881,3,done:1/1,True
-outlet,Foot Mercato,1,1,1.0,0.881,3,interest:1/1,True
-outlet,Foot-Africa.com,1,1,1.0,0.881,6,done:1/1,True
-outlet,Get German Football News,1,1,1.0,0.881,6,done:1/1,True
-outlet,Head Topics,1,1,1.0,0.881,32,done:1/1,True
-outlet,Irish Examiner,1,1,1.0,0.881,0,interest:1/1,True
-outlet,L'Équipe,1,1,1.0,0.881,5,interest:1/1,True
-outlet,La Vanguardia,1,1,1.0,0.881,0,done:1/1,True
-outlet,Ligaportal,1,1,1.0,0.881,0,done:1/1,True
-outlet,Minnesota United FC,1,1,1.0,0.881,0,done:1/1,True
-outlet,NapoliCalcioNews.it,1,1,1.0,0.881,11,done:1/1,True
-outlet,News zur deutschen Nationalmannschaft,1,1,1.0,0.881,2,done:1/1,True
-outlet,OneFootball,1,1,1.0,0.881,9,done:1/1,True
-outlet,Penticton Herald,1,1,1.0,0.881,0,done:1/1,True
-outlet,SportsJOE.ie,1,1,1.0,0.881,1,talks:1/1,True
-outlet,St. Louis CITY SC,1,1,1.0,0.881,1,done:1/1,True
-outlet,Teesside Live,1,1,1.0,0.881,1,interest:1/1,True
-outlet,The 42,1,1,1.0,0.881,0,talks:1/1,True
-outlet,The Yorkshire Post,1,1,1.0,0.881,4,agreed:1/1,True
-outlet,The72,1,1,1.0,0.881,15,agreed:1/1,True
-outlet,Valencia Noticias,1,1,1.0,0.881,0,interest:1/1,True
-outlet,Wisevoter,1,1,1.0,0.881,18,done:1/1,True
-outlet,World Soccer Talk,1,1,1.0,0.881,2,done:1/1,True
-outlet,Yabiladi.com,1,1,1.0,0.881,0,interest:1/1,True
-outlet,Yeni Alanya,1,1,1.0,0.881,0,agreed:1/1,True
-outlet,dorsal16,1,1,1.0,0.881,2,interest:1/1,True
-outlet,roundtable.io,1,1,1.0,0.881,58,agreed:1/1,True
-outlet,Sport,8,7,0.875,0.867,0,agreed:1/1 done:5/6 interest:1/1,False
+outlet,Calciomercato.com,2,2,1.0,0.903,101,agreed:1/1 interest:1/1,True
+outlet,Estadio Deportivo,2,2,1.0,0.903,19,agreed:1/1 talks:1/1,True
+outlet,Football Italia,2,2,1.0,0.903,101,done:1/1 talks:1/1,True
+outlet,KarloBag.eu,2,2,1.0,0.903,18,agreed:1/1 interest:1/1,True
+outlet,Scarves and Spikes,2,2,1.0,0.903,4,done:2/2,True
+outlet,TechnoSports Media Group,2,2,1.0,0.903,2,agreed:2/2,True
+outlet,blue News,2,2,1.0,0.903,0,interest:2/2,True
+outlet,ESPN,54,48,0.889,0.887,18,agreed:13/13 denied:3/3 done:23/24 interest:5/8 talks:4/6,False
+outlet,AfricaSoccer.com,1,1,1.0,0.884,60,done:1/1,True
+outlet,AllFootball,1,1,1.0,0.884,8,done:1/1,True
+outlet,Atlanta United FC,1,1,1.0,0.884,0,done:1/1,True
+outlet,BBC,1,1,1.0,0.884,3,done:1/1,True
+outlet,BVM Sports,1,1,1.0,0.884,1,done:1/1,True
+outlet,Betsuites,1,1,1.0,0.884,0,done:1/1,True
+outlet,Blick,1,1,1.0,0.884,0,interest:1/1,True
+outlet,Burgundy Wave,1,1,1.0,0.884,0,done:1/1,True
+outlet,DAZN,1,1,1.0,0.884,0,interest:1/1,True
+outlet,Dailysports,1,1,1.0,0.884,13,agreed:1/1,True
+outlet,Dosya Haber,1,1,1.0,0.884,3,done:1/1,True
+outlet,FC VIKTORIA Plzeň,1,1,1.0,0.884,0,interest:1/1,True
+outlet,Fanatik,1,1,1.0,0.884,3,done:1/1,True
+outlet,Foot Mercato,1,1,1.0,0.884,3,interest:1/1,True
+outlet,Foot en France,1,1,1.0,0.884,4,interest:1/1,True
+outlet,Foot-Africa.com,1,1,1.0,0.884,6,done:1/1,True
+outlet,Get German Football News,1,1,1.0,0.884,6,done:1/1,True
+outlet,Goal.com,1,1,1.0,0.884,37,interest:1/1,True
+outlet,Head Topics,1,1,1.0,0.884,32,done:1/1,True
+outlet,Irish Examiner,1,1,1.0,0.884,0,interest:1/1,True
+outlet,L'Équipe,1,1,1.0,0.884,5,interest:1/1,True
+outlet,La Vanguardia,1,1,1.0,0.884,0,done:1/1,True
+outlet,Ligaportal,1,1,1.0,0.884,0,done:1/1,True
+outlet,Minnesota United FC,1,1,1.0,0.884,0,done:1/1,True
+outlet,NapoliCalcioNews.it,1,1,1.0,0.884,11,done:1/1,True
+outlet,News zur deutschen Nationalmannschaft,1,1,1.0,0.884,2,done:1/1,True
+outlet,OneFootball,1,1,1.0,0.884,9,done:1/1,True
+outlet,Penticton Herald,1,1,1.0,0.884,0,done:1/1,True
+outlet,RTV Utrecht,1,1,1.0,0.884,0,interest:1/1,True
+outlet,SportsJOE.ie,1,1,1.0,0.884,1,talks:1/1,True
+outlet,St. Louis CITY SC,1,1,1.0,0.884,1,done:1/1,True
+outlet,Teesside Live,1,1,1.0,0.884,1,interest:1/1,True
+outlet,The 42,1,1,1.0,0.884,0,talks:1/1,True
+outlet,The Yorkshire Post,1,1,1.0,0.884,4,agreed:1/1,True
+outlet,The72,1,1,1.0,0.884,15,agreed:1/1,True
+outlet,Valencia Noticias,1,1,1.0,0.884,0,interest:1/1,True
+outlet,Wisevoter,1,1,1.0,0.884,18,done:1/1,True
+outlet,World Soccer Talk,1,1,1.0,0.884,2,done:1/1,True
+outlet,Yabiladi.com,1,1,1.0,0.884,0,interest:1/1,True
+outlet,Yeni Alanya,1,1,1.0,0.884,0,agreed:1/1,True
+outlet,abseits.at,1,1,1.0,0.884,0,done:1/1,True
+outlet,dorsal16,1,1,1.0,0.884,2,interest:1/1,True
+outlet,roundtable.io,1,1,1.0,0.884,58,agreed:1/1,True
+outlet,Sport,8,7,0.875,0.868,0,agreed:1/1 done:5/6 interest:1/1,False
 outlet,BBC Sport,102,84,0.824,0.825,10,agreed:27/29 denied:2/2 done:16/16 interest:18/28 talks:21/27,False
-outlet,The Guardian,78,56,0.718,0.724,7,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
+outlet,The Guardian,78,56,0.718,0.725,7,agreed:20/23 denied:2/5 done:11/13 interest:17/26 talks:6/11,False
 outlet,Mundo Deportivo,47,33,0.702,0.714,14,agreed:9/15 done:21/25 interest:2/4 talks:1/3,False
