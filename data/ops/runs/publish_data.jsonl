@@ -1,6 +1,3 @@
-{"t": "2026-12-19T07:52:45+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 10.0, "run": "50462026952"}
-{"t": "2026-12-19T07:54:11+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 86.0, "run": "50462026952"}
-{"t": "2026-12-19T07:54:24+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 13.0, "run": "50462026952"}
 {"t": "2026-12-19T12:20:53+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 8.0, "run": "50486608541"}
 {"t": "2026-12-19T12:22:00+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 67.0, "run": "50486608541"}
 {"t": "2026-12-19T12:22:11+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 11.0, "run": "50486608541"}
@@ -704,3 +701,7 @@
 {"t": "2027-01-02T03:43:36+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 52.7, "run": "53243284571"}
 {"t": "2027-01-02T03:46:48+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 370.0, "run": "53243284571"}
 {"t": "2027-01-02T03:47:09+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 21.0, "run": "53243284571"}
+{"t": "2027-01-02T08:45:05+00:00", "runner": "publish_data", "step": "build_db_live", "league": null, "ok": true, "code": 0, "sec": 10.0, "run": "53273924956"}
+{"t": "2027-01-02T08:47:08+00:00", "runner": "publish_data", "step": "arena_live", "league": null, "ok": true, "code": 0, "sec": 37.2, "run": "53273924956"}
+{"t": "2027-01-02T08:52:32+00:00", "runner": "publish_data", "step": "team_units_live", "league": null, "ok": true, "code": 0, "sec": 447.0, "run": "53273924956"}
+{"t": "2027-01-02T08:52:48+00:00", "runner": "publish_data", "step": "publish_data", "league": null, "ok": true, "code": 0, "sec": 16.0, "run": "53273924956"}
