@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T13:33:23+00:00",
+ "generated": "2027-01-02T12:12:30+00:00",
  "competitions": [
   {
    "code": "fifa.world",
@@ -148,7 +148,7 @@
      "end": "2027-06-14",
      "matches": 11,
      "played": 0,
-     "status": "upcoming",
+     "status": "live",
      "champion": null,
      "runner_up": null
     }
@@ -332,25 +332,6 @@
      "status": "live",
      "champion": null,
      "runner_up": null
-    }
-   ]
-  },
-  {
-   "code": "conmebol.america",
-   "name": "Copa América",
-   "conf": "CONMEBOL",
-   "kind": "tournament",
-   "name_ko": "코파 아메리카",
-   "editions": [
-    {
-     "season": "2024",
-     "start": "2024-07-15",
-     "end": "2024-07-15",
-     "matches": 1,
-     "played": 1,
-     "status": "finished",
-     "champion": "Argentina",
-     "runner_up": "Colombia"
     }
    ]
   },

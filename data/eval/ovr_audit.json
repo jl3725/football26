@@ -1,7 +1,7 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "model": "v3.19",
- "checked": 53227,
+ "checked": 53204,
  "mismatches": [],
  "leagues": {
   "EPL": {
@@ -22,7 +22,7 @@
   },
   "BelgianProLeague": {
    "teams": 18,
-   "checked": 3485,
+   "checked": 3484,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -30,7 +30,7 @@
   },
   "Bundesliga": {
    "teams": 18,
-   "checked": 3441,
+   "checked": 3437,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -38,7 +38,7 @@
   },
   "Championship": {
    "teams": 24,
-   "checked": 5081,
+   "checked": 5089,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -54,7 +54,7 @@
   },
   "Eredivisie": {
    "teams": 18,
-   "checked": 3512,
+   "checked": 3508,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -62,7 +62,7 @@
   },
   "LaLiga": {
    "teams": 20,
-   "checked": 3957,
+   "checked": 3950,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -78,7 +78,7 @@
   },
   "Ligue1": {
    "teams": 18,
-   "checked": 3412,
+   "checked": 3411,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -93,18 +93,18 @@
    "changes_top": [
     {
      "team": "Orlando City",
-     "player": "Tiago Souza",
-     "from": 59,
-     "to": 63,
-     "d": 4,
-     "since": "2027-01-01",
+     "player": "Tiago Carvalho",
+     "from": 63,
+     "to": 59,
+     "d": -4,
+     "since": "2027-01-02",
      "model_change": false
     }
    ]
   },
   "SerieA": {
    "teams": 20,
-   "checked": 3932,
+   "checked": 3927,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -112,7 +112,7 @@
   },
   "SuperLig": {
    "teams": 18,
-   "checked": 3633,
+   "checked": 3628,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,
@@ -120,7 +120,7 @@
   },
   "SwissSuperLeague": {
    "teams": 12,
-   "checked": 2743,
+   "checked": 2739,
    "mismatches": 0,
    "changed": 0,
    "model_changed": 0,

@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01",
+ "checked": "2027-01-02",
  "club_ko": {
   "1. FC Köln": "1. FC 쾰른",
   "1. FC Union Berlin": "1. FC 우니온 베를린",
@@ -237,6 +237,7 @@
   "PFC Levski Sofia": "PFC 레프스키 소피아",
   "PFC Ludogorets Razgrad": "PFC 루도고레츠 라즈그라드",
   "PSV Eindhoven": "PSV 에인트호번",
+  "Panathinaikos F.C.": "파나티나이코스 FC",
   "Paris F.C.": "파리 FC",
   "Paris FC": "파리 FC",
   "Paris Saint-Germain": "파리 생제르맹 FC",
@@ -1067,7 +1068,7 @@
    "title": "Damien Johnson"
   },
   "Championship|Bolton Wanderers": {
-   "bio_ko": "스티븐 토마스 슈마허(1984년 4월 30일생)는 잉글랜드 축구 감독이자 전 프로 축구 선수이다. 현재 EFL 챔피언십 클럽 볼턴 원더러스의 감독을 맡고 있다.",
+   "bio_ko": "스티븐 토마스 슈마허(1984년 4월 30일생)는 잉글랜드 출신의 프로 축구 감독이자 전 선수이다. 그는 현재 EFL 챔피언십 볼턴 원더러스의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "club_ko": "볼턴 원더러스",
    "name": "Steven Schumacher",
@@ -1077,7 +1078,7 @@
     "end": 2024,
     "start": 2023
    },
-   "src_hash": "99e8e479c44e",
+   "src_hash": "d63fdc5b82a9",
    "state": "now",
    "title": "Steven Schumacher"
   },
@@ -1729,15 +1730,20 @@
    "title": "Sergej Jakirović"
   },
   "EPL|Ipswich Town": {
-   "bio_ko": "오마초네 폴라린 \"소네\" 알루코(영어: Omatsone Folarin \"Sone\" Aluko, 1989년 2월 19일 ~ )는 나이지리아의 잉글랜드 출신 축구 선수이다. 포지션은 공격수 또는 윙어이며 현재는 잉글랜드 EFL 리그 원의 입스위치 타운 소속으로 활동하고 있다.",
-   "bio_source": "ko-wiki",
+   "bio_ko": "라파엘 베니테스 마우데스(1960년 4월 16일생)는 스페인 출신의 프로 축구 감독이자 전 선수로, 현재 프리미어 리그 입스위치 타운의 감독을 맡고 있다.",
+   "bio_source": "en-wiki-translated",
    "club_ko": "입스위치 타운",
-   "job_role": "interim",
-   "name": "Sone Aluko (caretaker)",
-   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Aluko%2C_Sone.jpg/250px-Aluko%2C_Sone.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-   "src_hash": "7662b0aa89c6",
+   "name": "Rafael Benítez",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Shahter-Reak_M_2015_%282%29.jpg/250px-Shahter-Reak_M_2015_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "prev_job": {
+    "club": "Panathinaikos",
+    "club_ko": "파나티나이코스",
+    "end": 2026,
+    "start": 2025
+   },
+   "src_hash": "872485ab27d5",
    "state": "now",
-   "title": "Sone Aluko"
+   "title": "Rafael Benítez"
   },
   "EPL|Leeds United": {
    "bio_ko": "다니엘 파르케(독일어: Daniel Farke, 1976년 10월 30일, ~ )는 독일의 전 축구 선수이자 리즈 유나이티드의 축구 감독을 맡고있다.",
@@ -1760,7 +1766,7 @@
    "bio_source": "ko-wiki",
    "club_ko": "리버풀",
    "name": "Andoni Iraola",
-   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Andoni_Iraola_Liverpool_FC_20261103_%283%29.JPG/250px-Andoni_Iraola_Liverpool_FC_20261103_%283%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Andoni_Iraola_20261103.JPG/250px-Andoni_Iraola_20261103.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "prev_job": {
     "club": "Bournemouth",
     "club_ko": "AFC 본머스",
@@ -3410,7 +3416,7 @@
    "title": "Brian Schmetzer"
   },
   "MLS|Sporting Kansas City": {
-   "bio_ko": "얀-디르크 \"딕\" 슈뢰더(1971년 8월 2일생)는 네덜란드 출신의 프로 축구 감독이자 전 선수로, 현역 시절 미드필더로 활약했다.",
+   "bio_ko": "얀-디르크 \"딕\" 슈뢰더(1971년 8월 2일생)는 네덜란드 출신의 프로 축구 감독이자 전 선수로, 현역 시절 미드필더로 활약했다. 그는 현재 메이저 리그 사커 스포팅 캔자스시티의 감독을 맡고 있다.",
    "bio_source": "en-wiki-translated",
    "changed_at": "2026-12-30",
    "changed_from": "",
@@ -3422,7 +3428,7 @@
     "end": 2026,
     "start": 2025
    },
-   "src_hash": "1262936ef12d",
+   "src_hash": "084206b8ca5c",
    "state": "now",
    "title": "Dick Schreuder"
   },
