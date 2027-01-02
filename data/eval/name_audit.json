@@ -2,7 +2,7 @@
  "EPL 2026_2027": {
   "wiki_squads": {
    "total": 747,
-   "exact": 551,
+   "exact": 550,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -333,7 +333,7 @@
  "LaLiga 2026_2027": {
   "wiki_squads": {
    "total": 620,
-   "exact": 516,
+   "exact": 515,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -807,10 +807,10 @@
   },
   "espn_lineups_cups": {
    "total": 492,
-   "exact": 473,
+   "exact": 472,
    "rule": 0,
    "ambiguous": 0,
-   "orphan": 19,
+   "orphan": 20,
    "orphans": [
     {
      "squad": "Augsburg",
@@ -820,6 +820,11 @@
     {
      "squad": "Union Berlin",
      "name": "Ilyas Ansah",
+     "starts": 1
+    },
+    {
+     "squad": "SC Paderborn",
+     "name": "Albert Millgramm",
      "starts": 1
     },
     {
@@ -1865,7 +1870,7 @@
   "wiki_squads": {
    "total": 558,
    "exact": 496,
-   "rule": 6,
+   "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
    "orphans": []
@@ -2119,7 +2124,7 @@
  "BelgianProLeague 2026_2027": {
   "wiki_squads": {
    "total": 715,
-   "exact": 527,
+   "exact": 526,
    "rule": 7,
    "ambiguous": 0,
    "orphan": 0,
@@ -2374,7 +2379,7 @@
  "Championship 2026_2027": {
   "wiki_squads": {
    "total": 904,
-   "exact": 673,
+   "exact": 675,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -2516,8 +2521,8 @@
   },
   "espn_lineups_cups": {
    "total": 595,
-   "exact": 560,
-   "rule": 8,
+   "exact": 561,
+   "rule": 7,
    "ambiguous": 0,
    "orphan": 27,
    "orphans": [
@@ -3322,7 +3327,7 @@
  "SwissSuperLeague 2026_2027": {
   "wiki_squads": {
    "total": 467,
-   "exact": 349,
+   "exact": 350,
    "rule": 5,
    "ambiguous": 0,
    "orphan": 0,
@@ -3330,8 +3335,8 @@
   },
   "espn_lineups": {
    "total": 366,
-   "exact": 354,
-   "rule": 3,
+   "exact": 353,
+   "rule": 4,
    "ambiguous": 0,
    "orphan": 9,
    "orphans": [
